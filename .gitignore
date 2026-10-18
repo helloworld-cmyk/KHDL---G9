@@ -1,1 +1,18 @@
 venv/
+
+#some cities and countries are not processed
+datasets/France/Rennes/
+datasets/France/Rouen/
+datasets/France/Toulouse/
+__pycache__/
+Germany/
+Ireland/
+Italy/
+Luxembourg/
+Netherlands/
+Norway/
+Portugal/
+Spain/
+Sweden/
+Switzerland/
+United Kingdom/
