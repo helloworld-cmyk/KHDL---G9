@@ -11,11 +11,14 @@ import geopandas as gpd
 import numpy as np
 from tqdm import tqdm
 import requests
+import hashlib
+import json
+import time
+from pathlib import Path
 
 # OSMnx
 import osmnx as ox
-# Turn response caching off
-ox.settings.use_cache = False
+from osmnx._errors import InsufficientResponseError, ResponseStatusCodeError
 ox.settings.log_console = False
 # Select useful tags
 ox.settings.useful_tags_way = ['name', 'highway', 'lanes', 'oneway', 'maxspeed',  'lanes:backward', 'lanes:forward']
@@ -75,52 +78,117 @@ def geodesic_point_buffer(lat, lon, m):
     return transform(tfmr.transform, buf)
 
 
-def points_matching(gdf, start_radius = 3, increase_radius = 3, threshold_radius = 20):
+def _validate_download_options(retries, retry_delay):
+    try:
+        attempts = int(retries)
+        delay = float(retry_delay)
+    except (ValueError, TypeError, OverflowError) as exc:
+        raise ValueError('retries must be a positive integer and retry_delay a nonnegative number') from exc
+    if isinstance(retries, (bool, np.bool_)) or attempts < 1 or attempts != retries:
+        raise ValueError('retries must be a positive integer')
+    if not np.isfinite(delay) or delay < 0:
+        raise ValueError('retry_delay must be a nonnegative finite number')
+    return attempts, delay
+
+
+def _download_osm_roads(query, cache_dir='.osm_cache/points', retries=3, retry_delay=15):
+    """Download a complete Overpass response, optionally reusing a query-specific cache."""
+    retries, retry_delay = _validate_download_options(retries, retry_delay)
+    cache_file = None
+    if cache_dir is not None:
+        cache_dir = Path(cache_dir)
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        cache_file = cache_dir / (hashlib.sha256(query.encode()).hexdigest() + '.json')
+        if cache_file.exists():
+            try:
+                payload = json.loads(cache_file.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                payload = None
+            if isinstance(payload, dict) and isinstance(payload.get('elements'), list) and not payload.get('remark'):
+                print('Using cached OSM roads.')
+                return payload
+
+    headers = {
+        'User-Agent': 'khdl_n9/1.0 (academic traffic dataset processing; Python requests)',
+        'Accept': 'application/json',
+    }
+    download_errors = []
+    endpoints = (
+        'https://overpass-api.de/api/interpreter',
+        'https://overpass.private.coffee/api/interpreter',
+    )
+    # retries is the total request limit across endpoints; return immediately on success.
+    for attempt in range(retries):
+        endpoint = endpoints[attempt % len(endpoints)]
+        try:
+            response = requests.post(
+                endpoint, data={'data': query}, headers=headers, timeout=(15, 150)
+            )
+            response.raise_for_status()
+            payload = response.json()
+            # Overpass can return HTTP 200 with an error and partial results.
+            if not isinstance(payload, dict) or not isinstance(payload.get('elements'), list) or payload.get('remark'):
+                detail = payload.get('remark', 'missing elements') if isinstance(payload, dict) else 'expected a JSON object'
+                raise ValueError('Incomplete OSM response: ' + str(detail))
+        except (requests.RequestException, ValueError) as exc:
+            download_errors.append(f'{endpoint}: {exc}')
+            print(f'OSM download failed: {endpoint} (attempt {attempt + 1}/{retries}).')
+            if attempt + 1 < retries:
+                wait_seconds = retry_delay * (2 ** attempt)
+                print(f'Retrying in {wait_seconds:g} seconds...')
+                time.sleep(wait_seconds)
+        else:
+            if cache_file is not None:
+                temporary = cache_file.with_suffix('.tmp')
+                temporary.write_text(json.dumps(payload), encoding='utf-8')
+                temporary.replace(cache_file)
+            return payload
+    raise RuntimeError('Cannot download OSM roads. ' + ' | '.join(download_errors))
+
+def points_matching(gdf, start_radius = 3, increase_radius = 3, threshold_radius = 20,
+                    *, cache_dir='.osm_cache/points', tile_size=None, retries=3, retry_delay=15):
     """
     gdf: GeoDataFrame with shapely Points geometries to match
     start_radius: float (in meters) to search nodes in OSM networks
     increase_radius: float (meters) to add recursively to the previous search radius
     threshold_radius: float (meters) limit to the searched perimeter
+    cache_dir: local response cache (default .osm_cache/points); None disables it
+    tile_size: optional maximum query box width/height in degrees (EPSG:4326)
+    retries: maximum total number of download attempts per query across servers (default 3)
+    retry_delay: first retry wait in seconds, doubled after each failure (default 15)
     """
 
     # Intialize results list
     closest_roads, highways, distances, lanes, oneway, speeds, osmids = list(), list(), list(), list(), list(), list(), list()
     # Extract bounding box
     xmin, ymin, xmax, ymax = gdf.total_bounds
+    retries, retry_delay = _validate_download_options(retries, retry_delay)
+    if not np.isfinite([xmin, ymin, xmax, ymax]).all():
+        raise ValueError('Input geometries must have finite bounds')
+    if tile_size is not None and (not np.isfinite(tile_size) or tile_size <= 0):
+        raise ValueError('tile_size must be a positive number of degrees')
 
     # Prepare the request
-    url = "https://overpass-api.de/api/interpreter"
-    query = (
-        f'[out:json][timeout:120];(way({ymin},{xmin},{ymax},{xmax})[highway~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service|(motorway|trunk|primary|secondary)_link)$"];);out geom;'
-    )
-
-    # Make request
-    headers = {
-        "User-Agent": "khdl_n9/1.0 (academic traffic dataset processing; Python requests)",
-        "Accept": "application/json",
-    }
-    download_errors = []
-    for endpoint in (url, "https://overpass.kumi.systems/api/interpreter"):
-        try:
-            response = requests.post(
-                endpoint, data={"data": query}, headers=headers, timeout=(15, 150)
+    nx = max(1, int(np.ceil((xmax - xmin) / tile_size))) if tile_size else 1
+    ny = max(1, int(np.ceil((ymax - ymin) / tile_size))) if tile_size else 1
+    xs, ys = np.linspace(xmin, xmax, nx + 1), np.linspace(ymin, ymax, ny + 1)
+    roads = {}
+    for ix in range(nx):
+        for iy in range(ny):
+            print(f'Loading OSM area {ix * ny + iy + 1}/{nx * ny}...')
+            query = (
+                f'[out:json][timeout:120];(way({ys[iy]},{xs[ix]},{ys[iy+1]},{xs[ix+1]})[highway~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service|(motorway|trunk|primary|secondary)_link)$"];);out geom;'
             )
-            response.raise_for_status()
-            payload = response.json()
-            if not payload.get("elements"):
-                raise ValueError("No OSM roads returned: " + str(payload.get("remark", "")))
-        except (requests.RequestException, ValueError) as exc:
-            download_errors.append(f"{endpoint}: {exc}")
-            print(f"OSM download failed from {endpoint}; trying the next server.")
-        else:
-            break
-    else:
-        raise RuntimeError("Cannot download OSM roads. " + " | ".join(download_errors))
+            payload = _download_osm_roads(query, cache_dir=cache_dir, retries=retries, retry_delay=retry_delay)
+            for road in payload['elements']:
+                roads[road['id']] = road
+    if not roads:
+        raise ValueError('No OSM roads returned. Check the input bounds and CRS.')
 
     # Treat response
-    if response.status_code == 200:
+    if roads:
         # Retrieve elements
-        gdf_city = pd.json_normalize(response.json()["elements"])
+        gdf_city = pd.json_normalize(list(roads.values()))
         # Transform geometries
         gdf_city['geometry'] = gdf_city.geometry.apply(lambda x : LineString([(d['lon'], d['lat']) for d in x]))
         # Create GeoDataFrame and retrieve useful features
@@ -251,37 +319,80 @@ def main_occurence(x):
     return champ
 
 
-def lines_matching(gdf, name = None, radius = 30, interp = 5):
+def _raise_overpass_retry_status(response, *args, **kwargs):
+    """Let our bounded retry loop handle statuses OSMnx otherwise retries recursively."""
+    url = response.url.split('?', 1)[0].rstrip('/')
+    if url.endswith('/interpreter') and response.status_code in (429, 504):
+        response.raise_for_status()
+    return response
+
+
+def _download_osm_graph(gdf, name=None, *, cache_dir='.osm_cache/lines', retries=3, retry_delay=15):
+    """Download the graph with cached responses and bounded retry/backoff."""
+    retries, retry_delay = _validate_download_options(retries, retry_delay)
+    previous = {
+        'use_cache': ox.settings.use_cache,
+        'cache_folder': ox.settings.cache_folder,
+        'requests_kwargs': ox.settings.requests_kwargs,
+        'overpass_rate_limit': ox.settings.overpass_rate_limit,
+    }
+    request_kwargs = dict(previous['requests_kwargs'])
+    hooks = dict(request_kwargs.get('hooks') or {})
+    response_hooks = hooks.get('response') or []
+    if callable(response_hooks):
+        response_hooks = [response_hooks]
+    hooks['response'] = [*response_hooks, _raise_overpass_retry_status]
+    request_kwargs['hooks'] = hooks
+    try:
+        ox.settings.use_cache = cache_dir is not None
+        if cache_dir is not None:
+            ox.settings.cache_folder = str(Path(cache_dir))
+        ox.settings.requests_kwargs = request_kwargs
+        ox.settings.overpass_rate_limit = True
+        for attempt in range(retries):
+            try:
+                if name:
+                    return ox.graph_from_place(name, network_type='drive', simplify=False)
+                return ox.graph_from_bbox(gdf.total_bounds, network_type='drive', simplify=False)
+            except (requests.RequestException, ResponseStatusCodeError, InsufficientResponseError) as exc:
+                print(f'OSM graph download failed (attempt {attempt + 1}/{retries}): {type(exc).__name__}.')
+                if attempt + 1 == retries:
+                    raise RuntimeError(
+                        f'Cannot download OSM graph after {retries} attempts. '
+                        'The server may be overloaded; retry later. '
+                        'Successful responses remain cached.'
+                    ) from exc
+                wait_seconds = retry_delay * (2 ** attempt)
+                print(f'Retrying in {wait_seconds:g} seconds...')
+                time.sleep(wait_seconds)
+    finally:
+        for setting, value in previous.items():
+            setattr(ox.settings, setting, value)
+
+
+def lines_matching(gdf, name = None, radius = 30, interp = 5,
+                   *, cache_dir='.osm_cache/lines', retries=3, retry_delay=15):
     """
     gdf: GeoDataFrame with shapely LineString geometries to match
     name (usually not used): city name to retrieve the OSM graph, example: "Paris, France"
     This function can be changed to use a polygon instead, see OSMnx reference "graph_from_polygon"
     radius:  Radius of the search circle around each linestring coordinate
     interp: Step to interpolate the graph. The smaller the interp_dist, the greater the precision and the longer the computational time.
+    cache_dir: OSMnx response cache (default .osm_cache/lines); None disables it
+    retries: maximum graph-download attempts (default 3), stopping on success
+    retry_delay: first retry wait in seconds, doubled after each failure (default 15)
     """
-    if name :
-        # We get the graph from the name
-
-        # # Load the entire city graph with OSMnx
-        P = ox.graph_from_place(name, network_type = 'drive', simplify = False)
-
-    else : # get graph from boundaries
-            # Load the entire graph bbox with OSMnx
-        P = ox.graph_from_bbox(
-            gdf.total_bounds,
-            # distance.enlarge_bbox(*gdf.total_bounds, dist = 1000),
-            network_type = 'drive',
-            simplify = False)
+    P = _download_osm_graph(gdf, name, cache_dir=cache_dir, retries=retries, retry_delay=retry_delay)
 
     print('Main graph loaded')
 
     # Get the cooresponding GeoDataFrame
     edges = ox.graph_to_gdfs(P, nodes = False)
 
-    # Convert lanes to float
-    edges['lanes'] = edges.lanes.astype(float)
-    edges['lanes:forward'] = edges['lanes:forward'].astype(float)
-    edges['lanes:backward'] = edges['lanes:backward'].astype(float)
+    # OSM lane tags may be missing or non-numeric (for example, '2 x 2').
+    # Keep these roads and leave ambiguous lane counts as NaN.
+    for column in ['lanes', 'lanes:forward', 'lanes:backward']:
+        edges[column] = pd.to_numeric(edges.get(column, np.nan), errors='coerce')
     # Replaces non-numeric strings (like 'walk') with NaN
     edges['maxspeed'] = pd.to_numeric(edges['maxspeed'], errors='coerce')
     # edges['maxspeed'] = edges['maxspeed'].astype(float)

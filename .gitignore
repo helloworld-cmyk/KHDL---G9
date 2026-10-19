@@ -5,6 +5,10 @@ datasets/France/Rennes/
 datasets/France/Rouen/
 datasets/France/Toulouse/
 __pycache__/
+.osm_cache/
+
+# Local reference paper
+/s41597-025-05698-y.pdf
 Germany/
 Ireland/
 Italy/
@@ -16,3 +20,12 @@ Spain/
 Sweden/
 Switzerland/
 United Kingdom/
+
+# Large local datasets: store separately on Drive (see datasets/DRIVE_DATA.md)
+/datasets/France/Paris/raw/opendata_txt_2023/
+/datasets/France/Marseille/raw/comptage-routier-base-routiere-metropole-2020.geojson
+/datasets/France/Marseille/raw/marseille_samples.geojson
+/datasets/France/Montpellier/raw/OSM_MMM_Filaire.csv
+
+# Regenerable OSM download cache
+osm_cache/
