@@ -1,72 +1,84 @@
-# Dữ liệu giao thông Czechia — Brno
+# Dữ liệu giao thông Brno
 
-## Nguồn dữ liệu
+**Nguồn dữ liệu gốc:**
 
-- [Brno Datahub — Intenzita dopravy (pentlogramy)](https://datahub.brno.cz/datasets/612362a83ce446ae8d1223959c2e865c_0/).
-- Notebook xử lý: [Brno/brno.ipynb](Brno/brno.ipynb).
-- Thông tin đường bổ sung được lấy từ [OpenStreetMap](https://www.openstreetmap.org/) bằng hàm `lines_matching` trong [map_matching_OSM.py](../../assets/map_matching_OSM.py).
+- [Brno Datahub — Vehicle traffic intensity](https://datahub.brno.cz/datasets/612362a83ce446ae8d1223959c2e865c_0/)
 
-## Dữ liệu ban đầu
+## 1. Trường đầu vào
 
-File: [intenzita_dopravy_pentlogramy_-4058102402693470083.geojson](Brno/raw/intenzita_dopravy_pentlogramy_-4058102402693470083.geojson).
+- [intenzita_dopravy_pentlogramy_-4058102402693470083.geojson](raw/intenzita_dopravy_pentlogramy_-4058102402693470083.geojson)
 
-File GeoJSON chứa **589 đoạn đường**, với chỉ số giao thông theo năm từ **2010 đến 2023**. Mỗi `Feature` đại diện cho một đoạn đường, có hình học `LineString` và bảng thuộc tính `properties`. Tọa độ dùng WGS 84 (`EPSG:4326`), theo thứ tự `[kinh độ, vĩ độ]`.
+| Trường | Ý nghĩa |
+|---|---|
+| `id`, `ObjectId`, `GlobalID` | Các mã định danh đoạn đường/bản ghi |
+| `car_YYYY` | Lưu lượng xe cơ giới năm 2010–2023, nghìn lượt xe/24 giờ |
+| `truc_YYYY` | Tỷ lệ xe tải và xe buýt của năm tương ứng, % |
+| `datum_exportu` | Ngày xuất dữ liệu |
+| `geometry` | Hình học đoạn đường LineString |
 
-| Trường | Ý nghĩa | Đơn vị / dạng dữ liệu |
-|---|---|---|
-| `id` | Mã đoạn đường trong dữ liệu nguồn | Số nguyên |
-| `car_YYYY` | Lưu lượng xe cơ giới trong 24 giờ của năm `YYYY`, với `YYYY` từ 2010 đến 2023 | Nghìn lượt xe/24 giờ |
-| `truc_YYYY` | Tỷ lệ xe tải và xe buýt của năm tương ứng | Phần trăm (%) |
-| `datum_exportu` | Ngày xuất dữ liệu | Ngày dạng `YYYY-MM-DD` |
-| `ObjectId` | Mã định danh bản ghi của lớp dữ liệu | Số nguyên |
-| `GlobalID` | Mã định danh toàn cục của bản ghi | Chuỗi UUID |
-| `geometry` | Chuỗi tọa độ biểu diễn đoạn đường; nằm ngoài `properties` trong GeoJSON | `LineString` |
+## 2. Quy trình xử lý
 
-Ví dụ, `car_2023 = 12` nghĩa là khoảng **12.000 lượt xe/24 giờ**; `truc_2023 = 9` nghĩa là xe tải và xe buýt chiếm **9%**. Đây là chỉ số tổng hợp theo năm, không phải chuỗi bản ghi đếm từng ngày. Các thuộc tính đường như tên đường OSM, số làn và giới hạn tốc độ chưa có trong dữ liệu ban đầu.
+Theo [brno.ipynb](brno.ipynb):
 
-## Các bước xử lý
+1. **Đọc dữ liệu đoạn đường.** Đọc GeoJSON chứa hình học `LineString`, các cột `car_YYYY` và `truc_YYYY`. Mỗi đoạn đã có sẵn chỉ số lưu lượng của nhiều năm trong một dòng.
 
-1. Đọc GeoJSON vào GeoDataFrame và vẽ các đoạn đường để xem vị trí.
-2. Bỏ các cột năm 2010–2015, giữ **2016–2023**.
-3. Nhân các cột `car_YYYY` với **1.000** để chuyển sang lượt xe/24 giờ; giữ nguyên tỷ lệ `truc_YYYY`.
-4. Ghép hình học từng đoạn đường với mạng đường dành cho xe cơ giới trên OSM bằng `lines_matching`. Hàm chọn đường OSM đại diện rồi bổ sung các thuộc tính; hình học gốc được giữ lại. Trường hợp ghép thất bại nhận giá trị thiếu ở các cột OSM.
-5. Tách theo năm, đổi `car_YYYY` thành `AADT` và `truc_YYYY` thành `TR_pct_AADT`, chọn các cột đầu ra.
-6. Gọi [validate_dataset.py](../../assets/validate_dataset.py): bỏ hàng thiếu `AADT` hoặc `geometry`, bỏ giá trị `AADT < 2` hoặc `AADT > 200000`. Các hàng chỉ thiếu thông tin OSM vẫn được giữ.
-7. Lưu mỗi năm thành một GeoJSON trong thư mục `Brno/treated/`.
+2. **Chọn khoảng năm.** Bỏ các cặp cột `car_YYYY`, `truc_YYYY` cho 2010–2015; phần xuất chỉ xử lý 2016–2023.
 
-Việc ghép OSM thực hiện một lần trước khi tách theo năm. Các file năm dùng chung thuộc tính OSM tại thời điểm chạy, không phản ánh riêng mạng đường lịch sử từng năm. Bản đồ nền CARTO chỉ phục vụ hiển thị, không tham gia tính toán dữ liệu đầu ra.
+3. **Chuyển đơn vị.** Nhân các cột có tên chứa `car` với 1.000, đổi nghìn lượt xe/24 giờ thành lượt xe/24 giờ. Giữ nguyên `truc_YYYY` vì đây là tỷ lệ xe tải và xe buýt, đơn vị %.
 
-## Dữ liệu sau xử lý
+4. **Ghép đường OSM.** Gọi `lines_matching` một lần trên toàn bộ bảng trước khi chia năm. Hàm tìm đường OSM phù hợp với đoạn nguồn, bổ sung tên, loại đường, số làn, một chiều, giới hạn tốc độ và mã OSM; giữ hình học nguồn.
 
-Đường dẫn: `Brno/treated/Brno_AADT_YYYY.geojson`, với `YYYY` từ **2016 đến 2023**.
+5. **Tạo bảng riêng từng năm.** Với mỗi năm 2016–2023, chọn `car_YYYY`, `truc_YYYY`, hình học và các cột OSM. Đổi tên hai chỉ số thành `AADT`, `TR_pct_AADT`; không tính lại trung bình năm từ số đếm ngày.
 
-Mỗi file chứa dữ liệu của một năm, mỗi hàng là một đoạn đường. Năm được thể hiện trong tên file; không có cột năm trong bảng thuộc tính đầu ra.
+6. **Kiểm tra hợp lệ.** Gọi `validate_dataset` riêng cho từng bảng năm: bỏ dòng thiếu `AADT` hoặc hình học; loại `AADT < 2` và `AADT > 200000`. Không yêu cầu ghép được OSM và không kiểm tra ngưỡng riêng cho tỷ lệ xe tải/xe buýt.
 
-| Trường | Ý nghĩa | Đơn vị / dạng dữ liệu |
-|---|---|---|
-| `AADT` | Lưu lượng xe cơ giới từ `car_YYYY`, đã nhân 1.000 | Lượt xe/24 giờ |
-| `TR_pct_AADT` | Tỷ lệ xe tải và xe buýt từ `truc_YYYY` | Phần trăm (%) |
-| `osm_name` | Tên đường OSM được ghép | Chuỗi hoặc giá trị thiếu |
-| `osm_type` | Loại đường theo thẻ `highway` của OSM | Ví dụ: `primary`, `secondary`, `residential` |
-| `osm_lanes` | Số làn đường theo OSM | Số hoặc giá trị thiếu |
-| `osm_oneway` | Thuộc tính một chiều theo kết quả ghép OSM | Boolean hoặc giá trị thiếu |
-| `osm_maxspeed` | Giới hạn tốc độ; chuỗi không chuyển được sang số sẽ thành giá trị thiếu | Giá trị số từ thẻ OSM `maxspeed` |
-| `osmid` | Mã đường OSM đại diện | Số hoặc giá trị thiếu |
-| `geometry` | Hình học đoạn đường gốc; nằm ngoài `properties` | `LineString`, tọa độ WGS 84, kinh độ trước vĩ độ |
+7. **Xuất kết quả.** Ghi `treated/Brno_AADT_YYYY.geojson`. Không chọn các mã nguồn và ngày xuất vào thuộc tính cuối; năm thể hiện trong tên file. Các năm dùng chung kết quả OSM của lần ghép.
 
-`AADT` là tên cột chuẩn hóa của dự án (Annual Average Daily Traffic — lưu lượng trung bình ngày trong năm). Notebook chỉ chuyển đơn vị và đổi tên cột nguồn, không tự tính trung bình từ các lần đếm từng ngày. Các mã `id`, `ObjectId`, `GlobalID` và ngày xuất dữ liệu gốc không được đưa vào file sau xử lý.
+## 3. Trường đầu ra
 
-### Số bản ghi trong các file hiện có
+| Trường | Ý nghĩa / đơn vị |
+|---|---|
+| `AADT` | Lưu lượng trung bình ngày năm, lượt xe/ngày |
+| `TR_pct_AADT` | Tỷ lệ xe tải và xe buýt, % |
+| `osm_name` | Tên đường OSM |
+| `osm_type` | Loại đường theo thẻ highway |
+| `osm_lanes` | Số làn từ OSM |
+| `osm_oneway` | Thuộc tính đường một chiều từ OSM |
+| `osm_maxspeed` | Giới hạn tốc độ từ OSM, km/h |
+| `osmid` | Mã đường OSM được ghép |
+| `geometry` | Hình học điểm/đoạn đường, nằm ngoài properties |
 
-| Năm | Số đoạn đường |
-|---|---:|
-| 2016 | 589 |
-| 2017 | 589 |
-| 2018 | 589 |
-| 2019 | 589 |
-| 2020 | 587 |
-| 2021 | 588 |
-| 2022 | 589 |
-| 2023 | 589 |
+Không xuất các mã nguồn hoặc ngày xuất; năm nằm trong tên file.
 
-Trong mỗi file hiện có, **21 đoạn đường thiếu `osmid`**. Số hàng có thể thay đổi khi dữ liệu nguồn hoặc kết quả ghép OSM thay đổi.
+## 4. Một bản ghi mẫu
+
+[Brno_AADT_2023.geojson](treated/Brno_AADT_2023.geojson):
+
+```json
+{
+  "type": "Feature",
+  "properties": {
+    "AADT": 11000.0,
+    "TR_pct_AADT": 23,
+    "osm_name": null,
+    "osm_type": "secondary",
+    "osm_lanes": 2.0,
+    "osm_oneway": null,
+    "osm_maxspeed": null,
+    "osmid": 37920198.0
+  },
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        16.6028655,
+        49.1224961
+      ],
+      [
+        16.60064,
+        49.1216202
+      ]
+    ]
+  }
+}
+```

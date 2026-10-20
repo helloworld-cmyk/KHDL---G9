@@ -1,17 +1,11 @@
 venv/
 
 #some cities and countries are not processed
-datasets/France/Rennes/
-datasets/France/Rouen/
-datasets/France/Toulouse/
 __pycache__/
 .osm_cache/
 
 # Local reference paper
 /s41597-025-05698-y.pdf
-Germany/
-Ireland/
-Italy/
 Luxembourg/
 Netherlands/
 Norway/
