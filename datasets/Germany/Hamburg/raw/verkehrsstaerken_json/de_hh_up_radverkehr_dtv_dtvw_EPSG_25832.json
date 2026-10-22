@@ -1,0 +1,2601 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28246",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          557539.0,
+          5936172.000000002
+        ]
+      },
+      "properties": {
+        "mq": "22.1/22.2",
+        "zaehlstelle": "0002980",
+        "bezeichnung": "Osdorfer Landstraße W Windmühlenweg (22.1/22.2)",
+        "dtv_2022": 1420,
+        "dtvw_2022": 1620,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 1380,
+        "dtvw_2023": 1580,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 1320,
+        "dtvw_2024": 1510,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 1260,
+        "dtvw_2025": 1440,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28247",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564995.9999999991,
+          5924076.000000002
+        ]
+      },
+      "properties": {
+        "mq": "52.1",
+        "zaehlstelle": "0003960",
+        "bezeichnung": "Neue Straße S Sand (52.1)",
+        "dtv_2024": 960,
+        "dtvw_2024": 1110,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 990,
+        "dtvw_2025": 1150,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28248",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          568776.0000000009,
+          5934582.0
+        ]
+      },
+      "properties": {
+        "mq": "8.1",
+        "zaehlstelle": "0005940",
+        "bezeichnung": "Oben Borgfelde O Elise-Averdieck-Straße (8.1)",
+        "dtv_2025": 2160,
+        "dtvw_2025": 2530,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28249",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          568189.9999999991,
+          5932464.000000002
+        ]
+      },
+      "properties": {
+        "mq": "13.1",
+        "zaehlstelle": "0006910",
+        "bezeichnung": "Oberhafenradweg NW Brandshofer Deich (13.1)",
+        "dtv_2025": 1990,
+        "dtvw_2025": 1950,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28250",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          566305.0,
+          5928296.0
+        ]
+      },
+      "properties": {
+        "mq": "17.2",
+        "zaehlstelle": "0007910",
+        "bezeichnung": "Gert-Schwämmle-Weg NW Dratelnstraße (17.2)",
+        "dtv_2025": 1220,
+        "dtvw_2025": 1340,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28251",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          565966.0000000009,
+          5925149.0
+        ]
+      },
+      "properties": {
+        "mq": "49.1",
+        "zaehlstelle": "0008920",
+        "bezeichnung": "Alte Harburger Elbbrücke N Abzweig Hannoversche Straße (49.1)"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28252",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          576855.0000000009,
+          5927489.999999998
+        ]
+      },
+      "properties": {
+        "mq": "62.1",
+        "zaehlstelle": "0009980",
+        "bezeichnung": "Nördlicher Bahngraben W S-Bahn Allermöhe (62.1)",
+        "dtv_2025": 280,
+        "dtvw_2025": 290,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28253",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          563446.0,
+          5936190.000000004
+        ]
+      },
+      "properties": {
+        "mq": "63.1",
+        "zaehlstelle": "0010920",
+        "bezeichnung": "Eppendorfer Weg N Wehbers Park (63.1)"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28254",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          568139.0000000019,
+          5939838.000000002
+        ]
+      },
+      "properties": {
+        "mq": "70.1",
+        "zaehlstelle": "0011910",
+        "bezeichnung": "Saarlandstieg NW Dakarweg (70.1)",
+        "dtv_2025": 1370,
+        "dtvw_2025": 1600,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28255",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          570523.0000000009,
+          5936367.000000002
+        ]
+      },
+      "properties": {
+        "mq": "43.1/43.2",
+        "zaehlstelle": "0109940",
+        "bezeichnung": "Wandsbeker Marktstraße O Wandsbeker Königstraße (43.1/43.2)",
+        "dtv_2021": 2530,
+        "dtvw_2021": 2840,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 2660,
+        "dtvw_2022": 2980,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 2380,
+        "dtvw_2023": 2680,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 2320,
+        "dtvw_2024": 2590,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 2590,
+        "dtvw_2025": 2900,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28256",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          568093.0000000019,
+          5932087.999999998
+        ]
+      },
+      "properties": {
+        "mq": "11.1",
+        "zaehlstelle": "0117930",
+        "bezeichnung": "Neue Elbbrücke NO Veddeler Marktplatz (11.1/11.2)",
+        "dtv_2021": 810,
+        "dtvw_2021": 890,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 910,
+        "dtvw_2022": 1020,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2024": 1310,
+        "dtvw_2024": 1470,
+        "erhebungsmethode_2024": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28257",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          561629.0000000009,
+          5942613.000000002
+        ]
+      },
+      "properties": {
+        "mq": "34.1",
+        "zaehlstelle": "0211950",
+        "bezeichnung": "Frohmestraße SO Wendlohstraße (34.1/34.2)",
+        "dtv_2021": 580,
+        "dtvw_2021": 660,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 710,
+        "dtvw_2022": 830,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2024": 990,
+        "dtvw_2024": 1160,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 970,
+        "dtvw_2025": 1140,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28258",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          563878.0,
+          5939286.000000002
+        ]
+      },
+      "properties": {
+        "mq": "85.1/85.2",
+        "zaehlstelle": "0219960",
+        "bezeichnung": "Lokstedter Steindamm S Osterfeldstraße (85.1/85.2)",
+        "dtv_2025": 1620,
+        "dtvw_2025": 1910,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28259",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564671.0,
+          5935349.000000004
+        ]
+      },
+      "properties": {
+        "mq": "78.1/78.2",
+        "zaehlstelle": "0259920",
+        "bezeichnung": "Messeplatz N St. Petersburger Straße (78.1/78.2)",
+        "dtv_2025": 3500,
+        "dtvw_2025": 3990,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28260",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          563764.0000000009,
+          5934859.999999998
+        ]
+      },
+      "properties": {
+        "mq": "66.1/66.2",
+        "zaehlstelle": "0264910",
+        "bezeichnung": "Stresemannstraße NW Neuer Pferdemarkt (66.1/66.2)",
+        "dtv_2025": 2750,
+        "dtvw_2025": 3120,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28261",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564312.0000000009,
+          5935797.0
+        ]
+      },
+      "properties": {
+        "mq": "28.6",
+        "zaehlstelle": "0269950",
+        "bezeichnung": "Schröderstiftstraße SO Beim Schlump (28.1/28.6)",
+        "dtv_2021": 1290,
+        "dtvw_2021": 1480,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 1420,
+        "dtvw_2022": 1660,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 2470,
+        "dtvw_2023": 2860,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 2360,
+        "dtvw_2024": 2730,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 2730,
+        "dtvw_2025": 3170,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28262",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564063.0000000019,
+          5934805.0
+        ]
+      },
+      "properties": {
+        "mq": "2.3",
+        "zaehlstelle": "0285920",
+        "bezeichnung": "Sternstraße N Neuer Kamp (2.3)",
+        "dtv_2025": 640,
+        "dtvw_2025": 670,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28263",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564094.0000000009,
+          5934710.0
+        ]
+      },
+      "properties": {
+        "mq": "2.4",
+        "zaehlstelle": "0285940",
+        "bezeichnung": "Feldstraße O Sternstraße (2.4/2.5)",
+        "dtv_2021": 1770,
+        "dtvw_2021": 1950,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 1920,
+        "dtvw_2022": 2130,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2024": 3980,
+        "dtvw_2024": 4450,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 4080,
+        "dtvw_2025": 4610,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28264",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564052.0,
+          5934712.000000004
+        ]
+      },
+      "properties": {
+        "mq": "2.2",
+        "zaehlstelle": "0285980",
+        "bezeichnung": "Neuer Kamp W Sternstraße (2.2)",
+        "dtv_2021": 1870,
+        "dtvw_2021": 2090,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 2070,
+        "dtvw_2022": 2310,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 2040,
+        "dtvw_2023": 2310,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 2080,
+        "dtvw_2024": 2310,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 2180,
+        "dtvw_2025": 2450,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28265",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          562065.0,
+          5933887.000000002
+        ]
+      },
+      "properties": {
+        "mq": "21.1/21.2",
+        "zaehlstelle": "0286940",
+        "bezeichnung": "Ehrenbergstraße O Max-Brauer-Allee (21.1/21.2)",
+        "dtv_2022": 1630,
+        "dtvw_2022": 1870,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 1610,
+        "dtvw_2023": 1870,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2025": 1920,
+        "dtvw_2025": 2220,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28266",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          561943.0000000019,
+          5934498.000000002
+        ]
+      },
+      "properties": {
+        "mq": "19.1/19.2",
+        "zaehlstelle": "0287980",
+        "bezeichnung": "Julius-Leber-Straße W Harkortstraße (19.1/19.2)"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28267",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          566175.0000000019,
+          5937316.000000002
+        ]
+      },
+      "properties": {
+        "mq": "36.1",
+        "zaehlstelle": "0295910",
+        "bezeichnung": "Leinpfad NW Krugkoppel (36.1)",
+        "dtv_2021": 2920,
+        "dtvw_2021": 3210,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 3120,
+        "dtvw_2022": 3510,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 2850,
+        "dtvw_2023": 3240,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 2740,
+        "dtvw_2024": 3090,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 2660,
+        "dtvw_2025": 3040,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28268",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          566147.0000000019,
+          5937250.000000002
+        ]
+      },
+      "properties": {
+        "mq": "30.1/30.2",
+        "zaehlstelle": "0295970",
+        "bezeichnung": "Krugkoppel SW Leinpfad (30.1/30.2)",
+        "dtv_2021": 6620,
+        "dtvw_2021": 7240,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 6190,
+        "dtvw_2022": 6990,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 5700,
+        "dtvw_2023": 6480,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 5180,
+        "dtvw_2024": 5890,
+        "erhebungsmethode_2024": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28269",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          566104.0000000009,
+          5934779.0
+        ]
+      },
+      "properties": {
+        "mq": "25.1/25.2",
+        "zaehlstelle": "0297980",
+        "bezeichnung": "Kennedybrücke W Ferdinandstor (25.1/25.2)",
+        "dtv_2021": 4810,
+        "dtvw_2021": 5460,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 4640,
+        "dtvw_2022": 5330,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 4430,
+        "dtvw_2023": 5160,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 4330,
+        "dtvw_2024": 5020,
+        "erhebungsmethode_2024": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28270",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          567290.0000000019,
+          5930827.0
+        ]
+      },
+      "properties": {
+        "mq": "69.1/69.2",
+        "zaehlstelle": "0309920",
+        "bezeichnung": "Wilhelmsburger Brücke N Veddeler Straße (69.1/69.2)",
+        "dtv_2025": 1620,
+        "dtvw_2025": 1820,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28271",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          568480.0000000009,
+          5936837.000000004
+        ]
+      },
+      "properties": {
+        "mq": "39.2",
+        "zaehlstelle": "0311910",
+        "bezeichnung": "Adolph-Schönfelder-Straße NW Hamburger Straße (39.1/39.2)",
+        "dtv_2021": 980,
+        "dtvw_2021": 1090,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2024": 1690,
+        "dtvw_2024": 1920,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 1760,
+        "dtvw_2025": 2020,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28272",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          568619.0,
+          5936691.000000002
+        ]
+      },
+      "properties": {
+        "mq": "39.8",
+        "zaehlstelle": "0311950",
+        "bezeichnung": "Wagnerstraße SO Hamburger Straße (39.7/39.8)",
+        "dtv_2021": 800,
+        "dtvw_2021": 890,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 890,
+        "dtvw_2022": 1000,
+        "erhebungsmethode_2022": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28273",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          568484.0,
+          5936662.000000002
+        ]
+      },
+      "properties": {
+        "mq": "39.3/39.4",
+        "zaehlstelle": "0311970",
+        "bezeichnung": "Hamburger Straße SW Wagnerstraße (39.3/39.4)",
+        "dtv_2025": 3870,
+        "dtvw_2025": 4500,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28274",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          566895.9999999991,
+          5936938.000000002
+        ]
+      },
+      "properties": {
+        "mq": "38.1/38.2",
+        "zaehlstelle": "0322920",
+        "bezeichnung": "Herbert-Weichmann-Straße N Am Langenzug (38.1/38.2)",
+        "dtv_2021": 2790,
+        "dtvw_2021": 2980,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 2680,
+        "dtvw_2022": 2890,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 2510,
+        "dtvw_2023": 2750,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 2600,
+        "dtvw_2024": 2780,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 2470,
+        "dtvw_2025": 2730,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28275",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          567445.0,
+          5935569.000000002
+        ]
+      },
+      "properties": {
+        "mq": "37.1/37.2",
+        "zaehlstelle": "0307930",
+        "bezeichnung": "Mundsburger Damm NO Schwanenwik (37.1/37.2)"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28276",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          567750.0,
+          5932059.0
+        ]
+      },
+      "properties": {
+        "mq": "15.1/15.2",
+        "zaehlstelle": "0333960",
+        "bezeichnung": "Freihafenelbbrücke S Versmannstraße (15.1/15.2)"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28277",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          570793.0,
+          5931647.999999998
+        ]
+      },
+      "properties": {
+        "mq": "10.1/10.2",
+        "zaehlstelle": "0337950",
+        "bezeichnung": "Ausschläger Allee SO Ausschläger Elbdeich (10.1/10.2)",
+        "dtv_2025": 390,
+        "dtvw_2025": 420,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28278",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          566869.0000000009,
+          5934985.0
+        ]
+      },
+      "properties": {
+        "mq": "0.0",
+        "zaehlstelle": "0356970",
+        "bezeichnung": "An der Alster SW Schmilinskystraße (0.0/86.1)",
+        "dtv_2020": 6560,
+        "dtvw_2020": 7400,
+        "erhebungsmethode_2020": "Induktivschleife",
+        "dtv_2021": 5860,
+        "dtvw_2021": 6570,
+        "erhebungsmethode_2021": "Induktivschleife",
+        "dtv_2022": 6080,
+        "dtvw_2022": 6890,
+        "erhebungsmethode_2022": "Induktivschleife",
+        "dtv_2023": 5400,
+        "dtvw_2023": 6190,
+        "erhebungsmethode_2023": "Induktivschleife",
+        "dtv_2024": 5080,
+        "dtvw_2024": 5770,
+        "erhebungsmethode_2024": "Induktivschleife"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28279",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          565382.0,
+          5923570.000000002
+        ]
+      },
+      "properties": {
+        "mq": "50.6",
+        "zaehlstelle": "0375910",
+        "bezeichnung": "Wilstorfer Straße NW Moorstraße (50.1/50.6)",
+        "dtv_2021": 600,
+        "dtvw_2021": 660,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 630,
+        "dtvw_2022": 700,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2024": 1050,
+        "dtvw_2024": 1160,
+        "erhebungsmethode_2024": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28280",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          565542.0000000009,
+          5923564.000000002
+        ]
+      },
+      "properties": {
+        "mq": "50.2/50.4",
+        "zaehlstelle": "0375940",
+        "bezeichnung": "Moorstraße O Wilstorfer Straße (50.2/50.4)",
+        "dtv_2021": 850,
+        "dtvw_2021": 940,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 830,
+        "dtvw_2022": 920,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 830,
+        "dtvw_2023": 910,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 930,
+        "dtvw_2024": 1020,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 890,
+        "dtvw_2025": 980,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28281",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          565451.0,
+          5923501.000000002
+        ]
+      },
+      "properties": {
+        "mq": "50.3/50.5",
+        "zaehlstelle": "0375950",
+        "bezeichnung": "Wilstorfer Straße SO Moorstraße (50.3/50.5)",
+        "dtv_2021": 870,
+        "dtvw_2021": 960,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 840,
+        "dtvw_2022": 920,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 820,
+        "dtvw_2023": 900,
+        "erhebungsmethode_2023": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28282",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564803.0000000009,
+          5923929.000000002
+        ]
+      },
+      "properties": {
+        "mq": "65.1/65.2",
+        "zaehlstelle": "0384970",
+        "bezeichnung": "Eißendorfer Straße SW Knoopstraße (65.1/65.2)",
+        "dtv_2025": 850,
+        "dtvw_2025": 970,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28283",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          580061.0000000009,
+          5927998.000000002
+        ]
+      },
+      "properties": {
+        "mq": "68.1/68.2",
+        "zaehlstelle": "0393930",
+        "bezeichnung": "Lohbrügger Markt NO Lohbrügger Landstraße (68.1/68.2)",
+        "dtv_2025": 480,
+        "dtvw_2025": 550,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28284",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          558903.0000000009,
+          5939601.000000002
+        ]
+      },
+      "properties": {
+        "mq": "33.1/33.2",
+        "zaehlstelle": "6058930",
+        "bezeichnung": "Elbgaustraße NO Fangdieckstraße (33.1/33.2)",
+        "dtv_2021": 1300,
+        "dtvw_2021": 1450,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 1390,
+        "dtvw_2022": 1570,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 1400,
+        "dtvw_2023": 1590,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 1490,
+        "dtvw_2024": 1690,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 1510,
+        "dtvw_2025": 1720,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28285",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          574060.0000000009,
+          5940236.000000002
+        ]
+      },
+      "properties": {
+        "mq": "45.3/45.4",
+        "zaehlstelle": "6085970",
+        "bezeichnung": "Berner Heerweg SW August-Krogmann-Straße (45.3/45.4)",
+        "dtv_2021": 710,
+        "dtvw_2021": 800,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 800,
+        "dtvw_2022": 910,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 780,
+        "dtvw_2023": 910,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 720,
+        "dtvw_2024": 830,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 710,
+        "dtvw_2025": 820,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28286",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          568903.0,
+          5939488.0
+        ]
+      },
+      "properties": {
+        "mq": "40.8",
+        "zaehlstelle": "6111920",
+        "bezeichnung": "Fuhlsbüttler Straße N Lauensteinstraße (40.8/40.9)",
+        "dtv_2021": 730,
+        "dtvw_2021": 780,
+        "erhebungsmethode_2021": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28287",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          569014.0000000009,
+          5939384.0
+        ]
+      },
+      "properties": {
+        "mq": "40.1/40.2",
+        "zaehlstelle": "6117940",
+        "bezeichnung": "Langenfort O Dennerstraße (40.1/40.2)",
+        "dtv_2021": 820,
+        "dtvw_2021": 900,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 890,
+        "dtvw_2022": 1000,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 860,
+        "dtvw_2023": 980,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 880,
+        "dtvw_2024": 1000,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 840,
+        "dtvw_2025": 960,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28288",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          568865.0,
+          5939342.000000002
+        ]
+      },
+      "properties": {
+        "mq": "40.6",
+        "zaehlstelle": "6125980",
+        "bezeichnung": "Alte Wöhr W Lauensteinstraße (40.6/40.7)",
+        "dtv_2021": 500,
+        "dtvw_2021": 550,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 550,
+        "dtvw_2022": 620,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2024": 1380,
+        "dtvw_2024": 1530,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 1340,
+        "dtvw_2025": 1520,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28289",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          553810.0,
+          5935271.0
+        ]
+      },
+      "properties": {
+        "mq": "24.4/24.5",
+        "zaehlstelle": "6195920",
+        "bezeichnung": "Sülldorfer Kirchenweg N Blankeneser Landstraße (24.4/24.5)",
+        "dtv_2021": 560,
+        "dtvw_2021": 600,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 710,
+        "dtvw_2022": 770,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 690,
+        "dtvw_2023": 760,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 660,
+        "dtvw_2024": 720,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 680,
+        "dtvw_2025": 760,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28290",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          553796.0000000009,
+          5935184.000000002
+        ]
+      },
+      "properties": {
+        "mq": "24.6",
+        "zaehlstelle": "6195960",
+        "bezeichnung": "Blankeneser Bahnhofstraße S Blankeneser Landstraße (24.6)",
+        "dtv_2025": 740,
+        "dtvw_2025": 800,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28291",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          553766.0000000009,
+          5935237.000000002
+        ]
+      },
+      "properties": {
+        "mq": "24.2/24.3",
+        "zaehlstelle": "6195980",
+        "bezeichnung": "Blankeneser Landstraße W Sülldorfer Kirchenweg (24.2/24.3)",
+        "dtv_2025": 420,
+        "dtvw_2025": 440,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28292",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          565581.0,
+          5935158.000000002
+        ]
+      },
+      "properties": {
+        "mq": "26.1/26.2",
+        "zaehlstelle": "6247950",
+        "bezeichnung": "Theodor-Heuss-Platz SO Rothenbaumchaussee (26.1/26.2)",
+        "dtv_2025": 6090,
+        "dtvw_2025": 7210,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28293",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          562762.0000000009,
+          5933737.0
+        ]
+      },
+      "properties": {
+        "mq": "55.2/55.3",
+        "zaehlstelle": "6253980",
+        "bezeichnung": "Königstraße W Mörkenstraße (55.2/55.3)",
+        "dtv_2025": 1370,
+        "dtvw_2025": 1550,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28294",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564396.0000000009,
+          5933388.000000002
+        ]
+      },
+      "properties": {
+        "mq": "4.1/4.2",
+        "zaehlstelle": "6274980",
+        "bezeichnung": "Bei den St. Pauli-Landungsbrücken W Hafentor (4.1/4.2)",
+        "dtv_2025": 2520,
+        "dtvw_2025": 2730,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28295",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          565829.0,
+          5934833.000000002
+        ]
+      },
+      "properties": {
+        "bezeichnung": "Neuer Jungfernstieg S Alsterglacis (27.2)"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28296",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          562903.0000000009,
+          5934520.000000002
+        ]
+      },
+      "properties": {
+        "mq": "53.2",
+        "zaehlstelle": "6304980",
+        "bezeichnung": "Chemnitzstraße W Holstenstraße (53.2)",
+        "dtv_2025": 3520,
+        "dtvw_2025": 4030,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28297",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564045.0000000019,
+          5933883.000000002
+        ]
+      },
+      "properties": {
+        "mq": "57.1/57.2",
+        "zaehlstelle": "6320980",
+        "bezeichnung": "Reeperbahn W Beim Trichter (57.1/57.2)",
+        "dtv_2025": 1980,
+        "dtvw_2025": 2260,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28298",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          563152.0,
+          5936739.0
+        ]
+      },
+      "properties": {
+        "mq": "32.1/32.2",
+        "zaehlstelle": "6370940",
+        "bezeichnung": "Osterstraße O Heußweg (32.1/32.2)",
+        "dtv_2021": 3340,
+        "dtvw_2021": 3630,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 3560,
+        "dtvw_2022": 3920,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 3380,
+        "dtvw_2023": 3720,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 3450,
+        "dtvw_2024": 3740,
+        "erhebungsmethode_2024": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28299",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          561715.0,
+          5939105.000000002
+        ]
+      },
+      "properties": {
+        "mq": "74.1/74.2",
+        "zaehlstelle": "6381910",
+        "bezeichnung": "Wördemanns Weg NW Gazellenkamp (74.1/74.2)",
+        "dtv_2025": 1460,
+        "dtvw_2025": 1730,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28300",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          565573.0,
+          5934977.000000002
+        ]
+      },
+      "properties": {
+        "mq": "1.2/1.3",
+        "zaehlstelle": "6408960",
+        "bezeichnung": "Dammtordamm S Marseiller Straße (1.2/1.3)",
+        "dtv_2023": 3310,
+        "dtvw_2023": 3930,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 3260,
+        "dtvw_2024": 3840,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 3400,
+        "dtvw_2025": 4060,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28301",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          565898.0,
+          5937664.000000002
+        ]
+      },
+      "properties": {
+        "mq": "80.1/80.2",
+        "zaehlstelle": "6414970",
+        "bezeichnung": "Maria-Louisen-Straße SW Leinpfad (80.1/80.2)",
+        "dtv_2025": 2680,
+        "dtvw_2025": 3060,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28302",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          568986.0000000009,
+          5939282.0
+        ]
+      },
+      "properties": {
+        "mq": "40.4/40.5",
+        "zaehlstelle": "6655960",
+        "bezeichnung": "Fuhlsbüttler Straße S Dennerstraße (40.4/40.5)",
+        "dtv_2021": 1090,
+        "dtvw_2021": 1180,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 1110,
+        "dtvw_2022": 1210,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 1000,
+        "dtvw_2023": 1110,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 1100,
+        "dtvw_2024": 1200,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 1080,
+        "dtvw_2025": 1200,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28303",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          569183.0000000009,
+          5935509.000000002
+        ]
+      },
+      "properties": {
+        "mq": "42.7/42.8",
+        "zaehlstelle": "6716940",
+        "bezeichnung": "Hasselbrookstraße O Hirschgraben (42.7/42.8)",
+        "dtv_2021": 550,
+        "dtvw_2021": 620,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 770,
+        "dtvw_2022": 870,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 790,
+        "dtvw_2023": 910,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 870,
+        "dtvw_2024": 990,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 860,
+        "dtvw_2025": 1000,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28304",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          567549.0000000009,
+          5935741.0
+        ]
+      },
+      "properties": {
+        "mq": "37.3",
+        "zaehlstelle": "6779940",
+        "bezeichnung": "Hartwicusstraße O Papenhuder Straße (37.3)",
+        "dtv_2021": 790,
+        "dtvw_2021": 840,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 920,
+        "dtvw_2022": 1010,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 870,
+        "dtvw_2023": 970,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 940,
+        "dtvw_2024": 1050,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 640,
+        "dtvw_2025": 700,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28305",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          565459.0000000019,
+          5924593.000000004
+        ]
+      },
+      "properties": {
+        "mq": "64.1",
+        "zaehlstelle": "6848980",
+        "bezeichnung": "Veritaskai W Schellerdamm (64.1)",
+        "dtv_2025": 560,
+        "dtvw_2025": 620,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28306",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          567583.0,
+          5927448.0
+        ]
+      },
+      "properties": {
+        "mq": "16.3/16.4",
+        "zaehlstelle": "6894920",
+        "bezeichnung": "Kirchdorfer Straße N Otto-Brenner-Straße (16.3/16.4)",
+        "dtv_2021": 220,
+        "dtvw_2021": 220,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 230,
+        "dtvw_2022": 240,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 230,
+        "dtvw_2023": 240,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 240,
+        "dtvw_2024": 250,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 240,
+        "dtvw_2025": 260,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28307",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          567617.0,
+          5927346.0
+        ]
+      },
+      "properties": {
+        "mq": "16.1/16.2",
+        "zaehlstelle": "6894950",
+        "bezeichnung": "Otto-Brenner-Straße SO Kirchdorfer Straße (16.1/16.2)",
+        "dtv_2021": 310,
+        "dtvw_2021": 320,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 330,
+        "dtvw_2022": 350,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 320,
+        "dtvw_2023": 340,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 320,
+        "dtvw_2024": 350,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 320,
+        "dtvw_2025": 350,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28308",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564528.0,
+          5933856.0
+        ]
+      },
+      "properties": {
+        "mq": "3.1/3.2",
+        "zaehlstelle": "6999940",
+        "bezeichnung": "Ludwig-Erhard-Straße O Holstenwall (3.1/3.2)",
+        "dtv_2025": 3870,
+        "dtvw_2025": 4460,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28309",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          578715.0,
+          5927388.000000004
+        ]
+      },
+      "properties": {
+        "mq": "48.1/48.2",
+        "zaehlstelle": "7068920",
+        "bezeichnung": "Oberer Landweg N Ladenbeker Furtweg (48.1/48.2)",
+        "dtv_2021": 1230,
+        "dtvw_2021": 1370,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 1350,
+        "dtvw_2022": 1520,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2025": 1250,
+        "dtvw_2025": 1430,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28310",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          571163.9999999991,
+          5938300.0
+        ]
+      },
+      "properties": {
+        "mq": "58.2/58.3",
+        "zaehlstelle": "7124960",
+        "bezeichnung": "Eulenkamp S Tilsiter Straße (58.2/58.3)",
+        "dtv_2025": 450,
+        "dtvw_2025": 530,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28311",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          573404.0,
+          5932644.0
+        ]
+      },
+      "properties": {
+        "mq": "9.1",
+        "zaehlstelle": "7197910",
+        "bezeichnung": "Billstedter Hauptstraße NW Reclamstraße (9.1)",
+        "dtv_2021": 140,
+        "dtvw_2021": 150,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 140,
+        "dtvw_2022": 150,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 150,
+        "dtvw_2023": 160,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 170,
+        "dtvw_2024": 190,
+        "erhebungsmethode_2024": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28312",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          573471.0000000009,
+          5932640.0
+        ]
+      },
+      "properties": {
+        "mq": "9.3",
+        "zaehlstelle": "7197930",
+        "bezeichnung": "Reclamstraße NO Billstedter Hauptstraße (9.3)",
+        "dtv_2021": 70,
+        "dtvw_2021": 70,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 80,
+        "dtvw_2022": 90,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 70,
+        "dtvw_2023": 80,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 80,
+        "dtvw_2024": 90,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 130,
+        "dtvw_2025": 150,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28313",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          573473.0,
+          5932585.0
+        ]
+      },
+      "properties": {
+        "mq": "9.5/9.6",
+        "zaehlstelle": "7197950",
+        "bezeichnung": "Billstedter Hauptstraße SO Reclamstraße (9.5/9.6)",
+        "dtv_2025": 200,
+        "dtvw_2025": 220,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28314",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          567278.0000000009,
+          5945082.0
+        ]
+      },
+      "properties": {
+        "mq": "41.6/41.7",
+        "zaehlstelle": "7241920",
+        "bezeichnung": "Tangstedter Landstraße N Gehlengraben (41.6/41.7)",
+        "dtv_2023": 470,
+        "dtvw_2023": 530,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 470,
+        "dtvw_2024": 520,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 460,
+        "dtvw_2025": 530,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28315",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          567324.0000000009,
+          5944997.0
+        ]
+      },
+      "properties": {
+        "mq": "41.4/41.5",
+        "zaehlstelle": "7241940",
+        "bezeichnung": "Gehlengraben O Tangstedter Landstraße (41.4/41.5)",
+        "dtv_2023": 880,
+        "dtvw_2023": 980,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 850,
+        "dtvw_2024": 940,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 860,
+        "dtvw_2025": 960,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28316",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          567279.0,
+          5944924.0
+        ]
+      },
+      "properties": {
+        "mq": "41.3",
+        "zaehlstelle": "7241960",
+        "bezeichnung": "Am Ohlmoorgraben S Tangstedter Landstraße (41.3)",
+        "dtv_2023": 500,
+        "dtvw_2023": 560,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 500,
+        "dtvw_2024": 550,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 520,
+        "dtvw_2025": 590,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28317",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          567220.0,
+          5944995.000000002
+        ]
+      },
+      "properties": {
+        "mq": "41.1/41.2",
+        "zaehlstelle": "7241980",
+        "bezeichnung": "Tangstedter Landstraße W Gehlengraben (41.1/41.2)",
+        "dtv_2023": 1390,
+        "dtvw_2023": 1550,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2025": 1590,
+        "dtvw_2025": 1790,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28318",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          559500.0,
+          5934210.0
+        ]
+      },
+      "properties": {
+        "mq": "54.1",
+        "zaehlstelle": "7271980",
+        "bezeichnung": "Agathe-Lasch-Weg W Holmbrook (54.1)",
+        "dtv_2025": 1640,
+        "dtvw_2025": 1890,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28319",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          561881.0,
+          5933891.000000004
+        ]
+      },
+      "properties": {
+        "mq": "21.3/21.4",
+        "zaehlstelle": "7297940",
+        "bezeichnung": "Lobuschstraße O Winterstraße (21.3/21.4)",
+        "dtv_2022": 3510,
+        "dtvw_2022": 3980,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 3240,
+        "dtvw_2023": 3700,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 3260,
+        "dtvw_2024": 3720,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 3610,
+        "dtvw_2025": 4140,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28320",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          580120.0000000009,
+          5927614.000000002
+        ]
+      },
+      "properties": {
+        "mq": "47.1",
+        "zaehlstelle": "7302960",
+        "bezeichnung": "Alte Holstenstraße S Ludwig-Rosenberg-Ring (47.1)",
+        "dtv_2021": 740,
+        "dtvw_2021": 800,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 980,
+        "dtvw_2022": 1080,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 870,
+        "dtvw_2023": 950,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 880,
+        "dtvw_2024": 960,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 830,
+        "dtvw_2025": 910,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28321",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          562886.0,
+          5941329.000000002
+        ]
+      },
+      "properties": {
+        "mq": "35.1/35.2",
+        "zaehlstelle": "7414960",
+        "bezeichnung": "Kollaustraße S Sootbörn (35.1/35.2)",
+        "dtv_2021": 1680,
+        "dtvw_2021": 1890,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 1870,
+        "dtvw_2022": 2130,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 1710,
+        "dtvw_2023": 1960,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 1630,
+        "dtvw_2024": 1860,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 1650,
+        "dtvw_2025": 1910,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28322",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          567322.0,
+          5927491.0
+        ]
+      },
+      "properties": {
+        "mq": "16.6",
+        "zaehlstelle": "7430910",
+        "bezeichnung": "Neuenfelder Straße NW An der Mühlenwettern (16.5/16.6)",
+        "dtv_2021": 140,
+        "dtvw_2021": 150,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 160,
+        "dtvw_2022": 160,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2024": 410,
+        "dtvw_2024": 440,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 430,
+        "dtvw_2025": 470,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28323",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          565958.0000000009,
+          5934960.0
+        ]
+      },
+      "properties": {
+        "mq": "27.1",
+        "zaehlstelle": "7431960",
+        "bezeichnung": "Alsterufer S Alsterterrasse (27.1)",
+        "dtv_2022": 4260,
+        "dtvw_2022": 4800,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 4080,
+        "dtvw_2023": 4680,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 4110,
+        "dtvw_2024": 4660,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 4190,
+        "dtvw_2025": 4820,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28324",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564255.0000000009,
+          5936789.0
+        ]
+      },
+      "properties": {
+        "mq": "29.2/29.4",
+        "zaehlstelle": "7432910",
+        "bezeichnung": "Bogenstraße NW Kaiser-Friedrich-Ufer (29.2/29.4)",
+        "dtv_2022": 2330,
+        "dtvw_2022": 2670,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 2270,
+        "dtvw_2023": 2610,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 2420,
+        "dtvw_2024": 2780,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 2440,
+        "dtvw_2025": 2810,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28325",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564238.0,
+          5936758.000000004
+        ]
+      },
+      "properties": {
+        "mq": "29.1",
+        "zaehlstelle": "7432970",
+        "bezeichnung": "Kaiser-Friedrich-Ufer (Radweg) SW Bogenstraße (29.1)",
+        "dtv_2021": 3330,
+        "dtvw_2021": 3790,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 3310,
+        "dtvw_2022": 3770,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 3820,
+        "dtvw_2023": 4390,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 3710,
+        "dtvw_2024": 4260,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 3820,
+        "dtvw_2025": 4430,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28326",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564317.0000000009,
+          5937483.000000002
+        ]
+      },
+      "properties": {
+        "mq": "31.3",
+        "zaehlstelle": "7433910",
+        "bezeichnung": "Hoheluftchaussee NW Eppendorfer Weg (31.1/31.3)",
+        "dtv_2021": 1790,
+        "dtvw_2021": 1990,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 1870,
+        "dtvw_2022": 2090,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2024": 3210,
+        "dtvw_2024": 3630,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 3320,
+        "dtvw_2025": 3790,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28327",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564397.0,
+          5937482.0
+        ]
+      },
+      "properties": {
+        "mq": "31.2",
+        "zaehlstelle": "7433930",
+        "bezeichnung": "Eppendorfer Weg NO Hoheluftchaussee (31.2)",
+        "dtv_2025": 1870,
+        "dtvw_2025": 2060,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28328",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564392.0,
+          5937393.0
+        ]
+      },
+      "properties": {
+        "mq": "31.5/31.6",
+        "zaehlstelle": "7433950",
+        "bezeichnung": "Hoheluftchaussee SO Eppendorfer Weg (31.5/31.6)",
+        "dtv_2021": 3890,
+        "dtvw_2021": 4400,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 4150,
+        "dtvw_2022": 4720,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 3800,
+        "dtvw_2023": 4330,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 4030,
+        "dtvw_2024": 4580,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 4310,
+        "dtvw_2025": 4920,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28329",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564275.0000000019,
+          5937398.000000002
+        ]
+      },
+      "properties": {
+        "mq": "31.4",
+        "zaehlstelle": "7433970",
+        "bezeichnung": "Eppendorfer Weg SW Hoheluftchaussee (31.4)",
+        "dtv_2021": 2170,
+        "dtvw_2021": 2340,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 2300,
+        "dtvw_2022": 2520,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 2230,
+        "dtvw_2023": 2440,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 2290,
+        "dtvw_2024": 2490,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 2330,
+        "dtvw_2025": 2580,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28330",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          568634.0,
+          5936818.0
+        ]
+      },
+      "properties": {
+        "mq": "39.5/39.6",
+        "zaehlstelle": "7434930",
+        "bezeichnung": "Hamburger Straße NO Elsastraße (39.5/39.6)",
+        "dtv_2021": 2520,
+        "dtvw_2021": 2890,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2023": 2550,
+        "dtvw_2023": 2970,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 2290,
+        "dtvw_2024": 2630,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 2570,
+        "dtvw_2025": 3020,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28331",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          572302.0000000019,
+          5945884.000000002
+        ]
+      },
+      "properties": {
+        "mq": "46.3/46.4",
+        "zaehlstelle": "7435920",
+        "bezeichnung": "Heegbarg N Saseler Damm (46.3/46.4)",
+        "dtv_2021": 720,
+        "dtvw_2021": 790,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 800,
+        "dtvw_2022": 900,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2024": 730,
+        "dtvw_2024": 820,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 710,
+        "dtvw_2025": 810,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28332",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          572351.0000000009,
+          5945839.000000002
+        ]
+      },
+      "properties": {
+        "mq": "46.1",
+        "zaehlstelle": "7435940",
+        "bezeichnung": "Saseler Damm O Heegbarg (46.1/46.2)",
+        "dtv_2021": 370,
+        "dtvw_2021": 410,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 440,
+        "dtvw_2022": 490,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2024": 820,
+        "dtvw_2024": 930,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 830,
+        "dtvw_2025": 950,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28333",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          572259.0000000009,
+          5945780.000000002
+        ]
+      },
+      "properties": {
+        "mq": "46.8",
+        "zaehlstelle": "7435960",
+        "bezeichnung": "Heegbarg S Saseler Damm (46.7/46.8)",
+        "dtv_2021": 610,
+        "dtvw_2021": 680,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 650,
+        "dtvw_2022": 720,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2024": 1230,
+        "dtvw_2024": 1380,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 1230,
+        "dtvw_2025": 1400,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28334",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          572224.0000000009,
+          5945834.0
+        ]
+      },
+      "properties": {
+        "mq": "46.5/46.6",
+        "zaehlstelle": "7435980",
+        "bezeichnung": "Saseler Damm W Heegbarg (46.5/46.6)",
+        "dtv_2025": 1000,
+        "dtvw_2025": 1160,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28335",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564048.0000000009,
+          5932871.0
+        ]
+      },
+      "properties": {
+        "mq": "6.1/6.2",
+        "zaehlstelle": "7436960",
+        "bezeichnung": "Hermann-Blohm-Straße S St. Pauli-Elbtunnel (6.1/6.2)",
+        "dtv_2021": 1570,
+        "dtvw_2021": 1710,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 1770,
+        "dtvw_2022": 1970,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 1750,
+        "dtvw_2023": 1970,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 1710,
+        "dtvw_2024": 1920,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 1960,
+        "dtvw_2025": 2180,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28336",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          564473.0000000009,
+          5936073.0
+        ]
+      },
+      "properties": {
+        "mq": "72.1/72.2",
+        "zaehlstelle": "7438910",
+        "bezeichnung": "Bundesstraße NW Beim Schlump (72.1/72.2)"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28337",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          575891.0000000009,
+          5939103.000000004
+        ]
+      },
+      "properties": {
+        "mq": "44.1/44.2",
+        "zaehlstelle": "7462910",
+        "bezeichnung": "Loher Straße NW Rahlstedter Straße (44.1/44.2)",
+        "dtv_2021": 230,
+        "dtvw_2021": 250,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 230,
+        "dtvw_2022": 260,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 220,
+        "dtvw_2023": 250,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 220,
+        "dtvw_2024": 240,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 200,
+        "dtvw_2025": 230,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28338",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          575887.0,
+          5939062.0
+        ]
+      },
+      "properties": {
+        "mq": "44.3/44.4",
+        "zaehlstelle": "7462970",
+        "bezeichnung": "Rahlstedter Straße SW Loher Straße (44.3/44.4)",
+        "dtv_2021": 400,
+        "dtvw_2021": 440,
+        "erhebungsmethode_2021": "Infrarotsensor",
+        "dtv_2022": 450,
+        "dtvw_2022": 510,
+        "erhebungsmethode_2022": "Infrarotsensor",
+        "dtv_2023": 420,
+        "dtvw_2023": 480,
+        "erhebungsmethode_2023": "Infrarotsensor",
+        "dtv_2024": 460,
+        "dtvw_2024": 530,
+        "erhebungsmethode_2024": "Infrarotsensor",
+        "dtv_2025": 470,
+        "dtvw_2025": 540,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28339",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          567833.0000000009,
+          5943172.000000002
+        ]
+      },
+      "properties": {
+        "mq": "60.1",
+        "zaehlstelle": "7565960",
+        "bezeichnung": "Kleekamp S Lupinenkamp (60.1)",
+        "dtv_2025": 480,
+        "dtvw_2025": 540,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28340",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          560421.0,
+          5934987.000000002
+        ]
+      },
+      "properties": {
+        "mq": "87.1",
+        "zaehlstelle": "7586980",
+        "bezeichnung": "Hegarstraße W Bahrenfelder Kirchenweg (87.1)"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28341",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          569252.0000000009,
+          5935580.0
+        ]
+      },
+      "properties": {
+        "mq": "42.1/42.2",
+        "zaehlstelle": "7783920",
+        "bezeichnung": "Ritterstraße N Hasselbrookstraße (42.1/42.2)",
+        "dtv_2025": 730,
+        "dtvw_2025": 830,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28342",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          566183.0000000009,
+          5934424.0
+        ]
+      },
+      "properties": {
+        "mq": "56.1/56.2",
+        "zaehlstelle": "7784970",
+        "bezeichnung": "Ballindamm SW Brandsende (56.1/56.2)",
+        "dtv_2025": 2700,
+        "dtvw_2025": 3180,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28343",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          567176.0000000009,
+          5934415.000000002
+        ]
+      },
+      "properties": {
+        "mq": "61.1/61.2",
+        "zaehlstelle": "7785930",
+        "bezeichnung": "Steindamm NO Stralsunder Straße (61.1/61.2)",
+        "dtv_2025": 920,
+        "dtvw_2025": 1040,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28344",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          566082.0,
+          5933388.000000002
+        ]
+      },
+      "properties": {
+        "mq": "71.1/71.2",
+        "zaehlstelle": "7786960",
+        "bezeichnung": "Bei St. Annen S Neuer Wandrahm (71.1/71.2)",
+        "dtv_2025": 1240,
+        "dtvw_2025": 1440,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28345",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          562878.0,
+          5942917.0
+        ]
+      },
+      "properties": {
+        "mq": "73.1/73.2",
+        "zaehlstelle": "7787960",
+        "bezeichnung": "Paul-Sorge-Straße S Sethweg (73.1/73.2)",
+        "dtv_2025": 950,
+        "dtvw_2025": 1070,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28346",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          563427.0000000009,
+          5939264.000000004
+        ]
+      },
+      "properties": {
+        "mq": "76.1",
+        "zaehlstelle": "7788920",
+        "bezeichnung": "Grandweg N Erlenstraße (76.1)",
+        "dtv_2025": 1430,
+        "dtvw_2025": 1630,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28347",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          562337.0000000009,
+          5939243.000000002
+        ]
+      },
+      "properties": {
+        "mq": "77.1",
+        "zaehlstelle": "7789960",
+        "bezeichnung": "Lokstedter Grenzstraße S Gazellenkamp (77.1)",
+        "dtv_2025": 690,
+        "dtvw_2025": 740,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28348",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          565371.0,
+          5935528.0
+        ]
+      },
+      "properties": {
+        "mq": "79.1",
+        "zaehlstelle": "7790910",
+        "bezeichnung": "Schlüterstraße NW Moorweidenstraße (79.1)",
+        "dtv_2025": 1140,
+        "dtvw_2025": 1380,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28349",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          562209.0000000019,
+          5937176.0
+        ]
+      },
+      "properties": {
+        "mq": "59.1/59.2",
+        "zaehlstelle": "7791910",
+        "bezeichnung": "Langenfelder Damm NW Sillemstraße (59.1/59.2)",
+        "dtv_2025": 1710,
+        "dtvw_2025": 1920,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    },
+    {
+      "type": "Feature",
+      "id": "DE.HH.UP_RADVERKEHR_DTV_DTVW_28350",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          561702.0,
+          5937608.000000002
+        ]
+      },
+      "properties": {
+        "mq": "81.1",
+        "zaehlstelle": "7792910",
+        "bezeichnung": "Warnstedtstraße NW Betriebshof Hochbahn (81.1)",
+        "dtv_2025": 1200,
+        "dtvw_2025": 1390,
+        "erhebungsmethode_2025": "Infrarotsensor"
+      },
+      "srsName": "EPSG:25832"
+    }
+  ]
+}
