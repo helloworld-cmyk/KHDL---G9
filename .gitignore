@@ -73,12 +73,12 @@ osm_cache/
 tmp/
 
 
-Luxembourg/
-Netherlands/
-Norway/
-Portugal/
-Spain/
-Spain/
-Sweden/
-Switzerland/
-United Kingdom/
+datasets/Luxembourg/
+datasets/Netherlands/
+datasets/Norway/
+datasets/Portugal/
+datasets/Spain/
+datasets/Spain/
+datasets/Sweden/
+datasets/Switzerland/
+datasets/United Kingdom/
