@@ -1,56 +1,98 @@
-# Data contract - Dữ liệu giao thông sau xử lý
+# Data contract · Dữ liệu giao thông chuẩn hóa
 
-Quy định cấu trúc, ý nghĩa các trường và nguyên tắc xử lý dữ liệu giao thông chuẩn hóa.
+Áp dụng cho `treated/`, dựa trên **Table 2, Table 4 và Methods** của [paper](https://doi.org/10.1038/s41597-025-05698-y), đối chiếu với notebook và GeoJSON của 17 thành phố.
 
-## 1. Cấu trúc đầu ra
+## 1. Đơn vị dữ liệu
 
-- **Định dạng:** GeoJSON `FeatureCollection`, lưu tại `datasets/<quốc gia>/<thành phố>/treated/`.
-- **Tên file:** `<City>_AADT_<year>.geojson`, `<City>_AAWT_<year>.geojson` hoặc `<City>_AADT_AAWT_<year>.geojson`, tùy chỉ tiêu có sẵn.
-- **Một feature:** số liệu của một điểm/đoạn đường trong một năm, có thể riêng một chiều hoặc tổng hai chiều. Không phải từng lượt xe hay chuỗi số đếm theo giờ.
-- **Không gian:** `Point` hoặc `LineString`, WGS 84 (EPSG:4326), tọa độ theo thứ tự **kinh độ, vĩ độ**.
-- **Ngữ cảnh:** thành phố và năm nằm trong đường dẫn/tên file, không bắt buộc có cột riêng. Khi nối nhiều file, cần bổ sung chúng thành cột.
-
-## 2. Các trường dữ liệu
-
-### Bắt buộc
-
-| Trường | Kiểu / đơn vị | Ý nghĩa |
-|---|---|---|
-| `geometry` | `Point` / `LineString` | Vị trí điểm đo hoặc đoạn đường được đo |
-| `AADT` hoặc `AAWT` | Số, lượt xe/ngày | Phải có ít nhất một chỉ tiêu: `AADT` là trung bình ngày của năm; `AAWT` là trung bình ngày từ thứ Hai đến thứ Sáu, theo cách xác định của nguồn |
-| `osmid` | Mã số | Mã đường OSM được ghép; có thể thiếu nếu ghép không thành công |
-| `osm_name`, `osm_type` | Chuỗi | Tên đường và loại đường `highway` trong OSM |
-| `osm_lanes`, `osm_maxspeed` | Số làn, km/h | Số làn và giới hạn tốc độ theo OSM |
-| `osm_oneway` | Boolean | Đường OSM có lưu thông một chiều hay không |
-
-Các cột OSM thuộc cấu trúc đầu ra chung và cho phép giá trị thiếu. Một số notebook hiện vẫn giữ nhãn OSM dạng chuỗi; cần chuẩn hóa trước khi dùng như số. `osmid` không phải khóa duy nhất: nhiều phép đo, chiều đo hoặc đoạn hình học có thể cùng mã OSM.
-
-### Các trường bổ sung
-
-| Trường | Ý nghĩa / đơn vị |
+| Nội dung | Quy định |
 |---|---|
-| `TR_AADT`, `TR_AAWT` | Lưu lượng xe hạng nặng, lượt xe/ngày |
-| `2W_AADT`, `2W_AAWT` | Lưu lượng xe hai bánh, lượt xe/ngày |
-| `TR_pct_AADT`, `TR_pct_AAWT` | Tỷ lệ xe hạng nặng, **%**, khác với số lượt xe |
-| `savg`, `s85` | Tốc độ trung bình và phân vị 85 của tốc độ, km/h |
-| `raw_name`, `raw_lanes`, `raw_techno` | Tên đoạn đường, số làn được đo, kỹ thuật đếm theo nguồn |
-| `raw_oneway`, `raw_direction` | Có đo riêng một chiều không và chiều tương ứng; khi tổng hai chiều thì `raw_oneway=False`, hướng để thiếu |
-| `osm_distance` | Khoảng cách điểm đo đến đường OSM được ghép, mét; chỉ áp dụng cho dữ liệu điểm |
+| Định dạng | GeoJSON `FeatureCollection` |
+| Vị trí | `datasets/<quốc gia>/<thành phố>/treated/` |
+| Tên file | `<City>_AADT_<year>.geojson`, `<City>_AAWT_<year>.geojson` hoặc `<City>_AADT_AAWT_<year>.geojson` |
+| Một feature | Một quan sát lưu lượng của điểm/đoạn đường trong năm tham chiếu; phạm vi làn và hướng theo nguồn |
+| Hệ tọa độ | WGS84 / EPSG:4326; tọa độ theo thứ tự **kinh độ, vĩ độ** |
+| Điều kiện cốt lõi | Có hình học hợp lệ và ít nhất một giá trị `AADT` hoặc `AAWT` |
+| Ngữ cảnh | Thành phố và năm lấy từ đường dẫn/tên file; bổ sung thành cột khi ghép nhiều file |
 
-`raw_*` mô tả dữ liệu đo của địa phương; `osm_*` mô tả đường được ghép. **`raw_oneway=True` không đồng nghĩa `osm_oneway=True`.** Không tự chia đôi lưu lượng hai chiều nếu chưa xác định được ý nghĩa và đường tương ứng.
+`geometry` nằm ngoài `properties`; các thuộc tính còn lại nằm trong `properties`. Năm tham chiếu không bảo đảm có đủ 365/366 ngày quan sát.
 
-## 3. Quy trình xử lý chung
+## 2. Từ điển thuộc tính
 
-1. **Đọc raw và tham chiếu:** nối số đếm với tọa độ/hình học bằng mã nguồn nếu chúng nằm ở hai file; chọn phạm vi thành phố và loại xe cần nghiên cứu.
-2. **Làm sạch:** chuẩn hóa tên cột, kiểu số, thời gian, mã định danh; xử lý trùng và giá trị thiếu theo nguồn.
-3. **Tổng hợp về đoạn đường/năm:** dùng chỉ tiêu năm có sẵn hoặc tính từ dữ liệu giờ/ngày. Với dữ liệu giờ, hàm chung nội suy có giới hạn, giữ ngày đủ giờ rồi cộng thành lưu lượng ngày; lấy trung bình các ngày cho `AADT`, các ngày thứ Hai–thứ Sáu cho `AAWT`. Chỉ cộng làn/chiều khi xác định được chúng bổ sung cho nhau, tránh cộng lại tổng có sẵn.
-4. **Chuẩn hóa không gian và thuộc tính:** đưa về WGS 84, đổi tên chỉ tiêu theo bảng trên; ghép OSM bằng `points_matching`/`lines_matching`, hoặc nối bảng đường cục bộ đã có mã OSM.
-5. **Kiểm tra:** dùng [validate_dataset.py](../assets/validate_dataset.py) loại thiếu hình học/chỉ tiêu chính và giữ lưu lượng chính trong **[2, 200.000] lượt xe/ngày**. Mặc định kiểm tra `AADT` nếu có, nếu không dùng `AAWT`; các trường khác cần kiểm tra theo từng nguồn.
-6. **Xuất `treated/`:** mỗi thành phố/năm một file, chỉ giữ các trường chuẩn có dữ liệu. Cách lọc và tổng hợp cụ thể được ghi trong tài liệu thành phố.
+### 2.1. Hình học và chỉ tiêu lưu lượng chính
 
-## 4. Quy tắc sử dụng
+`geometry` bắt buộc. Hai chỉ tiêu lưu lượng dưới đây được phép xuất riêng hoặc cùng nhau.
 
-- Giá trị thiếu được xuất là `null`; cột tùy chọn có thể không xuất hiện. **Thiếu không có nghĩa là 0**, và không tự suy ra `AADT` từ `AAWT`.
-- Hình học đầu ra mô tả vị trí/đoạn đo; ghép OSM không mặc định thay nó bằng hình học đường OSM.
-- Năm trong tên file là năm tham chiếu; mức độ bao phủ thời gian có thể khác nhau giữa các điểm đo.
-- Số feature không nhất thiết là số cảm biến độc lập. Trước khi cộng lưu lượng hoặc nối các thành phố, kiểm tra năm, chiều đo và các đoạn dùng chung một phép đo.
+| Thuộc tính | Kiểu | Đơn vị | Ý nghĩa |
+|---|---|---|---|
+| `geometry` | `Point` / `LineString` | Độ | Vị trí điểm đo hoặc hình học đoạn đường nguồn; ghép OSM không mặc định thay hình học này. |
+| `AADT` | Số | Lượt xe/ngày | **Annual Average Daily Traffic**: lưu lượng trung bình ngày năm, gồm mọi ngày trong tuần, theo số liệu nguồn/ngày hợp lệ. |
+| `AAWT` | Số | Lượt xe/ngày | **Annual Average Weekday Traffic**: lưu lượng trung bình ngày thứ Hai–thứ Sáu; quy tắc ngày lễ tùy nguồn. |
+
+### 2.2. Nhóm xe và vận tốc
+
+Các trường này tùy chọn. `TR_` chỉ nhóm xe tải/xe nặng; `2W_` chỉ nhóm xe hai bánh **theo phân loại của nguồn**. Hậu tố `pct` biểu diễn phần trăm, không phải số lượt xe.
+
+| Thuộc tính | Kiểu | Đơn vị | Ý nghĩa |
+|---|---|---|---|
+| `TR_AADT` | Số | Lượt xe/ngày | Lưu lượng nhóm xe tải/xe nặng trung bình ngày năm. |
+| `TR_AAWT` | Số | Lượt xe/ngày | Lưu lượng nhóm xe tải/xe nặng trung bình ngày thứ Hai–thứ Sáu. |
+| `2W_AADT` | Số | Lượt xe/ngày | Lưu lượng nhóm xe hai bánh trung bình ngày năm; hiện có ở Marseille. |
+| `TR_pct_AADT` | Số | % | Tỷ lệ nhóm xe tải/xe nặng trong lưu lượng AADT, thang 0–100. |
+| `TR_pct_AAWT` | Số | % | Tỷ lệ nhóm xe tải/xe nặng trong lưu lượng AAWT, thang 0–100. |
+| `savg` | Số | km/h | Chỉ số vận tốc trung bình từ nguồn hoặc từ phép tổng hợp vận tốc; cách tính cụ thể theo notebook. |
+| `s85` | Số | km/h | Chỉ số vận tốc phân vị 85 (V85) từ nguồn: khoảng 85% quan sát có vận tốc không vượt giá trị này, trước các phép gộp. |
+| `TR_savg` | Số | km/h | Chỉ số vận tốc trung bình của nhóm xe tải/xe nặng. |
+| `TR_s85` | Số | km/h | Chỉ số V85 của nhóm xe tải/xe nặng. |
+
+**Cách dùng:** không cộng lưu lượng tổng với thành phần. Tỷ lệ phải đúng mẫu số và kỳ đo; vận tốc không được cộng như số lượt xe.
+
+### 2.3. Thông tin phép đo từ nguồn địa phương
+
+Tùy chọn; có thể lấy trực tiếp từ raw hoặc được ánh xạ trong notebook.
+
+| Thuộc tính | Kiểu | Đơn vị | Ý nghĩa |
+|---|---|---|---|
+| `raw_name` | Chuỗi | — | Tên đường, tên cổng hoặc mô tả vị trí đo theo nguồn. |
+| `raw_oneway` | Boolean | — | `true`: bản ghi đo riêng một hướng; `false`: bản ghi đại diện tổng hai hướng; thiếu: chưa xác định. |
+| `raw_direction` | Chuỗi / số | Theo nguồn | Nhãn hướng, đích đến hoặc góc chỉ hướng; để `null` khi bản ghi là tổng hai hướng. |
+| `raw_lanes` | Số | Làn | Số làn thuộc phạm vi đo theo nguồn/ánh xạ; không mặc định bằng số làn của đường OSM. |
+| `raw_techno` | Chuỗi | — | Kỹ thuật hoặc thiết bị đếm, giữ nhãn nguồn. |
+| `raw_note` | Chuỗi | — | Ghi chú chất lượng/điều kiện đo theo năm; hiện có ở Hamburg. |
+| `Street_id` | Chuỗi | — | Mã trạm nguồn của Hamburg; giữ số 0 đầu, chỉ có ý nghĩa định danh trong nguồn đó. |
+| `year` | Số nguyên | Năm | Năm số liệu khi được xuất thành cột; hiện có ở Hamburg và phải khớp tên file. |
+
+**Phân biệt hướng:** `raw_oneway` là **phạm vi đếm**, `osm_oneway` là **chế độ lưu thông của đường**. Không tự chia đôi lưu lượng hai hướng.
+
+### 2.4. Thuộc tính đường OpenStreetMap
+
+Sáu cột đầu là bộ cột OSM chung theo Table 2, **cho phép giá trị `null`**. `osm_distance` bổ sung cho dữ liệu điểm.
+
+| Thuộc tính | Kiểu đang gặp | Đơn vị | Ý nghĩa |
+|---|---|---|---|
+| `osmid` | Số nguyên / số thực | — | Mã nguyên của đường tham chiếu OSM được ghép; không phải mã cảm biến. |
+| `osm_name` | Chuỗi | — | Tên đường được ghép; có thể thiếu dù đã ghép được mã đường. |
+| `osm_type` | Chuỗi | — | Phân loại đường theo thẻ `highway`, như `primary`, `secondary`, `residential`. |
+| `osm_lanes` | Số | Làn | Số làn được ghi trong thuộc tính của đường OSM. |
+| `osm_oneway` | Boolean / chuỗi | — | Chế độ một chiều: có cả Boolean, chuỗi `"True"`/`"False"`, nhãn `"-1"`, `"reversible"` trong dữ liệu hiện có. |
+| `osm_maxspeed` | Số | km/h | Giới hạn tốc độ của đường theo OSM, khác vận tốc quan sát. |
+| `osm_distance` | Số | m | Khoảng cách xấp xỉ từ điểm đo đến đường được ghép; hỗ trợ đánh giá kết quả ghép, chỉ áp dụng cho Point. |
+
+Đọc `osm_oneway` theo nhãn, không coi mọi chuỗi khác rỗng là `true`. **`osmid` không duy nhất**: nhiều năm, hướng hoặc hình học có thể cùng mã; không dùng riêng mã này để loại trùng/cộng lưu lượng.
+
+## 3. Những khác biệt cần giữ khi so sánh thành phố
+
+| Nội dung | Đối chiếu thực tế | Cách diễn giải |
+|---|---|---|
+| Ngày làm việc | [Vienna](Austria/Vienna/Vienna.md) loại ngày lễ; [Berlin](Germany/Berlin/Berlin.md), [Dublin](Ireland/Dublin/Dublin.md), [Milan](Italy/Milan/Milan.md) lọc thứ Hai–thứ Sáu. | AAWT có thể dùng khác tập ngày. |
+| Nhóm xe nặng | [Brno](Czechia/Brno/Brno.md) gồm xe tải và xe buýt; Vienna dùng nhóm `LkwÄ`. | Cùng tiền tố `TR_` chưa bảo đảm cùng định nghĩa loại xe. |
+| Độ phủ năm | Milan 2024 dùng tháng 1–11. | Chỉ số phản ánh khoảng dữ liệu hiện có. |
+| Vận tốc | [Rennes](France/Rennes/Rennes.md) lấy trung bình V85 hai hướng; [Marseille](France/Marseille/Marseille.md) đổi `vitesse` thành `savg`, chưa xác minh loại tốc độ. | Trung bình V85 không bảo đảm là V85 chung; đọc định nghĩa nguồn. |
+| Chất lượng | `raw_note` của [Hamburg](Germany/Hamburg/Hamburg.md) có cảnh báo công trường/dữ liệu không dùng được; notebook vẫn giữ các dòng này. | Lọc theo ghi chú phù hợp mục đích phân tích. |
+
+## 4. Quy tắc kiểm tra và sử dụng
+
+1. **Thiếu dữ liệu:** dùng `null`; cột tùy chọn có thể vắng. Không tự điền thiếu bằng 0 hoặc suy AADT từ AAWT.
+2. **Thời gian:** tổng hợp riêng từng năm. [Hàm tổng hợp giờ](../assets/temporal_agg.py) nội suy `limit=4`, giữ ngày đủ 24 giờ; khoảng thiếu dài có thể được điền một phần. Milan có giờ rỗng nhận 0 từ resample.
+3. **Ngưỡng:** paper giữ [2, 200.000] lượt xe/ngày. [Hàm kiểm định](../assets/validate_dataset.py) chỉ lọc chỉ số chính: AADT nếu có, ngược lại AAWT. Milan hiện không gọi hàm này.
+4. **Ý nghĩa:** tỷ lệ thuộc [0, 100]; lưu lượng/vận tốc không âm; không bắt buộc AAWT > AADT. Chỉ so thành phần với tổng khi cùng phạm vi và cách tổng hợp. Các kiểm tra này chưa đồng nhất giữa notebook.
+5. **Định danh:** khi ghép, giữ thành phố, năm, mã nguồn và hướng đo nếu có. Số feature không phải số cảm biến độc lập; lượt qua điểm đo không phải số phương tiện duy nhất toàn thành phố.
