@@ -79,7 +79,40 @@ Sáu cột đầu là bộ cột OSM chung theo Table 2, **cho phép giá trị 
 
 Đọc `osm_oneway` theo nhãn, không coi mọi chuỗi khác rỗng là `true`. **`osmid` không duy nhất**: nhiều năm, hướng hoặc hình học có thể cùng mã; không dùng riêng mã này để loại trùng/cộng lưu lượng.
 
-## 3. Những khác biệt cần giữ khi so sánh thành phố
+## 3. Quy trình chung và đầu ra bắt buộc
+
+### 3.1. Quy trình xử lý
+
+Áp dụng theo dạng dữ liệu nguồn; các bước tổng hợp chỉ thực hiện khi raw chưa có chỉ số năm.
+
+| Bước | Xử lý chính | Kết quả cần đạt |
+|---|---|---|
+| 1. Đọc và chọn dữ liệu | Chọn thành phố, năm, nhóm xe; đọc số đếm và bảng vị trí. | Xác định được mã đo, thời gian, đơn vị và phạm vi hướng/làn. |
+| 2. Làm sạch | Chuẩn hóa kiểu số, thời gian, mã nguồn; kiểm tra thiếu, trùng và ghi chú chất lượng. | Bảng dữ liệu có ý nghĩa và đơn vị nhất quán. |
+| 3. Tổng hợp lưu lượng | Giữ chỉ số năm có sẵn; nếu là dữ liệu giờ/ngày thì cộng thành tổng ngày rồi tính AADT/AAWT. Gộp làn/hướng khi xác định chúng bổ sung nhau; ưu tiên tổng nguồn có sẵn. | Lưu lượng theo điểm/đoạn đo và năm, có ghi rõ khoảng thời gian được dùng. |
+| 4. Chuẩn hóa không gian | Nối vị trí bằng mã nguồn; chuyển hình học về EPSG:4326. | Point/LineString hợp lệ, khớp đúng phép đo. |
+| 5. Bổ sung OSM | Ghép điểm/đoạn với đường OSM hoặc nối bảng tham chiếu có sẵn. | Bộ thuộc tính OSM; giữ `null` khi thiếu thông tin. |
+| 6. Kiểm tra và xuất | Kiểm tra hình học, lưu lượng chính, đơn vị và năm; tách file theo thành phố/năm. | GeoJSON trong `treated/`, đọc lại được và đúng cấu trúc bên dưới. |
+
+### 3.2. Đầu ra bắt buộc
+
+**Mỗi feature phải có hình học và ít nhất một trong hai giá trị AADT/AAWT hợp lệ** theo Table 4. Bộ cột OSM theo Table 2 phải có mặt nhưng cho phép thiếu giá trị.
+
+| Thuộc tính | Yêu cầu đầu ra |
+|---|---|
+| `geometry` | Luôn có Point/LineString hợp lệ, EPSG:4326. |
+| `AADT` | Phải có giá trị số hợp lệ nếu không có AAWT hợp lệ. |
+| `AAWT` | Phải có giá trị số hợp lệ nếu không có AADT hợp lệ. |
+| `osmid` | Có cột; cho phép `null`. |
+| `osm_name` | Có cột; cho phép `null`. |
+| `osm_type` | Có cột; cho phép `null`. |
+| `osm_lanes` | Có cột; cho phép `null`. |
+| `osm_oneway` | Có cột; cho phép `null`. |
+| `osm_maxspeed` | Có cột; cho phép `null`. |
+
+File phải là `FeatureCollection`, đặt tên theo Mục 1 và xác định được thành phố/năm. Các thuộc tính khác là tùy chọn; xuất khi nguồn cung cấp hoặc quy trình xác định được.
+
+## 4. Những khác biệt cần giữ khi so sánh thành phố
 
 | Nội dung | Đối chiếu thực tế | Cách diễn giải |
 |---|---|---|
@@ -89,7 +122,7 @@ Sáu cột đầu là bộ cột OSM chung theo Table 2, **cho phép giá trị 
 | Vận tốc | [Rennes](France/Rennes/Rennes.md) lấy trung bình V85 hai hướng; [Marseille](France/Marseille/Marseille.md) đổi `vitesse` thành `savg`, chưa xác minh loại tốc độ. | Trung bình V85 không bảo đảm là V85 chung; đọc định nghĩa nguồn. |
 | Chất lượng | `raw_note` của [Hamburg](Germany/Hamburg/Hamburg.md) có cảnh báo công trường/dữ liệu không dùng được; notebook vẫn giữ các dòng này. | Lọc theo ghi chú phù hợp mục đích phân tích. |
 
-## 4. Quy tắc kiểm tra và sử dụng
+## 5. Quy tắc kiểm tra và sử dụng
 
 1. **Thiếu dữ liệu:** dùng `null`; cột tùy chọn có thể vắng. Không tự điền thiếu bằng 0 hoặc suy AADT từ AAWT.
 2. **Thời gian:** tổng hợp riêng từng năm. [Hàm tổng hợp giờ](../assets/temporal_agg.py) nội suy `limit=4`, giữ ngày đủ 24 giờ; khoảng thiếu dài có thể được điền một phần. Milan có giờ rỗng nhận 0 từ resample.
