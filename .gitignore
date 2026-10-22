@@ -71,3 +71,14 @@ __pycache__/
 # Regenerable OSM download cache
 osm_cache/
 tmp/
+
+
+Luxembourg/
+Netherlands/
+Norway/
+Portugal/
+Spain/
+Spain/
+Sweden/
+Switzerland/
+United Kingdom/
