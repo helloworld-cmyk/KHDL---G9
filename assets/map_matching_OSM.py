@@ -3,7 +3,6 @@
 ##################
 
 import warnings
-warnings.filterwarnings('ignore')
 
 # Classics
 import pandas as pd
@@ -11,17 +10,18 @@ import geopandas as gpd
 import numpy as np
 from tqdm import tqdm
 import requests
-import hashlib
-import json
+import re
 import time
-from pathlib import Path
+from datetime import datetime, timezone
 
 # OSMnx
 import osmnx as ox
 from osmnx._errors import InsufficientResponseError, ResponseStatusCodeError
+# Turn response caching off: OSM is downloaded fresh on every run
+ox.settings.use_cache = False
 ox.settings.log_console = False
 # Select useful tags
-ox.settings.useful_tags_way = ['name', 'highway', 'lanes', 'oneway', 'maxspeed',  'lanes:backward', 'lanes:forward']
+ox.settings.useful_tags_way = ['name', 'highway', 'lanes', 'oneway', 'maxspeed',  'lanes:backward', 'lanes:forward', 'junction']
 
 # Pytrack
 from pytrack.graph import distance
@@ -78,6 +78,89 @@ def geodesic_point_buffer(lat, lon, m):
     return transform(tfmr.transform, buf)
 
 
+def distances_from_point(gdf, lat, lon):
+    # Azimuthal equidistant projection centred on the sensor (distances in metres)
+    aeqd_proj = CRS.from_proj4(
+        f"+proj=aeqd +lat_0={lat} +lon_0={lon} +x_0=0 +y_0=0")
+    return gdf.to_crs(aeqd_proj).geometry.distance(Point(0, 0))
+
+
+######################
+### OSM tag values ###
+######################
+
+# OSM values of the oneway tag ('-1' is one-way against the way direction)
+ONEWAY_VALUES = {'yes': True, 'true': True, '1': True, '-1': True,
+                 'no': False, 'false': False, '0': False}
+# Untagged ways that the OSM convention treats as one-way
+IMPLIED_ONEWAY_HIGHWAYS = {'motorway', 'motorway_link'}
+IMPLIED_ONEWAY_JUNCTIONS = {'roundabout', 'circular'}
+
+
+def _is_missing(value):
+    if isinstance(value, (list, tuple, np.ndarray)):
+        return False
+    try:
+        return bool(pd.isna(value))
+    except (TypeError, ValueError):
+        return False
+
+
+# Lane count: positive integers only ('2;1', '1.5' -> NaN)
+def parse_lanes(value):
+    if _is_missing(value) or isinstance(value, (bool, np.bool_, list, tuple, np.ndarray)):
+        return np.nan
+    if isinstance(value, (int, float, np.integer, np.floating)):
+        number = float(value)
+    elif re.fullmatch(r'\d+', str(value).strip()):
+        number = float(str(value).strip())
+    else:
+        return np.nan
+    return number if number > 0 and number.is_integer() else np.nan
+
+
+# Speed limit in km/h; a number without unit uses default_unit ('mph' in the UK)
+def parse_maxspeed(value, default_unit='km/h'):
+    if default_unit not in ('km/h', 'mph'):
+        raise ValueError("default_unit must be 'km/h' or 'mph'")
+    if _is_missing(value) or isinstance(value, (bool, np.bool_, list, tuple, np.ndarray)):
+        return np.nan
+    if isinstance(value, (int, float, np.integer, np.floating)):
+        number, unit = float(value), default_unit
+    else:
+        match = re.fullmatch(r'(\d+(?:\.\d+)?)\s*(mph|km/h)?', str(value).strip())
+        if match is None:
+            return np.nan
+        number, unit = float(match.group(1)), match.group(2) or default_unit
+    return number * miles_to_km if unit == 'mph' else number
+
+
+# osm_oneway: tagged value; untagged with lanes:forward and lanes:backward -> False, otherwise NaN
+def parse_oneway(oneway, lanes_forward=np.nan, lanes_backward=np.nan):
+    if not _is_missing(oneway):
+        return ONEWAY_VALUES.get(str(oneway).strip(), np.nan)
+    if not _is_missing(lanes_forward) and not _is_missing(lanes_backward):
+        return False
+    return np.nan
+
+
+# osm_oneway_implied: untagged motorways and roundabouts are one-way, other untagged ways two-way
+def parse_oneway_implied(oneway, highway=np.nan, junction=np.nan):
+    if not _is_missing(oneway):
+        return ONEWAY_VALUES.get(str(oneway).strip(), np.nan)
+    return highway in IMPLIED_ONEWAY_HIGHWAYS or junction in IMPLIED_ONEWAY_JUNCTIONS
+
+
+def _ignore_cache_dir(cache_dir):
+    if cache_dir is not None:
+        warnings.warn('cache_dir is ignored: OSM is downloaded fresh on every run (no cache).',
+                      FutureWarning, stacklevel=3)
+
+
+def _download_date():
+    return datetime.now(timezone.utc).date().isoformat()
+
+
 def _validate_download_options(retries, retry_delay):
     try:
         attempts = int(retries)
@@ -91,22 +174,8 @@ def _validate_download_options(retries, retry_delay):
     return attempts, delay
 
 
-def _download_osm_roads(query, cache_dir='.osm_cache/points', retries=3, retry_delay=15):
+def _download_osm_roads(query, retries=3, retry_delay=15):
     retries, retry_delay = _validate_download_options(retries, retry_delay)
-    cache_file = None
-    if cache_dir is not None:
-        cache_dir = Path(cache_dir)
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        cache_file = cache_dir / (hashlib.sha256(query.encode()).hexdigest() + '.json')
-        if cache_file.exists():
-            try:
-                payload = json.loads(cache_file.read_text(encoding='utf-8'))
-            except (OSError, ValueError):
-                payload = None
-            if isinstance(payload, dict) and isinstance(payload.get('elements'), list) and not payload.get('remark'):
-                print('Using cached OSM roads.')
-                return payload
-
     headers = {
         'User-Agent': 'khdl_n9/1.0 (academic traffic dataset processing; Python requests)',
         'Accept': 'application/json',
@@ -137,28 +206,28 @@ def _download_osm_roads(query, cache_dir='.osm_cache/points', retries=3, retry_d
                 print(f'Retrying in {wait_seconds:g} seconds...')
                 time.sleep(wait_seconds)
         else:
-            if cache_file is not None:
-                temporary = cache_file.with_suffix('.tmp')
-                temporary.write_text(json.dumps(payload), encoding='utf-8')
-                temporary.replace(cache_file)
             return payload
     raise RuntimeError('Cannot download OSM roads. ' + ' | '.join(download_errors))
 
 def points_matching(gdf, start_radius = 3, increase_radius = 3, threshold_radius = 20,
-                    *, cache_dir='.osm_cache/points', tile_size=None, retries=3, retry_delay=15):
+                    *, maxspeed_unit='km/h', tile_size=None, retries=3, retry_delay=15, cache_dir=None):
     """
     gdf: GeoDataFrame with shapely Points geometries to match
     start_radius: float (in meters) to search nodes in OSM networks
     increase_radius: float (meters) to add recursively to the previous search radius
     threshold_radius: float (meters) limit to the searched perimeter
-    cache_dir: local response cache (default .osm_cache/points); None disables it
+    maxspeed_unit: unit of maxspeed values without unit, 'km/h' (default) or 'mph' (UK)
     tile_size: optional maximum query box width/height in degrees (EPSG:4326)
     retries: maximum total number of download attempts per query across servers (default 3)
     retry_delay: first retry wait in seconds, doubled after each failure (default 15)
+    cache_dir: ignored, OSM is not cached
     """
+    _ignore_cache_dir(cache_dir)
+    parse_maxspeed(np.nan, maxspeed_unit)  # validate the unit before downloading
 
     # Intialize results list
     closest_roads, highways, distances, lanes, oneway, speeds, osmids = list(), list(), list(), list(), list(), list(), list()
+    oneway_implied, nearest_distances, n_candidates, importance_overrides = list(), list(), list(), list()
     # Extract bounding box
     xmin, ymin, xmax, ymax = gdf.total_bounds
     retries, retry_delay = _validate_download_options(retries, retry_delay)
@@ -178,11 +247,12 @@ def points_matching(gdf, start_radius = 3, increase_radius = 3, threshold_radius
             query = (
                 f'[out:json][timeout:120];(way({ys[iy]},{xs[ix]},{ys[iy+1]},{xs[ix+1]})[highway~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service|(motorway|trunk|primary|secondary)_link)$"];);out geom;'
             )
-            payload = _download_osm_roads(query, cache_dir=cache_dir, retries=retries, retry_delay=retry_delay)
+            payload = _download_osm_roads(query, retries=retries, retry_delay=retry_delay)
             for road in payload['elements']:
                 roads[road['id']] = road
     if not roads:
         raise ValueError('No OSM roads returned. Check the input bounds and CRS.')
+    download_date = _download_date()
 
     # Treat response
     if roads:
@@ -191,9 +261,10 @@ def points_matching(gdf, start_radius = 3, increase_radius = 3, threshold_radius
         # Transform geometries
         gdf_city['geometry'] = gdf_city.geometry.apply(lambda x : LineString([(d['lon'], d['lat']) for d in x]))
         # Create GeoDataFrame and retrieve useful features
-        gdf_city = gpd.GeoDataFrame(gdf_city[['tags.highway', 'tags.name', 'tags.lanes', 'tags.maxspeed',
+        # (reindex: tags absent from the area become empty columns)
+        gdf_city = gpd.GeoDataFrame(gdf_city.reindex(columns=['tags.highway', 'tags.name', 'tags.lanes', 'tags.maxspeed',
                                               'tags.oneway', 'tags.lanes:backward', 'tags.lanes:forward',
-                                              'id', 'geometry']],
+                                              'tags.junction', 'id', 'geometry']),
                     geometry = 'geometry',
                     crs = 'epsg:4326'
                     )
@@ -206,21 +277,20 @@ def points_matching(gdf, start_radius = 3, increase_radius = 3, threshold_radius
                 'tags.lanes:backward':'lanes:backward',
                 'tags.lanes:forward':'lanes:forward',
                 'tags.maxspeed':'maxspeed',
+                'tags.junction':'junction',
                 'id':'osmid'
                     }, inplace = True)
         print('City downloaded')
 
-        # Convert lanes to float
-        gdf_city.loc[gdf_city.lanes.notna(), 'lanes'] = gdf_city.loc[gdf_city.lanes.notna(), 'lanes'].apply(lambda s : float("".join([ele for ele in s if ele.isdigit()])))
-        gdf_city['lanes'] = gdf_city.lanes.astype(float)
-        if gdf_city['maxspeed'].dropna().values[0][-3:] == 'mph' :
-            # Happens in the UK
-            gdf_city['maxspeed'] = gdf_city['maxspeed'].apply(lambda x: str(x).split(' ')[0]) # Take only the value
-            gdf_city['maxspeed'] = pd.to_numeric(gdf_city['maxspeed'], errors='coerce') # Convert to float if possible
-            gdf_city['maxspeed'] = gdf_city['maxspeed'] * miles_to_km # Convert to km
-        else :
-            # Convert to float directly
-            gdf_city['maxspeed'] = pd.to_numeric(gdf_city['maxspeed'], errors='coerce')
+        # Convert lanes to float (positive integers only)
+        gdf_city['lanes'] = gdf_city['lanes'].map(parse_lanes).astype(float)
+        # Convert speeds to km/h ('N mph' happens in the UK)
+        gdf_city['maxspeed'] = gdf_city['maxspeed'].map(lambda x: parse_maxspeed(x, maxspeed_unit)).astype(float)
+        # Oneway, see parse_oneway and parse_oneway_implied
+        gdf_city['osm_oneway'] = [parse_oneway(*tags) for tags in
+                                  zip(gdf_city['oneway'], gdf_city['lanes:forward'], gdf_city['lanes:backward'])]
+        gdf_city['osm_oneway_implied'] = [parse_oneway_implied(*tags) for tags in
+                                          zip(gdf_city['oneway'], gdf_city['highway'], gdf_city['junction'])]
 
     for point in tqdm(gdf.geometry) :
         # Initialize empty gdf
@@ -246,11 +316,9 @@ def points_matching(gdf, start_radius = 3, increase_radius = 3, threshold_radius
         # Find best candidate within the matched roads
         if gdf_edges.shape[0] > 0:
 
-            # Assign distance metric
-            # (Change the crs to 6933 to get results in meter, otherwise the distance values are likely incorrect)
-            gdf_edges["distance"] = gdf_edges.to_crs(epsg=6933).geometry.distance(
-                gpd.GeoSeries(point, crs = 'epsg:4326').to_crs(epsg=6933).values[0]
-            )
+            # Assign distance metric in meters
+            # (azimuthal equidistant projection centred on the sensor)
+            gdf_edges["distance"] = distances_from_point(gdf_edges, lat, lon)
 
             # Assign importance ranking
             gdf_edges["importance"] = gdf_edges["highway"].apply(lambda x: highway_importance[x])
@@ -266,15 +334,12 @@ def points_matching(gdf, start_radius = 3, increase_radius = 3, threshold_radius
             speeds.append(closest_edge["maxspeed"])
             osmids.append(closest_edge["osmid"])
             # Sometimes oneway attribute is absent but there are lanes backward/forward indicating the osmid accounts for both direction
-            if closest_edge["oneway"] :
-                oneway.append(closest_edge["oneway"])
-            else : # It is nan
-                if closest_edge["lanes:backward"].notna() & closest_edge["lanes:forward"].notna() :
-                    oneway.append(False) # We have likely two flow directions
-                else :
-                    oneway.append(np.nan)
-            # Convert to boolean
-            oneway = [True if k=="yes" else False if k=="no" else k for k in oneway]
+            oneway.append(closest_edge["osm_oneway"])
+            oneway_implied.append(closest_edge["osm_oneway_implied"])
+            # Matching diagnostics
+            nearest_distances.append(gdf_edges["distance"].min())
+            n_candidates.append(gdf_edges.shape[0])
+            importance_overrides.append(bool(closest_edge["distance"] > gdf_edges["distance"].min()))
 
         else : # Found no OSM ways within the requested polygon.
             print('Value Error - No roads found nearby current index')
@@ -285,15 +350,24 @@ def points_matching(gdf, start_radius = 3, increase_radius = 3, threshold_radius
             distances.append(np.nan)
             speeds.append(np.nan)
             osmids.append(np.nan)
+            oneway_implied.append(np.nan)
+            nearest_distances.append(np.nan)
+            n_candidates.append(0)
+            importance_overrides.append(np.nan)
 
     # Update results in the gdf
     gdf['osm_name'] = closest_roads
     gdf['osm_type'] = highways
     gdf['osm_lanes'] = lanes
-    gdf['osm_oneway'] = oneway
+    gdf['osm_oneway'] = pd.array(oneway, dtype='boolean')
     gdf['osm_distance'] = distances
     gdf['osm_maxspeed'] = speeds
     gdf['osmid'] = osmids
+    gdf['osm_oneway_implied'] = pd.array(oneway_implied, dtype='boolean')
+    gdf['osm_nearest_distance'] = nearest_distances
+    gdf['osm_n_candidates'] = n_candidates
+    gdf['importance_override'] = pd.array(importance_overrides, dtype='boolean')
+    gdf['osm_download_date'] = download_date
 
     # Show information
     print('We failed to match', gdf.osmid.isna().sum(), 'sensors')
@@ -326,11 +400,10 @@ def _raise_overpass_retry_status(response, *args, **kwargs):
     return response
 
 
-def _download_osm_graph(gdf, name=None, *, cache_dir='.osm_cache/lines', retries=3, retry_delay=15):
+def _download_osm_graph(gdf, name=None, *, retries=3, retry_delay=15):
     retries, retry_delay = _validate_download_options(retries, retry_delay)
     previous = {
         'use_cache': ox.settings.use_cache,
-        'cache_folder': ox.settings.cache_folder,
         'requests_kwargs': ox.settings.requests_kwargs,
         'overpass_rate_limit': ox.settings.overpass_rate_limit,
     }
@@ -342,9 +415,7 @@ def _download_osm_graph(gdf, name=None, *, cache_dir='.osm_cache/lines', retries
     hooks['response'] = [*response_hooks, _raise_overpass_retry_status]
     request_kwargs['hooks'] = hooks
     try:
-        ox.settings.use_cache = cache_dir is not None
-        if cache_dir is not None:
-            ox.settings.cache_folder = str(Path(cache_dir))
+        ox.settings.use_cache = False
         ox.settings.requests_kwargs = request_kwargs
         ox.settings.overpass_rate_limit = True
         for attempt in range(retries):
@@ -357,8 +428,7 @@ def _download_osm_graph(gdf, name=None, *, cache_dir='.osm_cache/lines', retries
                 if attempt + 1 == retries:
                     raise RuntimeError(
                         f'Cannot download OSM graph after {retries} attempts. '
-                        'The server may be overloaded; retry later. '
-                        'Successful responses remain cached.'
+                        'The server may be overloaded; retry later.'
                     ) from exc
                 wait_seconds = retry_delay * (2 ** attempt)
                 print(f'Retrying in {wait_seconds:g} seconds...')
@@ -368,31 +438,49 @@ def _download_osm_graph(gdf, name=None, *, cache_dir='.osm_cache/lines', retries
             setattr(ox.settings, setting, value)
 
 
+# Raw tags of OSM ways (the OSMnx graph stores oneway as a bool)
+def _fetch_way_tags(osmids, *, retries=3, retry_delay=15, chunk_size=500):
+    ids = sorted({int(osmid) for osmid in osmids})
+    tags = {}
+    for start in range(0, len(ids), chunk_size):
+        chunk = ','.join(str(osmid) for osmid in ids[start:start + chunk_size])
+        payload = _download_osm_roads(f'[out:json][timeout:120];way(id:{chunk});out tags;',
+                                      retries=retries, retry_delay=retry_delay)
+        for element in payload['elements']:
+            tags[element['id']] = element.get('tags', {})
+    return tags
+
+
 def lines_matching(gdf, name = None, radius = 30, interp = 5,
-                   *, cache_dir='.osm_cache/lines', retries=3, retry_delay=15):
+                   *, maxspeed_unit='km/h', retries=3, retry_delay=15, cache_dir=None):
     """
     gdf: GeoDataFrame with shapely LineString geometries to match
     name (usually not used): city name to retrieve the OSM graph, example: "Paris, France"
     This function can be changed to use a polygon instead, see OSMnx reference "graph_from_polygon"
     radius:  Radius of the search circle around each linestring coordinate
     interp: Step to interpolate the graph. The smaller the interp_dist, the greater the precision and the longer the computational time.
-    cache_dir: OSMnx response cache (default .osm_cache/lines); None disables it
+    maxspeed_unit: unit of maxspeed values without unit, 'km/h' (default) or 'mph' (UK)
     retries: maximum graph-download attempts (default 3), stopping on success
     retry_delay: first retry wait in seconds, doubled after each failure (default 15)
+    cache_dir: ignored, OSM is not cached
     """
-    P = _download_osm_graph(gdf, name, cache_dir=cache_dir, retries=retries, retry_delay=retry_delay)
+    _ignore_cache_dir(cache_dir)
+    parse_maxspeed(np.nan, maxspeed_unit)  # validate the unit before downloading
+    P = _download_osm_graph(gdf, name, retries=retries, retry_delay=retry_delay)
+    download_date = _download_date()
 
     print('Main graph loaded')
 
     # Get the cooresponding GeoDataFrame
     edges = ox.graph_to_gdfs(P, nodes = False)
+    for column in ['name', 'highway', 'lanes', 'maxspeed']:
+        if column not in edges:
+            edges[column] = np.nan
 
-    # Non-numeric lane tags (for example '2 x 2') become NaN
-    for column in ['lanes', 'lanes:forward', 'lanes:backward']:
-        edges[column] = pd.to_numeric(edges.get(column, np.nan), errors='coerce')
-    # Replaces non-numeric strings (like 'walk') with NaN
-    edges['maxspeed'] = pd.to_numeric(edges['maxspeed'], errors='coerce')
-    # edges['maxspeed'] = edges['maxspeed'].astype(float)
+    # Convert lanes to float (positive integers only)
+    edges['lanes'] = edges['lanes'].map(parse_lanes).astype(float)
+    # Convert speeds to km/h; non-numeric strings (like 'walk') become NaN
+    edges['maxspeed'] = edges['maxspeed'].map(lambda x: parse_maxspeed(x, maxspeed_unit)).astype(float)
 
 
 
@@ -464,14 +552,15 @@ def lines_matching(gdf, name = None, radius = 30, interp = 5,
                     speeds.append(np.nan)
                 else :
                     # Get the name and highway attribute
-                    name_val, high_val, lanes_val, oneway_val, laneback_val, lanefor_val, maxspeed = t.loc[t.osmid == osmid][[
-                        'name', 'highway', 'lanes', 'oneway', 'lanes:backward', 'lanes:forward', 'maxspeed'
+                    name_val, high_val, lanes_val, maxspeed = t.loc[t.osmid == osmid][[
+                        'name', 'highway', 'lanes', 'maxspeed'
                     ]].values[0]
                     # Add to lists
                     names.append(name_val)
                     highways.append(high_val)
                     lanes.append(lanes_val)
-                    oneway.append(oneway_val if oneway_val else False if not np.isnan(laneback_val) | np.isnan(lanefor_val) else np.nan)
+                    # Oneway is read from the raw tags once all ways are matched
+                    oneway.append(np.nan)
                     osm_match.append(osmid)
                     speeds.append(maxspeed)
 
@@ -487,13 +576,32 @@ def lines_matching(gdf, name = None, radius = 30, interp = 5,
                 speeds.append(np.nan)
 
 
+    # Oneway from the raw tags of the matched ways
+    matched = [osmid for osmid in osm_match if not _is_missing(osmid)]
+    way_tags = _fetch_way_tags(matched, retries=retries, retry_delay=retry_delay)
+    oneway, oneway_implied = [], []
+    for osmid in osm_match:
+        tags = way_tags.get(int(osmid)) if not _is_missing(osmid) else None
+        if tags is None:
+            oneway.append(np.nan)
+            oneway_implied.append(np.nan)
+        else:
+            oneway.append(parse_oneway(tags.get('oneway'), tags.get('lanes:forward'), tags.get('lanes:backward')))
+            oneway_implied.append(parse_oneway_implied(tags.get('oneway'), tags.get('highway'), tags.get('junction')))
+
     # This is to save all osmids in geographical data ref
     gdf['osm_name'] = names
     gdf['osm_type'] = highways
     gdf['osm_lanes'] = lanes
-    gdf['osm_oneway'] = oneway
+    gdf['osm_oneway'] = pd.array(oneway, dtype='boolean')
     gdf['osm_maxspeed'] = speeds
     gdf['osmid'] = osm_match
+    gdf['osm_oneway_implied'] = pd.array(oneway_implied, dtype='boolean')
+    # Diagnostics only exist for points_matching
+    gdf['osm_nearest_distance'] = np.nan
+    gdf['osm_n_candidates'] = np.nan
+    gdf['importance_override'] = pd.array([pd.NA] * len(gdf), dtype='boolean')
+    gdf['osm_download_date'] = download_date
 
     # Show information
     print('Missing match', gdf.osmid.isna().sum())
