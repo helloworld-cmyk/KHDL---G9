@@ -1,22 +1,76 @@
-venv/
-.venv/
+# Local backups, temporary files, documents and tests.
+/_local_only/
+/docs/
+/tests/
 
-# Local OS files and generated Python/Jupyter files
+# Python environments, secrets and editor caches.
+venv/
+.venv-traffic/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
 .DS_Store
+.ipynb_checkpoints/
+*.failed.ipynb
+
+# Generated datasets. Raw files under 100 MiB are tracked; larger ones are
+# shared via Drive and listed in raw/LARGE_FILES.md.
+/datasets/Sweden/*/treated/
+/datasets/Sweden/*/reports/
+/datasets/Switzerland/*/treated/
+/datasets/Switzerland/*/reports/
+/datasets/United Kingdom/*/treated/
+/datasets/United Kingdom/*/reports/
+/datasets/Finland/*/treated/
+/datasets/Finland/*/reports/
+/datasets/Luxembourg/*/treated/
+/datasets/Luxembourg/*/reports/
+/datasets/Netherlands/*/treated/
+/datasets/Netherlands/*/reports/
+/datasets/Norway/*/treated/
+/datasets/Norway/*/reports/
+/datasets/Portugal/*/treated/
+/datasets/Portugal/*/reports/
+/datasets/Spain/*/treated/
+/datasets/Spain/*/reports/
+
+# OSM is downloaded fresh on every run (v2) and never committed.
+datasets/**/raw/osm/
+
+# Raw files of 100 MiB or more (see raw/LARGE_FILES.md).
+/datasets/Luxembourg/Luxembourg/raw/donneestrafic-2023.xlsx
+/datasets/Luxembourg/Luxembourg/raw/donneestrafic-2024.xlsx
+/datasets/Luxembourg/Luxembourg/raw/donneestrafic-2025.xlsx
+/datasets/Sweden/Stockholm/raw/annual_traffic.geojson
+/datasets/Switzerland/Zurich/raw/traffic_hourly_2024.csv
+# Madrid: 48 monthly archives under 100 MiB each but about 3.8 GB together.
+/datasets/Spain/Madrid/raw/historico/*.zip
+/harmonized_traffic_data/
+!/harmonized_traffic_data/
+/harmonized_traffic_data/*
+!/harmonized_traffic_data/traffic_data_35_cities.geojson.gz
+!/harmonized_traffic_data/prepared_18_cities.tar.gz
+!/harmonized_traffic_data/README.md
+
+# Demo outputs.
+/outputs/*
+!/outputs/demo/
+/outputs/demo/*.zip
+
+# Temporary output folders.
+/tmp/
+/output/
+/reports/
+
+# Additional exclusions from vienna-milan_data.
+.venv/
 Thumbs.db
 Desktop.ini
-*.py[cod]
-.ipynb_checkpoints/
 .pytest_cache/
-
-__pycache__/
 .osm_cache/
-
-# Local reference paper
 /s41597-025-05698-y.pdf
-
-# Individual data files larger than 100 MiB; keep smaller datasets in Git
-# Gitignore cannot filter by size; list oversized files explicitly.
 /datasets/France/Marseille/raw/comptage-routier-base-routiere-metropole-2020.geojson
 /datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W00_20230101_20230108.txt
 /datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W01_20230108_20230115.txt
@@ -67,18 +121,5 @@ __pycache__/
 /datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W50_20231217_20231224.txt
 /datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W51_20231222_20231229.txt
 /datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W51_20231224_20231231.txt
-
-# Regenerable OSM download cache
 osm_cache/
 tmp/
-
-
-datasets/Luxembourg/
-datasets/Netherlands/
-datasets/Norway/
-datasets/Portugal/
-datasets/Spain/
-datasets/Spain/
-datasets/Sweden/
-datasets/Switzerland/
-datasets/United Kingdom/

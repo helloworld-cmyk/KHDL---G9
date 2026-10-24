@@ -1,0 +1,1158 @@
+{
+  "currentVersion": 11.3,
+  "cimVersion": "3.3.0",
+  "id": 0,
+  "name": "OTC_COMPTAGE_TRAFIC",
+  "type": "Feature Layer",
+  "parentLayer": null,
+  "defaultVisibility": true,
+  "minScale": 0,
+  "maxScale": 0,
+  "canScaleSymbols": false,
+  "geometryType": "esriGeometryPoint",
+  "description": "La couche comptages localise les points de mesures sur un troncon du réseau routier pour lequel des valeurs de trafic sont relevées. A ce jour, seules des valeurs de débit de véhicules sont disponibles.\n\nLe débit donne le nombre de véhicules par heure au point de mesure considéré (nb vhc/h).\n\nUn point de comptage est placé sur l'axe de la voie dont on mesure le flux de trafic.",
+  "copyrightText": "",
+  "editFieldsInfo": null,
+  "ownershipBasedAccessControlForFeatures": null,
+  "syncCanReturnChanges": false,
+  "relationships": [],
+  "isDataVersioned": false,
+  "isDataArchived": false,
+  "infoInEstimates": [
+    "extent",
+    "count"
+  ],
+  "isDataBranchVersioned": false,
+  "isDataReplicaTracked": false,
+  "isCoGoEnabled": false,
+  "supportsRollbackOnFailureParameter": true,
+  "archivingInfo": {
+    "supportsQueryWithHistoricMoment": false,
+    "startArchivingMoment": -1
+  },
+  "supportsStatistics": true,
+  "supportsExceedsLimitStatistics": true,
+  "supportsAdvancedQueries": true,
+  "supportsValidateSQL": true,
+  "supportsCoordinatesQuantization": true,
+  "supportsQuantizationEditMode": true,
+  "supportsCalculate": true,
+  "supportsASyncCalculate": true,
+  "supportsDatumTransformation": true,
+  "advancedQueryCapabilities": {
+    "supportsPagination": true,
+    "supportsTrueCurve": true,
+    "supportsQueryWithDistance": true,
+    "supportsReturningQueryExtent": true,
+    "supportsStatistics": true,
+    "supportsPercentileStatistics": true,
+    "supportsHavingClause": true,
+    "supportsOrderBy": true,
+    "supportsDistinct": true,
+    "supportsCountDistinct": true,
+    "supportsAdvancedQueryRelated": true,
+    "supportsQueryRelatedPagination": true,
+    "supportsCurrentUserQueries": true,
+    "supportsQueryWithResultType": true,
+    "supportsReturningGeometryCentroid": false,
+    "supportsSqlExpression": true,
+    "supportsQueryWithDatumTransformation": true,
+    "supportsLod": false,
+    "supportsQueryWithLodSR": false,
+    "supportsQueryAnalytic": true
+  },
+  "advancedQueryAnalyticCapabilities": {
+    "supportsLinearRegression": true,
+    "supportsAsync": true,
+    "supportsPercentileAnalytic": true
+  },
+  "advancedEditingCapabilities": {
+    "supportedSqlFormatsInCalculate": [
+      "standard"
+    ],
+    "supportsAsyncApplyEdits": true,
+    "supportsApplyEditsbyUploadID": true,
+    "supportedApplyEditsUploadIDFormats": "JSON"
+  },
+  "hasMetadata": true,
+  "extent": {
+    "xmin": 2486107.09,
+    "ymin": 1110445.7,
+    "xmax": 2512784.34,
+    "ymax": 1129768.26,
+    "spatialReference": {
+      "wkid": 2056,
+      "latestWkid": 2056,
+      "xyTolerance": 0.02000000714381887,
+      "zTolerance": 0.001,
+      "mTolerance": 0.001,
+      "falseX": -27386400,
+      "falseY": -32067900,
+      "xyUnits": 99.9999642809184,
+      "falseZ": -100000,
+      "zUnits": 10000,
+      "falseM": -100000,
+      "mUnits": 10000
+    }
+  },
+  "sourceSpatialReference": {
+    "wkid": 2056,
+    "latestWkid": 2056,
+    "xyTolerance": 0.02,
+    "zTolerance": 2,
+    "mTolerance": 0.02,
+    "falseX": 480000,
+    "falseY": 105000,
+    "xyUnits": 100,
+    "falseZ": 0,
+    "zUnits": 1,
+    "falseM": 0,
+    "mUnits": 1
+  },
+  "drawingInfo": {
+    "renderer": {
+      "type": "uniqueValue",
+      "field1": "DISPONIBILITE",
+      "uniqueValueGroups": [
+        {
+          "heading": "DISPONIBILITE",
+          "classes": [
+            {
+              "label": "1 fois tous les 5 ans",
+              "description": "1 fois tous les 5 ans",
+              "symbol": {
+                "type": "esriPMS",
+                "url": "39d42dca552569188def87988c3b5663",
+                "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAA7UlEQVQ4jdXTMStFYRgH8N/D7ZotJh+AEptVsfkE8glMihIrYTIrg0J8A2FVFpOSYlVKyicweHR0k865t3t0B/zrHc7T+/76P8Np6DGNvw1kmkMzwtGPgUzD2EV/pssIj7WBTIEDDLZGh5mmI7zXbbCEmW/fU1jGTlcg0xi226CbmS4i3HUEMjVxgoE2QDE7zjQZ4a1Tgy2M65wJbGCtAmR+7dktK5lOI1yVGyyir7DwgNHSw3uMtO6sUgXWcY4zDOGmBMzjBbO4rqwQ4ZbPU6xTAJVEeMb+P/qZfhV4xV6bWT0gwhMWemlQOz0DH7cbOsf6K2ZPAAAAAElFTkSuQmCC",
+                "contentType": "image/png",
+                "width": 12,
+                "height": 16,
+                "angle": 0,
+                "xoffset": 0,
+                "yoffset": 0
+              },
+              "values": [
+                [
+                  "1 fois tous les 5 ans"
+                ]
+              ]
+            },
+            {
+              "label": "2 mois par an",
+              "description": "2 mois par an",
+              "symbol": {
+                "type": "esriPMS",
+                "url": "66811861a70ffad9402665cb4742f09f",
+                "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAABMElEQVQ4jdWTsS9DURSHv/te896KRENTOyFs1iZM3tOxifgLTBISYSzBZJYYJAiTjWoZJRaDSETDKnnaJzEjTXuPtJZ6bWl1wC+5wz2558t3TnJDtJnQ3wa4j0wpAyvVy17LgAmPqFJsIphOjvN0hIfmAYIyfXYQOstXA3aTwlhSoZsCTOaZA8arSrErn3lg41uA6zOEZr1GSlh1fU5PerhtCEhksV6FA8CuI2YrzX4iy+jhIIW6gJcO1pQwTOOMvHWxAizVAOJ5YiKVOb+MCAvxHKnjCBefDYTZj4UjwD0wEOi9A/rLb0RYhABAlVjGJKOKpIsGYcPgurpba6ZLNk9WAUebXNaMcNTHDVQOjke4nv5ZN3lg+x99pt8DCDwLbAVrTQMyUTxg5scGraRtwDso4lj1OC3njQAAAABJRU5ErkJggg==",
+                "contentType": "image/png",
+                "width": 12,
+                "height": 16,
+                "angle": 0,
+                "xoffset": 0,
+                "yoffset": 0
+              },
+              "values": [
+                [
+                  "2 mois par an"
+                ]
+              ]
+            },
+            {
+              "label": "3 semaines/an",
+              "description": "3 semaines/an",
+              "symbol": {
+                "type": "esriPMS",
+                "url": "69c81fb45142447faea2a095d5334758",
+                "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAABD0lEQVQ4jdXTsSvEYRzH8dfjrjNbTP4ASmzWKzaj/CJ/gUlRYjzCZFYGhRiEm4RVWUxKwqqU1P0Fcr9HjoFzuGPAp57l2/O8e3/69mT9MNm/DYiDhpELO9YbBsQBbYIlZOKAo1B0XTcgEmSsoqUyyFiLBb2hIK3PIDGOvleTvAsTWPwSEId0Si3U0JqLQw7DlvMPATGRk9pEcw2vZqmNmOgJ2+5rG0Tzgi4fp1s0i+l3gJjIU+n5eYLJmNgL246rDcbQ9LwEV+ioenqJ9pc7U1QDUjOCA1n7ylpxWgUYUXYno1+Tk3cVwq4zKuepTmtN+6JbrPyjz/SLgLKSrOU3swelugGh6Aaj3zdoID8GPALYsESlANiiiAAAAABJRU5ErkJggg==",
+                "contentType": "image/png",
+                "width": 12,
+                "height": 16,
+                "angle": 0,
+                "xoffset": 0,
+                "yoffset": 0
+              },
+              "values": [
+                [
+                  "3 semaines/an"
+                ]
+              ]
+            },
+            {
+              "label": "365 jrs/an",
+              "description": "365 jrs/an",
+              "symbol": {
+                "type": "esriPMS",
+                "url": "0ef6ba2d8277918c782e06848114fb91",
+                "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAABM0lEQVQ4jdXTvUoDQRDA8f9cjqS2SWWZBI+IdrYB7XwC8QmshHyp5SlqIYlYCRaCir6BqK1gYyUE5TTaCIIIqaKVyd1IJELMXTQxhTqwLLPs/JhZWJM+w/zbQCLHFB7h8jp7PQOxOQZx2UQIWVlOnSL3vQBiuOwAA43EE3axGcfG6wpIZEgDEx+5Kql4lcwtFL4FrBzDrrLqa0lYtnKcOAUuOwJJm3DtmQMgEtBYxFX2kzZjVzavgUD9hRVghM4xWquyBCz4gFialCqZL4qbs5BPZDksFzn7BBgGs42t8WYI1yhWW6GDMtS8Mw9tgAiLqhxLiCNPiYpy0VqvwrRZ58kzmTTg3DfCTYESvC/ieaJB3TsbPALb/+gz/R6gQsUQtlrPPKHSNXC3xgMw8+MOeom+gTeWPFVjXxQGsAAAAABJRU5ErkJggg==",
+                "contentType": "image/png",
+                "width": 12,
+                "height": 16,
+                "angle": 0,
+                "xoffset": 0,
+                "yoffset": 0
+              },
+              "values": [
+                [
+                  "365 jrs/an"
+                ]
+              ]
+            },
+            {
+              "label": "Non",
+              "description": "Non",
+              "symbol": {
+                "type": "esriPMS",
+                "url": "371a2e99e3ed46090b3d0dacf07e928a",
+                "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAABKElEQVQ4jdXTPUoEQRAF4Nc1+xObbOQBFEQz0wXNPIF4AiNBQRRmWJ7drZGxYCCo6A1ETQUTI2ERNBUEETyBDFUyYLDuzurIBmpF3UX3xyuarmHEqv1twHu/CKDR6XSOfwyQHAewByCJMV5lWfZYGTAzF0I4BDBW7FX1iOQcSa0EhBBWAcz3tNoisgZg91uA5BSAnRI3krwkeTcUINlIkuTUzJolQFNETkjOknwrBURk28ymMbxmnHMewOYA4L1vAyjm/LKcc+sxxrMsy677E6wUIYpHAPAAYLLv7j2AieKMqm4A+Ayo6paIXKjqOYCWiNz23lbVpXq9/pLn+YKZ3QyMQLILoPuxbpXFT9P0GcDBP/pMvwq8mtl+f68yQPIJwPIoCSrXyMA7001k2XVAdKEAAAAASUVORK5CYII=",
+                "contentType": "image/png",
+                "width": 12,
+                "height": 16,
+                "angle": 0,
+                "xoffset": 0,
+                "yoffset": 0
+              },
+              "values": [
+                [
+                  "non"
+                ]
+              ]
+            },
+            {
+              "label": "Suspendu",
+              "description": "Suspendu",
+              "symbol": {
+                "type": "esriPMS",
+                "url": "afa9dd984978172f02bf215fe5a9a94a",
+                "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAA2ElEQVQ4jdXTsUqCURQH8J8lOrc0+QAFklurkFtPED1BU1AgtRbm1Cw4BCr1BlKtQktTEEKtghBBT9BQIdwhPq721Tdof7jDOdz745zh5mVMfuGBHRTQ+wtQQgvLGGD0GyCHDlZC3cUWPtICB6h9q6s4xHkaoIxmpN/ALYazgAKuUIwAk94lNvE+DTjDhump4BTHMaAa9vwpdfRxlwT2sYRPPGM98fAJa+HOUQw4wQ2usYqHBLCLV2zjPrbCYzgCEMsLLv7XZ5of8IZ2pJcaGGMvywSpkxn4AkZqIs1mmZDvAAAAAElFTkSuQmCC",
+                "contentType": "image/png",
+                "width": 12,
+                "height": 16,
+                "angle": 0,
+                "xoffset": 0,
+                "yoffset": 0
+              },
+              "values": [
+                [
+                  "Suspendu"
+                ]
+              ]
+            },
+            {
+              "label": "Sur demande",
+              "description": "Sur demande",
+              "symbol": {
+                "type": "esriPMS",
+                "url": "afa9dd984978172f02bf215fe5a9a94a",
+                "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAA2ElEQVQ4jdXTsUqCURQH8J8lOrc0+QAFklurkFtPED1BU1AgtRbm1Cw4BCr1BlKtQktTEEKtghBBT9BQIdwhPq721Tdof7jDOdz745zh5mVMfuGBHRTQ+wtQQgvLGGD0GyCHDlZC3cUWPtICB6h9q6s4xHkaoIxmpN/ALYazgAKuUIwAk94lNvE+DTjDhump4BTHMaAa9vwpdfRxlwT2sYRPPGM98fAJa+HOUQw4wQ2usYqHBLCLV2zjPrbCYzgCEMsLLv7XZ5of8IZ2pJcaGGMvywSpkxn4AkZqIs1mmZDvAAAAAElFTkSuQmCC",
+                "contentType": "image/png",
+                "width": 12,
+                "height": 16,
+                "angle": 0,
+                "xoffset": 0,
+                "yoffset": 0
+              },
+              "values": [
+                [
+                  "sur demande"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "uniqueValueInfos": [
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "39d42dca552569188def87988c3b5663",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAA7UlEQVQ4jdXTMStFYRgH8N/D7ZotJh+AEptVsfkE8glMihIrYTIrg0J8A2FVFpOSYlVKyicweHR0k865t3t0B/zrHc7T+/76P8Np6DGNvw1kmkMzwtGPgUzD2EV/pssIj7WBTIEDDLZGh5mmI7zXbbCEmW/fU1jGTlcg0xi226CbmS4i3HUEMjVxgoE2QDE7zjQZ4a1Tgy2M65wJbGCtAmR+7dktK5lOI1yVGyyir7DwgNHSw3uMtO6sUgXWcY4zDOGmBMzjBbO4rqwQ4ZbPU6xTAJVEeMb+P/qZfhV4xV6bWT0gwhMWemlQOz0DH7cbOsf6K2ZPAAAAAElFTkSuQmCC",
+            "contentType": "image/png",
+            "width": 12,
+            "height": 16,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "value": "1 fois tous les 5 ans",
+          "label": "1 fois tous les 5 ans"
+        },
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "66811861a70ffad9402665cb4742f09f",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAABMElEQVQ4jdWTsS9DURSHv/te896KRENTOyFs1iZM3tOxifgLTBISYSzBZJYYJAiTjWoZJRaDSETDKnnaJzEjTXuPtJZ6bWl1wC+5wz2558t3TnJDtJnQ3wa4j0wpAyvVy17LgAmPqFJsIphOjvN0hIfmAYIyfXYQOstXA3aTwlhSoZsCTOaZA8arSrErn3lg41uA6zOEZr1GSlh1fU5PerhtCEhksV6FA8CuI2YrzX4iy+jhIIW6gJcO1pQwTOOMvHWxAizVAOJ5YiKVOb+MCAvxHKnjCBefDYTZj4UjwD0wEOi9A/rLb0RYhABAlVjGJKOKpIsGYcPgurpba6ZLNk9WAUebXNaMcNTHDVQOjke4nv5ZN3lg+x99pt8DCDwLbAVrTQMyUTxg5scGraRtwDso4lj1OC3njQAAAABJRU5ErkJggg==",
+            "contentType": "image/png",
+            "width": 12,
+            "height": 16,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "value": "2 mois par an",
+          "label": "2 mois par an"
+        },
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "69c81fb45142447faea2a095d5334758",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAABD0lEQVQ4jdXTsSvEYRzH8dfjrjNbTP4ASmzWKzaj/CJ/gUlRYjzCZFYGhRiEm4RVWUxKwqqU1P0Fcr9HjoFzuGPAp57l2/O8e3/69mT9MNm/DYiDhpELO9YbBsQBbYIlZOKAo1B0XTcgEmSsoqUyyFiLBb2hIK3PIDGOvleTvAsTWPwSEId0Si3U0JqLQw7DlvMPATGRk9pEcw2vZqmNmOgJ2+5rG0Tzgi4fp1s0i+l3gJjIU+n5eYLJmNgL246rDcbQ9LwEV+ioenqJ9pc7U1QDUjOCA1n7ylpxWgUYUXYno1+Tk3cVwq4zKuepTmtN+6JbrPyjz/SLgLKSrOU3swelugGh6Aaj3zdoID8GPALYsESlANiiiAAAAABJRU5ErkJggg==",
+            "contentType": "image/png",
+            "width": 12,
+            "height": 16,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "value": "3 semaines/an",
+          "label": "3 semaines/an"
+        },
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "0ef6ba2d8277918c782e06848114fb91",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAABM0lEQVQ4jdXTvUoDQRDA8f9cjqS2SWWZBI+IdrYB7XwC8QmshHyp5SlqIYlYCRaCir6BqK1gYyUE5TTaCIIIqaKVyd1IJELMXTQxhTqwLLPs/JhZWJM+w/zbQCLHFB7h8jp7PQOxOQZx2UQIWVlOnSL3vQBiuOwAA43EE3axGcfG6wpIZEgDEx+5Kql4lcwtFL4FrBzDrrLqa0lYtnKcOAUuOwJJm3DtmQMgEtBYxFX2kzZjVzavgUD9hRVghM4xWquyBCz4gFialCqZL4qbs5BPZDksFzn7BBgGs42t8WYI1yhWW6GDMtS8Mw9tgAiLqhxLiCNPiYpy0VqvwrRZ58kzmTTg3DfCTYESvC/ieaJB3TsbPALb/+gz/R6gQsUQtlrPPKHSNXC3xgMw8+MOeom+gTeWPFVjXxQGsAAAAABJRU5ErkJggg==",
+            "contentType": "image/png",
+            "width": 12,
+            "height": 16,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "value": "365 jrs/an",
+          "label": "365 jrs/an"
+        },
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "371a2e99e3ed46090b3d0dacf07e928a",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAABKElEQVQ4jdXTPUoEQRAF4Nc1+xObbOQBFEQz0wXNPIF4AiNBQRRmWJ7drZGxYCCo6A1ETQUTI2ERNBUEETyBDFUyYLDuzurIBmpF3UX3xyuarmHEqv1twHu/CKDR6XSOfwyQHAewByCJMV5lWfZYGTAzF0I4BDBW7FX1iOQcSa0EhBBWAcz3tNoisgZg91uA5BSAnRI3krwkeTcUINlIkuTUzJolQFNETkjOknwrBURk28ymMbxmnHMewOYA4L1vAyjm/LKcc+sxxrMsy677E6wUIYpHAPAAYLLv7j2AieKMqm4A+Ayo6paIXKjqOYCWiNz23lbVpXq9/pLn+YKZ3QyMQLILoPuxbpXFT9P0GcDBP/pMvwq8mtl+f68yQPIJwPIoCSrXyMA7001k2XVAdKEAAAAASUVORK5CYII=",
+            "contentType": "image/png",
+            "width": 12,
+            "height": 16,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "value": "non",
+          "label": "Non"
+        },
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "afa9dd984978172f02bf215fe5a9a94a",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAA2ElEQVQ4jdXTsUqCURQH8J8lOrc0+QAFklurkFtPED1BU1AgtRbm1Cw4BCr1BlKtQktTEEKtghBBT9BQIdwhPq721Tdof7jDOdz745zh5mVMfuGBHRTQ+wtQQgvLGGD0GyCHDlZC3cUWPtICB6h9q6s4xHkaoIxmpN/ALYazgAKuUIwAk94lNvE+DTjDhump4BTHMaAa9vwpdfRxlwT2sYRPPGM98fAJa+HOUQw4wQ2usYqHBLCLV2zjPrbCYzgCEMsLLv7XZ5of8IZ2pJcaGGMvywSpkxn4AkZqIs1mmZDvAAAAAElFTkSuQmCC",
+            "contentType": "image/png",
+            "width": 12,
+            "height": 16,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "value": "Suspendu",
+          "label": "Suspendu"
+        },
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "afa9dd984978172f02bf215fe5a9a94a",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAYAAADJqhx8AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAA2ElEQVQ4jdXTsUqCURQH8J8lOrc0+QAFklurkFtPED1BU1AgtRbm1Cw4BCr1BlKtQktTEEKtghBBT9BQIdwhPq721Tdof7jDOdz745zh5mVMfuGBHRTQ+wtQQgvLGGD0GyCHDlZC3cUWPtICB6h9q6s4xHkaoIxmpN/ALYazgAKuUIwAk94lNvE+DTjDhump4BTHMaAa9vwpdfRxlwT2sYRPPGM98fAJa+HOUQw4wQ2usYqHBLCLV2zjPrbCYzgCEMsLLv7XZ5of8IZ2pJcaGGMvywSpkxn4AkZqIs1mmZDvAAAAAElFTkSuQmCC",
+            "contentType": "image/png",
+            "width": 12,
+            "height": 16,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "value": "sur demande",
+          "label": "Sur demande"
+        }
+      ],
+      "fieldDelimiter": ",",
+      "authoringInfo": {
+        "colorRamp": {
+          "type": "multipart",
+          "colorRamps": [
+            {
+              "type": "algorithmic",
+              "algorithm": "esriCIELabAlgorithm",
+              "fromColor": [
+                199,
+                230,
+                252,
+                255
+              ],
+              "toColor": [
+                199,
+                230,
+                252,
+                255
+              ]
+            },
+            {
+              "type": "algorithmic",
+              "algorithm": "esriCIELabAlgorithm",
+              "fromColor": [
+                211,
+                252,
+                179,
+                255
+              ],
+              "toColor": [
+                211,
+                252,
+                179,
+                255
+              ]
+            },
+            {
+              "type": "algorithmic",
+              "algorithm": "esriCIELabAlgorithm",
+              "fromColor": [
+                250,
+                182,
+                252,
+                255
+              ],
+              "toColor": [
+                250,
+                182,
+                252,
+                255
+              ]
+            },
+            {
+              "type": "algorithmic",
+              "algorithm": "esriCIELabAlgorithm",
+              "fromColor": [
+                252,
+                202,
+                179,
+                255
+              ],
+              "toColor": [
+                252,
+                202,
+                179,
+                255
+              ]
+            },
+            {
+              "type": "algorithmic",
+              "algorithm": "esriCIELabAlgorithm",
+              "fromColor": [
+                179,
+                252,
+                230,
+                255
+              ],
+              "toColor": [
+                179,
+                252,
+                230,
+                255
+              ]
+            },
+            {
+              "type": "algorithmic",
+              "algorithm": "esriCIELabAlgorithm",
+              "fromColor": [
+                184,
+                184,
+                252,
+                255
+              ],
+              "toColor": [
+                184,
+                184,
+                252,
+                255
+              ]
+            },
+            {
+              "type": "algorithmic",
+              "algorithm": "esriCIELabAlgorithm",
+              "fromColor": [
+                252,
+                179,
+                201,
+                255
+              ],
+              "toColor": [
+                252,
+                179,
+                201,
+                255
+              ]
+            },
+            {
+              "type": "algorithmic",
+              "algorithm": "esriCIELabAlgorithm",
+              "fromColor": [
+                252,
+                246,
+                210,
+                255
+              ],
+              "toColor": [
+                252,
+                246,
+                210,
+                255
+              ]
+            },
+            {
+              "type": "algorithmic",
+              "algorithm": "esriCIELabAlgorithm",
+              "fromColor": [
+                250,
+                212,
+                252,
+                255
+              ],
+              "toColor": [
+                250,
+                212,
+                252,
+                255
+              ]
+            },
+            {
+              "type": "algorithmic",
+              "algorithm": "esriCIELabAlgorithm",
+              "fromColor": [
+                252,
+                215,
+                223,
+                255
+              ],
+              "toColor": [
+                252,
+                215,
+                223,
+                255
+              ]
+            },
+            {
+              "type": "algorithmic",
+              "algorithm": "esriCIELabAlgorithm",
+              "fromColor": [
+                218,
+                252,
+                212,
+                255
+              ],
+              "toColor": [
+                218,
+                252,
+                212,
+                255
+              ]
+            },
+            {
+              "type": "algorithmic",
+              "algorithm": "esriCIELabAlgorithm",
+              "fromColor": [
+                214,
+                210,
+                252,
+                255
+              ],
+              "toColor": [
+                214,
+                210,
+                252,
+                255
+              ]
+            },
+            {
+              "type": "algorithmic",
+              "algorithm": "esriCIELabAlgorithm",
+              "fromColor": [
+                199,
+                252,
+                252,
+                255
+              ],
+              "toColor": [
+                199,
+                252,
+                252,
+                255
+              ]
+            }
+          ]
+        }
+      },
+      "visualVariables": [
+        {
+          "type": "rotationInfo",
+          "field": "ANGLE",
+          "rotationType": "geographic"
+        }
+      ]
+    },
+    "scaleSymbols": true,
+    "transparency": 0,
+    "labelingInfo": [
+      {
+        "labelExpression": "[NO_SIREDO]",
+        "labelPlacement": "esriServerPointLabelPlacementAboveRight",
+        "deconflictionStrategy": "dynamicNeverRemove",
+        "stackLabel": true,
+        "stackAlignment": "dynamic",
+        "removeDuplicates": "none",
+        "stackRowLength": 24,
+        "where": "\"NO_SIREDO\" <>0 OR \"NO_SIREDO\" IS NOT NULL",
+        "useCodedValues": true,
+        "maxScale": 0,
+        "minScale": 5000,
+        "name": "Default",
+        "priority": 65,
+        "symbol": {
+          "type": "esriTS",
+          "color": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "backgroundColor": null,
+          "borderLineColor": null,
+          "borderLineSize": null,
+          "verticalAlignment": "bottom",
+          "horizontalAlignment": "center",
+          "rightToLeft": false,
+          "angle": 0,
+          "xoffset": 0,
+          "yoffset": 0,
+          "kerning": true,
+          "haloColor": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "haloSize": 1.8,
+          "font": {
+            "family": "Arial",
+            "size": 10,
+            "style": "normal",
+            "weight": "bold",
+            "decoration": "none"
+          }
+        }
+      }
+    ]
+  },
+  "hasM": false,
+  "hasZ": false,
+  "allowGeometryUpdates": true,
+  "allowTrueCurvesUpdates": false,
+  "onlyAllowTrueCurveUpdatesByTrueCurveClients": true,
+  "hasAttachments": false,
+  "supportsApplyEditsWithGlobalIds": false,
+  "htmlPopupType": "esriServerHTMLPopupTypeNone",
+  "objectIdField": "OBJECTID",
+  "globalIdField": "",
+  "displayField": "NO_POINT_MESURE",
+  "typeIdField": "DISPONIBILITE",
+  "subtypeField": "",
+  "fields": [
+    {
+      "name": "OBJECTID",
+      "type": "esriFieldTypeOID",
+      "alias": "OBJECTID",
+      "domain": null,
+      "editable": false,
+      "nullable": false,
+      "defaultValue": null,
+      "modelName": "OBJECTID"
+    },
+    {
+      "name": "NO_SIREDO",
+      "type": "esriFieldTypeDouble",
+      "alias": "NO_SIREDO",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "defaultValue": null,
+      "modelName": "NO_SIREDO"
+    },
+    {
+      "name": "NO_POINT_MESURE",
+      "type": "esriFieldTypeString",
+      "alias": "NO_POINT_MESURE",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "length": 16,
+      "defaultValue": null,
+      "modelName": "NO_POINT_MESURE"
+    },
+    {
+      "name": "CODE_VOIE",
+      "type": "esriFieldTypeString",
+      "alias": "CODE_VOIE",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "length": 5,
+      "defaultValue": null,
+      "modelName": "CODE_VOIE"
+    },
+    {
+      "name": "NOM_VOIE",
+      "type": "esriFieldTypeString",
+      "alias": "NOM_VOIE",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "length": 35,
+      "defaultValue": null,
+      "modelName": "NOM_VOIE"
+    },
+    {
+      "name": "DIRECTION",
+      "type": "esriFieldTypeString",
+      "alias": "DIRECTION",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "length": 100,
+      "defaultValue": null,
+      "modelName": "DIRECTION"
+    },
+    {
+      "name": "TJOM",
+      "type": "esriFieldTypeInteger",
+      "alias": "TJOM",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "defaultValue": null,
+      "modelName": "TJOM"
+    },
+    {
+      "name": "TJOM_ANNEE",
+      "type": "esriFieldTypeString",
+      "alias": "TJOM_ANNEE",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "length": 10,
+      "defaultValue": null,
+      "modelName": "TJOM_ANNEE"
+    },
+    {
+      "name": "TJM",
+      "type": "esriFieldTypeInteger",
+      "alias": "TJM",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "defaultValue": null,
+      "modelName": "TJM"
+    },
+    {
+      "name": "TJM_ANNEE",
+      "type": "esriFieldTypeString",
+      "alias": "TJM_ANNEE",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "length": 10,
+      "defaultValue": null,
+      "modelName": "TJM_ANNEE"
+    },
+    {
+      "name": "DISPONIBILITE",
+      "type": "esriFieldTypeString",
+      "alias": "DISPONIBILITE",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "length": 50,
+      "defaultValue": null,
+      "modelName": "DISPONIBILITE"
+    },
+    {
+      "name": "ANGLE",
+      "type": "esriFieldTypeDouble",
+      "alias": "ANGLE",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "defaultValue": null,
+      "modelName": "ANGLE"
+    },
+    {
+      "name": "PRESELECTION",
+      "type": "esriFieldTypeString",
+      "alias": "PRESELECTION",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "length": 20,
+      "defaultValue": null,
+      "modelName": "PRESELECTION"
+    },
+    {
+      "name": "ID_GM_TRONCON",
+      "type": "esriFieldTypeDouble",
+      "alias": "ID_GM_TRONCON",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "defaultValue": null,
+      "modelName": "ID_GM_TRONCON"
+    },
+    {
+      "name": "CAPTEUR",
+      "type": "esriFieldTypeString",
+      "alias": "CAPTEUR",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "length": 50,
+      "defaultValue": null,
+      "modelName": "CAPTEUR"
+    },
+    {
+      "name": "DATEDT",
+      "type": "esriFieldTypeDate",
+      "alias": "DATEDT",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "length": 8,
+      "defaultValue": null,
+      "modelName": "DATEDT"
+    },
+    {
+      "name": "NOM_POINT_DE_MESURE",
+      "type": "esriFieldTypeString",
+      "alias": "NOM_POINT_DE_MESURE",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "length": 100,
+      "defaultValue": null,
+      "modelName": "NOM_POINT_DE_MESURE"
+    },
+    {
+      "name": "HPM",
+      "type": "esriFieldTypeInteger",
+      "alias": "HPM",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "defaultValue": null,
+      "modelName": "HPM"
+    },
+    {
+      "name": "HPS",
+      "type": "esriFieldTypeInteger",
+      "alias": "HPS",
+      "domain": null,
+      "editable": true,
+      "nullable": true,
+      "defaultValue": null,
+      "modelName": "HPS"
+    }
+  ],
+  "geometryField": {
+    "name": "SHAPE",
+    "type": "esriFieldTypeGeometry",
+    "alias": "SHAPE",
+    "domain": null,
+    "editable": true,
+    "nullable": true,
+    "defaultValue": null,
+    "modelName": "SHAPE"
+  },
+  "indexes": [
+    {
+      "name": "R2333_SDE_ROWID_UK",
+      "fields": "OBJECTID",
+      "isAscending": true,
+      "isUnique": true,
+      "description": ""
+    },
+    {
+      "name": "A2322_IX1",
+      "fields": "SHAPE",
+      "isAscending": true,
+      "isUnique": true,
+      "description": ""
+    }
+  ],
+  "datesInUnknownTimezone": false,
+  "dateFieldsTimeReference": {
+    "timeZone": "UTC",
+    "respectsDaylightSaving": false
+  },
+  "preferredTimeReference": null,
+  "types": [
+    {
+      "id": "1 fois tous les 5 ans",
+      "name": "1 fois tous les 5 ans",
+      "domains": {},
+      "templates": [
+        {
+          "name": "1 fois tous les 5 ans",
+          "description": "",
+          "prototype": {
+            "attributes": {
+              "HPM": null,
+              "HPS": null,
+              "NO_SIREDO": null,
+              "NO_POINT_MESURE": null,
+              "CODE_VOIE": null,
+              "NOM_VOIE": null,
+              "DIRECTION": null,
+              "TJOM": null,
+              "TJOM_ANNEE": null,
+              "TJM": null,
+              "TJM_ANNEE": null,
+              "DISPONIBILITE": "1 fois tous les 5 ans",
+              "ANGLE": null,
+              "PRESELECTION": null,
+              "ID_GM_TRONCON": null,
+              "CAPTEUR": null,
+              "DATEDT": null,
+              "NOM_POINT_DE_MESURE": null
+            }
+          },
+          "drawingTool": "esriFeatureEditToolPoint"
+        }
+      ]
+    },
+    {
+      "id": "2 mois par an",
+      "name": "2 mois par an",
+      "domains": {},
+      "templates": [
+        {
+          "name": "2 mois par an",
+          "description": "",
+          "prototype": {
+            "attributes": {
+              "HPM": null,
+              "HPS": null,
+              "NO_SIREDO": null,
+              "NO_POINT_MESURE": null,
+              "CODE_VOIE": null,
+              "NOM_VOIE": null,
+              "DIRECTION": null,
+              "TJOM": null,
+              "TJOM_ANNEE": null,
+              "TJM": null,
+              "TJM_ANNEE": null,
+              "DISPONIBILITE": "2 mois par an",
+              "ANGLE": null,
+              "PRESELECTION": null,
+              "ID_GM_TRONCON": null,
+              "CAPTEUR": null,
+              "DATEDT": null,
+              "NOM_POINT_DE_MESURE": null
+            }
+          },
+          "drawingTool": "esriFeatureEditToolPoint"
+        }
+      ]
+    },
+    {
+      "id": "3 semaines/an",
+      "name": "3 semaines/an",
+      "domains": {},
+      "templates": [
+        {
+          "name": "3 semaines/an",
+          "description": "",
+          "prototype": {
+            "attributes": {
+              "HPM": null,
+              "HPS": null,
+              "NO_SIREDO": null,
+              "NO_POINT_MESURE": null,
+              "CODE_VOIE": null,
+              "NOM_VOIE": null,
+              "DIRECTION": null,
+              "TJOM": null,
+              "TJOM_ANNEE": null,
+              "TJM": null,
+              "TJM_ANNEE": null,
+              "DISPONIBILITE": "3 semaines/an",
+              "ANGLE": null,
+              "PRESELECTION": null,
+              "ID_GM_TRONCON": null,
+              "CAPTEUR": null,
+              "DATEDT": null,
+              "NOM_POINT_DE_MESURE": null
+            }
+          },
+          "drawingTool": "esriFeatureEditToolPoint"
+        }
+      ]
+    },
+    {
+      "id": "365 jrs/an",
+      "name": "365 jrs/an",
+      "domains": {},
+      "templates": [
+        {
+          "name": "365 jrs/an",
+          "description": "",
+          "prototype": {
+            "attributes": {
+              "HPM": null,
+              "HPS": null,
+              "NO_SIREDO": null,
+              "NO_POINT_MESURE": null,
+              "CODE_VOIE": null,
+              "NOM_VOIE": null,
+              "DIRECTION": null,
+              "TJOM": null,
+              "TJOM_ANNEE": null,
+              "TJM": null,
+              "TJM_ANNEE": null,
+              "DISPONIBILITE": "365 jrs/an",
+              "ANGLE": null,
+              "PRESELECTION": null,
+              "ID_GM_TRONCON": null,
+              "CAPTEUR": null,
+              "DATEDT": null,
+              "NOM_POINT_DE_MESURE": null
+            }
+          },
+          "drawingTool": "esriFeatureEditToolPoint"
+        }
+      ]
+    },
+    {
+      "id": "non",
+      "name": "Non",
+      "domains": {},
+      "templates": [
+        {
+          "name": "non",
+          "description": "",
+          "prototype": {
+            "attributes": {
+              "HPM": null,
+              "HPS": null,
+              "NO_SIREDO": null,
+              "NO_POINT_MESURE": null,
+              "CODE_VOIE": null,
+              "NOM_VOIE": null,
+              "DIRECTION": null,
+              "TJOM": null,
+              "TJOM_ANNEE": null,
+              "TJM": null,
+              "TJM_ANNEE": null,
+              "DISPONIBILITE": "non",
+              "ANGLE": null,
+              "PRESELECTION": null,
+              "ID_GM_TRONCON": null,
+              "CAPTEUR": null,
+              "DATEDT": null,
+              "NOM_POINT_DE_MESURE": null
+            }
+          },
+          "drawingTool": "esriFeatureEditToolPoint"
+        }
+      ]
+    },
+    {
+      "id": "Suspendu",
+      "name": "Suspendu",
+      "domains": {},
+      "templates": [
+        {
+          "name": "Suspendu",
+          "description": "",
+          "prototype": {
+            "attributes": {
+              "HPM": null,
+              "HPS": null,
+              "NO_SIREDO": null,
+              "NO_POINT_MESURE": null,
+              "CODE_VOIE": null,
+              "NOM_VOIE": null,
+              "DIRECTION": null,
+              "TJOM": null,
+              "TJOM_ANNEE": null,
+              "TJM": null,
+              "TJM_ANNEE": null,
+              "DISPONIBILITE": "Suspendu",
+              "ANGLE": null,
+              "PRESELECTION": null,
+              "ID_GM_TRONCON": null,
+              "CAPTEUR": null,
+              "DATEDT": null,
+              "NOM_POINT_DE_MESURE": null
+            }
+          },
+          "drawingTool": "esriFeatureEditToolPoint"
+        }
+      ]
+    },
+    {
+      "id": "sur demande",
+      "name": "Sur demande",
+      "domains": {},
+      "templates": [
+        {
+          "name": "sur demande",
+          "description": "",
+          "prototype": {
+            "attributes": {
+              "HPM": null,
+              "HPS": null,
+              "NO_SIREDO": null,
+              "NO_POINT_MESURE": null,
+              "CODE_VOIE": null,
+              "NOM_VOIE": null,
+              "DIRECTION": null,
+              "TJOM": null,
+              "TJOM_ANNEE": null,
+              "TJM": null,
+              "TJM_ANNEE": null,
+              "DISPONIBILITE": "sur demande",
+              "ANGLE": null,
+              "PRESELECTION": null,
+              "ID_GM_TRONCON": null,
+              "CAPTEUR": null,
+              "DATEDT": null,
+              "NOM_POINT_DE_MESURE": null
+            }
+          },
+          "drawingTool": "esriFeatureEditToolPoint"
+        }
+      ]
+    }
+  ],
+  "templates": [],
+  "maxRecordCount": 4000,
+  "supportedQueryFormats": "JSON, geoJSON, PBF",
+  "supportedExportFormats": "sqlite,filegdb,shapefile,csv,geojson",
+  "capabilities": "Query",
+  "useStandardizedQueries": true,
+  "bigIntegerRestrictedTo53Bits": true,
+  "supportedSpatialRelationships": [
+    "esriSpatialRelIntersects",
+    "esriSpatialRelContains",
+    "esriSpatialRelCrosses",
+    "esriSpatialRelEnvelopeIntersects",
+    "esriSpatialRelIndexIntersects",
+    "esriSpatialRelOverlaps",
+    "esriSpatialRelTouches",
+    "esriSpatialRelWithin",
+    "esriSpatialRelRelation"
+  ],
+  "standardMaxRecordCount": 32000,
+  "tileMaxRecordCount": 8000,
+  "standardMaxRecordCountNoGeometry": 32000,
+  "maxRecordCountFactor": 1,
+  "serviceItemId": "4698c2578d56413a97cf470a0fce4783"
+}

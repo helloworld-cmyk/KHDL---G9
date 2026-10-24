@@ -1,0 +1,7 @@
+{
+  "retrieved_at_utc": "2026-10-18T20:04:10.751325+00:00",
+  "source_url": "https://trafikkdata-api.atlas.vegvesen.no/",
+  "sha256": "0f721d6b20b36ea4b58b12e614a74916cfd82d95037200776470b87b93af394a",
+  "bytes": 1010689,
+  "query": "{trafficRegistrationPoints{id trafficRegistrationType} __type(name:\"TrafficRegistrationType\"){enumValues{name}}}"
+}

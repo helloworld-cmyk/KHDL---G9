@@ -1,0 +1,19 @@
+{
+  "retrieved_at_utc": "2026-10-18T11:02:17.659277+00:00",
+  "source_url": "https://roadtraffic.dft.gov.uk/api/average-annual-daily-flow",
+  "sha256": "6ad9bec2a861552f06275c9e879c1943f0f25f0ac44a92c7c138bc08516d00f4",
+  "bytes": 160166,
+  "city": "Cardiff",
+  "years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "method": "paginated_API"
+}

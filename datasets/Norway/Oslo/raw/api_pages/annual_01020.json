@@ -1,0 +1,306 @@
+{
+  "data": {
+    "p1020": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 121
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1021": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 2965
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1022": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 18575
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 19889
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1023": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 12266
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 13449
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1024": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 400
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1025": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 2292
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1026": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 22490
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 22442
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1027": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 101
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 101
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1028": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 3757
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1029": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 881
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1030": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 10846
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1031": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 6726
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1032": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 13192
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1033": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 5399
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1034": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 845
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

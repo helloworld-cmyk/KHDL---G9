@@ -1,0 +1,409 @@
+{
+  "data": {
+    "p0": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 9342
+                  },
+                  "coverage": {
+                    "percentage": 2.19
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p1": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": []
+          }
+        }
+      }
+    },
+    "p2": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": []
+          }
+        }
+      }
+    },
+    "p3": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": []
+          }
+        }
+      }
+    },
+    "p4": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 5105
+                  },
+                  "coverage": {
+                    "percentage": 2.73
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p5": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 2452
+                  },
+                  "coverage": {
+                    "percentage": 44.26
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 2372
+                  },
+                  "coverage": {
+                    "percentage": 99.99
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p6": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 12163
+                  },
+                  "coverage": {
+                    "percentage": 4.87
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p7": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 173
+                  },
+                  "coverage": {
+                    "percentage": 2.09
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p8": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 10757
+                  },
+                  "coverage": {
+                    "percentage": 1.92
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p9": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 5681
+                  },
+                  "coverage": {
+                    "percentage": 2.04
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p10": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": []
+          }
+        }
+      }
+    },
+    "p11": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 16297
+                  },
+                  "coverage": {
+                    "percentage": 1.93
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p12": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 1763
+                  },
+                  "coverage": {
+                    "percentage": 2.03
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p13": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 1429
+                  },
+                  "coverage": {
+                    "percentage": 2.45
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p14": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 6914
+                  },
+                  "coverage": {
+                    "percentage": 4.11
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p15": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 5321
+                  },
+                  "coverage": {
+                    "percentage": 4.11
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p16": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 121
+                  },
+                  "coverage": {
+                    "percentage": 3.55
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p17": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 2965
+                  },
+                  "coverage": {
+                    "percentage": 3.7
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p18": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 18575
+                  },
+                  "coverage": {
+                    "percentage": 26.23
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 19889
+                  },
+                  "coverage": {
+                    "percentage": 99.99
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p19": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 12266
+                  },
+                  "coverage": {
+                    "percentage": 28.41
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 13449
+                  },
+                  "coverage": {
+                    "percentage": 99.44
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

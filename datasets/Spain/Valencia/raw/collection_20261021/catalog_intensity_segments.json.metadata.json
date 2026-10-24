@@ -1,0 +1,8 @@
+{
+  "retrieved_at_utc": "2026-10-20T18:58:30.930487+00:00",
+  "source_url": "https://opendata.vlci.valencia.es/api/3/action/package_show?id=intensitat-transit-trams-intensidad-trafico-tramos",
+  "sha256": "d49635327b39a9771b42b209782a53fa136e5a690dc917e53ae77e163eca7dda",
+  "bytes": 12014,
+  "status": 200,
+  "copied_from": "_local_only\\collection_20261021\\valencia_intensity_catalog.response"
+}

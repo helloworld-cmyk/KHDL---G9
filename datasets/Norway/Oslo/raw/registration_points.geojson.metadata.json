@@ -1,0 +1,8 @@
+{
+  "retrieved_at_utc": "2026-10-18T19:58:52.258322+00:00",
+  "source_url": "https://trafikkdata-api.atlas.vegvesen.no/",
+  "sha256": "2d277abd39a88f31369f1934e73e340d068516054121639202cb83f24e0ea163",
+  "bytes": 194916,
+  "method": "GraphQL_all_points_then_official_FUA_clip",
+  "all_points": 10508
+}

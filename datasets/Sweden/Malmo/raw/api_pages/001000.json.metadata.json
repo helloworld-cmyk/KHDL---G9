@@ -1,0 +1,7 @@
+{
+  "retrieved_at_utc": "2026-10-18T11:02:22.778615+00:00",
+  "source_url": "https://geoserver.city-of-malmo.datopian.com/geoserver/ckan/r_c2ec6145-fefd-4d49-a909-48a3e09a080b/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=ckan%3Ar_c2ec6145-fefd-4d49-a909-48a3e09a080b&outputFormat=application%2Fjson&count=1000&startIndex=1000&CQL_FILTER=year+BETWEEN+2015+AND+2024&sortBy=year%2Cpg_id",
+  "sha256": "900898512d3aee3b9985a5ac171fdc0d4cf1b77c46fe7539684c9528aae45fb4",
+  "bytes": 1021935,
+  "content_type": "application/json;charset=UTF-8"
+}

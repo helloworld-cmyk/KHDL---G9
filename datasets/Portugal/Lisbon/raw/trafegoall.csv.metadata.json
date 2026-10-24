@@ -1,0 +1,13 @@
+{
+  "retrieved_at_utc": null,
+  "source_url": "https://dados.cm-lisboa.pt/dataset/9954113c-3f2c-44ea-a59c-5b989da83156/resource/b44629de-9c06-4ed3-ae52-1f4a8dd0e45a/download/trafegoall.csv",
+  "sha256": "8cc56fe4e3867e0b65c8588d1d81d7973dcefe7f000c630f284287fa596bf6f4",
+  "bytes": 18432907,
+  "source_kind": "government_user_download_confirmed",
+  "confirmed_by": "user",
+  "confirmed_at_utc": "2026-10-21T07:31:20.391970+00:00",
+  "original_download_date_unknown": true,
+  "live_provider_byte_verification": false,
+  "catalog_url": "https://dados.gov.pt/en/datasets/monitorizacao-de-parametros-ambientais-da-cidade-de-lisboa-historico-15-07-2021-a-15-01-2024/",
+  "note": "User confirmed direct download from Lisbon portal. Same content as paper archive does not establish archive origin. Live download returned HTTP 522 during audit."
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Imds vehículos motorizados año 2016 (formato: ods)",
+  "url": "https://www.valencia.es/documents/20142/232631/imds%202016%282%29.ods/e4ba274c-4f1b-87d4-bc34-6b8f4a155355",
+  "filename": "imd_motor_vehicles_2016.ods",
+  "year": 2016,
+  "source_page": "https://www.valencia.es/es/cas/movilidad/otras-descargas",
+  "source_kind": "official_municipal_mobility_department",
+  "checked_at_utc": "2026-10-19T21:25:40.537325+00:00",
+  "status": 200,
+  "ods_container_valid": true,
+  "bytes": 70708,
+  "sha256": "ba5d1e276ba84ee86dcf6c6b60eea09ae697e33ae85aa30801df3994d0e0d5ec",
+  "saved_file": "datasets\\Spain\\Valencia\\raw\\official_mobility\\imd_motor_vehicles_2016.ods",
+  "downloaded": true
+}

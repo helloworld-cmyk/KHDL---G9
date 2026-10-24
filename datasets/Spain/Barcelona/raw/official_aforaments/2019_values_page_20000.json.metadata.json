@@ -1,0 +1,8 @@
+{
+  "retrieved_at_utc": "2026-10-20T12:29:12.126952+00:00",
+  "source_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/datastore_search?resource_id=11ae1848-00d4-4163-b986-b5710fe20c03&limit=10000&offset=20000&sort=_id+asc",
+  "sha256": "66ac15d4fe83694e7e63daf2fcfbc3654ec0f0c9aa7e40567465e6a4f0277522",
+  "bytes": 1448994,
+  "source_kind": "government_direct",
+  "content_type": "application/json;charset=utf-8"
+}

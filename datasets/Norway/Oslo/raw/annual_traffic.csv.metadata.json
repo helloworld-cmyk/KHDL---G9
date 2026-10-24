@@ -1,0 +1,20 @@
+{
+  "retrieved_at_utc": "2026-10-18T20:00:29.027637+00:00",
+  "source_url": "https://trafikkdata-api.atlas.vegvesen.no/",
+  "sha256": "31a7df94e8de8ddfad3e150949c555ef9dc7f397448caf38b55c9455d9a6b5ff",
+  "bytes": 224122,
+  "method": "official_average_daily_byYear_total",
+  "years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "points": 1125,
+  "rows": 3564
+}

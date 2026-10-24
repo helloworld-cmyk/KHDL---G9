@@ -1,6 +1,6 @@
 # Data contract · Dữ liệu giao thông chuẩn hóa
 
-Áp dụng cho `treated/`, dựa trên **Table 2, Table 4 và Methods** của [paper](https://doi.org/10.1038/s41597-025-05698-y), đối chiếu với notebook và GeoJSON của 17 thành phố.
+Áp dụng cho `treated/`, đối chiếu với notebook và GeoJSON của 17 thành phố.
 
 ## 1. Đơn vị dữ liệu
 
@@ -126,6 +126,6 @@ File phải là `FeatureCollection`, đặt tên theo Mục 1 và xác định �
 
 1. **Thiếu dữ liệu:** dùng `null`; cột tùy chọn có thể vắng. Không tự điền thiếu bằng 0 hoặc suy AADT từ AAWT.
 2. **Thời gian:** tổng hợp riêng từng năm. [Hàm tổng hợp giờ](../assets/temporal_agg.py) nội suy `limit=4`, giữ ngày đủ 24 giờ; khoảng thiếu dài có thể được điền một phần. Milan có giờ rỗng nhận 0 từ resample.
-3. **Ngưỡng:** paper giữ [2, 200.000] lượt xe/ngày. [Hàm kiểm định](../assets/validate_dataset.py) chỉ lọc chỉ số chính: AADT nếu có, ngược lại AAWT. Milan hiện không gọi hàm này.
+3. **Ngưỡng:** giữ [2, 200.000] lượt xe/ngày. [Hàm kiểm định](../assets/validate_dataset.py) chỉ lọc chỉ số chính: AADT nếu có, ngược lại AAWT. Milan hiện không gọi hàm này.
 4. **Ý nghĩa:** tỷ lệ thuộc [0, 100]; lưu lượng/vận tốc không âm; không bắt buộc AAWT > AADT. Chỉ so thành phần với tổng khi cùng phạm vi và cách tổng hợp. Các kiểm tra này chưa đồng nhất giữa notebook.
 5. **Định danh:** khi ghép, giữ thành phố, năm, mã nguồn và hướng đo nếu có. Số feature không phải số cảm biến độc lập; lượt qua điểm đo không phải số phương tiện duy nhất toàn thành phố.

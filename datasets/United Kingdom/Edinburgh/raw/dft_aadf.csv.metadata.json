@@ -1,0 +1,24 @@
+{
+  "retrieved_at_utc": "2026-10-18T20:26:34.111770+00:00",
+  "source_url": "https://storage.googleapis.com/dft-statistics/road-traffic/downloads/data-gov-uk/dft_traffic_counts_aadf.zip",
+  "sha256": "6a81105fb5fdf94edf404cebbb8b0567407c68b62dde727b1e7bccf0286144d9",
+  "bytes": 274211,
+  "method": "provider_ZIP_subset",
+  "input_sha256": "5273cf63da4ca8b317bfe972d8a345e7932db0fff7a7789998a890f0081232b6",
+  "input_archive": "datasets\\_shared\\dft\\raw\\dft_traffic_counts_aadf.zip",
+  "city": "Edinburgh",
+  "years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "rows": 1164
+}

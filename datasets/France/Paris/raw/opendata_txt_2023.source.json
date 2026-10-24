@@ -1,0 +1,424 @@
+{
+  "retrieved_at_utc": "2026-10-24T10:09:02.330450+00:00",
+  "source_url": "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/comptages-routiers-permanents-historique/attachments/opendata_txt_2023_zip",
+  "catalog_url": "https://opendata.paris.fr/explore/dataset/comptages-routiers-permanents-historique/",
+  "publisher": "Ville de Paris (opendata.paris.fr)",
+  "source_kind": "government_direct",
+  "official_archive": {
+    "name": "opendata_txt_2023.zip",
+    "sha256": "675c185e63bee3b9abcee0a9aee69a908c74771a5e421a43b03f628a69197cd9",
+    "bytes": 246868467,
+    "last_modified": "Tue, 05 Mar 2024 10:22:24 GMT"
+  },
+  "note": "Each file's CRC32 and size match the official archive (Deflate64). New files were extracted from a team re-zip (raw_paris.zip) with identical members.",
+  "members": [
+    {
+      "file": "trafic_capteurs_2023_W00_20230101_20230108.txt",
+      "bytes": 133692149,
+      "crc32": "77cbd686",
+      "sha256": "36bb59a71a19c60d405dd474c4ff1744736748e9b5ad38c2c0682aa1fbee1d0f"
+    },
+    {
+      "file": "trafic_capteurs_2023_W01_20230108_20230115.txt",
+      "bytes": 133707661,
+      "crc32": "6fdb3b16",
+      "sha256": "114bf4ddd3a3529674fc606bc97480d7c1daccc3df9a94860164206d27c8afe9"
+    },
+    {
+      "file": "trafic_capteurs_2023_W02_20230115_20230122.txt",
+      "bytes": 133770257,
+      "crc32": "a50c5731",
+      "sha256": "94607f095729977315779f51b6f06df5409aec6fca73d417eb5d7f85da0d24e8"
+    },
+    {
+      "file": "trafic_capteurs_2023_W03_20230122_20230129.txt",
+      "bytes": 133778575,
+      "crc32": "95260bad",
+      "sha256": "9e2bcb17b31f3508c3268cb8f422b0cc2d455c52df261ca2390c50c967a51d47"
+    },
+    {
+      "file": "trafic_capteurs_2023_W04_20230129_20230201.txt",
+      "bytes": 57341153,
+      "crc32": "ac4e39c7",
+      "sha256": "73963a62ea7ad6f126a524b036fc4150aa90ce804fab08bdb14bd9ddd325aa11"
+    },
+    {
+      "file": "trafic_capteurs_2023_W05_20230201_20230205.txt",
+      "bytes": 76453841,
+      "crc32": "6ed4358c",
+      "sha256": "185629b4a552a403361802ffe731411aac24ea42104feb956e6ce3701ed87eba"
+    },
+    {
+      "file": "trafic_capteurs_2023_W05_20230205_20230212.txt",
+      "bytes": 133786405,
+      "crc32": "677cfe16",
+      "sha256": "598174a5b884b3584e95b1295878f8e37f1338728ab6bd97680d4ed91caa760c"
+    },
+    {
+      "file": "trafic_capteurs_2023_W06_20230212_20230219.txt",
+      "bytes": 133813779,
+      "crc32": "d30de30e",
+      "sha256": "a073e13c02d40498fc717678dbea4164276a53cf34ceb6be5914d8b445597f62"
+    },
+    {
+      "file": "trafic_capteurs_2023_W07_20230219_20230226.txt",
+      "bytes": 133802335,
+      "crc32": "48e88f6e",
+      "sha256": "cc4c35e4c6879c7b92c4564c5c2409317e275cb41eb05fcd5183ec1152fb61a9"
+    },
+    {
+      "file": "trafic_capteurs_2023_W08_20230226_20230301.txt",
+      "bytes": 57341242,
+      "crc32": "56386f91",
+      "sha256": "8eff1ded72ed0a3b8beaaa01bf0eb9f83fa17dc3ce25087ded37b3b9ec49fea0"
+    },
+    {
+      "file": "trafic_capteurs_2023_W09_20230301_20230305.txt",
+      "bytes": 76487073,
+      "crc32": "4315c7ba",
+      "sha256": "cff22e1b12a5b3f6e694c9421548219ce1c1a9206a65c7bdc3a06329a7191699"
+    },
+    {
+      "file": "trafic_capteurs_2023_W09_20230305_20230312.txt",
+      "bytes": 133859006,
+      "crc32": "01781f83",
+      "sha256": "1f58ebd4d54ae7ac63f83f151cbebfde64ec7b40cf6248df1bd065db6513c037"
+    },
+    {
+      "file": "trafic_capteurs_2023_W10_20230312_20230319.txt",
+      "bytes": 133855776,
+      "crc32": "306917b9",
+      "sha256": "2017f87a767bbadfe01a6a874fde9ea436a79ff1286768e5c17fa30485073e79"
+    },
+    {
+      "file": "trafic_capteurs_2023_W11_20230319_20230326.txt",
+      "bytes": 133817353,
+      "crc32": "774af033",
+      "sha256": "4f4991145c928904379e5580cfe8a753cb8f60f3c8bffaf7ea62005d07a496e2"
+    },
+    {
+      "file": "trafic_capteurs_2023_W12_20230326_20230401.txt",
+      "bytes": 114652028,
+      "crc32": "b21a18a5",
+      "sha256": "6344d619781619f0e7db9cafe113c8881a286ae3105cbfc6d02cb6660a30dee2"
+    },
+    {
+      "file": "trafic_capteurs_2023_W13_20230401_20230402.txt",
+      "bytes": 19124838,
+      "crc32": "a7f3f54c",
+      "sha256": "00ae810f67b83d4c8435cd17de1ba0a5e0c2d42f7ea22af97ea4fa9a787b7f04"
+    },
+    {
+      "file": "trafic_capteurs_2023_W13_20230402_20230409.txt",
+      "bytes": 133828807,
+      "crc32": "e7d93eb0",
+      "sha256": "a03ba0c776342fde5e744150b3ce41f530d7ab9e55a240a8829a7b41061b5989"
+    },
+    {
+      "file": "trafic_capteurs_2023_W14_20230409_20230416.txt",
+      "bytes": 133853855,
+      "crc32": "78281e0f",
+      "sha256": "df3fbcad092adef30df99255d1a9483095ce1c872512360264272bc0df8408b0"
+    },
+    {
+      "file": "trafic_capteurs_2023_W15_20230416_20230423.txt",
+      "bytes": 133817411,
+      "crc32": "eb34fce1",
+      "sha256": "a0d38f63ec82f195025d84c572b3e19fb8915fd82dab6aec0a7df02930dd9198"
+    },
+    {
+      "file": "trafic_capteurs_2023_W16_20230423_20230430.txt",
+      "bytes": 133871724,
+      "crc32": "42abb281",
+      "sha256": "7944b19162a43104a8c75c3451185c0b93635939f2cd74bf5efb94f406ecb082"
+    },
+    {
+      "file": "trafic_capteurs_2023_W17_20230430_20230501.txt",
+      "bytes": 19124424,
+      "crc32": "b4f7ecda",
+      "sha256": "8efa0d8769aad2fd2de51e95117665574e4a6cc2cecdda56bb0ee022195ec257"
+    },
+    {
+      "file": "trafic_capteurs_2023_W18_20230501_20230507.txt",
+      "bytes": 114716126,
+      "crc32": "e0bbe6e4",
+      "sha256": "8f7fc21fd3f3984a7853b78528c51c59e40e1c12c1641d5fb5070038a95ebf73"
+    },
+    {
+      "file": "trafic_capteurs_2023_W18_20230507_20230514.txt",
+      "bytes": 133799435,
+      "crc32": "7293f2c8",
+      "sha256": "9e1a40a701b30b2c9d5f6175f02bcb743938801a4d4849fb35520720682def9b"
+    },
+    {
+      "file": "trafic_capteurs_2023_W19_20230514_20230521.txt",
+      "bytes": 133865862,
+      "crc32": "62abb1ee",
+      "sha256": "663c9bac5820ee3d9076cdf655d888ebfbbc2136879689b5e0f36f4bdf58786f"
+    },
+    {
+      "file": "trafic_capteurs_2023_W20_20230521_20230528.txt",
+      "bytes": 133823264,
+      "crc32": "6e419df9",
+      "sha256": "77178012e285a3455b9a288149785cbd89c886629ff6000d6f3b05614a18da02"
+    },
+    {
+      "file": "trafic_capteurs_2023_W21_20230528_20230601.txt",
+      "bytes": 76491416,
+      "crc32": "dc787598",
+      "sha256": "c816c2c46a4f47696c748eabc466ef5cc3ea00cd3ebb082cc41e7b0d9ec09e75"
+    },
+    {
+      "file": "trafic_capteurs_2023_W22_20230601_20230604.txt",
+      "bytes": 57386165,
+      "crc32": "c4ce12ae",
+      "sha256": "0ad6c8e40244de4fe29b4ffb6475f470fefc526810c92f0dc5807da1ead416dd"
+    },
+    {
+      "file": "trafic_capteurs_2023_W22_20230604_20230611.txt",
+      "bytes": 133851032,
+      "crc32": "d928869b",
+      "sha256": "f655ce873dc73e1ea78f0ad0e32cfc7cb96574910e658fd8f912ba6bf8ea4876"
+    },
+    {
+      "file": "trafic_capteurs_2023_W23_20230611_20230618.txt",
+      "bytes": 133884483,
+      "crc32": "8f3d1b11",
+      "sha256": "54b1be3697467225fb196b85985512b8f0f3a6bfad6c3fecb6d8af4614e4b114"
+    },
+    {
+      "file": "trafic_capteurs_2023_W24_20230618_20230625.txt",
+      "bytes": 133859932,
+      "crc32": "86536ee2",
+      "sha256": "b660dae71c3ed96ed7e16e153a01596f1869a941829605df8b2edad1dbd32cc5"
+    },
+    {
+      "file": "trafic_capteurs_2023_W25_20230625_20230701.txt",
+      "bytes": 114727357,
+      "crc32": "8ceab14d",
+      "sha256": "e7745391a42beeb8e0c27be108b29aad5792bff6bbee117dd9fd7a647d28b4cd"
+    },
+    {
+      "file": "trafic_capteurs_2023_W26_20230701_20230702.txt",
+      "bytes": 19096636,
+      "crc32": "55bfa620",
+      "sha256": "fe63abd5c534bc70a019bba0ddcce0c45c78e95d76b9894e879b504446106811"
+    },
+    {
+      "file": "trafic_capteurs_2023_W26_20230702_20230709.txt",
+      "bytes": 133817594,
+      "crc32": "a8f3427c",
+      "sha256": "7e2e41b929b8a3ebd5e42f2d609b9c34a70d8717a79da6fac093c567b2344d0d"
+    },
+    {
+      "file": "trafic_capteurs_2023_W27_20230709_20230716.txt",
+      "bytes": 133831556,
+      "crc32": "5d69bc23",
+      "sha256": "36db4a0b87d3bf4b505a8a373a8f2ec2c57930e60c600ce80a9870de340e5d63"
+    },
+    {
+      "file": "trafic_capteurs_2023_W28_20230716_20230723.txt",
+      "bytes": 133815600,
+      "crc32": "24e5d9ff",
+      "sha256": "df9ed1010398de3c12ad4855cb01ecd429db630c15ca62c9c8700789033c9ff0"
+    },
+    {
+      "file": "trafic_capteurs_2023_W29_20230723_20230730.txt",
+      "bytes": 133815373,
+      "crc32": "0f51cc15",
+      "sha256": "b28c83ddcf802e13f1bcb1c26c9a55b8110ac4ea9ffc68b040858ed0a029889c"
+    },
+    {
+      "file": "trafic_capteurs_2023_W30_20230730_20230801.txt",
+      "bytes": 38227599,
+      "crc32": "8f1f962f",
+      "sha256": "7b3429b62d1f981946a4622613ac0728da11ca9cf736ab7353365035127d6d93"
+    },
+    {
+      "file": "trafic_capteurs_2023_W31_20230801_20230806.txt",
+      "bytes": 94758073,
+      "crc32": "75cae39e",
+      "sha256": "5cb182b0c10cae73a00e2ce75fe7ffe393d98a7ecf87cd45741bbe81c8f4e682"
+    },
+    {
+      "file": "trafic_capteurs_2023_W31_20230806_20230813.txt",
+      "bytes": 133663696,
+      "crc32": "09be1b15",
+      "sha256": "cfaad1dffe63ae8f3e8546fba83199ca2d428c490e174efc77bf16b8f6ab0c86"
+    },
+    {
+      "file": "trafic_capteurs_2023_W32_20230813_20230820.txt",
+      "bytes": 133760319,
+      "crc32": "1096cc84",
+      "sha256": "aebfd70e779d6ffa9a67b2a86f3443d9889b45e71149cde5cab41a927347dc1a"
+    },
+    {
+      "file": "trafic_capteurs_2023_W33_20230820_20230827.txt",
+      "bytes": 133764389,
+      "crc32": "365356fc",
+      "sha256": "7c736d546f07f1a1ff14bea68e31d278fd2b92afffa85b5aac5f62e37b87f401"
+    },
+    {
+      "file": "trafic_capteurs_2023_W34_20230827_20230901.txt",
+      "bytes": 95574718,
+      "crc32": "1217f4d1",
+      "sha256": "031b9f8d1cf62bb73eb931ac1fb65926e9df63652734844c0c8a8ab95060cdac"
+    },
+    {
+      "file": "trafic_capteurs_2023_W35_20230901_20230903.txt",
+      "bytes": 38207294,
+      "crc32": "29a22aef",
+      "sha256": "5f4795a25d957f8f0dba1433a7fe4c664d208f21bcbcc5c9fa52f610e640dae8"
+    },
+    {
+      "file": "trafic_capteurs_2023_W35_20230903_20230910.txt",
+      "bytes": 133707032,
+      "crc32": "559e26cd",
+      "sha256": "1f5ddf29440447784ae6ce778e70ba90797c57bf0e52430181012bc220d9b490"
+    },
+    {
+      "file": "trafic_capteurs_2023_W36_20230910_20230917.txt",
+      "bytes": 133658791,
+      "crc32": "72162273",
+      "sha256": "a05e348369aef15ba57f92173ac585fd1e9b79285515776e814679a8bd870d2d"
+    },
+    {
+      "file": "trafic_capteurs_2023_W37_20230917_20230924.txt",
+      "bytes": 133702312,
+      "crc32": "e89f65ff",
+      "sha256": "d2d4b211e4fce09a8fe42cf5c22e0f0187639ca475fbde809a223aee4ccb6e22"
+    },
+    {
+      "file": "trafic_capteurs_2023_W38_20230924_20231001.txt",
+      "bytes": 133665195,
+      "crc32": "64276f51",
+      "sha256": "b33475e8db703bce32793f7d73ec5670196229850313a6c0e59e9d076c364a95"
+    },
+    {
+      "file": "trafic_capteurs_2023_W39_20231001_20231008.txt",
+      "bytes": 133693164,
+      "crc32": "6340a3c5",
+      "sha256": "a44a7f8bf5727ea5f560af2cb0b4cfe65c10f988592b27e2cb5b7447cb95bb9e"
+    },
+    {
+      "file": "trafic_capteurs_2023_W40_20231008_20231015.txt",
+      "bytes": 133719862,
+      "crc32": "8d082074",
+      "sha256": "225341bf8b98338184ce712857ddcd1a91f352a3bed50bd4cf8103fb0fc06018"
+    },
+    {
+      "file": "trafic_capteurs_2023_W41_20231015_20231022.txt",
+      "bytes": 133704321,
+      "crc32": "4b63f3d9",
+      "sha256": "6eaf54feea01b2438dc50e422694b757eedbf3126813a06d5f4f63559bde95b0"
+    },
+    {
+      "file": "trafic_capteurs_2023_W42_20231022_20231029.txt",
+      "bytes": 133569918,
+      "crc32": "49d629a8",
+      "sha256": "4a5ea272cc92fa502c47d378827d991d327e382e00239d97de51e977c42a6bfe"
+    },
+    {
+      "file": "trafic_capteurs_2023_W43_20231029_20231101.txt",
+      "bytes": 57258684,
+      "crc32": "a599286b",
+      "sha256": "b8d82c9efcb9bd74cae59ab860c2bd6d59bbc53c7f1ab980aefe828b9d046439"
+    },
+    {
+      "file": "trafic_capteurs_2023_W44_20231101_20231105.txt",
+      "bytes": 76250996,
+      "crc32": "4a1809a7",
+      "sha256": "3abf7d2f53fe92a6caec1146473444284f2be809aa9655935414da6738e6d347"
+    },
+    {
+      "file": "trafic_capteurs_2023_W44_20231105_20231112.txt",
+      "bytes": 133503408,
+      "crc32": "ee7f06c1",
+      "sha256": "37f1735c8687280c40381b768c9a5c32f490bdee1e8459c6423a16a5bf4d9f5c"
+    },
+    {
+      "file": "trafic_capteurs_2023_W45_20231112_20231119.txt",
+      "bytes": 133557479,
+      "crc32": "3fa90aed",
+      "sha256": "1c71fe8070c2ae871e8953dc2c306479e61f45116c8007954cfb799403ef3235"
+    },
+    {
+      "file": "trafic_capteurs_2023_W46_20231119_20231126.txt",
+      "bytes": 133447343,
+      "crc32": "8b9f8dfa",
+      "sha256": "1013992a33db9922ccfd4ce75296e724036a3179edb0021f7e83ceccefd23f58"
+    },
+    {
+      "file": "trafic_capteurs_2023_W47_20231126_20231201.txt",
+      "bytes": 95417964,
+      "crc32": "4ee5568e",
+      "sha256": "6e4066ea1d341f79125d50c992cb642b186f680be7ddd28d6b6a4d24906c669c"
+    },
+    {
+      "file": "trafic_capteurs_2023_W48_20231201_20231203.txt",
+      "bytes": 38178882,
+      "crc32": "20b78062",
+      "sha256": "d5fd998c291af57bf5167e7c4f6726e1fce8eb004f0f6fe7cce0768b9c440c69"
+    },
+    {
+      "file": "trafic_capteurs_2023_W48_20231201_20231208.txt",
+      "bytes": 133598589,
+      "crc32": "3fc7d0dd",
+      "sha256": "fa44f6712a0e6bc2dec0565650a2c280649f434380c480fdf3ac144bcc0ea806"
+    },
+    {
+      "file": "trafic_capteurs_2023_W48_20231203_20231210.txt",
+      "bytes": 133510251,
+      "crc32": "5a064aec",
+      "sha256": "b3aa0175556f6cd385bb840b316539810d61ac08b54212ea7f76114fc185717b"
+    },
+    {
+      "file": "trafic_capteurs_2023_W49_20231208_20231215.txt",
+      "bytes": 133453431,
+      "crc32": "60d2cd95",
+      "sha256": "8c1df83650028d42cded4e840a98eaa80bec0427a1188fb783e0747f7f45790a"
+    },
+    {
+      "file": "trafic_capteurs_2023_W49_20231210_20231217.txt",
+      "bytes": 133529992,
+      "crc32": "716205ec",
+      "sha256": "14cf2858f48a3d529d7ae78c51ecf36f5091cbd042fc3e9376be818ccb0f894d"
+    },
+    {
+      "file": "trafic_capteurs_2023_W50_20231215_20231222.txt",
+      "bytes": 133415110,
+      "crc32": "66ebab6d",
+      "sha256": "1e86b283f8da6a6f7a02cafa5591333241e5ee77d7db855b133e3bb8cfa81276"
+    },
+    {
+      "file": "trafic_capteurs_2023_W50_20231217_20231224.txt",
+      "bytes": 133412857,
+      "crc32": "1f6e8a1e",
+      "sha256": "ed8d895cb5f4f2fb76f00184408667778152f9b36a1d9da720ed37ac65061fa2"
+    },
+    {
+      "file": "trafic_capteurs_2023_W51_20231222_20231229.txt",
+      "bytes": 133552739,
+      "crc32": "0a0b4e11",
+      "sha256": "1e8fd6d431060dd278e8c43632f53482ec7c7c390af8ce88898c15dc8da67f1b"
+    },
+    {
+      "file": "trafic_capteurs_2023_W51_20231224_20231231.txt",
+      "bytes": 133554375,
+      "crc32": "91f2d25c",
+      "sha256": "4729c0ed672216c17122b0cc01f96df208a82880132de996ea0ac19aae75eadc"
+    },
+    {
+      "file": "trafic_capteurs_2023_W52_20231229_20240101.txt",
+      "bytes": 57247372,
+      "crc32": "5cfe0a36",
+      "sha256": "effce0ddfa0efb1a7b4c3020e7ac8e63e4d38cab7ede517e1d35ce938ca52cc2"
+    },
+    {
+      "file": "trafic_capteurs_2023_W52_20231231_20240101.txt",
+      "bytes": 19080994,
+      "crc32": "20ba4bd0",
+      "sha256": "693b474bd2f13f8b73b39751c021a5b5f33320cb6d7f93bd58cf83c6a5adad0c"
+    }
+  ]
+}

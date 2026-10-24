@@ -1,0 +1,65 @@
+{
+  "source_kind": "government_direct",
+  "directory": "official_aforaments",
+  "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "files": [
+    {
+      "filename": "2021_equipment.csv",
+      "sha256": "3532e01828e903c6472510694b8687546a0a8bd9b65a8e8ff0c40de2d6e4e934",
+      "source_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/datastore_search?resource_id=96f546df-0d33-482d-b25e-3a95481c7309"
+    },
+    {
+      "filename": "2021_values.csv",
+      "sha256": "2080512731cff87978d407ae737129503b10a920b88f4cca03c9228a6b28213f",
+      "source_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/datastore_search?resource_id=aee8449a-d120-48c3-a2fc-9cd1004cbbb4"
+    },
+    {
+      "filename": "2022_equipment.csv",
+      "sha256": "34764d2649e2c970ee203d9958228966025e8e1d85987096d18e7a844eddaa1c",
+      "source_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/datastore_search?resource_id=2430f242-8c05-441d-9fcf-128e0626d78c"
+    },
+    {
+      "filename": "2022_values.csv",
+      "sha256": "409a0b5bc9ea15144c0ce9b6ea2995b4ef6a840bbc6e019671d125ae8f4df55c",
+      "source_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/datastore_search?resource_id=16d6d769-c9b5-4347-a6c9-46e8ff12d678"
+    },
+    {
+      "filename": "2023_equipment.csv",
+      "sha256": "6e0809d6082336597dfab6439369541c16221acfa8fdaf8afe1f961a697ab527",
+      "source_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/datastore_search?resource_id=3d21495a-15b0-4779-b747-5a04edb67862"
+    },
+    {
+      "filename": "2023_values.csv",
+      "sha256": "d37a866c339a4759e7787ee988fe85a26080033d864614fbc895e0265b115add",
+      "source_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/datastore_search?resource_id=3fb834b2-b353-4382-b1f1-b78177fbf5e8"
+    },
+    {
+      "filename": "2024_equipment.csv",
+      "sha256": "25619542a54a9be60a439ff821c8765229c0790f0f7cb5cb92ba869b79b82c86",
+      "source_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/datastore_search?resource_id=f24b813b-f7ca-44fa-98e8-62efb35e72c5"
+    },
+    {
+      "filename": "2024_values.csv",
+      "sha256": "2675090577f1ffa271c8bfbcad60a82b2fcaca8c7dc334ee3b26fdb83ef23b12",
+      "source_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/datastore_search?resource_id=5b2c39d8-2f51-4fc5-9478-a479b77f9a48"
+    },
+    {
+      "filename": "2025_equipment.csv",
+      "sha256": "a32fa40306024ba0f59d69eec854975b90d17bad51d0ea398a13598ae07c08c6",
+      "source_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/datastore_search?resource_id=36d41387-a4e5-48fa-801d-698257e3a106"
+    },
+    {
+      "filename": "2025_values.csv",
+      "sha256": "ce61f490c66adfde5fadf7f03629d31283a9886c2315ed4106469628089843ad",
+      "source_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/datastore_search?resource_id=45fc3faa-cdc6-4ac3-83e9-d019c8a629b9"
+    }
+  ],
+  "calendar_file": "official_calendar/holiday_dates_2021_2025.csv",
+  "calendar_sha256": "2cab88242bcf8d114f5067ae97acf8913fa159155a0f57e6466081deabf69dcd"
+}

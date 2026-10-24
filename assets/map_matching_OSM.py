@@ -92,7 +92,6 @@ def _validate_download_options(retries, retry_delay):
 
 
 def _download_osm_roads(query, cache_dir='.osm_cache/points', retries=3, retry_delay=15):
-    """Download a complete Overpass response, optionally reusing a query-specific cache."""
     retries, retry_delay = _validate_download_options(retries, retry_delay)
     cache_file = None
     if cache_dir is not None:
@@ -117,7 +116,7 @@ def _download_osm_roads(query, cache_dir='.osm_cache/points', retries=3, retry_d
         'https://overpass-api.de/api/interpreter',
         'https://overpass.private.coffee/api/interpreter',
     )
-    # retries is the total request limit across endpoints; return immediately on success.
+    # retries counts requests across both endpoints
     for attempt in range(retries):
         endpoint = endpoints[attempt % len(endpoints)]
         try:
@@ -319,8 +318,8 @@ def main_occurence(x):
     return champ
 
 
+# Raise 429/504 so that our retry loop handles them
 def _raise_overpass_retry_status(response, *args, **kwargs):
-    """Let our bounded retry loop handle statuses OSMnx otherwise retries recursively."""
     url = response.url.split('?', 1)[0].rstrip('/')
     if url.endswith('/interpreter') and response.status_code in (429, 504):
         response.raise_for_status()
@@ -328,7 +327,6 @@ def _raise_overpass_retry_status(response, *args, **kwargs):
 
 
 def _download_osm_graph(gdf, name=None, *, cache_dir='.osm_cache/lines', retries=3, retry_delay=15):
-    """Download the graph with cached responses and bounded retry/backoff."""
     retries, retry_delay = _validate_download_options(retries, retry_delay)
     previous = {
         'use_cache': ox.settings.use_cache,
@@ -389,8 +387,7 @@ def lines_matching(gdf, name = None, radius = 30, interp = 5,
     # Get the cooresponding GeoDataFrame
     edges = ox.graph_to_gdfs(P, nodes = False)
 
-    # OSM lane tags may be missing or non-numeric (for example, '2 x 2').
-    # Keep these roads and leave ambiguous lane counts as NaN.
+    # Non-numeric lane tags (for example '2 x 2') become NaN
     for column in ['lanes', 'lanes:forward', 'lanes:backward']:
         edges[column] = pd.to_numeric(edges.get(column, np.nan), errors='coerce')
     # Replaces non-numeric strings (like 'walk') with NaN

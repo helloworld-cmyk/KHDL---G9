@@ -1,0 +1,24 @@
+{
+  "retrieved_at_utc": "2026-10-18T20:26:34.147241+00:00",
+  "source_url": "https://storage.googleapis.com/dft-statistics/road-traffic/downloads/data-gov-uk/dft_traffic_counts_aadf.zip",
+  "sha256": "28c842404480ffd6999ccb1ca01615db6f8d1f46972a9c1d590d573d407fa714",
+  "bytes": 5469675,
+  "method": "provider_ZIP_subset",
+  "input_sha256": "5273cf63da4ca8b317bfe972d8a345e7932db0fff7a7789998a890f0081232b6",
+  "input_archive": "datasets\\_shared\\dft\\raw\\dft_traffic_counts_aadf.zip",
+  "city": "London",
+  "years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "rows": 23917
+}

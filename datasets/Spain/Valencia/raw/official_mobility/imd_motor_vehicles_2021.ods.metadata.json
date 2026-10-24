@@ -1,0 +1,15 @@
+{
+  "title": "Imds vehículos motorizados año 2021 (formato: ods)",
+  "url": "https://www.valencia.es/documents/20142/232631/imds%202021.ods/85424c9a-ac4c-e88d-4e42-7d2722e9d2ac",
+  "filename": "imd_motor_vehicles_2021.ods",
+  "year": 2021,
+  "source_page": "https://www.valencia.es/es/cas/movilidad/otras-descargas",
+  "source_kind": "official_municipal_mobility_department",
+  "checked_at_utc": "2026-10-19T21:25:53.166183+00:00",
+  "status": 200,
+  "ods_container_valid": true,
+  "bytes": 218173,
+  "sha256": "229106a53e208e82d40fc3064a66dbdc0a9d8a965018892add917f591a02289c",
+  "saved_file": "datasets\\Spain\\Valencia\\raw\\official_mobility\\imd_motor_vehicles_2021.ods",
+  "downloaded": true
+}
