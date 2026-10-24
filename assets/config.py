@@ -1,6 +1,10 @@
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+# Year scope of layer 1 (v2): 2015 to the last closed year.
+YEAR_START = 2015
+YEAR_END = 2025
+
 
 @dataclass(frozen=True)
 class City:

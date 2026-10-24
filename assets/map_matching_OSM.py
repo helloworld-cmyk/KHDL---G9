@@ -511,7 +511,10 @@ def lines_matching(gdf, name = None, radius = 30, interp = 5,
 
         # Necessary
         loc = np.mean(np.array(points), axis=0)
-        maps = visualization.Map(location=loc, zoom_start=40)
+        # The basemap tiles of this map are never rendered
+        with warnings.catch_warnings():
+            warnings.filterwarnings('ignore', message='CartoDB tiles now require an API key', category=UserWarning)
+            maps = visualization.Map(location=loc, zoom_start=40)
 
         try :
             maps.add_graph(G)

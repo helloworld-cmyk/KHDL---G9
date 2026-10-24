@@ -17,6 +17,9 @@ pyarrow>=19,<24
 # Same progress helper version as 10_processed_cities.
 tqdm==4.67.1
 
+# Basemaps in the paper notebooks.
+contextily==1.7.1
+
 # Shared matching helper imports (versions verified in .venv-traffic).
 # Install PyTrack separately with --no-deps; see requirements-pytrack.txt.
 osmnx==2.1.1
