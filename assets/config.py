@@ -5,6 +5,9 @@ from pathlib import Path
 YEAR_START = 2015
 YEAR_END = 2025
 
+# CARTO basemaps (non-commercial key), e.g. cx.providers.CartoDB.Positron(apikey=CARTO_API_KEY)
+CARTO_API_KEY = "cb1_4uii_1_c7d935440a4e39bc9bdb04bc"
+
 
 @dataclass(frozen=True)
 class City:
