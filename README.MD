@@ -3,7 +3,7 @@
 Thu thập và tiền xử lý dữ liệu giao thông cho các thành phố châu Âu.
 Mã dùng chung lấy từ nhánh `10_processed_cities`, commit `9f6671a`.
 
-Bản v2: **35 thành phố**, năm 2015–2025. Mỗi thành phố có một notebook theo cùng khung (Libraries → Load data → Processing → Map matching with OSM → Validate → Final saving) và dùng chung các hàm trong `assets/`. Dữ liệu đã ghép nằm trong [harmonized_traffic_data](harmonized_traffic_data/README.md).
+Dữ liệu gồm **35 thành phố**, năm 2015–2025. Mỗi thành phố có một notebook theo cùng khung (Libraries → Load data → Processing → Map matching with OSM → Validate → Final saving) và dùng chung các hàm trong `assets/`. Dữ liệu đã ghép nằm trong [harmonized_traffic_data](harmonized_traffic_data/README.md).
 
 ## Dùng dữ liệu
 
@@ -36,6 +36,6 @@ python -m assets.build_dataset
 
 - `datasets/<country>/<city>/`: notebook, tài liệu thành phố `{City}.md`, `raw/`, `treated/`.
 - `assets/`: hàm dùng chung, metadata thành phố và cách cài thư viện ([assets/README.md](assets/README.md)).
-- `harmonized_traffic_data/`: dữ liệu ghép v2 (lớp 1, lớp 2, chất lượng từng thành phố) và bản v0 giữ tạm.
+- `harmonized_traffic_data/`: dữ liệu ghép (lớp 1, lớp 2, chất lượng từng thành phố) và bản ghép cũ giữ tạm.
 
 Amsterdam và Marseille là lưu lượng mô hình; Helsinki và Malmö là đếm ngày đại diện; Stockholm là AAWT dùng làm AADT. Cột `metric_type`, `data_kind` và `quality_flags` ghi rõ cho từng dòng.

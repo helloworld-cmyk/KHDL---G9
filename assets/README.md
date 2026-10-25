@@ -14,7 +14,7 @@
 | `geography.py` | Lọc vùng GHSL FUA |
 | `common.py`, `network.py`, `config.py` | Tìm file raw, tải file, kiểm tra checksum; năm 2015–2025 và cấu hình phần thu thập |
 
-Ba file đầu lấy từ `10_processed_cities@9f6671a`. v2 sửa một số chỗ: số làn, tốc độ, oneway, khoảng cách tính bằng mét, kiểm tra giờ trùng, thử lại khi tải OSM, không cache OSM.
+Ba file đầu lấy từ `10_processed_cities@9f6671a`, có sửa một số chỗ: số làn, tốc độ, oneway, khoảng cách tính bằng mét, kiểm tra giờ trùng, thử lại khi tải OSM, không cache OSM.
 
 ## Cài thư viện
 

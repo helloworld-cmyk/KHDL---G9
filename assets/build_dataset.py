@@ -24,6 +24,7 @@ GRID_METRES = 10
 GRID_CRS = 'EPSG:3035'
 TOTAL_FLAG = 'source_total_of_directions'
 COPIES_FLAG = 'same_value_copies'
+MULTI_FLAG = 'multi_geometry_id'
 FLOW_COMPONENT = re.compile(r'^(TR|2W)_(AADT|AAWT)$')
 NOT_LABEL_KINDS = ('modelled', 'provider_estimated')
 OSM_COLUMNS = ['osmid', 'osm_name', 'osm_type', 'osm_lanes', 'osm_oneway', 'osm_oneway_implied', 'osm_maxspeed',
@@ -116,6 +117,13 @@ def add_flag(flags, mask, flag):
     return pd.Series([merge_flags(old, flag) if hit else old for old, hit in zip(flags, mask)], index=flags.index)
 
 
+# Largest distance between two positions (0 for a single position)
+def spread(xy):
+    if len(xy) < 2:
+        return 0.0
+    return np.sqrt(((xy[:, None, :] - xy[None, :, :]) ** 2).sum(-1)).max()
+
+
 def build(layer1):
     layer1 = layer1.reset_index(drop=True)
     points = representative_points(layer1.geometry)
@@ -139,14 +147,22 @@ def build(layer1):
     layer1['osm_match_status'] = np.where(layer1['osmid'].notna(), 'matched',
                                           np.where(layer1['osm_download_date'].notna(), 'no_candidate', 'not_run'))
 
-    # Same source id, positions more than MOVED_METRES apart
+    # Same source id and direction, positions more than MOVED_METRES apart between years.
+    # Several positions within one year (one id for several segments) is not a move.
     moved = pd.Series(False, index=layer1.index)
+    multi = pd.Series(False, index=layer1.index)
     located = layer1[source_id & layer1['grid_x'].notna()]
-    for _, group in located.groupby(['city', 'location_id'])[['grid_x', 'grid_y']]:
-        xy = group.drop_duplicates().to_numpy()
-        if len(xy) > 1 and np.sqrt(((xy[:, None, :] - xy[None, :, :]) ** 2).sum(-1)).max() > MOVED_METRES:
+    for _, group in located.groupby(['city', 'location_id', 'direction'])[['year', 'grid_x', 'grid_y']]:
+        positions = group.drop_duplicates()
+        if len(positions[['grid_x', 'grid_y']].drop_duplicates()) < 2:
+            continue
+        by_year = [xy.to_numpy() for _, xy in positions.groupby('year')[['grid_x', 'grid_y']]]
+        if max(spread(xy) for xy in by_year) > MOVED_METRES:
+            multi[group.index] = True
+        elif spread(np.array([xy.mean(axis=0) for xy in by_year])) > MOVED_METRES:
             moved[group.index] = True
     layer1['quality_flags'] = add_flag(layer1['quality_flags'], moved, 'station_moved')
+    layer1['quality_flags'] = add_flag(layer1['quality_flags'], multi, MULTI_FLAG)
 
     # Rows of a station and year that also has a total of both directions
     has_total = layer1['quality_flags'].fillna('').str.split(';').map(lambda f: TOTAL_FLAG in f)
