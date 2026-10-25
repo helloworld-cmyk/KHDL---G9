@@ -2,65 +2,136 @@
 
 **Nguồn dữ liệu gốc:**
 
-- [Luxembourg](https://data.public.lu/fr/datasets/pch-comptage-trafic/)
-- [Hàm dùng chung](https://github.com/helloworld-cmyk/KHDL---G9/tree/9f6671a/assets), commit `9f6671a`.
-- [Mã tham khảo của paper](https://github.com/XavB64/traffic-volume-data-EU-cities/tree/4f0b5855d5cde0d25dae25084002e8ae7b93c511).
+- [Administration des ponts et chaussées — Comptage trafic](https://data.public.lu/fr/datasets/pch-comptage-trafic/)
 
 ## 1. Trường đầu vào
 
+- `raw/donneestrafic-YYYY.xlsx` cho 2023, 2024, 2025: tổng lưu lượng ngày theo trạm, hướng và nhóm xe; không có trên Git, xem [LARGE_FILES.md](raw/LARGE_FILES.md)
+- [annual_sources.json](raw/annual_sources.json): danh sách file năm, URL và SHA-256
+- [fua_boundary.geojson](raw/fua_boundary.geojson): ranh giới vùng đô thị chức năng (FUA, GHSL) của Luxembourg
+
 | Trường | Ý nghĩa |
 |---|---|
-| `DIRECTION, VEHICULE, ngày đo, mã điểm, tọa độ` | Khóa, thời gian, chỉ tiêu và vị trí từ nguồn; ánh xạ chi tiết trong notebook |
-| `raw/active_input.json` nếu có | Chọn bản nguồn cục bộ đang được sử dụng |
-| `raw/osm/roads.json` và metadata | Snapshot OSM để tái lập lần ghép |
+| `POSTE_ID` | Mã trạm đếm |
+| `DATECOM` | Ngày đếm |
+| `DIRECTION` | Hướng: 1, 2 là từng chiều, 3 là tổng hai chiều |
+| `VEHICULE` | Nhóm xe: `U` tất cả xe, `C` xe tải |
+| `SUM_TRAF` | Tổng lưu lượng trong ngày |
+| `COORD_X`, `COORD_Y` | Tọa độ trạm, LUREF (EPSG:2169) |
+| `ROUTE` | Tên/số hiệu đường |
+| `eFUA_name`, `geometry` | Tên và ranh giới FUA trong `fua_boundary.geojson` |
 
 ## 2. Quy trình xử lý
 
 Theo [luxembourg.ipynb](luxembourg.ipynb):
 
-1. **Đọc dữ liệu.** Đọc raw; bật `DOWNLOAD` khi cần tải lại.
-2. **Xử lý chỉ tiêu.** Chỉ DIRECTION=3 và nhóm phương tiện tổng U/C phù hợp; không cộng lại hướng 1+2+3 hoặc tổng cùng thành phần. Dùng ranh giới GHSL FUA chính thức.
-3. **Chuẩn hóa bảng năm.** AADT/AAWT và thành phần ở cột riêng; giữ mã nguồn, năm và hướng.
-4. **Ghép đường OSM.** Dùng `points_matching`/`lines_matching` của `10_processed_cities@9f6671a` cho lần khớp mới. Cách ghép được ghi trong `osm_matching_method`.
-5. **Kiểm tra hợp lệ.** `validate_dataset` kiểm tra chỉ tiêu chính `AADT`, khoảng 2–200.000. Metadata và khóa được kiểm tra bổ sung riêng.
-6. **Xuất kết quả.** `treated/Luxembourg_AADT_YYYY.geojson` hoặc tên có AAWT tương ứng, WGS84, không ghi index. Giữ thêm `annual.csv` và báo cáo chất lượng.
+1. **Đọc dữ liệu.** Đọc các file năm trong 2015–2025 có trong `annual_sources.json`, kiểm tra SHA-256 của từng file. Bật `DOWNLOAD` để tải lại file năm và ranh giới FUA. Lấy đa giác FUA có `eFUA_name == 'Luxembourg'`.
 
-### Lưu ý
+2. **Tính AADT, AAWT từ số liệu ngày.** Với mỗi năm, chỉ giữ ngày thuộc năm đó và dòng `DIRECTION == 3` (tổng hai chiều). `daily_to_aadt` trên `SUM_TRAF`: `AADT` là trung bình mọi ngày có số liệu, `AAWT` là trung bình các ngày thứ Hai–Sáu có số liệu (không loại ngày lễ); làm riêng cho `VEHICULE == 'U'` và `VEHICULE == 'C'` (`TR_AADT`, `TR_AAWT`). `daily_coverage` trên số liệu ngày của tất cả xe tính `n_valid_days`, `n_expected_days`, `months_covered`, `dow_month_cells` và `AADT_aashto`.
 
-Nguồn đã tổng hợp ngày nên không dùng `hourly_to_aadt`. Chọn tổng hai chiều và lọc FUA. Bản phát hành 2025 thiếu nhóm PC.
+3. **Vị trí trạm.** Lấy `POSTE_ID`, `COORD_X`, `COORD_Y`, `ROUTE` không trùng; dừng nếu một trạm có nhiều vị trí. Tạo điểm trong EPSG:2169, đổi sang EPSG:4326, nối với số liệu năm (`left`) rồi cắt theo ranh giới FUA.
+
+4. **Chuẩn hóa cột.** `raw_oneway=False` vì đã lấy tổng hai chiều; `ROUTE` → `raw_name`; `station_id` là `POSTE_ID`. Năm 2025 nhận cờ `network_change`.
+
+5. **Ghép OSM.** Lấy một dòng cho mỗi vị trí, gọi `points_matching`: tải đường OSM của cả vùng trong một truy vấn (không cache), tìm đường trong bán kính 3 m, tăng mỗi lần 3 m đến 18 m, chọn theo hạng đường rồi đến khoảng cách. Nối kết quả về mọi năm theo hình học (`inner`).
+
+6. **Kiểm tra.** Gọi `validate_dataset`: bỏ thiếu `AADT` hoặc hình học, giữ `2 <= AADT <= 200000`.
+
+7. **Xuất.** `finalize_treated` điền các cột cấp thành phố từ `assets/cities_metadata.csv`, ép kiểu theo schema chung và ghi `treated/Luxembourg_AADT_AAWT_YYYY.geojson`. `check_city` kiểm tra lại các file vừa ghi.
 
 ## 3. Trường đầu ra
 
 | Trường | Ý nghĩa / đơn vị |
 |---|---|
-| `AADT`, `AAWT` | Lưu lượng theo định nghĩa nguồn; xem Notes về proxy, mô hình hoặc thiếu năm |
-| `TR_*`, `2W_*`, `savg`, `s85` nếu có | Thành phần / tốc độ do nguồn cung cấp |
-| `raw_name`, `raw_direction`, `raw_oneway` | Mô tả và hướng đo từ nguồn |
-| `osm_name`, `osm_type`, `osm_lanes`, `osm_oneway`, `osm_maxspeed`, `osmid` | Thuộc tính đường OSM |
-| `station_id`, `year`, `direction` | Khóa nguồn phục vụ đối chiếu và bàn giao |
-| `geometry` | Hình học đo gốc trong WGS84; không thay bằng đường OSM |
-| `quality_flags`, `osm_matching_method` | Cờ chất lượng và cách ghép OSM |
+| `station_id` | Mã trạm `POSTE_ID` |
+| `year` | Năm |
+| `AADT` | Trung bình lưu lượng ngày hai chiều trên mọi ngày có số liệu, lượt xe/ngày |
+| `AAWT` | Như `AADT`, trên các ngày thứ Hai–Sáu |
+| `TR_AADT` | Như `AADT`, cho xe tải |
+| `TR_AAWT` | Như `AAWT`, cho xe tải |
+| `raw_name` | Tên/số hiệu đường `ROUTE` |
+| `raw_oneway` | `False`: tổng hai chiều |
+| `osmid` | Mã đường OSM được ghép |
+| `osm_name` | Tên đường OSM |
+| `osm_type` | Loại đường theo thẻ highway |
+| `osm_lanes` | Số làn từ OSM |
+| `osm_oneway` | Thẻ `oneway` của OSM; thiếu nếu đường không gắn thẻ |
+| `osm_oneway_implied` | Như `osm_oneway`, nhưng đường không gắn thẻ được suy ra: motorway và vòng xuyến là một chiều, còn lại hai chiều |
+| `osm_maxspeed` | Giới hạn tốc độ từ OSM, km/h |
+| `osm_distance` | Khoảng cách đến đường được chọn, m |
+| `osm_nearest_distance` | Khoảng cách đến đường gần nhất trong bán kính tìm, m |
+| `osm_n_candidates` | Số đường trong bán kính tìm |
+| `importance_override` | `True` nếu đường được chọn theo hạng đường không phải đường gần nhất |
+| `osm_download_date` | Ngày tải OSM |
+| `AADT_aashto` | AADT theo AASHTO: trung bình từng ô tháng × thứ, rồi 7 thứ, rồi 12 tháng; thiếu nếu không đủ 84 ô, lượt xe/ngày |
+| `n_valid_days` | Số ngày hợp lệ dùng để tính |
+| `n_expected_days` | Số ngày của năm |
+| `months_covered` | Số tháng có ít nhất một ngày hợp lệ |
+| `dow_month_cells` | Số ô tháng × thứ trong tuần có ngày hợp lệ, tối đa 84 |
+| `coverage_known` | `True`: biết số ngày đo |
+| `derivation_class` | `computed_from_daily` |
+| `network_scope` | `unverified` |
+| `source_url` | Trang nguồn ở trên |
+| `data_kind` | `observed` |
+| `metric_type` | `AADT;AAWT` |
+| `quality_flags` | Cờ chất lượng: `network_change` |
+| `geometry` | Điểm trạm, nằm ngoài properties |
+
+`s85`, `savg`, `raw_direction`, `raw_lanes`, `raw_techno` có trong schema chung nhưng luôn trống ở Luxembourg.
+
+`network_change`: bản 2025 của nguồn không còn nhóm máy đếm PC, nên tập trạm năm 2025 khác các năm trước.
 
 ## 4. Một bản ghi mẫu
 
-Trích từ GeoJSON:
+[Luxembourg_AADT_AAWT_2025.geojson](treated/Luxembourg_AADT_AAWT_2025.geojson):
 
 ```json
 {
   "type": "Feature",
   "properties": {
-    "AADT": 10100.50688705234,
-    "AAWT": 10964.5444015444,
-    "TR_AADT": 406.1349862258953,
+    "station_id": "502",
+    "year": 2025,
+    "AADT": 895.3529411764706,
+    "AAWT": 966.913725490196,
+    "TR_AADT": 76.9187675070028,
+    "TR_AAWT": 87.6078431372549,
+    "AADT_aashto": 895.5253968253968,
+    "s85": null,
+    "savg": null,
+    "raw_name": "CR123",
     "raw_oneway": false,
-    "osmid": 1107668391.0,
-    "osm_name": "Route de Remich"
+    "raw_direction": null,
+    "raw_lanes": null,
+    "raw_techno": null,
+    "osmid": "157601570",
+    "osm_name": "Route de Hunsdorf",
+    "osm_type": "secondary",
+    "osm_lanes": 2.0,
+    "osm_oneway": false,
+    "osm_oneway_implied": false,
+    "osm_maxspeed": 50.0,
+    "osm_distance": 2.3823752312760367,
+    "osm_nearest_distance": 2.3823752312760367,
+    "osm_n_candidates": 1,
+    "importance_override": false,
+    "osm_download_date": "2026-10-25",
+    "n_valid_days": 357,
+    "n_expected_days": 365,
+    "months_covered": 12,
+    "dow_month_cells": 84,
+    "coverage_known": true,
+    "derivation_class": "computed_from_daily",
+    "network_scope": "unverified",
+    "source_url": "https://data.public.lu/fr/datasets/pch-comptage-trafic/",
+    "data_kind": "observed",
+    "metric_type": "AADT;AAWT",
+    "quality_flags": "network_change"
   },
   "geometry": {
     "type": "Point",
     "coordinates": [
-      6.286149,
-      49.509426
+      6.119687502353482,
+      49.7185716930161
     ]
   }
 }

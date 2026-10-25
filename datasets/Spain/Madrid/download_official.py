@@ -15,6 +15,7 @@ RAW = CITY / "raw"
 CATALOG = {
     "historico_15min": "https://datos.madrid.es/dataset/208627-0-transporte-ptomedida-historico",
     "ubicacion": "https://datos.madrid.es/dataset/202468-0-intensidad-trafico",
+    "ubicacion_shp": "https://datos.madrid.es/dataset/202468-0-intensidad-trafico",
 }
 HEADERS = {"User-Agent": "Mozilla/5.0 (KHDL-G9 traffic data collection)"}
 

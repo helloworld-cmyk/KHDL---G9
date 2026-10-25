@@ -2,17 +2,17 @@
 
 **Nguồn dữ liệu gốc:**
 
-- [Paris Data — Comptage routier, Historique des capteurs permanents](https://opendata.paris.fr/explore/dataset/comptages-routiers-permanents-historique/)
+- [Paris Data — Comptages routiers permanents, historique](https://opendata.paris.fr/explore/dataset/comptages-routiers-permanents-historique/)
 
 ## 1. Trường đầu vào
 
-- [opendata_txt_2023](raw/opendata_txt_2023)
+- [opendata_txt_2023](raw/opendata_txt_2023): 68 file đếm theo tuần của 2023, phần lớn không có trên Git, xem [LARGE_FILES.md](raw/LARGE_FILES.md)
 - [referentiel-comptages-routiers.geojson](raw/referentiel-comptages-routiers.geojson)
 
 | Trường | Ý nghĩa |
 |---|---|
 | `iu_ac`, `t_1h`, `q` | Mã đoạn đo, thời điểm theo giờ, số xe trong giờ; ba trường được đọc từ file đếm |
-| `k`, `etat_trafic`, `etat_barre` | Các trường khác của file giờ; không được đọc trong bước tổng hợp |
+| `k`, `etat_trafic`, `etat_barre` | Các trường khác của file giờ; không đọc |
 | `iu_ac`, `libelle`, `date_debut`, `date_fin` | Mã đoạn, tên đoạn, thời gian hiệu lực trong bảng tham chiếu |
 | `iu_nd_amont`, `libelle_nd_amont`, `iu_nd_aval`, `libelle_nd_aval` | Mã và tên nút đầu/cuối đoạn |
 | `geo_point_2d`, `geometry` | Tọa độ phụ trợ và hình học đoạn đo |
@@ -21,40 +21,53 @@
 
 Theo [paris.ipynb](paris.ipynb):
 
-1. **Đọc các file giờ.** Đọc từng file trong `raw/opendata_txt_2023` bằng dấu `;`, chỉ lấy `iu_ac`, `t_1h`, `q`. Bỏ dòng thiếu `q` rồi nối bảng; không lọc theo các trạng thái giao thông vì chúng không được đọc vào.
+1. **Đọc số đếm giờ.** Đọc từng file trong `raw/opendata_txt_2023/` (dấu `;`, chỉ ba cột `iu_ac`, `t_1h`, `q`), bỏ dòng thiếu `q` rồi nối lại. Đổi `t_1h` → `time`, chỉ giữ các giờ của năm 2023 (file tuần có thể vượt qua đầu/cuối năm), bỏ dòng trùng hoàn toàn.
 
-2. **Chuẩn hóa thời gian và bỏ trùng.** Đổi `t_1h` → `time`, chuyển sang datetime, sắp theo thời gian và bỏ bản ghi trùng hoàn toàn theo mã/giờ/số đếm. Nếu cùng mã và giờ nhưng `q` khác nhau thì cả hai chưa được giải quyết bởi bước bỏ trùng này.
+2. **Đọc bảng tham chiếu.** Đọc `referentiel-comptages-routiers.geojson`; `raw_direction` = `libelle_nd_amont` + ` --> ` + `libelle_nd_aval`, `raw_oneway=True` cho mọi đoạn vì mỗi đoạn đo một chiều.
 
-3. **Chuẩn bị tham chiếu và ghép OSM.** Đọc bảng đoạn đo; tạo `raw_direction` bằng tên nút đầu → cuối, gán `raw_oneway=True`, đổi `iu_ac` thành số nguyên. Chỉ giữ mã xuất hiện trong số đếm, chuyển hình học về EPSG:4326, gọi `lines_matching`, rồi giữ dòng đầu cho mỗi mã.
+3. **Tính AADT, AAWT từ số liệu giờ.** `hourly_to_aadt` trên `q`: lấp chỗ trống tối đa 4 giờ liên tiếp bằng nội suy tuyến tính, chỉ giữ ngày đủ 24 giờ, cộng thành lưu lượng ngày; `AADT` là trung bình mọi ngày hợp lệ, `AAWT` là trung bình các ngày thứ Hai–Sáu hợp lệ (không loại ngày lễ). `hourly_coverage` tính trên cùng các ngày đó `n_valid_days`, `n_expected_days`, `months_covered`, `dow_month_cells` và `AADT_aashto`.
 
-4. **Tạo lưới giờ đầy đủ.** Đặt index số đếm là `iu_ac`, `time`, gọi `hourly_to_aadt` với mặc định `limit_hours=4`, `minimum_hours=24`. Hàm tạo mọi cặp mã × giờ từ thời điểm nhỏ nhất đến lớn nhất, chèn giá trị thiếu cho giờ chưa có quan sát.
+4. **Ghép OSM.** Chỉ giữ các đoạn tham chiếu có số đo, đổi sang EPSG:4326 và gọi `lines_matching`: tải đồ thị đường `drive` của OSM trong khung bao (OSMnx, không cache), với mỗi đoạn lấy phần đồ thị quanh đoạn (mở rộng 100 m) và ghép theo HMM của PyTrack (bán kính 30 m, nội suy 5 m); giữ `osmid` xuất hiện nhiều nhất trên đường ghép. `osm_oneway` đọc từ thẻ gốc của đường. Đoạn xuất hiện nhiều lần chỉ giữ dòng đầu.
 
-5. **Nội suy và chọn ngày.** Nội suy tuyến tính riêng từng mã, điền tối đa bốn giá trị thiếu liên tiếp theo hành vi pandas. Khoảng thiếu dài hơn vẫn có thể được điền một phần; sau đó chỉ giữ ngày có đúng 24 giờ có số liệu.
+5. **Nối số liệu với đoạn.** Nối `inner` theo `iu_ac`, lấy `libelle` → `raw_name`, hướng, hình học và các cột OSM.
 
-6. **Tính lưu lượng ngày và năm.** Cộng `q` trong từng mã/ngày hợp lệ. `AADT` là trung bình các tổng ngày còn lại; `AAWT` chỉ lấy ngày thứ Hai–thứ Sáu. Không coi ngày bị loại là 0, không loại riêng ngày lễ hoặc yêu cầu đủ 365 ngày.
+6. **Kiểm tra.** Gọi `validate_dataset`: bỏ thiếu `AADT` hoặc hình học, giữ `2 <= AADT <= 200000`.
 
-7. **Ghép lại thông tin đường.** Đổi hai cột tổng hợp thành `AADT`, `AAWT`, nối inner với tham chiếu theo `iu_ac`. Lấy `libelle` làm `raw_name`, giữ thông tin hướng, hình học và OSM; các tỷ lệ bao phủ do hàm trả về không được xuất.
-
-8. **Kiểm tra và lưu.** Gọi `validate_dataset` dựa trên `AADT`: bỏ thiếu lưu lượng/hình học, giữ `2 <= AADT <= 200000`; không kiểm tra ngưỡng riêng `AAWT`. Xuất `treated/Paris_AADT_AAWT_2023.geojson`, `index=False`. Hàm không tự chia năm, vì vậy khoảng thời gian đầu vào cần đúng năm muốn tổng hợp.
+7. **Xuất.** Đổi `iu_ac` → `station_id`, gán `year = 2023`. `finalize_treated` điền các cột cấp thành phố từ `assets/cities_metadata.csv`, ép kiểu theo schema chung và ghi `treated/Paris_AADT_AAWT_2023.geojson`. `check_city` kiểm tra lại file vừa ghi.
 
 ## 3. Trường đầu ra
 
 | Trường | Ý nghĩa / đơn vị |
 |---|---|
-| `AADT` | Lưu lượng trung bình ngày năm, lượt xe/ngày |
-| `AAWT` | Lưu lượng trung bình ngày làm việc, lượt xe/ngày làm việc |
-| `raw_name` | Tên đường/vị trí từ nguồn |
-| `raw_oneway` | Thông tin một hướng theo cách gán trong quy trình |
-| `raw_direction` | Nhãn hướng đo từ nguồn |
+| `station_id` | Mã đoạn đo `iu_ac` |
+| `year` | Năm (2023) |
+| `AADT` | Trung bình lưu lượng ngày trên mọi ngày hợp lệ, lượt xe/ngày |
+| `AAWT` | Trung bình lưu lượng ngày trên các ngày thứ Hai–Sáu hợp lệ, lượt xe/ngày |
+| `raw_name` | Tên đoạn `libelle` |
+| `raw_oneway` | `True`: đoạn đo một chiều |
+| `raw_direction` | Nút đầu --> nút cuối của đoạn |
+| `osmid` | Mã đường OSM được ghép |
 | `osm_name` | Tên đường OSM |
 | `osm_type` | Loại đường theo thẻ highway |
-| `osm_oneway` | Thuộc tính đường một chiều từ OSM |
 | `osm_lanes` | Số làn từ OSM |
-| `osmid` | Mã đường OSM được ghép |
+| `osm_oneway` | Thẻ `oneway` của OSM; thiếu nếu đường không gắn thẻ |
+| `osm_oneway_implied` | Như `osm_oneway`, nhưng đường không gắn thẻ được suy ra: motorway và vòng xuyến là một chiều, còn lại hai chiều |
 | `osm_maxspeed` | Giới hạn tốc độ từ OSM, km/h |
-| `geometry` | Hình học điểm/đoạn đường, nằm ngoài properties |
+| `osm_download_date` | Ngày tải OSM |
+| `AADT_aashto` | AADT theo AASHTO: trung bình từng ô tháng × thứ, rồi 7 thứ, rồi 12 tháng; thiếu nếu không đủ 84 ô, lượt xe/ngày |
+| `n_valid_days` | Số ngày hợp lệ dùng để tính |
+| `n_expected_days` | Số ngày của năm |
+| `months_covered` | Số tháng có ít nhất một ngày hợp lệ |
+| `dow_month_cells` | Số ô tháng × thứ trong tuần có ngày hợp lệ, tối đa 84 |
+| `coverage_known` | `True`: biết số ngày đo |
+| `derivation_class` | `computed_from_hourly` |
+| `network_scope` | `unverified` |
+| `source_url` | Trang nguồn ở trên |
+| `data_kind` | `observed` |
+| `metric_type` | `AADT;AAWT` |
+| `geometry` | Đoạn đo của bảng tham chiếu, nằm ngoài properties |
 
-Không xuất mã đoạn hoặc tỷ lệ bao phủ. Code không yêu cầu đủ 365 ngày; hàm tổng hợp không tự tách dữ liệu nhiều năm.
+`s85`, `savg`, `raw_lanes`, `raw_techno`, `osm_distance`, `osm_nearest_distance`, `osm_n_candidates`, `importance_override`, `quality_flags` có trong schema chung nhưng luôn trống ở Paris.
 
 ## 4. Một bản ghi mẫu
 
@@ -64,28 +77,52 @@ Không xuất mã đoạn hoặc tỷ lệ bao phủ. Code không yêu cầu đ�
 {
   "type": "Feature",
   "properties": {
-    "AADT": 22658.92517006803,
-    "AAWT": 23557.4,
-    "raw_name": "Royale",
+    "station_id": "742",
+    "year": 2023,
+    "AADT": 4505.141551246537,
+    "AAWT": 4710.032945736434,
+    "AADT_aashto": 4512.248313492063,
+    "s85": null,
+    "savg": null,
+    "raw_name": "Bd_Brune",
     "raw_oneway": true,
-    "raw_direction": "Royale-St_Honore --> Concorde-Royale",
-    "osm_name": "Rue Royale",
+    "raw_direction": "Pl_Pte_Chatillon --> Bd_Brune-Plantes",
+    "raw_lanes": null,
+    "raw_techno": null,
+    "osmid": "668249962",
+    "osm_name": "Boulevard Brune",
     "osm_type": "primary",
-    "osm_oneway": null,
-    "osm_lanes": 4.0,
-    "osmid": 362310465.0,
-    "osm_maxspeed": 50.0
+    "osm_lanes": 2.0,
+    "osm_oneway": true,
+    "osm_oneway_implied": true,
+    "osm_maxspeed": 50.0,
+    "osm_distance": null,
+    "osm_nearest_distance": null,
+    "osm_n_candidates": null,
+    "importance_override": null,
+    "osm_download_date": "2026-10-25",
+    "n_valid_days": 361,
+    "n_expected_days": 365,
+    "months_covered": 12,
+    "dow_month_cells": 84,
+    "coverage_known": true,
+    "derivation_class": "computed_from_hourly",
+    "network_scope": "unverified",
+    "source_url": "https://opendata.paris.fr/explore/dataset/comptages-routiers-permanents-historique/",
+    "data_kind": "observed",
+    "metric_type": "AADT;AAWT",
+    "quality_flags": null
   },
   "geometry": {
     "type": "LineString",
     "coordinates": [
       [
-        2.32315100216499,
-        48.86840946671428
+        2.319429967091,
+        48.82470172917188
       ],
       [
-        2.321921968454346,
-        48.866699330300804
+        2.31843872244091,
+        48.824919651671
       ]
     ]
   }

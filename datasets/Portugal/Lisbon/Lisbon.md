@@ -2,65 +2,141 @@
 
 **Nguồn dữ liệu gốc:**
 
-- [Lisbon](https://dados.cm-lisboa.pt/dataset/monitorizacao-de-parametros-ambientais-da-cidade-de-lisboa-historico-15-07-2021-a-15-01-2024)
-- [Hàm dùng chung](https://github.com/helloworld-cmyk/KHDL---G9/tree/9f6671a/assets), commit `9f6671a`.
-- [Mã tham khảo của paper](https://github.com/XavB64/traffic-volume-data-EU-cities/tree/4f0b5855d5cde0d25dae25084002e8ae7b93c511).
+- [Câmara Municipal de Lisboa — Monitorização de parâmetros ambientais da cidade de Lisboa, histórico 15/07/2021–15/01/2024](https://dados.cm-lisboa.pt/dataset/monitorizacao-de-parametros-ambientais-da-cidade-de-lisboa-historico-15-07-2021-a-15-01-2024)
 
 ## 1. Trường đầu vào
 
+- [trafegoall.csv](raw/trafegoall.csv): số xe theo giờ của từng cảm biến, cả hai hướng; mô tả trong [daemetainformacaofinalrevisto05-04-24.pdf](raw/daemetainformacaofinalrevisto05-04-24.pdf)
+- [referential_lisbon_custom.geojson](raw/referential_lisbon_custom.geojson): đoạn đường vẽ tay cho từng cảm biến và hướng
+
 | Trường | Ý nghĩa |
 |---|---|
-| `COD_SENSOR, COD_PARAMETRO, DTM_UTC, DTM_LOCAL, VTH, tọa độ` | Khóa, thời gian, chỉ tiêu và vị trí từ nguồn; ánh xạ chi tiết trong notebook |
-| `raw/active_input.json` nếu có | Chọn bản nguồn cục bộ đang được sử dụng |
-| `raw/osm/roads.json` và metadata | Snapshot OSM để tái lập lần ghép |
+| `DTM_UTC`, `DTM_LOCAL` | Thời điểm đo theo UTC và giờ địa phương |
+| `TEMATICA`, `COD_PARAMETRO`, `PARAMETRO`, `UNIDADE` | Chủ đề, mã và tên thông số, đơn vị |
+| `NR_ESTACAO`, `COD_SENSOR`, `slo_id`, `LOCAL` | Số trạm, mã cảm biến, mã vị trí, tên vị trí |
+| `LATITUDE`, `LONGITUDE` | Tọa độ cảm biến |
+| `SLO_FROMTO`, `SLO_TOFROM` | Nhãn hai hướng đo |
+| `SMO_FROMTO_TOTAL`, `SMO_TOFROM_TOTAL` | Tổng số xe trong giờ theo từng hướng |
+| `SMO_*_L`, `SMO_*_M`, `SMO_*_P` | Số xe nhẹ, hạng trung, hạng nặng theo từng hướng |
+| `name`, `COD_SENSOR`, `direction`, `geometry` | Tên đường, mã cảm biến, hướng và đoạn đường trong file vẽ tay |
+
+Tọa độ cảm biến trong CSV không đủ chính xác, nên mỗi cảm biến và hướng được gán một đoạn đường vẽ tay.
 
 ## 2. Quy trình xử lý
 
 Theo [lisbon.ipynb](lisbon.ipynb):
 
-1. **Đọc dữ liệu.** Đọc raw; bật `DOWNLOAD` khi cần tải lại.
-2. **Xử lý chỉ tiêu.** Chỉ VTH, không cộng TMD. Định danh giờ bằng UTC; ngày địa phương Europe/Lisbon có 23/24/25 giờ vật lý. Giữ từng hướng; không suy xe tải từ các trường chưa xác minh.
-3. **Chuẩn hóa bảng năm.** AADT/AAWT và thành phần ở cột riêng; giữ mã nguồn, năm và hướng.
-4. **Ghép đường OSM.** Dùng `points_matching`/`lines_matching` của `10_processed_cities@9f6671a` cho lần khớp mới. Cách ghép được ghi trong `osm_matching_method`.
-5. **Kiểm tra hợp lệ.** `validate_dataset` kiểm tra chỉ tiêu chính `AADT`, khoảng 2–200.000. Metadata và khóa được kiểm tra bổ sung riêng.
-6. **Xuất kết quả.** `treated/Lisbon_AADT_YYYY.geojson` hoặc tên có AAWT tương ứng, WGS84, không ghi index. Giữ thêm `annual.csv` và báo cáo chất lượng.
+1. **Đọc dữ liệu.** Đọc `trafegoall.csv` và file đoạn vẽ tay, kiểm tra SHA-256 của mỗi file với `.metadata.json` đi kèm. Bật `DOWNLOAD` để tải lại CSV.
 
-### Lưu ý
+2. **Cộng thành số liệu giờ.** Chuyển `DTM_LOCAL` sang thời điểm, với mỗi `COD_SENSOR` cộng `SMO_FROMTO_TOTAL`, `SMO_FROMTO_P`, `SMO_TOFROM_TOTAL`, `SMO_TOFROM_P` theo giờ; giờ không có bản ghi nào để thiếu (`sum(min_count=1)`), không thành 0.
 
-Ngày địa phương có 23/24/25 giờ. Kiểm tra đủ giờ rồi gọi `daily_to_aadt`; dùng điểm đo từ nguồn để ghép OSM.
+3. **Tính AADT, AAWT từ số liệu giờ.** Theo từng năm có số liệu trong 2015–2025, `hourly_to_aadt` trên bốn cột: lấp chỗ trống tối đa 4 giờ liên tiếp bằng nội suy tuyến tính, chỉ giữ ngày đủ 24 giờ, cộng thành lưu lượng ngày; `AADT` là trung bình mọi ngày hợp lệ, `AAWT` là trung bình các ngày thứ Hai–Sáu hợp lệ (không loại ngày lễ). `hourly_coverage` tính `n_valid_days`, `n_expected_days`, `months_covered`, `dow_month_cells` trên cùng các ngày đó, và `AADT_aashto` riêng cho tổng của mỗi hướng. Bỏ cảm biến-năm có `SMO_FROMTO_TOTAL == 0`.
+
+4. **Tách hai hướng.** Mỗi cảm biến-năm thành hai dòng: hướng `FROMTO` lấy `SMO_FROMTO_TOTAL` → `AADT`, `SMO_FROMTO_P` → `TR_AADT` và các giá trị `AAWT` tương ứng, nhãn `SLO_FROMTO` → `direction`; hướng `TOFROM` tương tự.
+
+5. **Gắn đoạn đường.** Nối với file vẽ tay theo `COD_SENSOR` và `direction` (`inner`); cảm biến không có đoạn vẽ tay bị loại. `name` → `raw_name`, `direction` → `raw_direction`, `raw_oneway=True`, `station_id` là `COD_SENSOR`.
+
+6. **Ghép OSM.** Lấy một dòng cho mỗi đoạn, gọi `lines_matching` với vùng `Lisbon, Portugal`: tải đồ thị đường `drive` của OSM theo tên vùng (OSMnx, không cache), với mỗi đoạn lấy phần đồ thị quanh đoạn (mở rộng 100 m) và ghép theo HMM của PyTrack (bán kính 30 m, nội suy 5 m); giữ `osmid` xuất hiện nhiều nhất trên đường ghép. `osm_oneway` đọc từ thẻ gốc của đường. Nối kết quả về mọi năm theo hình học (`inner`).
+
+7. **Kiểm tra.** Gọi `validate_dataset`: bỏ thiếu `AADT` hoặc hình học, giữ `2 <= AADT <= 200000`.
+
+8. **Xuất.** `finalize_treated` điền các cột cấp thành phố từ `assets/cities_metadata.csv`, ép kiểu theo schema chung và ghi `treated/Lisbon_AADT_AAWT_YYYY.geojson`. `check_city` kiểm tra lại các file vừa ghi.
 
 ## 3. Trường đầu ra
 
 | Trường | Ý nghĩa / đơn vị |
 |---|---|
-| `AADT`, `AAWT` | Lưu lượng theo định nghĩa nguồn; xem Notes về proxy, mô hình hoặc thiếu năm |
-| `TR_*`, `2W_*`, `savg`, `s85` nếu có | Thành phần / tốc độ do nguồn cung cấp |
-| `raw_name`, `raw_direction`, `raw_oneway` | Mô tả và hướng đo từ nguồn |
-| `osm_name`, `osm_type`, `osm_lanes`, `osm_oneway`, `osm_maxspeed`, `osmid` | Thuộc tính đường OSM |
-| `station_id`, `year`, `direction` | Khóa nguồn phục vụ đối chiếu và bàn giao |
-| `geometry` | Hình học đo gốc trong WGS84; không thay bằng đường OSM |
-| `quality_flags`, `osm_matching_method` | Cờ chất lượng và cách ghép OSM |
+| `station_id` | Mã cảm biến `COD_SENSOR` |
+| `year` | Năm |
+| `AADT` | Trung bình lưu lượng ngày một hướng trên mọi ngày hợp lệ, lượt xe/ngày |
+| `AAWT` | Như `AADT`, trên các ngày thứ Hai–Sáu hợp lệ |
+| `TR_AADT` | Như `AADT`, cho xe hạng nặng |
+| `TR_AAWT` | Như `AAWT`, cho xe hạng nặng |
+| `raw_name` | Tên đường trong file vẽ tay |
+| `raw_oneway` | `True`: mỗi dòng là một hướng |
+| `raw_direction` | Nhãn hướng `SLO_FROMTO` hoặc `SLO_TOFROM` |
+| `osmid` | Mã đường OSM được ghép |
+| `osm_name` | Tên đường OSM |
+| `osm_type` | Loại đường theo thẻ highway |
+| `osm_lanes` | Số làn từ OSM |
+| `osm_oneway` | Thẻ `oneway` của OSM; thiếu nếu đường không gắn thẻ |
+| `osm_oneway_implied` | Như `osm_oneway`, nhưng đường không gắn thẻ được suy ra: motorway và vòng xuyến là một chiều, còn lại hai chiều |
+| `osm_maxspeed` | Giới hạn tốc độ từ OSM, km/h |
+| `osm_download_date` | Ngày tải OSM |
+| `AADT_aashto` | AADT theo AASHTO: trung bình từng ô tháng × thứ, rồi 7 thứ, rồi 12 tháng; thiếu nếu không đủ 84 ô, lượt xe/ngày |
+| `n_valid_days` | Số ngày hợp lệ dùng để tính |
+| `n_expected_days` | Số ngày của năm |
+| `months_covered` | Số tháng có ít nhất một ngày hợp lệ |
+| `dow_month_cells` | Số ô tháng × thứ trong tuần có ngày hợp lệ, tối đa 84 |
+| `coverage_known` | `True`: biết số ngày đo |
+| `derivation_class` | `computed_from_hourly` |
+| `network_scope` | `unverified` |
+| `source_url` | Trang nguồn ở trên |
+| `data_kind` | `observed` |
+| `metric_type` | `AADT;AAWT` |
+| `geometry` | Đoạn đường vẽ tay theo hướng đo, nằm ngoài properties |
+
+`s85`, `savg`, `raw_lanes`, `raw_techno`, `osm_distance`, `osm_nearest_distance`, `osm_n_candidates`, `importance_override`, `quality_flags` có trong schema chung nhưng luôn trống ở Lisbon.
+
+`AADT_aashto` tính riêng cho tổng của mỗi hướng; `n_valid_days` và các cột độ phủ khác là của cảm biến.
 
 ## 4. Một bản ghi mẫu
 
-Trích từ GeoJSON:
+[Lisbon_AADT_AAWT_2024.geojson](treated/Lisbon_AADT_AAWT_2024.geojson):
 
 ```json
 {
   "type": "Feature",
   "properties": {
-    "AADT": 17410.666666666668,
-    "AAWT": 18737.666666666668,
+    "station_id": "CT0VTH0069",
+    "year": 2024,
+    "AADT": 30564.47552447552,
+    "AAWT": 32632.890109890108,
+    "TR_AADT": 1975.5174825174827,
+    "TR_AAWT": 2355.67032967033,
+    "AADT_aashto": null,
+    "s85": null,
+    "savg": null,
+    "raw_name": "Calçada de Carriche",
     "raw_oneway": true,
-    "raw_direction": "from_to",
-    "osmid": 393016669,
-    "osm_name": "Avenida da República"
+    "raw_direction": "Lumiar - Odivelas",
+    "raw_lanes": null,
+    "raw_techno": null,
+    "osmid": "238054157",
+    "osm_name": "Calçada de Carriche",
+    "osm_type": "trunk",
+    "osm_lanes": 4.0,
+    "osm_oneway": true,
+    "osm_oneway_implied": true,
+    "osm_maxspeed": 50.0,
+    "osm_distance": null,
+    "osm_nearest_distance": null,
+    "osm_n_candidates": null,
+    "importance_override": null,
+    "osm_download_date": "2026-10-25",
+    "n_valid_days": 11,
+    "n_expected_days": 366,
+    "months_covered": 1,
+    "dow_month_cells": 7,
+    "coverage_known": true,
+    "derivation_class": "computed_from_hourly",
+    "network_scope": "unverified",
+    "source_url": "https://dados.cm-lisboa.pt/dataset/monitorizacao-de-parametros-ambientais-da-cidade-de-lisboa-historico-15-07-2021-a-15-01-2024",
+    "data_kind": "observed",
+    "metric_type": "AADT;AAWT",
+    "quality_flags": null
   },
   "geometry": {
-    "type": "Point",
+    "type": "LineString",
     "coordinates": [
-      -9.14566,
-      38.735931
+      [
+        -9.16682790682745,
+        38.78368672997598
+      ],
+      [
+        -9.16728616740994,
+        38.784094307654016
+      ]
     ]
   }
 }

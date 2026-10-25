@@ -2,67 +2,123 @@
 
 **Nguồn dữ liệu gốc:**
 
-- [Amsterdam](https://maps.amsterdam.nl/open_geodata/?k=253)
-- [Hàm dùng chung](https://github.com/helloworld-cmyk/KHDL---G9/tree/9f6671a/assets), commit `9f6671a`.
-- [Mã tham khảo của paper](https://github.com/XavB64/traffic-volume-data-EU-cities/tree/4f0b5855d5cde0d25dae25084002e8ae7b93c511).
+- [Gemeente Amsterdam — Verkeersprognoses](https://maps.amsterdam.nl/open_geodata/?k=253)
 
 ## 1. Trường đầu vào
 
+- [traffic_model_latest.geojson](raw/traffic_model_latest.geojson), được chọn qua [active_input.json](raw/active_input.json)
+
 | Trường | Ý nghĩa |
 |---|---|
-| `etmaal, năm mô hình, mã đoạn, geometry` | Khóa, thời gian, chỉ tiêu và vị trí từ nguồn; ánh xạ chi tiết trong notebook |
-| `raw/active_input.json` nếu có | Chọn bản nguồn cục bộ đang được sử dụng |
-| `raw/osm/roads.json` và metadata | Snapshot OSM để tái lập lần ghép |
+| `LABEL`, `linknr` | Nhãn và mã link của mô hình |
+| `modeljaar` | Năm mô hình: 2019 là năm gốc, 2025–2050 là năm dự báo |
+| `naam` | Tên đường |
+| `etmaal` | Tổng lưu lượng mô hình trong ngày |
+| `daglv`, `avondlv`, `nachtlv` | Xe nhẹ ban ngày, buổi tối, ban đêm |
+| `dagmv`, `avondmv`, `nachtmv` | Xe hạng trung theo ba khung thời gian |
+| `dagzv`, `avondzv`, `nachtzv` | Xe hạng nặng theo ba khung thời gian |
+| `dagmr`, `avondmr`, `nachtmr` | Mô tô theo ba khung thời gian |
+| `geometry` | Đoạn link của mô hình |
+
+Đây là số liệu mô hình giao thông theo link, không phải số đếm.
 
 ## 2. Quy trình xử lý
 
 Theo [amsterdam.ipynb](amsterdam.ipynb):
 
-1. **Đọc dữ liệu.** Đọc raw; bật `DOWNLOAD` khi cần tải lại.
-2. **Xử lý chỉ tiêu.** Đây là lưu lượng mô hình; các năm tương lai là kịch bản. Giữ etmaal, LineString và cờ model/scenario, không diễn giải thành số đo cảm biến.
-3. **Chuẩn hóa bảng năm.** AADT/AAWT và thành phần ở cột riêng; giữ mã nguồn, năm và hướng.
-4. **Ghép đường OSM.** Dùng `points_matching`/`lines_matching` của `10_processed_cities@9f6671a` cho lần khớp mới. Cách ghép được ghi trong `osm_matching_method`.
-5. **Kiểm tra hợp lệ.** `validate_dataset` kiểm tra chỉ tiêu chính `AADT`, khoảng 2–200.000. Metadata và khóa được kiểm tra bổ sung riêng.
-6. **Xuất kết quả.** `treated/Amsterdam_AADT_YYYY.geojson` hoặc tên có AAWT tương ứng, WGS84, không ghi index. Giữ thêm `annual.csv` và báo cáo chất lượng.
+1. **Đọc dữ liệu.** Đọc file GeoJSON mà `raw/active_input.json` chỉ định và kiểm tra SHA-256 với file `.metadata.json` đi kèm. Bật `DOWNLOAD` để tải lại từ maps.amsterdam.nl.
 
-### Lưu ý
+2. **Chuẩn hóa cột.** Đặt lại tên các cột sang tiếng Anh; `etmaal` → `AADT`, `naam` → `raw_name`, `linknr` → `station_id`, `modeljaar` → `year`. Tổng ngày `etmaal` không bằng tổng các cột thành phần, nên chỉ dùng `etmaal`.
 
-Cache hiện tại dùng sampled nearest-way. Khi chạy `REMATCH_OSM=True`, notebook gọi `lines_matching` (HMM); tên thuật toán được lưu theo lần ghép thực tế.
+3. **Chọn năm.** Chỉ giữ năm gốc 2019 và năm mô hình 2025.
+
+4. **Ghép OSM.** Lấy một dòng cho mỗi hình học, gọi `lines_matching`: tải đồ thị đường `drive` của OSM trong khung bao (OSMnx, không cache), với mỗi đoạn lấy phần đồ thị quanh đoạn (mở rộng 100 m) và ghép theo HMM của PyTrack (bán kính 30 m, nội suy 5 m); giữ `osmid` xuất hiện nhiều nhất trên đường ghép. `osm_oneway` đọc từ thẻ gốc của đường. Nối kết quả về hai năm theo hình học (`inner`).
+
+5. **Kiểm tra.** Gọi `validate_dataset`: bỏ thiếu `AADT` hoặc hình học, giữ `2 <= AADT <= 200000`.
+
+6. **Xuất.** `finalize_treated` điền các cột cấp thành phố từ `assets/cities_metadata.csv`, ép kiểu theo schema chung và ghi `treated/Amsterdam_AADT_YYYY.geojson`. `check_city` kiểm tra lại các file vừa ghi.
 
 ## 3. Trường đầu ra
 
 | Trường | Ý nghĩa / đơn vị |
 |---|---|
-| `AADT`, `AAWT` | Lưu lượng theo định nghĩa nguồn; xem Notes về proxy, mô hình hoặc thiếu năm |
-| `TR_*`, `2W_*`, `savg`, `s85` nếu có | Thành phần / tốc độ do nguồn cung cấp |
-| `raw_name`, `raw_direction`, `raw_oneway` | Mô tả và hướng đo từ nguồn |
-| `osm_name`, `osm_type`, `osm_lanes`, `osm_oneway`, `osm_maxspeed`, `osmid` | Thuộc tính đường OSM |
-| `station_id`, `year`, `direction` | Khóa nguồn phục vụ đối chiếu và bàn giao |
-| `geometry` | Hình học đo gốc trong WGS84; không thay bằng đường OSM |
-| `quality_flags`, `osm_matching_method` | Cờ chất lượng và cách ghép OSM |
+| `station_id` | Mã link `linknr` |
+| `year` | Năm mô hình (2019 hoặc 2025) |
+| `AADT` | Tổng lưu lượng mô hình trong ngày `etmaal`, lượt xe/ngày |
+| `raw_name` | Tên đường `naam` |
+| `osmid` | Mã đường OSM được ghép |
+| `osm_name` | Tên đường OSM |
+| `osm_type` | Loại đường theo thẻ highway |
+| `osm_lanes` | Số làn từ OSM |
+| `osm_oneway` | Thẻ `oneway` của OSM; thiếu nếu đường không gắn thẻ |
+| `osm_oneway_implied` | Như `osm_oneway`, nhưng đường không gắn thẻ được suy ra: motorway và vòng xuyến là một chiều, còn lại hai chiều |
+| `osm_maxspeed` | Giới hạn tốc độ từ OSM, km/h |
+| `osm_download_date` | Ngày tải OSM |
+| `coverage_known` | `False`: nguồn không cho biết số ngày đo |
+| `derivation_class` | `provider_model` |
+| `network_scope` | `model_network` |
+| `source_url` | Trang nguồn ở trên |
+| `data_kind` | `modelled` |
+| `metric_type` | `AADT_modelled` |
+| `geometry` | Đoạn link của mô hình, nằm ngoài properties |
+
+`AADT_aashto`, `s85`, `savg`, `raw_oneway`, `raw_direction`, `raw_lanes`, `raw_techno`, `osm_distance`, `osm_nearest_distance`, `osm_n_candidates`, `importance_override`, `n_valid_days`, `n_expected_days`, `months_covered`, `dow_month_cells`, `quality_flags` có trong schema chung nhưng luôn trống ở Amsterdam.
+
+`AADT` ở Amsterdam là giá trị mô hình (`metric_type = AADT_modelled`, `data_kind = modelled`), không phải số đếm; năm 2025 là năm dự báo của mô hình.
 
 ## 4. Một bản ghi mẫu
 
-Trích từ GeoJSON:
+[Amsterdam_AADT_2025.geojson](treated/Amsterdam_AADT_2025.geojson):
 
 ```json
 {
   "type": "Feature",
   "properties": {
-    "AADT": 9482.0,
-    "osmid": 47454645.0,
-    "osm_name": "Johan Huizingalaan"
+    "station_id": "20525",
+    "year": 2025,
+    "AADT": 4375.0,
+    "AADT_aashto": null,
+    "s85": null,
+    "savg": null,
+    "raw_name": "Beethovenstraat",
+    "raw_oneway": null,
+    "raw_direction": null,
+    "raw_lanes": null,
+    "raw_techno": null,
+    "osmid": "326103960",
+    "osm_name": "Beethovenstraat",
+    "osm_type": "secondary",
+    "osm_lanes": 1.0,
+    "osm_oneway": true,
+    "osm_oneway_implied": true,
+    "osm_maxspeed": 30.0,
+    "osm_distance": null,
+    "osm_nearest_distance": null,
+    "osm_n_candidates": null,
+    "importance_override": null,
+    "osm_download_date": "2026-10-25",
+    "n_valid_days": null,
+    "n_expected_days": null,
+    "months_covered": null,
+    "dow_month_cells": null,
+    "coverage_known": false,
+    "derivation_class": "provider_model",
+    "network_scope": "model_network",
+    "source_url": "https://maps.amsterdam.nl/open_geodata/?k=253",
+    "data_kind": "modelled",
+    "metric_type": "AADT_modelled",
+    "quality_flags": null
   },
   "geometry": {
     "type": "LineString",
     "coordinates": [
       [
-        4.827449,
-        52.349973
+        4.877,
+        52.341774
       ],
       [
-        4.827522,
-        52.351451
+        4.8767699,
+        52.343923
       ]
     ]
   }

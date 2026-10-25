@@ -2,65 +2,131 @@
 
 **Nguồn dữ liệu gốc:**
 
-- [Zurich](https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031)
-- [Hàm dùng chung](https://github.com/helloworld-cmyk/KHDL---G9/tree/9f6671a/assets), commit `9f6671a`.
-- [Mã tham khảo của paper](https://github.com/XavB64/traffic-volume-data-EU-cities/tree/4f0b5855d5cde0d25dae25084002e8ae7b93c511).
+- [Stadt Zürich — Verkehrszählung motorisierter Individualverkehr, Stundenwerte](https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031)
 
 ## 1. Trường đầu vào
 
+- [traffic_all_years.parquet](raw/traffic_all_years.parquet), được chọn qua [active_input.json](raw/active_input.json): số xe theo giờ của mọi năm
+- `raw/traffic_hourly_2024.csv`: bản CSV riêng năm 2024, cùng trường; không dùng, không có trên Git, xem [LARGE_FILES.md](raw/LARGE_FILES.md)
+
 | Trường | Ý nghĩa |
 |---|---|
-| `MSID, Richtung, MessungDatZeit, AnzFahrzeuge, EKoord, NKoord` | Khóa, thời gian, chỉ tiêu và vị trí từ nguồn; ánh xạ chi tiết trong notebook |
-| `raw/active_input.json` nếu có | Chọn bản nguồn cục bộ đang được sử dụng |
-| `raw/osm/roads.json` và metadata | Snapshot OSM để tái lập lần ghép |
+| `MSID`, `MSName` | Mã và tên trạm đo (mỗi trạm đo một hướng) |
+| `ZSID`, `ZSName` | Mã và tên điểm đếm |
+| `Achse`, `HNr`, `Hoehe` | Trục đường, số nhà, vị trí |
+| `EKoord`, `NKoord` | Tọa độ LV95 (EPSG:2056) |
+| `Richtung` | Hướng đo |
+| `Knummer`, `Kname` | Mã và tên nút giao gần nhất |
+| `AnzDetektoren`, `D1ID`…`D4ID` | Số và mã detector |
+| `MessungDatZeit` | Thời điểm bắt đầu giờ đo |
+| `LieferDat` | Ngày giao số liệu |
+| `AnzFahrzeuge`, `AnzFahrzeugeStatus` | Số xe trong giờ và trạng thái (`Gemessen` đo thực, hoặc ước tính) |
 
 ## 2. Quy trình xử lý
 
 Theo [zurich.ipynb](zurich.ipynb):
 
-1. **Đọc dữ liệu.** Đọc raw; bật `DOWNLOAD` khi cần tải lại.
-2. **Xử lý chỉ tiêu.** Chuỗi giờ tách theo trạm, hướng, năm. Chỉ nội suy toàn bộ khoảng thiếu có chặn dài tối đa 4 giờ; giữ quy ước 24 nhãn giờ của mã Zurich. EPSG:2056 → WGS84.
-3. **Chuẩn hóa bảng năm.** AADT/AAWT và thành phần ở cột riêng; giữ mã nguồn, năm và hướng.
-4. **Ghép đường OSM.** Dùng `points_matching`/`lines_matching` của `10_processed_cities@9f6671a` cho lần khớp mới. Cách ghép được ghi trong `osm_matching_method`.
-5. **Kiểm tra hợp lệ.** `validate_dataset` kiểm tra chỉ tiêu chính `AADT`, khoảng 2–200.000. Metadata và khóa được kiểm tra bổ sung riêng.
-6. **Xuất kết quả.** `treated/Zurich_AADT_YYYY.geojson` hoặc tên có AAWT tương ứng, WGS84, không ghi index. Giữ thêm `annual.csv` và báo cáo chất lượng.
+1. **Đọc dữ liệu.** Đọc file Parquet mà `raw/active_input.json` chỉ định, chỉ lấy `MSID`, `ZSName`, `EKoord`, `NKoord`, `Richtung`, `MessungDatZeit`, `AnzFahrzeuge`, và kiểm tra SHA-256 với `.metadata.json` đi kèm. Bật `DOWNLOAD` để tải lại bản mọi năm qua catalog.
 
-### Lưu ý
+2. **Thời gian địa phương.** Đổi `MessungDatZeit` sang giờ Europe/Zurich rồi bỏ múi giờ; `year` lấy theo giờ địa phương. Chỉ xử lý các năm có trong 2015–2025.
 
-Nội suy khoảng thiếu được chặn hai đầu, tối đa 4 giờ; khoảng dài hơn giữ thiếu. Ngày hợp lệ có 24 nhãn giờ, giờ trùng mùa thu lấy trung bình. Sau đó gọi `daily_to_aadt`.
+3. **Tính AADT, AAWT từ số liệu giờ.** Với mỗi năm, lấy trung bình các dòng trùng cùng trạm, giờ, hướng, rồi `hourly_to_aadt` theo `MSID`: lấp chỗ trống tối đa 4 giờ liên tiếp bằng nội suy tuyến tính, chỉ giữ ngày đủ 24 giờ, cộng thành lưu lượng ngày; `AADT` là trung bình mọi ngày hợp lệ, `AAWT` là trung bình các ngày thứ Hai–Sáu hợp lệ (không loại ngày lễ). `hourly_coverage` tính trên cùng các ngày đó `n_valid_days`, `n_expected_days`, `months_covered`, `dow_month_cells` và `AADT_aashto`.
+
+4. **Vị trí theo năm.** Lấy một dòng cho mỗi `MSID` trong năm, tạo điểm từ `EKoord`, `NKoord` (EPSG:2056) rồi đổi sang EPSG:4326; nối với số liệu năm theo trạm và năm. `ZSName` → `raw_name`, `Richtung` → `raw_direction`, `raw_oneway=True`, `station_id` là `MSID`.
+
+5. **Ghép OSM.** Lấy một dòng cho mỗi vị trí, gọi `points_matching`: tải đường OSM của cả vùng trong một truy vấn (không cache), tìm đường trong bán kính 3 m, tăng mỗi lần 3 m đến 18 m, chọn theo hạng đường rồi đến khoảng cách. Nối kết quả về mọi năm theo hình học (`inner`).
+
+6. **Kiểm tra.** Gọi `validate_dataset`: bỏ thiếu `AADT` hoặc hình học, giữ `2 <= AADT <= 200000`.
+
+7. **Xuất.** `finalize_treated` điền các cột cấp thành phố từ `assets/cities_metadata.csv`, ép kiểu theo schema chung và ghi `treated/Zurich_AADT_AAWT_YYYY.geojson`. `check_city` kiểm tra lại các file vừa ghi.
 
 ## 3. Trường đầu ra
 
 | Trường | Ý nghĩa / đơn vị |
 |---|---|
-| `AADT`, `AAWT` | Lưu lượng theo định nghĩa nguồn; xem Notes về proxy, mô hình hoặc thiếu năm |
-| `TR_*`, `2W_*`, `savg`, `s85` nếu có | Thành phần / tốc độ do nguồn cung cấp |
-| `raw_name`, `raw_direction`, `raw_oneway` | Mô tả và hướng đo từ nguồn |
-| `osm_name`, `osm_type`, `osm_lanes`, `osm_oneway`, `osm_maxspeed`, `osmid` | Thuộc tính đường OSM |
-| `station_id`, `year`, `direction` | Khóa nguồn phục vụ đối chiếu và bàn giao |
-| `geometry` | Hình học đo gốc trong WGS84; không thay bằng đường OSM |
-| `quality_flags`, `osm_matching_method` | Cờ chất lượng và cách ghép OSM |
+| `station_id` | Mã trạm đo `MSID` |
+| `year` | Năm |
+| `AADT` | Trung bình lưu lượng ngày một hướng trên mọi ngày hợp lệ, lượt xe/ngày |
+| `AAWT` | Như `AADT`, trên các ngày thứ Hai–Sáu hợp lệ |
+| `raw_name` | Tên điểm đếm `ZSName` |
+| `raw_oneway` | `True`: trạm đo một hướng |
+| `raw_direction` | Hướng `Richtung` |
+| `osmid` | Mã đường OSM được ghép |
+| `osm_name` | Tên đường OSM |
+| `osm_type` | Loại đường theo thẻ highway |
+| `osm_lanes` | Số làn từ OSM |
+| `osm_oneway` | Thẻ `oneway` của OSM; thiếu nếu đường không gắn thẻ |
+| `osm_oneway_implied` | Như `osm_oneway`, nhưng đường không gắn thẻ được suy ra: motorway và vòng xuyến là một chiều, còn lại hai chiều |
+| `osm_maxspeed` | Giới hạn tốc độ từ OSM, km/h |
+| `osm_distance` | Khoảng cách đến đường được chọn, m |
+| `osm_nearest_distance` | Khoảng cách đến đường gần nhất trong bán kính tìm, m |
+| `osm_n_candidates` | Số đường trong bán kính tìm |
+| `importance_override` | `True` nếu đường được chọn theo hạng đường không phải đường gần nhất |
+| `osm_download_date` | Ngày tải OSM |
+| `AADT_aashto` | AADT theo AASHTO: trung bình từng ô tháng × thứ, rồi 7 thứ, rồi 12 tháng; thiếu nếu không đủ 84 ô, lượt xe/ngày |
+| `n_valid_days` | Số ngày hợp lệ dùng để tính |
+| `n_expected_days` | Số ngày của năm |
+| `months_covered` | Số tháng có ít nhất một ngày hợp lệ |
+| `dow_month_cells` | Số ô tháng × thứ trong tuần có ngày hợp lệ, tối đa 84 |
+| `coverage_known` | `True`: biết số ngày đo |
+| `derivation_class` | `computed_from_hourly` |
+| `network_scope` | `unverified` |
+| `source_url` | Trang nguồn ở trên |
+| `data_kind` | `observed` |
+| `metric_type` | `AADT;AAWT` |
+| `geometry` | Điểm trạm, nằm ngoài properties |
+
+`s85`, `savg`, `raw_lanes`, `raw_techno`, `quality_flags` có trong schema chung nhưng luôn trống ở Zurich.
 
 ## 4. Một bản ghi mẫu
 
-Trích từ GeoJSON:
+[Zurich_AADT_AAWT_2025.geojson](treated/Zurich_AADT_AAWT_2025.geojson):
 
 ```json
 {
   "type": "Feature",
   "properties": {
-    "AADT": 6526.532307692308,
-    "AAWT": 6904.597402597403,
+    "station_id": "Z008M002",
+    "year": 2025,
+    "AADT": 5739.289041095891,
+    "AAWT": 6231.521072796935,
+    "AADT_aashto": 5745.652083333333,
+    "s85": null,
+    "savg": null,
+    "raw_name": "Limmattalstrasse (Frankentalerstrasse)",
     "raw_oneway": true,
-    "raw_direction": "auswärts",
-    "osmid": 474765605,
-    "osm_name": "Seestrasse"
+    "raw_direction": "einwärts",
+    "raw_lanes": null,
+    "raw_techno": null,
+    "osmid": "708073572",
+    "osm_name": "Limmattalstrasse",
+    "osm_type": "secondary",
+    "osm_lanes": 3.0,
+    "osm_oneway": false,
+    "osm_oneway_implied": false,
+    "osm_maxspeed": 50.0,
+    "osm_distance": 6.997052574246609,
+    "osm_nearest_distance": 6.997052574246609,
+    "osm_n_candidates": 1,
+    "importance_override": false,
+    "osm_download_date": "2026-10-25",
+    "n_valid_days": 365,
+    "n_expected_days": 365,
+    "months_covered": 12,
+    "dow_month_cells": 84,
+    "coverage_known": true,
+    "derivation_class": "computed_from_hourly",
+    "network_scope": "unverified",
+    "source_url": "https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031",
+    "data_kind": "observed",
+    "metric_type": "AADT;AAWT",
+    "quality_flags": null
   },
   "geometry": {
     "type": "Point",
     "coordinates": [
-      8.537068,
-      47.341059
+      8.47907477755583,
+      47.40506052654081
     ]
   }
 }
