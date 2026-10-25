@@ -96,7 +96,8 @@ def frame_problems(gdf, info, *, merged=False, geometry_type=None, year=None, la
     geometry = gdf.geometry
     if geometry.isna().any() or geometry.is_empty.any():
         problems.append('missing or empty geometries')
-    if not geometry.is_valid.all():
+    # Invalid source geometries are dropped, with their reason, when the files are merged
+    if merged and not geometry.is_valid.all():
         problems.append(f'{int((~geometry.is_valid).sum())} invalid geometries')
     if geometry.has_z.any():
         problems.append('geometries have Z coordinates')

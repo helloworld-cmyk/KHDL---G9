@@ -438,6 +438,10 @@ def _download_osm_graph(gdf, name=None, *, retries=3, retry_delay=15):
             setattr(ox.settings, setting, value)
 
 
+# Tag lookups run after the graph download and the matching: retry them longer
+TAG_RETRIES, TAG_RETRY_DELAY = 6, 30
+
+
 # Raw tags of OSM ways (the OSMnx graph stores oneway as a bool)
 def _fetch_way_tags(osmids, *, retries=3, retry_delay=15, chunk_size=500):
     ids = sorted({int(osmid) for osmid in osmids})
@@ -581,7 +585,8 @@ def lines_matching(gdf, name = None, radius = 30, interp = 5,
 
     # Oneway from the raw tags of the matched ways
     matched = [osmid for osmid in osm_match if not _is_missing(osmid)]
-    way_tags = _fetch_way_tags(matched, retries=retries, retry_delay=retry_delay)
+    way_tags = _fetch_way_tags(matched, retries=max(retries, TAG_RETRIES),
+                               retry_delay=max(retry_delay, TAG_RETRY_DELAY))
     oneway, oneway_implied = [], []
     for osmid in osm_match:
         tags = way_tags.get(int(osmid)) if not _is_missing(osmid) else None

@@ -61,7 +61,7 @@ MERGED_SCHEMA = {'city': 'string', 'country': 'string'}
 
 DATA_KINDS = ('observed', 'provider_estimated', 'modelled', 'proxy')
 DERIVATION_CLASSES = ('computed_from_hourly', 'computed_from_daily', 'computed_from_monthly',
-                      'provider_annual', 'provider_model')
+                      'provider_annual', 'provider_model', 'representative_day')
 # Columns filled from cities_metadata.csv where a row has no value
 CITY_COLUMNS = ('metric_type', 'data_kind', 'derivation_class', 'network_scope', 'source_url')
 GEOMETRY_TYPES = {'Point': {'Point'}, 'LineString': {'LineString'},
@@ -305,13 +305,17 @@ def file_label(gdf):
     return '_'.join(c for c in PRIMARY if c in gdf)
 
 
-# Treated file with SCHEMA types (gpd.read_file gives 1.0/0.0/NaN for booleans with nulls)
-def read_treated(path):
-    gdf = gpd.read_file(path)
+# SCHEMA types of every known column (merged columns included)
+def cast_frame(gdf):
     for column in gdf.columns:
         if column != gdf.geometry.name and kind(column, merged=True) is not None:
             gdf[column] = _cast(gdf[column], column)
     return gdf
+
+
+# Treated file with SCHEMA types (gpd.read_file gives 1.0/0.0/NaN for booleans with nulls)
+def read_treated(path):
+    return cast_frame(gpd.read_file(path))
 
 
 # Normalize values, cast to SCHEMA and write one GeoJSON per year
