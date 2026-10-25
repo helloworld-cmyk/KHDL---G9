@@ -15,25 +15,16 @@ __pycache__/
 .ipynb_checkpoints/
 *.failed.ipynb
 
-# Generated datasets. Raw files under 100 MiB are tracked; larger ones are
-# shared via Drive and listed in raw/LARGE_FILES.md.
-/datasets/Sweden/*/treated/
+# Generated reports. Raw and treated files under 100 MiB are tracked; larger raw
+# files are shared via Drive and listed in raw/LARGE_FILES.md.
 /datasets/Sweden/*/reports/
-/datasets/Switzerland/*/treated/
 /datasets/Switzerland/*/reports/
-/datasets/United Kingdom/*/treated/
 /datasets/United Kingdom/*/reports/
-/datasets/Finland/*/treated/
 /datasets/Finland/*/reports/
-/datasets/Luxembourg/*/treated/
 /datasets/Luxembourg/*/reports/
-/datasets/Netherlands/*/treated/
 /datasets/Netherlands/*/reports/
-/datasets/Norway/*/treated/
 /datasets/Norway/*/reports/
-/datasets/Portugal/*/treated/
 /datasets/Portugal/*/reports/
-/datasets/Spain/*/treated/
 /datasets/Spain/*/reports/
 
 # OSM is downloaded fresh on every run (v2) and never committed.
