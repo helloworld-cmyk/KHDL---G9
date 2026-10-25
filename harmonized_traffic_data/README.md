@@ -11,7 +11,7 @@ Bộ dữ liệu AADT/AAWT theo điểm đo hoặc đoạn đường cho 35 thà
 | `traffic_paper_v2_dropped.csv` | Dòng bị bỏ khi ghép (8 dòng trùng y hệt, 1 hình học hỏng) và lý do |
 | `traffic_clean.parquet` | **Lớp 2:** bảng sạch cho thống kê và ML (340.827 dòng; 183.007 dòng `ml_label_ok`) |
 | `quality_by_city.csv` | Chất lượng từng thành phố: số dòng, năm, tỷ lệ thiếu, tỷ lệ ghép OSM, độ phủ, số dòng trùng khóa |
-| `traffic_data_35_cities.geojson.gz`, `prepared_18_cities.tar.gz` | **v0** (161.050 dòng, 34 thành phố), giữ tạm cho các nhóm đang dùng |
+| `traffic_data_35_cities.geojson.gz` | **v0** (161.050 dòng, 34 thành phố), giữ tạm cho các nhóm đang dùng; đọc bằng `gpd.read_file(gzip.open(path))` |
 
 Tạo lại từ gốc repository:
 

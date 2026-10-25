@@ -5,18 +5,16 @@
 | `temporal_agg.py` | Kết tập giờ/ngày thành AADT, AAWT |
 | `map_matching_OSM.py` | Ghép điểm hoặc tuyến với OSM |
 | `validate_dataset.py` | Lọc chỉ tiêu chính và hình học |
-| `reference_workflow.py` | Gọi matcher với snapshot cục bộ hoặc dùng lại cache |
-| `source_time.py` | Kiểm tra ngày đủ giờ và nội suy khoảng thiếu ngắn |
-| `source_schema.py` | Chuẩn hóa bảng năm, khóa và các trường nguồn |
-| `osm_sources.py` | Đọc snapshot OSM, tag và kết quả ghép đã lưu |
-| `dft.py`, `geography.py` | Đọc DfT và lọc vùng GHSL FUA |
-| `common.py`, `data_utils.py`, `network.py` | Tìm file raw, đọc cột, tải file và kiểm tra checksum |
-| `reporting.py`, `integrate.py` | Xuất báo cáo và ghép bảng năm |
-| `prepare_handoff.py`, `notebook_loader.py` | Chạy lại đúng 18 thành phố bằng các cell định nghĩa; không tải raw hoặc chạy EDA |
-| `handoff_registry.py`, `merge_handoff.py` | Registry riêng 35 thành phố và ghép GeoJSON có provenance/ngoại lệ |
-| `package_handoff.py`, `unpack_handoff.py` | Đóng gói dữ liệu cho Git và khôi phục kiểm tra checksum, không cần raw |
+| `schema.py` | Schema chung của lớp 1, metadata thành phố, `finalize_treated`, `read_treated` |
+| `check_treated.py` | Kiểm tra file `treated/` và file ghép (`python -m assets.check_treated --all`) |
+| `coverage.py` | Cột độ phủ và `AADT_aashto` |
+| `merge_treated.py` | Ghép lớp 1 thành `harmonized_traffic_data/traffic_paper_v2.geojson.gz` |
+| `build_dataset.py` | Dựng lớp 2 `traffic_clean.parquet` và `quality_by_city.csv` |
+| `cities_metadata.csv`, `derivation_map.csv` | Metadata 35 thành phố; ánh xạ cách tạo số liệu của DfT sang `data_kind` và cờ |
+| `geography.py` | Lọc vùng GHSL FUA |
+| `common.py`, `network.py`, `config.py` | Tìm file raw, tải file, kiểm tra checksum; năm 2015–2025 và cấu hình phần thu thập |
 
-Ba file đầu giữ nguyên nội dung của `10_processed_cities@9f6671a`.
+Ba file đầu lấy từ `10_processed_cities@9f6671a`. v2 sửa một số chỗ: số làn, tốc độ, oneway, khoảng cách tính bằng mét, kiểm tra giờ trùng, thử lại khi tải OSM, không cache OSM.
 
 ## Cài thư viện
 

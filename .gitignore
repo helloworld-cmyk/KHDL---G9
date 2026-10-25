@@ -44,6 +44,11 @@ datasets/**/raw/osm/
 !/harmonized_traffic_data/traffic_data_35_cities.geojson.gz
 !/harmonized_traffic_data/prepared_18_cities.tar.gz
 !/harmonized_traffic_data/README.md
+!/harmonized_traffic_data/traffic_paper_v2.geojson.gz
+!/harmonized_traffic_data/traffic_paper_v2_counts.csv
+!/harmonized_traffic_data/traffic_paper_v2_dropped.csv
+!/harmonized_traffic_data/traffic_clean.parquet
+!/harmonized_traffic_data/quality_by_city.csv
 
 # Demo outputs.
 /outputs/*
