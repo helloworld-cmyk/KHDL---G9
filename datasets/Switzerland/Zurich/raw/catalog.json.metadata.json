@@ -1,0 +1,7 @@
+{
+  "retrieved_at_utc": "2026-10-18T10:53:16.455185+00:00",
+  "source_url": "https://data.stadt-zuerich.ch/api/3/action/package_show?id=sid_dav_verkehrszaehlung_miv_od2031",
+  "sha256": "b37564e6a5c4bb9d13103214fb60bf750e2780946f645d518c50c7ca442dfce1",
+  "bytes": 67828,
+  "content_type": "application/json;charset=utf-8"
+}

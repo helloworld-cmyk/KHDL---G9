@@ -1,0 +1,7 @@
+{
+  "retrieved_at_utc": "2026-10-20T19:03:13.440487+00:00",
+  "source_url": "https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=aforaments-detall",
+  "sha256": "d5d417339dbe127b0af7fce18b6b7a6ac8aec4192202d43edb71a382a37e67fb",
+  "bytes": 18673,
+  "source_kind": "municipal_public_api"
+}

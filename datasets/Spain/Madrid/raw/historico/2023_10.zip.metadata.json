@@ -1,0 +1,19 @@
+{
+  "retrieved_at_utc": "2026-10-24T09:25:47.273Z",
+  "source_url": "https://datos.madrid.es/dataset/208627-0-transporte-ptomedida-historico/resource/208627-84-transporte-ptomedida-historico-zip/download/208627-84-transporte-ptomedida-historico-zip.zip",
+  "catalog_url": "https://datos.madrid.es/dataset/208627-0-transporte-ptomedida-historico",
+  "catalog_index": "https://datos.gob.es/apidata/catalog/dataset/publisher/L01280796",
+  "publisher": "Ayuntamiento de Madrid (datos.madrid.es)",
+  "source_kind": "government_direct",
+  "method": "chrome_browser_download_via_vpn_extension",
+  "label": "Histórico de datos del tráfico. Octubre 2023",
+  "year": "2023",
+  "month": "10",
+  "sha256": "ecb2b5a677fa56b9186654c5ee8c448969337bb3805067cdc4da590afa11ca0a",
+  "bytes": 82839150,
+  "catalog_bytes": 82839150,
+  "content_type": "application/zip",
+  "etag": "\"1771195871.125475-82839150-1486362872\"",
+  "last_modified": "Sun, 15 Feb 2026 22:51:11 GMT",
+  "final_url": "https://datos.madrid.es/dataset/208627-0-transporte-ptomedida-historico/resource/208627-84-transporte-ptomedida-historico-zip/download/208627-84-transporte-ptomedida-historico-zip.zip"
+}

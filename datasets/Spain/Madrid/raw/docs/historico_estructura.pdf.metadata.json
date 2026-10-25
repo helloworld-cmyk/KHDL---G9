@@ -1,0 +1,19 @@
+{
+  "retrieved_at_utc": "2026-10-24T09:20:18.639Z",
+  "source_url": "https://datos.madrid.es/dataset/208627-0-transporte-ptomedida-historico/resource/208627-81-transporte-ptomedida-historico/download/estructura_ds_contenido_trafico_historico.pdf",
+  "catalog_url": "",
+  "catalog_index": "https://datos.gob.es/apidata/catalog/dataset/publisher/L01280796",
+  "publisher": "Ayuntamiento de Madrid (datos.madrid.es)",
+  "source_kind": "government_direct",
+  "method": "chrome_browser_download_via_vpn_extension",
+  "label": "Histórico de datos del tráfico desde 2013. Contenido y estructura del fichero",
+  "year": "",
+  "month": "",
+  "sha256": "17562978ce1b7930c6c720db37f055cb3459e30b8cec50d2a671682b215b9de9",
+  "bytes": 991314,
+  "catalog_bytes": 991314,
+  "content_type": "application/pdf",
+  "etag": "\"1771195963.668305-991314-4142208885\"",
+  "last_modified": "Sun, 15 Feb 2026 22:52:43 GMT",
+  "final_url": "https://datos.madrid.es/dataset/208627-0-transporte-ptomedida-historico/resource/208627-81-transporte-ptomedida-historico/download/estructura_ds_contenido_trafico_historico.pdf"
+}

@@ -1,0 +1,7 @@
+{
+  "retrieved_at_utc": "2026-10-18T10:53:56.212815+00:00",
+  "source_url": "https://vector.sitg.ge.ch/arcgis/rest/services/OTC_COMPTAGE_TRAFIC/FeatureServer/0/query?where=1%3D1&returnIdsOnly=true&f=json",
+  "sha256": "a49b90191d327c70a9df4b40bd6908ca0dc28bf88801f9c10d6226cabff520d3",
+  "bytes": 6934,
+  "content_type": "application/json;charset=UTF-8"
+}

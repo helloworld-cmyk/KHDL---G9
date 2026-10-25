@@ -1,0 +1,19 @@
+{
+  "retrieved_at_utc": "2026-10-24T09:51:58.496Z",
+  "source_url": "https://datos.madrid.es/dataset/202468-0-intensidad-trafico/resource/202468-211-intensidad-trafico-csv/download/202468-211-intensidad-trafico-csv.csv",
+  "catalog_url": "https://datos.madrid.es/dataset/202468-0-intensidad-trafico",
+  "catalog_index": "https://datos.gob.es/apidata/catalog/dataset/publisher/L01280796",
+  "publisher": "Ayuntamiento de Madrid (datos.madrid.es)",
+  "source_kind": "government_direct",
+  "method": "chrome_browser_download_via_vpn_extension",
+  "label": "Ubicación de los puntos de medida del tráfico. Abril 2024",
+  "year": "2024",
+  "month": "4",
+  "sha256": "65920cf1476a606863d01ab5e53b4e137044d407f36feb15f946b9700cd478fd",
+  "bytes": 684792,
+  "catalog_bytes": 684792,
+  "content_type": "text/csv; charset=utf-8",
+  "etag": "\"1771194102.675579-684792-1378358295\"",
+  "last_modified": "Sun, 15 Feb 2026 22:21:42 GMT",
+  "final_url": "https://datos.madrid.es/dataset/202468-0-intensidad-trafico/resource/202468-211-intensidad-trafico-csv/download/202468-211-intensidad-trafico-csv.csv"
+}

@@ -1,0 +1,9 @@
+{
+  "retrieved_at_utc": "2026-10-18T20:22:42.072493+00:00",
+  "source_url": "https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031/download/sid_dav_verkehrszaehlung_miv_od2031_alle_jahre.parquet",
+  "sha256": "d3244677cfd0f5b268e5ce123f28239c209b75243245456c2a67e9b0f8c1b5e0",
+  "bytes": 73053028,
+  "content_type": "application/octet-stream",
+  "etag": "\"22e17eaf7c4081e6744d78e1e1296e24\"",
+  "last_modified": "Sun, 18 Oct 2026 11:43:24 GMT"
+}

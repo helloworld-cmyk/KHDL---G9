@@ -1,1 +1,121 @@
+# Local backups, temporary files, documents and tests.
+/_local_only/
+/docs/
+/tests/
+
+# Python environments, secrets and editor caches.
 venv/
+.venv-traffic/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+.DS_Store
+.ipynb_checkpoints/
+*.failed.ipynb
+
+# Generated reports. Raw and treated files under 100 MiB are tracked; larger raw
+# files are shared via Drive and listed in raw/LARGE_FILES.md.
+/datasets/Sweden/*/reports/
+/datasets/Switzerland/*/reports/
+/datasets/United Kingdom/*/reports/
+/datasets/Finland/*/reports/
+/datasets/Luxembourg/*/reports/
+/datasets/Netherlands/*/reports/
+/datasets/Norway/*/reports/
+/datasets/Portugal/*/reports/
+/datasets/Spain/*/reports/
+
+# OSM is downloaded fresh on every run (v2) and never committed.
+datasets/**/raw/osm/
+
+# Raw files of 100 MiB or more (see raw/LARGE_FILES.md).
+/datasets/Luxembourg/Luxembourg/raw/donneestrafic-2023.xlsx
+/datasets/Luxembourg/Luxembourg/raw/donneestrafic-2024.xlsx
+/datasets/Luxembourg/Luxembourg/raw/donneestrafic-2025.xlsx
+/datasets/Sweden/Stockholm/raw/annual_traffic.geojson
+/datasets/Switzerland/Zurich/raw/traffic_hourly_2024.csv
+# Madrid: 48 monthly archives under 100 MiB each but about 3.8 GB together.
+/datasets/Spain/Madrid/raw/historico/*.zip
+/harmonized_traffic_data/
+!/harmonized_traffic_data/
+/harmonized_traffic_data/*
+!/harmonized_traffic_data/traffic_data_35_cities.geojson.gz
+!/harmonized_traffic_data/prepared_18_cities.tar.gz
+!/harmonized_traffic_data/README.md
+!/harmonized_traffic_data/traffic_paper_v2.geojson.gz
+!/harmonized_traffic_data/traffic_paper_v2_counts.csv
+!/harmonized_traffic_data/traffic_paper_v2_dropped.csv
+!/harmonized_traffic_data/traffic_clean.parquet
+!/harmonized_traffic_data/quality_by_city.csv
+
+# Demo outputs.
+/outputs/*
+!/outputs/demo/
+/outputs/demo/*.zip
+
+# Temporary output folders.
+/tmp/
+/output/
+/reports/
+
+# Additional exclusions from vienna-milan_data.
+.venv/
+Thumbs.db
+Desktop.ini
+.pytest_cache/
+.osm_cache/
+/s41597-025-05698-y.pdf
+/datasets/France/Marseille/raw/comptage-routier-base-routiere-metropole-2020.geojson
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W00_20230101_20230108.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W01_20230108_20230115.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W02_20230115_20230122.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W03_20230122_20230129.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W05_20230205_20230212.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W06_20230212_20230219.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W07_20230219_20230226.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W09_20230305_20230312.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W10_20230312_20230319.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W11_20230319_20230326.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W12_20230326_20230401.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W13_20230402_20230409.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W14_20230409_20230416.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W15_20230416_20230423.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W16_20230423_20230430.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W18_20230501_20230507.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W18_20230507_20230514.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W19_20230514_20230521.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W20_20230521_20230528.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W22_20230604_20230611.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W23_20230611_20230618.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W24_20230618_20230625.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W25_20230625_20230701.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W26_20230702_20230709.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W27_20230709_20230716.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W28_20230716_20230723.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W29_20230723_20230730.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W31_20230806_20230813.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W32_20230813_20230820.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W33_20230820_20230827.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W35_20230903_20230910.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W36_20230910_20230917.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W37_20230917_20230924.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W38_20230924_20231001.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W39_20231001_20231008.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W40_20231008_20231015.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W41_20231015_20231022.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W42_20231022_20231029.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W44_20231105_20231112.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W45_20231112_20231119.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W46_20231119_20231126.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W48_20231201_20231208.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W48_20231203_20231210.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W49_20231208_20231215.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W49_20231210_20231217.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W50_20231215_20231222.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W50_20231217_20231224.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W51_20231222_20231229.txt
+/datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W51_20231224_20231231.txt
+osm_cache/
+tmp/

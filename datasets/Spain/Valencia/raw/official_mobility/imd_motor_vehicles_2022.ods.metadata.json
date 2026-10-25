@@ -1,0 +1,15 @@
+{
+  "title": "Imds vehículos motorizados año 2022 (formato: ods)",
+  "url": "https://www.valencia.es/documents/20142/232631/imds%202022.ods/386cb86b-3417-e374-cf31-43ce9a6364b8",
+  "filename": "imd_motor_vehicles_2022.ods",
+  "year": 2022,
+  "source_page": "https://www.valencia.es/es/cas/movilidad/otras-descargas",
+  "source_kind": "official_municipal_mobility_department",
+  "checked_at_utc": "2026-10-19T21:25:54.467242+00:00",
+  "status": 200,
+  "ods_container_valid": true,
+  "bytes": 281279,
+  "sha256": "6cc3376ce2c7be413d90256fe2a11308d2bb23ff8d305e00d3c947d1de8cfc9c",
+  "saved_file": "datasets\\Spain\\Valencia\\raw\\official_mobility\\imd_motor_vehicles_2022.ods",
+  "downloaded": true
+}

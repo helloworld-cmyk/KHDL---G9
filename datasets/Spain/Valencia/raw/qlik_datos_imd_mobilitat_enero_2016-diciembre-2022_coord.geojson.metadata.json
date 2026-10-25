@@ -1,0 +1,9 @@
+{
+  "retrieved_at_utc": "2026-10-25T00:01:36.899009+00:00",
+  "source_url": "https://raw.githubusercontent.com/XavB64/traffic-volume-data-EU-cities/4f0b5855d5cde0d25dae25084002e8ae7b93c511/Spain/Valencia/raw/qlik_datos_imd_mobilitat_enero_2016-diciembre-2022_coord.geojson",
+  "original_source": "https://valencia.opendatasoft.com/explore/dataset/qlik_datos_imd_mobilitat_enero_2016-diciembre-2022_coord/ (Ajuntament de Valencia; portal no longer available, HTTP 404 on 2026-10-25)",
+  "paper_repository_commit": "4f0b5855d5cde0d25dae25084002e8ae7b93c511",
+  "git_blob_sha1": "ce7f708e56928ee96700d7201a6ff2bc51219bc1",
+  "sha256": "b5882a45e404067d47f459c21201d0fe36d34f35cb025c2f40b62e127098077c",
+  "bytes": 1870677
+}

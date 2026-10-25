@@ -1,0 +1,19 @@
+{
+  "retrieved_at_utc": "2026-10-24T09:43:17.253Z",
+  "source_url": "https://datos.madrid.es/dataset/208627-0-transporte-ptomedida-historico/resource/208627-73-transporte-ptomedida-historico-zip/download/208627-73-transporte-ptomedida-historico-zip.zip",
+  "catalog_url": "https://datos.madrid.es/dataset/208627-0-transporte-ptomedida-historico",
+  "catalog_index": "https://datos.gob.es/apidata/catalog/dataset/publisher/L01280796",
+  "publisher": "Ayuntamiento de Madrid (datos.madrid.es)",
+  "source_kind": "government_direct",
+  "method": "chrome_browser_download_via_vpn_extension",
+  "label": "Histórico de datos del tráfico. Enero 2025",
+  "year": "2025",
+  "month": "1",
+  "sha256": "4c3aac6c95939995ca6afd3b90c96ac72e59beb8770c34c6da5c92c20d8d167c",
+  "bytes": 93223315,
+  "catalog_bytes": 93223315,
+  "content_type": "application/zip",
+  "etag": "\"1771195776.86244-93223315-1481578742\"",
+  "last_modified": "Sun, 15 Feb 2026 22:49:36 GMT",
+  "final_url": "https://datos.madrid.es/dataset/208627-0-transporte-ptomedida-historico/resource/208627-73-transporte-ptomedida-historico-zip/download/208627-73-transporte-ptomedida-historico-zip.zip"
+}

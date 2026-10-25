@@ -1,0 +1,9 @@
+{
+  "retrieved_at_utc": "2026-10-18T20:22:40.028893+00:00",
+  "source_url": "https://maps.amsterdam.nl/open_geodata/geojson_lnglat.php?KAARTLAAG=VERKEERSPROGNOSE&THEMA=verkeersprognoses",
+  "sha256": "70cecf89235f474edd30eb8b7f9eaec663b00500c345832ccb40ee1b1c548d2d",
+  "bytes": 11678761,
+  "content_type": "application/json",
+  "etag": null,
+  "last_modified": null
+}

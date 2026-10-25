@@ -1,0 +1,3 @@
+https://opendata.malmo.se/@malmo/trafikmatning-for-biltrafik
+Scope: 2015,2016,2017,2018,2019,2020,2021,2022,2023,2024
+Provider data collected independently; see docs/THU_THAP_VA_TIEN_XU_LY_10_THANH_PHO.md

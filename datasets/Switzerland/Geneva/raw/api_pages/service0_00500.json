@@ -1,0 +1,6341 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": 531,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1028068813367575,
+          46.227805450456614
+        ]
+      },
+      "properties": {
+        "OBJECTID": 531,
+        "NO_SIREDO": 238.20000000000002,
+        "NO_POINT_MESURE": "43405",
+        "CODE_VOIE": "00108",
+        "NOM_VOIE": "Aéroport",
+        "DIRECTION": "Aéroport",
+        "TJOM": 2204,
+        "TJOM_ANNEE": "2025",
+        "TJM": 2100,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 40,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115390,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Aéroport /Casaï (P51)",
+        "HPM": 156,
+        "HPS": 115
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 532,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.158441264055808,
+          46.20163220980108
+        ]
+      },
+      "properties": {
+        "OBJECTID": 532,
+        "NO_SIREDO": 82.10000000000001,
+        "NO_POINT_MESURE": "8115",
+        "CODE_VOIE": "10804",
+        "NOM_VOIE": "Frontenex",
+        "DIRECTION": "Sortie ville",
+        "TJOM": 2477,
+        "TJOM_ANNEE": "2025",
+        "TJM": 2301,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 100,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 120766,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Pictet-de-Rochemeont / Mairie",
+        "HPM": 90,
+        "HPS": 176
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 533,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.154713553862865,
+          46.199254276740625
+        ]
+      },
+      "properties": {
+        "OBJECTID": 533,
+        "NO_SIREDO": 6026.1,
+        "NO_POINT_MESURE": "12386",
+        "CODE_VOIE": "12661",
+        "NOM_VOIE": "HODLER",
+        "DIRECTION": "Sortie ville",
+        "TJOM": 8374,
+        "TJOM_ANNEE": "2024",
+        "TJM": 7824,
+        "TJM_ANNEE": "2024",
+        "DISPONIBILITE": "non",
+        "ANGLE": 130,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 116729,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Hodler / Glacis-de-Rive",
+        "HPM": 306,
+        "HPS": 728
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 534,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.120587879976812,
+          46.18263658731663
+        ]
+      },
+      "properties": {
+        "OBJECTID": 534,
+        "NO_SIREDO": 6060.1,
+        "NO_POINT_MESURE": "6866",
+        "CODE_VOIE": "06785",
+        "NOM_VOIE": "Communes-Réunies",
+        "DIRECTION": "Pt-Butin + Etoile",
+        "TJOM": 15368,
+        "TJOM_ANNEE": "2025",
+        "TJM": 14041,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 343,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 117531,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Communes-Réunies / Grand-Lancy",
+        "HPM": 1096,
+        "HPS": 1026
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 535,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.150913275490522,
+          46.20381939962354
+        ]
+      },
+      "properties": {
+        "OBJECTID": 535,
+        "NO_SIREDO": 9.1,
+        "NO_POINT_MESURE": "510",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Evian",
+        "TJOM": 30362,
+        "TJOM_ANNEE": "2025",
+        "TJM": 28514,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 110,
+        "PRESELECTION": "Tourner_Gauche",
+        "ID_GM_TRONCON": 115422,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Général Guisan / Port",
+        "HPM": 1589,
+        "HPS": 2337
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 536,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.116128881281864,
+          46.189193940535375
+        ]
+      },
+      "properties": {
+        "OBJECTID": 536,
+        "NO_SIREDO": 6105.1,
+        "NO_POINT_MESURE": "25126",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville",
+        "TJOM": 3831,
+        "TJOM_ANNEE": "2025",
+        "TJM": 3498,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 240,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 116791,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Chancy / Esserts",
+        "HPM": 191,
+        "HPS": 345
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 537,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.138407328085515,
+          46.22316222961438
+        ]
+      },
+      "properties": {
+        "OBJECTID": 537,
+        "NO_SIREDO": 6091.1,
+        "NO_POINT_MESURE": "56008",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville",
+        "TJOM": 6323,
+        "TJOM_ANNEE": "2025",
+        "TJM": 5774,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 300,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110090,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Paix / Nations Ouest",
+        "HPM": 293,
+        "HPS": 439
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 538,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.152130017636838,
+          46.18264525761283
+        ]
+      },
+      "properties": {
+        "OBJECTID": 538,
+        "NO_SIREDO": 6063.1,
+        "NO_POINT_MESURE": "24681",
+        "CODE_VOIE": "59790",
+        "NOM_VOIE": "Val-d'Arve",
+        "DIRECTION": "Rte Veyrier",
+        "TJOM": 13339,
+        "TJOM_ANNEE": "2024",
+        "TJM": 12026,
+        "TJM_ANNEE": "2024",
+        "DISPONIBILITE": "non",
+        "ANGLE": 106,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110421,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Val-d'Arve / Veyrier",
+        "HPM": 768,
+        "HPS": 1038
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 539,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.18145136994367,
+          46.192408753444624
+        ]
+      },
+      "properties": {
+        "OBJECTID": 539,
+        "NO_SIREDO": 109.2,
+        "NO_POINT_MESURE": "11486",
+        "CODE_VOIE": "14605",
+        "NOM_VOIE": "Malagnou",
+        "DIRECTION": "Sortie ville",
+        "TJOM": 14163,
+        "TJOM_ANNEE": "2025",
+        "TJM": 13676,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "non",
+        "ANGLE": 138,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 114309,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Malagnou / Vallon",
+        "HPM": 552,
+        "HPS": 1075
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 540,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.19906079445144,
+          46.19257737756186
+        ]
+      },
+      "properties": {
+        "OBJECTID": 540,
+        "NO_SIREDO": 147.1,
+        "NO_POINT_MESURE": "17028",
+        "CODE_VOIE": "23590",
+        "NOM_VOIE": "Thônex",
+        "DIRECTION": "Arve",
+        "TJOM": 5128,
+        "TJOM_ANNEE": "2025",
+        "TJM": 4579,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 195,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115652,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Thônex / Genève",
+        "HPM": 314,
+        "HPS": 444
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 541,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1536527132318275,
+          46.2035527493966
+        ]
+      },
+      "properties": {
+        "OBJECTID": 541,
+        "NO_SIREDO": 4.1,
+        "NO_POINT_MESURE": "1106",
+        "CODE_VOIE": "00094",
+        "NOM_VOIE": "ADOR",
+        "DIRECTION": "Sortie ville",
+        "TJOM": 10085,
+        "TJOM_ANNEE": "2025",
+        "TJM": 9574,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 60,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110886,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Gustave-Ador / Guisan",
+        "HPM": 457,
+        "HPS": 967
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 542,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.153695186430816,
+          46.203630695675265
+        ]
+      },
+      "properties": {
+        "OBJECTID": 542,
+        "NO_SIREDO": 4.2,
+        "NO_POINT_MESURE": "1170",
+        "CODE_VOIE": "00094",
+        "NOM_VOIE": "ADOR",
+        "DIRECTION": "Entrée ville",
+        "TJOM": 11047,
+        "TJOM_ANNEE": "2025",
+        "TJM": 10408,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 240,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110886,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Gustave-Ador / Guisan",
+        "HPM": 821,
+        "HPS": 697
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 543,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.123894601524343,
+          46.21523762877557
+        ]
+      },
+      "properties": {
+        "OBJECTID": 543,
+        "NO_SIREDO": 6076.2,
+        "NO_POINT_MESURE": "14509",
+        "CODE_VOIE": "15482",
+        "NOM_VOIE": "Meyrin",
+        "DIRECTION": "Entrée ville",
+        "TJOM": 7495,
+        "TJOM_ANNEE": "2025",
+        "TJM": 7365,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 110,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110654,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Meyrin / Rod",
+        "HPM": 409,
+        "HPS": 455
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 544,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.115955978156926,
+          46.1867946955697
+        ]
+      },
+      "properties": {
+        "OBJECTID": 544,
+        "NO_SIREDO": 3158.2000000000003,
+        "NO_POINT_MESURE": "159",
+        "CODE_VOIE": "03514",
+        "NOM_VOIE": "Pont-BUTIN",
+        "DIRECTION": "Communes-Réunies",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 140,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110110,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Pont Butin",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 545,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.147951334948629,
+          46.20661388458224
+        ]
+      },
+      "properties": {
+        "OBJECTID": 545,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "1570",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Rive gauche",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 145,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 114704,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1311206400000,
+        "NOM_POINT_DE_MESURE": "Mont-Blanc (Pont) / Bergues",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 546,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.144452310422443,
+          46.21032953003643
+        ]
+      },
+      "properties": {
+        "OBJECTID": 546,
+        "NO_SIREDO": 22.1,
+        "NO_POINT_MESURE": "90351",
+        "CODE_VOIE": "00272",
+        "NOM_VOIE": "Alpes",
+        "DIRECTION": "Cornavin",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 310,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 117278,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Alpes / Pradier",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 547,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.142540687824305,
+          46.20803570774134
+        ]
+      },
+      "properties": {
+        "OBJECTID": 547,
+        "NO_SIREDO": 75.10000000000001,
+        "NO_POINT_MESURE": "1714",
+        "CODE_VOIE": "07129",
+        "NOM_VOIE": "Cornavin",
+        "DIRECTION": "Cornavin",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 15,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118066,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Cornavin / XXII cantons",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 548,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.141939493140495,
+          46.19542810767503
+        ]
+      },
+      "properties": {
+        "OBJECTID": 548,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "6905",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Coulouvrenière",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 5,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115191,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Henri-Dunant / XXIII-Cantons",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 549,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.132072258342009,
+          46.18953179849102
+        ]
+      },
+      "properties": {
+        "OBJECTID": 549,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "7102",
+        "CODE_VOIE": "00086",
+        "NOM_VOIE": "Acacias",
+        "DIRECTION": "Etoile",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 230,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 120037,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Acacias / Gabelle",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 550,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.132113257097962,
+          46.18944824287187
+        ]
+      },
+      "properties": {
+        "OBJECTID": 550,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "7101",
+        "CODE_VOIE": "00086",
+        "NOM_VOIE": "Acacias",
+        "DIRECTION": "Plainpalais",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 50,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 120037,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Acacias / Gabelle",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 551,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.136136710863276,
+          46.20859165236941
+        ]
+      },
+      "properties": {
+        "OBJECTID": 551,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "2704",
+        "CODE_VOIE": "14265",
+        "NOM_VOIE": "Lyon",
+        "DIRECTION": "Servette",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 70,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 111476,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Lyon / Délices",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 552,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.131848964400287,
+          46.217111130019866
+        ]
+      },
+      "properties": {
+        "OBJECTID": 552,
+        "NO_SIREDO": 113.2,
+        "NO_POINT_MESURE": "3322",
+        "CODE_VOIE": "16217",
+        "NOM_VOIE": "MOTTA",
+        "DIRECTION": "Nations",
+        "TJOM": 6524,
+        "TJOM_ANNEE": "2017",
+        "TJM": 5872,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 40,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115035,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1538092800000,
+        "NOM_POINT_DE_MESURE": "Motta / Pré-Cartelier",
+        "HPM": 425,
+        "HPS": 400
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 553,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.100076916244072,
+          46.21572677073465
+        ]
+      },
+      "properties": {
+        "OBJECTID": 553,
+        "NO_SIREDO": 234.1,
+        "NO_POINT_MESURE": "39466",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée ville",
+        "TJOM": 23351,
+        "TJOM_ANNEE": "2017",
+        "TJM": 21521,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 315,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118891,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1538092800000,
+        "NOM_POINT_DE_MESURE": "Vernier / est A1",
+        "HPM": 1709,
+        "HPS": 1507
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 554,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.099900419922194,
+          46.21575202772245
+        ]
+      },
+      "properties": {
+        "OBJECTID": 554,
+        "NO_SIREDO": 234.20000000000002,
+        "NO_POINT_MESURE": "39461",
+        "CODE_VOIE": "25011",
+        "NOM_VOIE": "Vernier",
+        "DIRECTION": "Sortie ville",
+        "TJOM": 16368,
+        "TJOM_ANNEE": "2017",
+        "TJM": 14262,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 135,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118891,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1538092800000,
+        "NOM_POINT_DE_MESURE": "Vernier / est A1",
+        "HPM": 1001,
+        "HPS": 1407
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 555,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.137057346537409,
+          46.221233219160325
+        ]
+      },
+      "properties": {
+        "OBJECTID": 555,
+        "NO_SIREDO": 6089.1,
+        "NO_POINT_MESURE": "4712",
+        "CODE_VOIE": "16217",
+        "NOM_VOIE": "MOTTA",
+        "DIRECTION": "Nations",
+        "TJOM": 4912,
+        "TJOM_ANNEE": "2019",
+        "TJM": 4363,
+        "TJM_ANNEE": "2019",
+        "DISPONIBILITE": "non",
+        "ANGLE": 45,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115053,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009671000,
+        "NOM_POINT_DE_MESURE": "Motta / Nations",
+        "HPM": 249,
+        "HPS": 441
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 556,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.093175276318175,
+          46.219289533819456
+        ]
+      },
+      "properties": {
+        "OBJECTID": 556,
+        "NO_SIREDO": 6094.3,
+        "NO_POINT_MESURE": "25651",
+        "CODE_VOIE": "07986",
+        "NOM_VOIE": "Croisette",
+        "DIRECTION": "Genève (TàG)",
+        "TJOM": 873,
+        "TJOM_ANNEE": "2025",
+        "TJM": 829,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 200,
+        "PRESELECTION": "Tourner_Gauche",
+        "ID_GM_TRONCON": 111354,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Croisette / Vernier",
+        "HPM": 34,
+        "HPS": 69
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 557,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.123908768689523,
+          46.19386834355937
+        ]
+      },
+      "properties": {
+        "OBJECTID": 557,
+        "NO_SIREDO": 6110.1,
+        "NO_POINT_MESURE": "5414",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée ville",
+        "TJOM": 2902,
+        "TJOM_ANNEE": "2025",
+        "TJM": 2711,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 230,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 115673,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Chancy / Quidort",
+        "HPM": 146,
+        "HPS": 202
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 558,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.129127593409064,
+          46.17598168594732
+        ]
+      },
+      "properties": {
+        "OBJECTID": 558,
+        "NO_SIREDO": 1001.1,
+        "NO_POINT_MESURE": "bjbxjea3400b",
+        "CODE_VOIE": "91251",
+        "NOM_VOIE": "A1a",
+        "DIRECTION": "RN -> Carouge (descente)",
+        "TJOM": 5919,
+        "TJOM_ANNEE": "2025",
+        "TJM": 5255,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 0,
+        "PRESELECTION": "Tourner_Droite",
+        "ID_GM_TRONCON": 120236,
+        "CAPTEUR": "CAR",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Jeunes1001",
+        "HPM": 746,
+        "HPS": 191
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 501,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.146585171189293,
+          46.207507467300694
+        ]
+      },
+      "properties": {
+        "OBJECTID": 501,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "13612",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 130,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 111264,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1311206400000,
+        "NOM_POINT_DE_MESURE": "Chantepoulet / Kleberg",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 502,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1112907368280815,
+          46.18755914540376
+        ]
+      },
+      "properties": {
+        "OBJECTID": 502,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "27010",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 245,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 117533,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1329091200000,
+        "NOM_POINT_DE_MESURE": "Chancy / Clair-Martin",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 503,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.08623351320137,
+          46.1784740877739
+        ]
+      },
+      "properties": {
+        "OBJECTID": 503,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "14218",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 100,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 118845,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1329091200000,
+        "NOM_POINT_DE_MESURE": "Bernex / Chaumont",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 504,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.116061219955283,
+          46.18680294726995
+        ]
+      },
+      "properties": {
+        "OBJECTID": 504,
+        "NO_SIREDO": 3158.1,
+        "NO_POINT_MESURE": "158",
+        "CODE_VOIE": "03514",
+        "NOM_VOIE": "Pont-BUTIN",
+        "DIRECTION": "Esserts",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 320,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110109,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Pont Butin",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 505,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.044557503436162,
+          46.194674418212145
+        ]
+      },
+      "properties": {
+        "OBJECTID": 505,
+        "NO_SIREDO": 3244.2000000000003,
+        "NO_POINT_MESURE": "245",
+        "CODE_VOIE": "90530",
+        "NOM_VOIE": "Peney",
+        "DIRECTION": "Aire-la-Ville",
+        "TJOM": 7004,
+        "TJOM_ANNEE": "2025",
+        "TJM": 5474,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "3 semaines/an",
+        "ANGLE": 205,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 112980,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Peney (Pont)",
+        "HPM": 304,
+        "HPS": 1050
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 506,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.044564012592884,
+          46.19460747083385
+        ]
+      },
+      "properties": {
+        "OBJECTID": 506,
+        "NO_SIREDO": 3244.1,
+        "NO_POINT_MESURE": "244",
+        "CODE_VOIE": "90530",
+        "NOM_VOIE": "Peney",
+        "DIRECTION": "Peney",
+        "TJOM": 6542,
+        "TJOM_ANNEE": "2025",
+        "TJM": 5178,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "3 semaines/an",
+        "ANGLE": 25,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 112980,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Peney (Pont)",
+        "HPM": 834,
+        "HPS": 297
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 507,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.090741690997893,
+          46.17263040085119
+        ]
+      },
+      "properties": {
+        "OBJECTID": 507,
+        "NO_SIREDO": 1502.2,
+        "NO_POINT_MESURE": "bfnk04865lr",
+        "CODE_VOIE": "90182",
+        "NOM_VOIE": "Confignon",
+        "DIRECTION": "Lausanne",
+        "TJOM": 39678,
+        "TJOM_ANNEE": "2025",
+        "TJM": 37525,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 320,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 116242,
+        "CAPTEUR": "CAR",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "RNConfignon1503",
+        "HPM": 3144,
+        "HPS": 2651
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 508,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.153634879407,
+          46.20325457192666
+        ]
+      },
+      "properties": {
+        "OBJECTID": 508,
+        "NO_SIREDO": 3.2,
+        "NO_POINT_MESURE": "1171",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville",
+        "TJOM": 16235,
+        "TJOM_ANNEE": "2025",
+        "TJM": 15458,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 108,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 117982,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Versonnex / Fatio",
+        "HPM": 955,
+        "HPS": 975
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 509,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1537436578305575,
+          46.203306642815555
+        ]
+      },
+      "properties": {
+        "OBJECTID": 509,
+        "NO_SIREDO": 3.1,
+        "NO_POINT_MESURE": "1172",
+        "CODE_VOIE": "11266",
+        "NOM_VOIE": "GUISAN",
+        "DIRECTION": "Entrée ville",
+        "TJOM": 19015,
+        "TJOM_ANNEE": "2025",
+        "TJM": 18080,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 292,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 117982,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Versonnex / Fatio",
+        "HPM": 1096,
+        "HPS": 1116
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 510,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1629423773591725,
+          46.19121399306062
+        ]
+      },
+      "properties": {
+        "OBJECTID": 510,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "19366",
+        "CODE_VOIE": "18520",
+        "NOM_VOIE": "PITTARD",
+        "DIRECTION": "Aubert",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 315,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115980,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Eugène-Pittard / Aubert sud",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 511,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.162470783667253,
+          46.19147010505226
+        ]
+      },
+      "properties": {
+        "OBJECTID": 511,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "19386",
+        "CODE_VOIE": "18520",
+        "NOM_VOIE": "PITTARD",
+        "DIRECTION": "Aubert",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 130,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 112165,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Eugène-Pittard / Aubert nord",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 512,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.133169859910295,
+          46.1995142716193
+        ]
+      },
+      "properties": {
+        "OBJECTID": 512,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "14702",
+        "CODE_VOIE": "26069",
+        "NOM_VOIE": "VOGT",
+        "DIRECTION": "Jonction + Arve",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 315,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 120861,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1311206400000,
+        "NOM_POINT_DE_MESURE": "Carl-Vogt / Sainte-Clotilde",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 513,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1328190671034575,
+          46.1994950970305
+        ]
+      },
+      "properties": {
+        "OBJECTID": 513,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "14708",
+        "CODE_VOIE": "21814",
+        "NOM_VOIE": "Sainte-Clotilde",
+        "DIRECTION": "Jonction (TàG)",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 40,
+        "PRESELECTION": "Tourner_Gauche",
+        "ID_GM_TRONCON": 112616,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1311206400000,
+        "NOM_POINT_DE_MESURE": "Sainte-Clotilde / Carl-Vogt",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 514,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.189212864552728,
+          46.19734243661088
+        ]
+      },
+      "properties": {
+        "OBJECTID": 514,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "6713",
+        "CODE_VOIE": "15946",
+        "NOM_VOIE": "De-LA-MONTAGNE",
+        "DIRECTION": "Genève (TàD)",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 270,
+        "PRESELECTION": "Tourner_Droite",
+        "ID_GM_TRONCON": 119824,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Montagne / Chêne",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 515,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.189236151415531,
+          46.19731570430962
+        ]
+      },
+      "properties": {
+        "OBJECTID": 515,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "6715",
+        "CODE_VOIE": "15946",
+        "NOM_VOIE": "De-LA-MONTAGNE",
+        "DIRECTION": "Moillesulaz (TàG)",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 240,
+        "PRESELECTION": "Tourner_Gauche",
+        "ID_GM_TRONCON": 119824,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Montagne / Chêne",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 516,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1880522457458005,
+          46.197456339875586
+        ]
+      },
+      "properties": {
+        "OBJECTID": 516,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "6705",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Moillesulaz (TàD)",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 55,
+        "PRESELECTION": "Tourner_Droite",
+        "ID_GM_TRONCON": 115499,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Vallon / Chêne",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 517,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.152880606705391,
+          46.20056960710095
+        ]
+      },
+      "properties": {
+        "OBJECTID": 517,
+        "NO_SIREDO": 6069.2,
+        "NO_POINT_MESURE": "1066",
+        "CODE_VOIE": "12661",
+        "NOM_VOIE": "HODLER",
+        "DIRECTION": "Entrée ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 318,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118773,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009858000,
+        "NOM_POINT_DE_MESURE": "Hodler / Dalcroze",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 518,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.123695491333971,
+          46.23772372308617
+        ]
+      },
+      "properties": {
+        "OBJECTID": 518,
+        "NO_SIREDO": 342.1,
+        "NO_POINT_MESURE": "46271",
+        "CODE_VOIE": "10057",
+        "NOM_VOIE": "Ferney",
+        "DIRECTION": "Ferney",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 355,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118878,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009859000,
+        "NOM_POINT_DE_MESURE": "Pavillon / Ferney",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 519,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1238744413274375,
+          46.236800747990486
+        ]
+      },
+      "properties": {
+        "OBJECTID": 519,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "23408",
+        "CODE_VOIE": "02143",
+        "NOM_VOIE": "BÉTEMS",
+        "DIRECTION": "Ferney",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 352,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118878,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009859000,
+        "NOM_POINT_DE_MESURE": "Ferney / Colombette",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 520,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.143092591745968,
+          46.203575029463344
+        ]
+      },
+      "properties": {
+        "OBJECTID": 520,
+        "NO_SIREDO": 79.10000000000001,
+        "NO_POINT_MESURE": "52510",
+        "CODE_VOIE": "00035",
+        "NOM_VOIE": "ABAUZIT",
+        "DIRECTION": "Place Bel-Air",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 346,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110257,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009861000,
+        "NOM_POINT_DE_MESURE": "Corraterie / Stand",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 521,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.12869579515818,
+          46.17590685523174
+        ]
+      },
+      "properties": {
+        "OBJECTID": 521,
+        "NO_SIREDO": 1002.1,
+        "NO_POINT_MESURE": "bjbxjed3400b",
+        "CODE_VOIE": "13153",
+        "NOM_VOIE": "Jeunes",
+        "DIRECTION": "Contre-route ouest",
+        "TJOM": 832,
+        "TJOM_ANNEE": "2015",
+        "TJM": 7449,
+        "TJM_ANNEE": "2015",
+        "DISPONIBILITE": "non",
+        "ANGLE": 180,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 113210,
+        "CAPTEUR": "CAR",
+        "DATEDT": 1621009921000,
+        "NOM_POINT_DE_MESURE": "Jeunes1002",
+        "HPM": 0,
+        "HPS": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 522,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.100429230269556,
+          46.183640224774116
+        ]
+      },
+      "properties": {
+        "OBJECTID": 522,
+        "NO_SIREDO": 6108.1,
+        "NO_POINT_MESURE": "5106",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville",
+        "TJOM": 7299,
+        "TJOM_ANNEE": "2025",
+        "TJM": 6847,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "non",
+        "ANGLE": 230,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 120080,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Chancy / Rochette",
+        "HPM": 353,
+        "HPS": 590
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 523,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.082142972509031,
+          46.186813165531376
+        ]
+      },
+      "properties": {
+        "OBJECTID": 523,
+        "NO_SIREDO": 1020.1,
+        "NO_POINT_MESURE": "bfnxbea05280b",
+        "CODE_VOIE": "91243",
+        "NOM_VOIE": "A1",
+        "DIRECTION": "de Bernex vers Lausanne",
+        "TJOM": 6463,
+        "TJOM_ANNEE": "2017",
+        "TJM": 5972,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 265,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 119093,
+        "CAPTEUR": "CAR",
+        "DATEDT": 1621009923000,
+        "NOM_POINT_DE_MESURE": "Bernex20",
+        "HPM": 781,
+        "HPS": 353
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 524,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.12348108008231,
+          46.208869412713085
+        ]
+      },
+      "properties": {
+        "OBJECTID": 524,
+        "NO_SIREDO": 67.1,
+        "NO_POINT_MESURE": "53603",
+        "CODE_VOIE": "14265",
+        "NOM_VOIE": "Lyon",
+        "DIRECTION": "Entrée ville",
+        "TJOM": 9978,
+        "TJOM_ANNEE": "2025",
+        "TJM": 9304,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 105,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 117573,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Lyon / Charmilles",
+        "HPM": 604,
+        "HPS": 714
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 525,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.187244395344537,
+          46.228860976564405
+        ]
+      },
+      "properties": {
+        "OBJECTID": 525,
+        "NO_SIREDO": 7003.1,
+        "NO_POINT_MESURE": "23216",
+        "CODE_VOIE": "16772",
+        "NOM_VOIE": "Nant-d'Argent",
+        "DIRECTION": "Cologny",
+        "TJOM": 701,
+        "TJOM_ANNEE": "2025",
+        "TJM": 613,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 45,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 114204,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Nant d'Argent / Thonon",
+        "HPM": 56,
+        "HPS": 43
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 526,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.202547338413536,
+          46.192598815584226
+        ]
+      },
+      "properties": {
+        "OBJECTID": 526,
+        "NO_SIREDO": 149.1,
+        "NO_POINT_MESURE": "16923",
+        "CODE_VOIE": "13102",
+        "NOM_VOIE": "JEANDIN",
+        "DIRECTION": "Arve",
+        "TJOM": 4503,
+        "TJOM_ANNEE": "2025",
+        "TJM": 4065,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 198,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118565,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Adrien-Jeandin / Genève",
+        "HPM": 296,
+        "HPS": 318
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 527,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.132079007068316,
+          46.205373887757155
+        ]
+      },
+      "properties": {
+        "OBJECTID": 527,
+        "NO_SIREDO": 316.1,
+        "NO_POINT_MESURE": "8611",
+        "CODE_VOIE": "21601",
+        "NOM_VOIE": "Saint-Jean",
+        "DIRECTION": "Sortie ville",
+        "TJOM": 2521,
+        "TJOM_ANNEE": "2025",
+        "TJM": 2344,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 250,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 111234,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Saint-Jean / Délices",
+        "HPM": 112,
+        "HPS": 213
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 528,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.0858612589803425,
+          46.21979562915941
+        ]
+      },
+      "properties": {
+        "OBJECTID": 528,
+        "NO_SIREDO": 136.1,
+        "NO_POINT_MESURE": "25304",
+        "CODE_VOIE": "18180",
+        "NOM_VOIE": "PICTET",
+        "DIRECTION": "Satigny (TàG)",
+        "TJOM": 1770,
+        "TJOM_ANNEE": "2024",
+        "TJM": 1627,
+        "TJM_ANNEE": "2024",
+        "DISPONIBILITE": "non",
+        "ANGLE": 10,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 116217,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Louis-Pictet / Nant-d'Avril",
+        "HPM": 100,
+        "HPS": 123
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 529,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.139695991732368,
+          46.193783316097885
+        ]
+      },
+      "properties": {
+        "OBJECTID": 529,
+        "NO_SIREDO": 6014.1,
+        "NO_POINT_MESURE": "23710",
+        "CODE_VOIE": "09113",
+        "NOM_VOIE": "ANSERMET",
+        "DIRECTION": "TàG Plainpalais",
+        "TJOM": 3000,
+        "TJOM_ANNEE": "2019",
+        "TJM": 2791,
+        "TJM_ANNEE": "2019",
+        "DISPONIBILITE": "non",
+        "ANGLE": 115,
+        "PRESELECTION": "Tourner_Gauche",
+        "ID_GM_TRONCON": 115259,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009367000,
+        "NOM_POINT_DE_MESURE": "Ansermet / Acacias",
+        "HPM": 179,
+        "HPS": 178
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 530,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.187216842409458,
+          46.22889782769421
+        ]
+      },
+      "properties": {
+        "OBJECTID": 530,
+        "NO_SIREDO": 7003.2,
+        "NO_POINT_MESURE": "23215",
+        "CODE_VOIE": "16772",
+        "NOM_VOIE": "Nant-d'Argent",
+        "DIRECTION": "Lac",
+        "TJOM": 524,
+        "TJOM_ANNEE": "2025",
+        "TJM": 448,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 225,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 114204,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Nant d'Argent / Thonon",
+        "HPM": 25,
+        "HPS": 35
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 618,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.148376844966245,
+          46.21797697165565
+        ]
+      },
+      "properties": {
+        "OBJECTID": 618,
+        "NO_SIREDO": 6021.1,
+        "NO_POINT_MESURE": "24203",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville",
+        "TJOM": 6246,
+        "TJOM_ANNEE": "2019",
+        "TJM": 6080,
+        "TJM_ANNEE": "2019",
+        "DISPONIBILITE": "non",
+        "ANGLE": 20,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 113269,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009678000,
+        "NOM_POINT_DE_MESURE": "Lausanne / Dentand",
+        "HPM": 237,
+        "HPS": 448
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 619,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.114969341024386,
+          46.18868326133575
+        ]
+      },
+      "properties": {
+        "OBJECTID": 619,
+        "NO_SIREDO": 6111.2,
+        "NO_POINT_MESURE": "3929",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée ville",
+        "TJOM": 4388,
+        "TJOM_ANNEE": "2019",
+        "TJM": 4163,
+        "TJM_ANNEE": "2019",
+        "DISPONIBILITE": "non",
+        "ANGLE": 62,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 114955,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009678000,
+        "NOM_POINT_DE_MESURE": "Chancy / Pont-Butin",
+        "HPM": 286,
+        "HPS": 295
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 620,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.141977664629176,
+          46.19629431129898
+        ]
+      },
+      "properties": {
+        "OBJECTID": 620,
+        "NO_SIREDO": 6007.2,
+        "NO_POINT_MESURE": "25871",
+        "CODE_VOIE": "08869",
+        "NOM_VOIE": "DUNANT",
+        "DIRECTION": "Coulouvrenière",
+        "TJOM": 5890,
+        "TJOM_ANNEE": "2023",
+        "TJM": 5741,
+        "TJM_ANNEE": "2023",
+        "DISPONIBILITE": "non",
+        "ANGLE": 5,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110918,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Dunant/Vignier",
+        "HPM": 346,
+        "HPS": 329
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 621,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.122499922113933,
+          46.176591795526875
+        ]
+      },
+      "properties": {
+        "OBJECTID": 621,
+        "NO_SIREDO": 256.2,
+        "NO_POINT_MESURE": "8803",
+        "CODE_VOIE": "62529",
+        "NOM_VOIE": "Communes-Réunies",
+        "DIRECTION": "Sortie trémie",
+        "TJOM": 8713,
+        "TJOM_ANNEE": "2019",
+        "TJM": 8051,
+        "TJM_ANNEE": "2019",
+        "DISPONIBILITE": "non",
+        "ANGLE": 345,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118802,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009680000,
+        "NOM_POINT_DE_MESURE": "Communes-Réunies / Trémie",
+        "HPM": 764,
+        "HPS": 590
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 622,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.129369264848643,
+          46.19973653443094
+        ]
+      },
+      "properties": {
+        "OBJECTID": 622,
+        "NO_SIREDO": 6117.1,
+        "NO_POINT_MESURE": "6562",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "TàG St-Georges",
+        "TJOM": 4219,
+        "TJOM_ANNEE": "2025",
+        "TJM": 3797,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "non",
+        "ANGLE": 310,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 110132,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Ansermet / Deux-Ponts",
+        "HPM": 228,
+        "HPS": 347
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 623,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1241969132558935,
+          46.17081176811236
+        ]
+      },
+      "properties": {
+        "OBJECTID": 623,
+        "NO_SIREDO": 264.2,
+        "NO_POINT_MESURE": "9317",
+        "CODE_VOIE": "03662",
+        "NOM_VOIE": "Camp",
+        "DIRECTION": " Rte St-Julien",
+        "TJOM": 2749,
+        "TJOM_ANNEE": "2019",
+        "TJM": 2685,
+        "TJM_ANNEE": "2019",
+        "DISPONIBILITE": "non",
+        "ANGLE": 345,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 120599,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009681000,
+        "NOM_POINT_DE_MESURE": "Camp / Saint-Julien",
+        "HPM": 165,
+        "HPS": 159
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 624,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.082850551420903,
+          46.22677190927
+        ]
+      },
+      "properties": {
+        "OBJECTID": 624,
+        "NO_SIREDO": 6098.1,
+        "NO_POINT_MESURE": "61115",
+        "CODE_VOIE": "13676",
+        "NOM_VOIE": "LECT",
+        "DIRECTION": "Rte Nant-d'Avril",
+        "TJOM": 8093,
+        "TJOM_ANNEE": "2024",
+        "TJM": 7448,
+        "TJM_ANNEE": "2024",
+        "DISPONIBILITE": "non",
+        "ANGLE": 200,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 115863,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Lect / Meyrin",
+        "HPM": 801,
+        "HPS": 492
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 625,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.126763381900023,
+          46.17280153075213
+        ]
+      },
+      "properties": {
+        "OBJECTID": 625,
+        "NO_SIREDO": 270.1,
+        "NO_POINT_MESURE": "48860",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Carouge",
+        "TJOM": 16958,
+        "TJOM_ANNEE": "2019",
+        "TJM": 15710,
+        "TJM_ANNEE": "2019",
+        "DISPONIBILITE": "non",
+        "ANGLE": 55,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115134,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009683000,
+        "NOM_POINT_DE_MESURE": "Saint-Julien / Sapey",
+        "HPM": 1222,
+        "HPS": 1120
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 626,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.098201105097622,
+          46.22194297259176
+        ]
+      },
+      "properties": {
+        "OBJECTID": 626,
+        "NO_SIREDO": 6096.1,
+        "NO_POINT_MESURE": "59506",
+        "CODE_VOIE": "15482",
+        "NOM_VOIE": "Meyrin",
+        "DIRECTION": "Pré-Bois (descente)",
+        "TJOM": 7252,
+        "TJOM_ANNEE": "2019",
+        "TJM": 6472,
+        "TJM_ANNEE": "2019",
+        "DISPONIBILITE": "non",
+        "ANGLE": 300,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 110122,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009683000,
+        "NOM_POINT_DE_MESURE": "Meyrin (Bretelle) / Blandonnet",
+        "HPM": 581,
+        "HPS": 461
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 627,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.099402351984813,
+          46.16365167651726
+        ]
+      },
+      "properties": {
+        "OBJECTID": 627,
+        "NO_SIREDO": 1015.1,
+        "NO_POINT_MESURE": "bpexpef02190b",
+        "CODE_VOIE": "91243",
+        "NOM_VOIE": "A1",
+        "DIRECTION": "Route de St-Julien",
+        "TJOM": 8572,
+        "TJOM_ANNEE": "2025",
+        "TJM": 7707,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 145,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 116395,
+        "CAPTEUR": "CAR",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Perly15",
+        "HPM": 605,
+        "HPS": 622
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 628,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.139436223870916,
+          46.193312039349195
+        ]
+      },
+      "properties": {
+        "OBJECTID": 628,
+        "NO_SIREDO": 6015.2,
+        "NO_POINT_MESURE": "23790",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Etoile",
+        "TJOM": 7802,
+        "TJOM_ANNEE": "2025",
+        "TJM": 7454,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "non",
+        "ANGLE": 230,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 112413,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Acacias (Pont)",
+        "HPM": 436,
+        "HPS": 438
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 629,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.139488834476484,
+          46.19319757580322
+        ]
+      },
+      "properties": {
+        "OBJECTID": 629,
+        "NO_SIREDO": 6015.1,
+        "NO_POINT_MESURE": "23786",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Plainpalais",
+        "TJOM": 10555,
+        "TJOM_ANNEE": "2025",
+        "TJM": 9970,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "non",
+        "ANGLE": 50,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 112413,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Acacias (Pont)",
+        "HPM": 742,
+        "HPS": 621
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 630,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.110630758705533,
+          46.20284284998675
+        ]
+      },
+      "properties": {
+        "OBJECTID": 630,
+        "NO_SIREDO": 2021.1000000000001,
+        "NO_POINT_MESURE": "21",
+        "CODE_VOIE": "90123",
+        "NOM_VOIE": "BUTIN",
+        "DIRECTION": "Châtelaine",
+        "TJOM": 21147,
+        "TJOM_ANNEE": "2025",
+        "TJM": 19553,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "3 semaines/an",
+        "ANGLE": 355,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 120043,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "* Butin (Pont, T. 152)",
+        "HPM": 1349,
+        "HPS": 1440
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 631,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.148039231182008,
+          46.22461654902441
+        ]
+      },
+      "properties": {
+        "OBJECTID": 631,
+        "NO_SIREDO": 6040.2,
+        "NO_POINT_MESURE": "2151",
+        "CODE_VOIE": "13617",
+        "NOM_VOIE": "Lausanne",
+        "DIRECTION": "Entrée ville",
+        "TJOM": 7860,
+        "TJOM_ANNEE": "2025",
+        "TJM": 7085,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 165,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110073,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Lausanne / Thomas",
+        "HPM": 439,
+        "HPS": 807
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 632,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1387772219766035,
+          46.20952259649265
+        ]
+      },
+      "properties": {
+        "OBJECTID": 632,
+        "NO_SIREDO": 6071.2,
+        "NO_POINT_MESURE": "3513",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée ville",
+        "TJOM": 2985,
+        "TJOM_ANNEE": "2025",
+        "TJM": 3122,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 122,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118064,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Servette / Lyon",
+        "HPM": 156,
+        "HPS": 110
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 633,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.138946857052141,
+          46.20959841463933
+        ]
+      },
+      "properties": {
+        "OBJECTID": 633,
+        "NO_SIREDO": 6071.1,
+        "NO_POINT_MESURE": "3514",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville",
+        "TJOM": 2276,
+        "TJOM_ANNEE": "2025",
+        "TJM": 2409,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 302,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118064,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Servette / Lyon",
+        "HPM": 93,
+        "HPS": 94
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 634,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.101800096358047,
+          46.22105375870551
+        ]
+      },
+      "properties": {
+        "OBJECTID": 634,
+        "NO_SIREDO": 1031.1,
+        "NO_POINT_MESURE": "bbwxmeb10312b",
+        "CODE_VOIE": "91243",
+        "NOM_VOIE": "A1",
+        "DIRECTION": "de Ge-Servette vers Lausannne",
+        "TJOM": 391,
+        "TJOM_ANNEE": "2017",
+        "TJM": 299,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 340,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 116219,
+        "CAPTEUR": "CAR",
+        "DATEDT": 1621009947000,
+        "NOM_POINT_DE_MESURE": "Meyrin31",
+        "HPM": 113,
+        "HPS": 287
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 635,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.13926878691665,
+          46.20717810382224
+        ]
+      },
+      "properties": {
+        "OBJECTID": 635,
+        "NO_SIREDO": 35.2,
+        "NO_POINT_MESURE": "10366",
+        "CODE_VOIE": "26190",
+        "NOM_VOIE": "VOLTAIRE",
+        "DIRECTION": "Délices",
+        "TJOM": 1652,
+        "TJOM_ANNEE": "2017",
+        "TJM": 9822,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 310,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118060,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009948000,
+        "NOM_POINT_DE_MESURE": "Voltaire / Fazy",
+        "HPM": 595,
+        "HPS": 779
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 636,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.123597863987557,
+          46.24223083368079
+        ]
+      },
+      "properties": {
+        "OBJECTID": 636,
+        "NO_SIREDO": 1051.1,
+        "NO_POINT_MESURE": "blcxfeb13200b",
+        "CODE_VOIE": "91243",
+        "NOM_VOIE": "A1",
+        "DIRECTION": "de Lausanne vers route de Ferney",
+        "TJOM": 483,
+        "TJOM_ANNEE": "2017",
+        "TJM": 4558,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 270,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115811,
+        "CAPTEUR": "CAR",
+        "DATEDT": 1621009948000,
+        "NOM_POINT_DE_MESURE": "Ferney51",
+        "HPM": 261,
+        "HPS": 497
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 637,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.122187577015703,
+          46.20723453164964
+        ]
+      },
+      "properties": {
+        "OBJECTID": 637,
+        "NO_SIREDO": 6081.1,
+        "NO_POINT_MESURE": "2613",
+        "CODE_VOIE": "00167",
+        "NOM_VOIE": "Aïre",
+        "DIRECTION": "Sortie ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 252,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110326,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009925000,
+        "NOM_POINT_DE_MESURE": "Aïre / Furet",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 638,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.139151124213661,
+          46.20717270015204
+        ]
+      },
+      "properties": {
+        "OBJECTID": 638,
+        "NO_SIREDO": 35.1,
+        "NO_POINT_MESURE": "10386",
+        "CODE_VOIE": "26190",
+        "NOM_VOIE": "VOLTAIRE",
+        "DIRECTION": "Coulouvrenière",
+        "TJOM": 8568,
+        "TJOM_ANNEE": "2017",
+        "TJM": 786,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 123,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118060,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009926000,
+        "NOM_POINT_DE_MESURE": "Voltaire / Fazy",
+        "HPM": 474,
+        "HPS": 637
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 639,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.102560102057151,
+          46.2015705874077
+        ]
+      },
+      "properties": {
+        "OBJECTID": 639,
+        "NO_SIREDO": 6088.1,
+        "NO_POINT_MESURE": "16307",
+        "CODE_VOIE": "02534",
+        "NOM_VOIE": "Bois-des-Frères",
+        "DIRECTION": "Rte de Vernier",
+        "TJOM": 3668,
+        "TJOM_ANNEE": "2025",
+        "TJM": 3426,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 315,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 117750,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Bois-des-Frères / Sellières",
+        "HPM": 183,
+        "HPS": 303
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 640,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.102483701076339,
+          46.20158452749391
+        ]
+      },
+      "properties": {
+        "OBJECTID": 640,
+        "NO_SIREDO": 6088.2,
+        "NO_POINT_MESURE": "16308",
+        "CODE_VOIE": "02534",
+        "NOM_VOIE": "Bois-des-Frères",
+        "DIRECTION": "Rte d'Aïre",
+        "TJOM": 3909,
+        "TJOM_ANNEE": "2025",
+        "TJM": 3578,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 135,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 117750,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Bois-des-Frères / Sellières",
+        "HPM": 254,
+        "HPS": 278
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 641,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1158811895308824,
+          46.235362878034536
+        ]
+      },
+      "properties": {
+        "OBJECTID": 641,
+        "NO_SIREDO": 1088.1,
+        "NO_POINT_MESURE": "blcxpag12220b",
+        "CODE_VOIE": "91243",
+        "NOM_VOIE": "A1",
+        "DIRECTION": "de Lausanne vers Batailleux",
+        "TJOM": 132,
+        "TJOM_ANNEE": "2017",
+        "TJM": 1286,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 240,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 116465,
+        "CAPTEUR": "CAR",
+        "DATEDT": 1621009928000,
+        "NOM_POINT_DE_MESURE": "Halle 6 - 88",
+        "HPM": 80,
+        "HPS": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 642,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.131674081642605,
+          46.21277729798837
+        ]
+      },
+      "properties": {
+        "OBJECTID": 642,
+        "NO_SIREDO": 6073.1,
+        "NO_POINT_MESURE": "3135",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville",
+        "TJOM": 4983,
+        "TJOM_ANNEE": "2017",
+        "TJM": 4961,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 310,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115317,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009929000,
+        "NOM_POINT_DE_MESURE": "Servette / Asters",
+        "HPM": 244,
+        "HPS": 279
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 643,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.15265370601477,
+          46.18227183523266
+        ]
+      },
+      "properties": {
+        "OBJECTID": 643,
+        "NO_SIREDO": 6061.1,
+        "NO_POINT_MESURE": "24675",
+        "CODE_VOIE": "25291",
+        "NOM_VOIE": "Veyrier",
+        "DIRECTION": "Troinex",
+        "TJOM": 9693,
+        "TJOM_ANNEE": "2024",
+        "TJM": 9061,
+        "TJM_ANNEE": "2024",
+        "DISPONIBILITE": "non",
+        "ANGLE": 189,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 112681,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Veyrier / Sud Val-d'Arve",
+        "HPM": 409,
+        "HPS": 888
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 644,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.152708727853817,
+          46.18222360999623
+        ]
+      },
+      "properties": {
+        "OBJECTID": 644,
+        "NO_SIREDO": 6061.2,
+        "NO_POINT_MESURE": "24671",
+        "CODE_VOIE": "25291",
+        "NOM_VOIE": "Veyrier",
+        "DIRECTION": "Genève",
+        "TJOM": 7373,
+        "TJOM_ANNEE": "2024",
+        "TJM": 6753,
+        "TJM_ANNEE": "2024",
+        "DISPONIBILITE": "non",
+        "ANGLE": 9,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 112681,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Veyrier / Sud Val-d'Arve",
+        "HPM": 634,
+        "HPS": 427
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 645,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.106235591127845,
+          46.219431165766835
+        ]
+      },
+      "properties": {
+        "OBJECTID": 645,
+        "NO_SIREDO": 6070.2,
+        "NO_POINT_MESURE": "49770",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée ville",
+        "TJOM": 8567,
+        "TJOM_ANNEE": "2025",
+        "TJM": 8198,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 95,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115109,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Meyrin / Baptista",
+        "HPM": 556,
+        "HPS": 566
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 646,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1066042609931355,
+          46.21959854170726
+        ]
+      },
+      "properties": {
+        "OBJECTID": 646,
+        "NO_SIREDO": 6070.1,
+        "NO_POINT_MESURE": "49761",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville",
+        "TJOM": 15932,
+        "TJOM_ANNEE": "2025",
+        "TJM": 15046,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 290,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115109,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Meyrin / Baptista",
+        "HPM": 640,
+        "HPS": 1256
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 647,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.148043052930993,
+          46.19384214943338
+        ]
+      },
+      "properties": {
+        "OBJECTID": 647,
+        "NO_SIREDO": 6083.1,
+        "NO_POINT_MESURE": "18215",
+        "CODE_VOIE": "62740",
+        "NOM_VOIE": "PERRET-GENTIL",
+        "DIRECTION": "Arve",
+        "TJOM": 4009,
+        "TJOM_ANNEE": "2025",
+        "TJM": 3480,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 230,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 111329,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Perret-Gentil",
+        "HPM": 248,
+        "HPS": 273
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 648,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.148061539939005,
+          46.193805563969434
+        ]
+      },
+      "properties": {
+        "OBJECTID": 648,
+        "NO_SIREDO": 6083.2,
+        "NO_POINT_MESURE": "18216",
+        "CODE_VOIE": "62740",
+        "NOM_VOIE": "PERRET-GENTIL",
+        "DIRECTION": "Rue Lombard",
+        "TJOM": 2286,
+        "TJOM_ANNEE": "2025",
+        "TJM": 2044,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 50,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 111329,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Perret-Gentil",
+        "HPM": 131,
+        "HPS": 145
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 649,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1534505530986,
+          46.18349413739028
+        ]
+      },
+      "properties": {
+        "OBJECTID": 649,
+        "NO_SIREDO": 6065.1,
+        "NO_POINT_MESURE": "24665",
+        "CODE_VOIE": "90786",
+        "NOM_VOIE": "Val-d'Arve",
+        "DIRECTION": "Vessy",
+        "TJOM": 10125,
+        "TJOM_ANNEE": "2019",
+        "TJM": 9277,
+        "TJM_ANNEE": "2019",
+        "DISPONIBILITE": "non",
+        "ANGLE": 120,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 120533,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621008822000,
+        "NOM_POINT_DE_MESURE": "Val-d'Arve (Pont)",
+        "HPM": 651,
+        "HPS": 802
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 650,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.11691659142554,
+          46.217008753455
+        ]
+      },
+      "properties": {
+        "OBJECTID": 650,
+        "NO_SIREDO": 6077.2,
+        "NO_POINT_MESURE": "4586",
+        "CODE_VOIE": "04081",
+        "NOM_VOIE": "CASAÏ",
+        "DIRECTION": "Entrée ville",
+        "TJOM": 2911,
+        "TJOM_ANNEE": "2025",
+        "TJM": 2903,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 130,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 119225,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Casaï / Bouchet",
+        "HPM": 115,
+        "HPS": 212
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 651,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.117042191340803,
+          46.21702434953351
+        ]
+      },
+      "properties": {
+        "OBJECTID": 651,
+        "NO_SIREDO": 6077.1,
+        "NO_POINT_MESURE": "4536",
+        "CODE_VOIE": "04081",
+        "NOM_VOIE": "CASAÏ",
+        "DIRECTION": "Sortie ville",
+        "TJOM": 3189,
+        "TJOM_ANNEE": "2025",
+        "TJM": 3105,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 310,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 119225,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Casaï / Bouchet",
+        "HPM": 159,
+        "HPS": 222
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 652,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.129832732218543,
+          46.21351619057522
+        ]
+      },
+      "properties": {
+        "OBJECTID": 652,
+        "NO_SIREDO": 6073.2,
+        "NO_POINT_MESURE": "3113",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée ville",
+        "TJOM": 462,
+        "TJOM_ANNEE": "2017",
+        "TJM": 4751,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 123,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115319,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009929000,
+        "NOM_POINT_DE_MESURE": "Servette / Asters",
+        "HPM": 249,
+        "HPS": 184
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 653,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.130257849478988,
+          46.21502314619076
+        ]
+      },
+      "properties": {
+        "OBJECTID": 653,
+        "NO_SIREDO": 6075.2,
+        "NO_POINT_MESURE": "3156",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Rue Servette",
+        "TJOM": 9417,
+        "TJOM_ANNEE": "2017",
+        "TJM": 8775,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 205,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115323,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009930000,
+        "NOM_POINT_DE_MESURE": "Hoffmann / Chabrey",
+        "HPM": 427,
+        "HPS": 792
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 654,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.128500924054388,
+          46.186491811939604
+        ]
+      },
+      "properties": {
+        "OBJECTID": 654,
+        "NO_SIREDO": 6023.2,
+        "NO_POINT_MESURE": "20871",
+        "CODE_VOIE": "13153",
+        "NOM_VOIE": "Jeunes",
+        "DIRECTION": "Etoile",
+        "TJOM": 7276,
+        "TJOM_ANNEE": "2017",
+        "TJM": 6676,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 350,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115904,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009931000,
+        "NOM_POINT_DE_MESURE": "Jeunes / Praille",
+        "HPM": 541,
+        "HPS": 431
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 655,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.121840396678278,
+          46.18343943359944
+        ]
+      },
+      "properties": {
+        "OBJECTID": 655,
+        "NO_SIREDO": 6085.2,
+        "NO_POINT_MESURE": "20607",
+        "CODE_VOIE": "13560",
+        "NOM_VOIE": "LANCE",
+        "DIRECTION": "Rte Grand-Lancy",
+        "TJOM": 1762,
+        "TJOM_ANNEE": "2017",
+        "TJM": 1474,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 335,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115668,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009931000,
+        "NOM_POINT_DE_MESURE": "Lance / Lancy",
+        "HPM": 255,
+        "HPS": 96
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 656,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.121772898911844,
+          46.183461407553914
+        ]
+      },
+      "properties": {
+        "OBJECTID": 656,
+        "NO_SIREDO": 6085.1,
+        "NO_POINT_MESURE": "20608",
+        "CODE_VOIE": "13560",
+        "NOM_VOIE": "LANCE",
+        "DIRECTION": "Piscine de Lancy",
+        "TJOM": 2110,
+        "TJOM_ANNEE": "2025",
+        "TJM": 1821,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 155,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115668,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Lance / Lancy",
+        "HPM": 208,
+        "HPS": 176
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 657,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.122544092694382,
+          46.2409760851924
+        ]
+      },
+      "properties": {
+        "OBJECTID": 657,
+        "NO_SIREDO": 1087.1,
+        "NO_POINT_MESURE": "blcxfeg13020b",
+        "CODE_VOIE": "60313",
+        "NOM_VOIE": "Batailleux",
+        "DIRECTION": "de Ferney vers Bardonnex",
+        "TJOM": 775,
+        "TJOM_ANNEE": "2017",
+        "TJM": 6887,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 220,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 119043,
+        "CAPTEUR": "CAR",
+        "DATEDT": 1621009932000,
+        "NOM_POINT_DE_MESURE": "Ferney87",
+        "HPM": 576,
+        "HPS": 503
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 658,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.119379158739158,
+          46.21318834275581
+        ]
+      },
+      "properties": {
+        "OBJECTID": 658,
+        "NO_SIREDO": 130.1,
+        "NO_POINT_MESURE": "25705",
+        "CODE_VOIE": "10758",
+        "NOM_VOIE": "Franchises",
+        "DIRECTION": "Bouchet",
+        "TJOM": 5136,
+        "TJOM_ANNEE": "2017",
+        "TJM": 4815,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 330,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110660,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009934000,
+        "NOM_POINT_DE_MESURE": "Franchises / ECG Dunant",
+        "HPM": 277,
+        "HPS": 404
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 659,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1267860576682045,
+          46.17293530777667
+        ]
+      },
+      "properties": {
+        "OBJECTID": 659,
+        "NO_SIREDO": 270.2,
+        "NO_POINT_MESURE": "32570",
+        "CODE_VOIE": "21628",
+        "NOM_VOIE": "Saint-Julien",
+        "DIRECTION": "Perly",
+        "TJOM": 22413,
+        "TJOM_ANNEE": "2017",
+        "TJM": 2656,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 235,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115134,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009934000,
+        "NOM_POINT_DE_MESURE": "Saint-Julien / Sapey",
+        "HPM": 1247,
+        "HPS": 1702
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 660,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1890605247431685,
+          46.1830048980893
+        ]
+      },
+      "properties": {
+        "OBJECTID": 660,
+        "NO_SIREDO": 3112.1,
+        "NO_POINT_MESURE": "112",
+        "CODE_VOIE": "23590",
+        "NOM_VOIE": "Thônex",
+        "DIRECTION": "Thônex",
+        "TJOM": 9663,
+        "TJOM_ANNEE": "2025",
+        "TJM": 8866,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "3 semaines/an",
+        "ANGLE": 22,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115657,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Thônex / Villette",
+        "HPM": 462,
+        "HPS": 1042
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 661,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.189053025823543,
+          46.183083266519155
+        ]
+      },
+      "properties": {
+        "OBJECTID": 661,
+        "NO_SIREDO": 3112.2000000000003,
+        "NO_POINT_MESURE": "113",
+        "CODE_VOIE": "23590",
+        "NOM_VOIE": "Thônex",
+        "DIRECTION": "Sierne",
+        "TJOM": 9957,
+        "TJOM_ANNEE": "2025",
+        "TJM": 9110,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "3 semaines/an",
+        "ANGLE": 202,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115657,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Thônex / Villette",
+        "HPM": 1080,
+        "HPS": 513
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 662,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1198499709157295,
+          46.18297856879927
+        ]
+      },
+      "properties": {
+        "OBJECTID": 662,
+        "NO_SIREDO": 6059.1,
+        "NO_POINT_MESURE": "6838",
+        "CODE_VOIE": "11770",
+        "NOM_VOIE": "Grand-Lancy",
+        "DIRECTION": "Sortie ville",
+        "TJOM": 6764,
+        "TJOM_ANNEE": "2025",
+        "TJM": 6165,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 245,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 111529,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Grand-Lancy / Communes-Réunies",
+        "HPM": 334,
+        "HPS": 555
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 663,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.119864775075038,
+          46.18292889927527
+        ]
+      },
+      "properties": {
+        "OBJECTID": 663,
+        "NO_SIREDO": 6059.2,
+        "NO_POINT_MESURE": "6876",
+        "CODE_VOIE": "11770",
+        "NOM_VOIE": "Grand-Lancy",
+        "DIRECTION": "Entrée ville",
+        "TJOM": 5559,
+        "TJOM_ANNEE": "2025",
+        "TJM": 5169,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 65,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 111529,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Grand-Lancy / Communes-Réunies",
+        "HPM": 370,
+        "HPS": 413
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 664,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.139946786405194,
+          46.22136313166372
+        ]
+      },
+      "properties": {
+        "OBJECTID": 664,
+        "NO_SIREDO": 6024.2,
+        "NO_POINT_MESURE": "22009",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "TàD Montbrillant",
+        "TJOM": 3075,
+        "TJOM_ANNEE": "2025",
+        "TJM": 2698,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 130,
+        "PRESELECTION": "Tourner_Droite",
+        "ID_GM_TRONCON": 119103,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "France / Montbrillant",
+        "HPM": 182,
+        "HPS": 252
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 665,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.13698678617467,
+          46.22127855921627
+        ]
+      },
+      "properties": {
+        "OBJECTID": 665,
+        "NO_SIREDO": 6089.2,
+        "NO_POINT_MESURE": "4715",
+        "CODE_VOIE": "16217",
+        "NOM_VOIE": "MOTTA",
+        "DIRECTION": "Hoffmann",
+        "TJOM": 5892,
+        "TJOM_ANNEE": "2019",
+        "TJM": 5180,
+        "TJM_ANNEE": "2019",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 225,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115053,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009701000,
+        "NOM_POINT_DE_MESURE": "Motta / Nations",
+        "HPM": 334,
+        "HPS": 532
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 666,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1389381060922785,
+          46.17825874317764
+        ]
+      },
+      "properties": {
+        "OBJECTID": 666,
+        "NO_SIREDO": 2053.1,
+        "NO_POINT_MESURE": "52221",
+        "CODE_VOIE": "62880",
+        "NOM_VOIE": "Carouge",
+        "DIRECTION": "St-Julien",
+        "TJOM": 12276,
+        "TJOM_ANNEE": "2025",
+        "TJM": 11146,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 90,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115985,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Carouge (Tunnel)",
+        "HPM": 822,
+        "HPS": 777
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 667,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.139074127611279,
+          46.178290000314945
+        ]
+      },
+      "properties": {
+        "OBJECTID": 667,
+        "NO_SIREDO": 2053.2,
+        "NO_POINT_MESURE": "52222",
+        "CODE_VOIE": "62880",
+        "NOM_VOIE": "Carouge",
+        "DIRECTION": "Arve",
+        "TJOM": 12902,
+        "TJOM_ANNEE": "2025",
+        "TJM": 11711,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 270,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115985,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Carouge (Tunnel)",
+        "HPM": 860,
+        "HPS": 900
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 668,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.147467310379801,
+          46.20713933908425
+        ]
+      },
+      "properties": {
+        "OBJECTID": 668,
+        "NO_SIREDO": 19.1,
+        "NO_POINT_MESURE": "1503",
+        "CODE_VOIE": "16004",
+        "NOM_VOIE": "Mont-Blanc",
+        "DIRECTION": "Servette",
+        "TJOM": 5486,
+        "TJOM_ANNEE": "2024",
+        "TJM": 5512,
+        "TJM_ANNEE": "2024",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 310,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 111214,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Mt-Blanc (Rue)",
+        "HPM": 289,
+        "HPS": 254
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 669,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.141775445498964,
+          46.22098218078214
+        ]
+      },
+      "properties": {
+        "OBJECTID": 669,
+        "NO_SIREDO": 6025.2,
+        "NO_POINT_MESURE": "22004",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Nations",
+        "TJOM": 4455,
+        "TJOM_ANNEE": "2025",
+        "TJM": 4310,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 300,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 117568,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "France / Montbrillant",
+        "HPM": 232,
+        "HPS": 216
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 670,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.140504205744836,
+          46.22123018353093
+        ]
+      },
+      "properties": {
+        "OBJECTID": 670,
+        "NO_SIREDO": 6025.1,
+        "NO_POINT_MESURE": "22003",
+        "CODE_VOIE": "10731",
+        "NOM_VOIE": "France",
+        "DIRECTION": "Lac",
+        "TJOM": 4470,
+        "TJOM_ANNEE": "2025",
+        "TJM": 4208,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 115,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 117568,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "France / Montbrillant",
+        "HPM": 240,
+        "HPS": 309
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 671,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.167103381158867,
+          46.19999856055405
+        ]
+      },
+      "properties": {
+        "OBJECTID": 671,
+        "NO_SIREDO": 44.2,
+        "NO_POINT_MESURE": "9506",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville",
+        "TJOM": 8194,
+        "TJOM_ANNEE": "2025",
+        "TJM": 7978,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 88,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 120279,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Chêne / Amandolier",
+        "HPM": 394,
+        "HPS": 537
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 672,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.19891720126908,
+          46.193614380861995
+        ]
+      },
+      "properties": {
+        "OBJECTID": 672,
+        "NO_SIREDO": 144.20000000000002,
+        "NO_POINT_MESURE": "17025",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée ville",
+        "TJOM": 5106,
+        "TJOM_ANNEE": "2019",
+        "TJM": 5228,
+        "TJM_ANNEE": "2019",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 285,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118850,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009673000,
+        "NOM_POINT_DE_MESURE": "Genève / Thônex",
+        "HPM": 197,
+        "HPS": 287
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 673,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.167495938485017,
+          46.200105097938334
+        ]
+      },
+      "properties": {
+        "OBJECTID": 673,
+        "NO_SIREDO": 44.1,
+        "NO_POINT_MESURE": "16816",
+        "CODE_VOIE": "05517",
+        "NOM_VOIE": "Chêne",
+        "DIRECTION": "Entrée ville",
+        "TJOM": 10585,
+        "TJOM_ANNEE": "2025",
+        "TJM": 9931,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 270,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115200,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Chêne / Amandolier",
+        "HPM": 747,
+        "HPS": 615
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 674,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.065943154116365,
+          46.23059020406132
+        ]
+      },
+      "properties": {
+        "OBJECTID": 674,
+        "NO_SIREDO": 6113.1,
+        "NO_POINT_MESURE": "15512",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville surface",
+        "TJOM": 1849,
+        "TJOM_ANNEE": "2025",
+        "TJM": 1648,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 290,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 136409,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Meyrin / est Mandement",
+        "HPM": 63,
+        "HPS": 125
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 675,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.0659966541207435,
+          46.2306432171351
+        ]
+      },
+      "properties": {
+        "OBJECTID": 675,
+        "NO_SIREDO": 6112.1,
+        "NO_POINT_MESURE": "15519",
+        "CODE_VOIE": "18635",
+        "NOM_VOIE": "Planche",
+        "DIRECTION": "Sortie dénivelée",
+        "TJOM": 8066,
+        "TJOM_ANNEE": "2025",
+        "TJM": 8067,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 290,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 136409,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Meyrin / est Mandement (tranchée)",
+        "HPM": 467,
+        "HPS": 301
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 676,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.065917602026291,
+          46.230513688796535
+        ]
+      },
+      "properties": {
+        "OBJECTID": 676,
+        "NO_SIREDO": 6113.2,
+        "NO_POINT_MESURE": "15513",
+        "CODE_VOIE": "15482",
+        "NOM_VOIE": "Meyrin",
+        "DIRECTION": "Entrée ville surface",
+        "TJOM": 866,
+        "TJOM_ANNEE": "2025",
+        "TJM": 835,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 110,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 136409,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Meyrin / est Mandement",
+        "HPM": 52,
+        "HPS": 57
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 677,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.065895367570153,
+          46.23044441146581
+        ]
+      },
+      "properties": {
+        "OBJECTID": 677,
+        "NO_SIREDO": 6112.2,
+        "NO_POINT_MESURE": "15518",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée dénivelée",
+        "TJOM": 9197,
+        "TJOM_ANNEE": "2025",
+        "TJM": 9002,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 110,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 136409,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Meyrin / est Mandement (tranchée)",
+        "HPM": 665,
+        "HPS": 459
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 678,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.123235510036733,
+          46.232358652394
+        ]
+      },
+      "properties": {
+        "OBJECTID": 678,
+        "NO_SIREDO": 6041.2,
+        "NO_POINT_MESURE": "4831",
+        "CODE_VOIE": "10057",
+        "NOM_VOIE": "Ferney",
+        "DIRECTION": "Entrée ville",
+        "TJOM": 7895,
+        "TJOM_ANNEE": "2025",
+        "TJM": 7224,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 175,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 114931,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Ferney / Sarasin",
+        "HPM": 610,
+        "HPS": 569
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 679,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.12319300720373,
+          46.23307574830021
+        ]
+      },
+      "properties": {
+        "OBJECTID": 679,
+        "NO_SIREDO": 6041.1,
+        "NO_POINT_MESURE": "4866",
+        "CODE_VOIE": "10057",
+        "NOM_VOIE": "Ferney",
+        "DIRECTION": "Sortie ville",
+        "TJOM": 6979,
+        "TJOM_ANNEE": "2025",
+        "TJM": 6458,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 355,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 114931,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Ferney / Sarasin",
+        "HPM": 286,
+        "HPS": 589
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 680,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.139668776847455,
+          46.193648050221604
+        ]
+      },
+      "properties": {
+        "OBJECTID": 680,
+        "NO_SIREDO": 8001.2,
+        "NO_POINT_MESURE": "23716",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Charles-Page",
+        "TJOM": 1005,
+        "TJOM_ANNEE": "2025",
+        "TJM": 826,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 135,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115259,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Ansermet / Pt Acacias",
+        "HPM": 75,
+        "HPS": 87
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 681,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.13967478034757,
+          46.193651628119824
+        ]
+      },
+      "properties": {
+        "OBJECTID": 681,
+        "NO_SIREDO": 8001.1,
+        "NO_POINT_MESURE": "23717",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Jonction",
+        "TJOM": 1362,
+        "TJOM_ANNEE": "2025",
+        "TJM": 1126,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 315,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115259,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Ansermet / Pt Acacias",
+        "HPM": 71,
+        "HPS": 162
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 682,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.138155203654632,
+          46.192451215307976
+        ]
+      },
+      "properties": {
+        "OBJECTID": 682,
+        "NO_SIREDO": 8002.2,
+        "NO_POINT_MESURE": "7011",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Plainpalais",
+        "TJOM": 1376,
+        "TJOM_ANNEE": "2022",
+        "TJM": 1144,
+        "TJM_ANNEE": "2022",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 50,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 119135,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Acacias / Caroline",
+        "HPM": 113,
+        "HPS": 137
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 683,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.137966602563511,
+          46.19259658881757
+        ]
+      },
+      "properties": {
+        "OBJECTID": 683,
+        "NO_SIREDO": 8002.1,
+        "NO_POINT_MESURE": "7010",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Étoile",
+        "TJOM": 1314,
+        "TJOM_ANNEE": "2025",
+        "TJM": 1023,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 230,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 119135,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Acacias / Caroline",
+        "HPM": 86,
+        "HPS": 143
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 684,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.147024591388572,
+          46.181752807443026
+        ]
+      },
+      "properties": {
+        "OBJECTID": 684,
+        "NO_SIREDO": 7004.1,
+        "NO_POINT_MESURE": "52203",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "TàD",
+        "TJOM": 1111,
+        "TJOM_ANNEE": "2024",
+        "TJM": 980,
+        "TJM_ANNEE": "2024",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 55,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110421,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1686069720000,
+        "NOM_POINT_DE_MESURE": "Val D'arve / Sigismond",
+        "HPM": 96,
+        "HPS": 64
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 685,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.147073873995169,
+          46.181701010415054
+        ]
+      },
+      "properties": {
+        "OBJECTID": 685,
+        "NO_SIREDO": 7004.2,
+        "NO_POINT_MESURE": "52287",
+        "CODE_VOIE": "59790",
+        "NOM_VOIE": "Val-d'Arve",
+        "DIRECTION": "St-Julien",
+        "TJOM": 9776,
+        "TJOM_ANNEE": "2024",
+        "TJM": 8959,
+        "TJM_ANNEE": "2024",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 55,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110421,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Val D'arve / Sigismond",
+        "HPM": 712,
+        "HPS": 548
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 686,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.147109301314043,
+          46.18164905469408
+        ]
+      },
+      "properties": {
+        "OBJECTID": 686,
+        "NO_SIREDO": 7004.3,
+        "NO_POINT_MESURE": "52288",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "St-Julien",
+        "TJOM": 10898,
+        "TJOM_ANNEE": "2024",
+        "TJM": 9958,
+        "TJM_ANNEE": "2024",
+        "DISPONIBILITE": "Suspendu",
+        "ANGLE": 55,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110421,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Val D'arve / Sigismond",
+        "HPM": 810,
+        "HPS": 611
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 687,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.176695753370211,
+          46.18331345589627
+        ]
+      },
+      "properties": {
+        "OBJECTID": 687,
+        "NO_SIREDO": 8003.1,
+        "NO_POINT_MESURE": "3107",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée ville",
+        "TJOM": 768,
+        "TJOM_ANNEE": "2025",
+        "TJM": 631,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 292,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110728,
+        "CAPTEUR": null,
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Florissant",
+        "HPM": 131,
+        "HPS": 28
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 688,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.176614294439151,
+          46.18316211858872
+        ]
+      },
+      "properties": {
+        "OBJECTID": 688,
+        "NO_SIREDO": 8003.2,
+        "NO_POINT_MESURE": "3108",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville",
+        "TJOM": 831,
+        "TJOM_ANNEE": "2025",
+        "TJM": 697,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 112,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110728,
+        "CAPTEUR": null,
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Florissant",
+        "HPM": 11,
+        "HPS": 135
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 689,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.120921046295957,
+          46.20676801419528
+        ]
+      },
+      "properties": {
+        "OBJECTID": 689,
+        "NO_SIREDO": 8000.1,
+        "NO_POINT_MESURE": "14360",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée ville",
+        "TJOM": 1179,
+        "TJOM_ANNEE": "2025",
+        "TJM": 965,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 70,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110325,
+        "CAPTEUR": null,
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Aïre / Furet",
+        "HPM": 110,
+        "HPS": 121
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 690,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.120940497493349,
+          46.206788844203736
+        ]
+      },
+      "properties": {
+        "OBJECTID": 690,
+        "NO_SIREDO": 8000.2,
+        "NO_POINT_MESURE": "14361",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville",
+        "TJOM": 936,
+        "TJOM_ANNEE": "2025",
+        "TJM": 774,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 250,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110325,
+        "CAPTEUR": null,
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Aïre / Furet",
+        "HPM": 59,
+        "HPS": 110
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 691,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.111091625745362,
+          46.199186179190605
+        ]
+      },
+      "properties": {
+        "OBJECTID": 691,
+        "NO_SIREDO": 8004.1,
+        "NO_POINT_MESURE": "3105",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Lancy",
+        "TJOM": 2599,
+        "TJOM_ANNEE": "2025",
+        "TJM": 2049,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 175,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 116498,
+        "CAPTEUR": null,
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Butin",
+        "HPM": 273,
+        "HPS": 315
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 692,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1113204675371655,
+          46.199190311369364
+        ]
+      },
+      "properties": {
+        "OBJECTID": 692,
+        "NO_SIREDO": 8004.2,
+        "NO_POINT_MESURE": "3106",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Lignon",
+        "TJOM": 1570,
+        "TJOM_ANNEE": "2025",
+        "TJM": 1204,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 355,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 116498,
+        "CAPTEUR": null,
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Butin",
+        "HPM": 172,
+        "HPS": 189
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 693,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.176302047226364,
+          46.20377821431512
+        ]
+      },
+      "properties": {
+        "OBJECTID": 693,
+        "NO_SIREDO": 8005.1,
+        "NO_POINT_MESURE": "32705",
+        "CODE_VOIE": "68128",
+        "NOM_VOIE": "REYNIER",
+        "DIRECTION": "Sortie ville",
+        "TJOM": 2522,
+        "TJOM_ANNEE": "2025",
+        "TJM": 2103,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 120,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 146433,
+        "CAPTEUR": null,
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "VV_Frank-Thomas",
+        "HPM": 78,
+        "HPS": 413
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 694,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.176317678225105,
+          46.203797012516546
+        ]
+      },
+      "properties": {
+        "OBJECTID": 694,
+        "NO_SIREDO": 8005.2,
+        "NO_POINT_MESURE": "32706",
+        "CODE_VOIE": "68128",
+        "NOM_VOIE": "REYNIER",
+        "DIRECTION": "Entrée ville",
+        "TJOM": 3083,
+        "TJOM_ANNEE": "2025",
+        "TJM": 2534,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 300,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 146433,
+        "CAPTEUR": null,
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "VV_Frank-Thomas",
+        "HPM": 572,
+        "HPS": 153
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 695,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.11360433971427,
+          46.22006142416012
+        ]
+      },
+      "properties": {
+        "OBJECTID": 695,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "4321",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Coudriers",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "sur demande",
+        "ANGLE": 55,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 118889,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1791891301000,
+        "NOM_POINT_DE_MESURE": "Pailly / Casaï",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 696,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.113350248045816,
+          46.220260061064224
+        ]
+      },
+      "properties": {
+        "OBJECTID": 696,
+        "NO_SIREDO": 6184.1,
+        "NO_POINT_MESURE": "4324",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "TàD Pailly",
+        "TJOM": 8559,
+        "TJOM_ANNEE": "2025",
+        "TJM": 7862,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 190,
+        "PRESELECTION": "Tourner_Droite",
+        "ID_GM_TRONCON": 115300,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1791888687000,
+        "NOM_POINT_DE_MESURE": "Pailly / Casaï",
+        "HPM": 618,
+        "HPS": 722
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 697,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.113549653702367,
+          46.220114133676915
+        ]
+      },
+      "properties": {
+        "OBJECTID": 697,
+        "NO_SIREDO": 6184.2,
+        "NO_POINT_MESURE": "4366",
+        "CODE_VOIE": "17159",
+        "NOM_VOIE": "Pailly",
+        "DIRECTION": "Casaï",
+        "TJOM": 13444,
+        "TJOM_ANNEE": "2025",
+        "TJM": 12385,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 55,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 118889,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1791888692000,
+        "NOM_POINT_DE_MESURE": "Pailly / Casaï",
+        "HPM": 907,
+        "HPS": 1041
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 698,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.113959468359432,
+          46.21996104917322
+        ]
+      },
+      "properties": {
+        "OBJECTID": 698,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "4318",
+        "CODE_VOIE": "04081",
+        "NOM_VOIE": "CASAÏ",
+        "DIRECTION": "Sortie ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "sur demande",
+        "ANGLE": 326,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110129,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1791891146000,
+        "NOM_POINT_DE_MESURE": "Casaï / Pailly",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 559,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.12532216920541,
+          46.17264503281282
+        ]
+      },
+      "properties": {
+        "OBJECTID": 559,
+        "NO_SIREDO": 271.1,
+        "NO_POINT_MESURE": "48808",
+        "CODE_VOIE": "62529",
+        "NOM_VOIE": "Communes-Réunies",
+        "DIRECTION": "Lancy",
+        "TJOM": 11816,
+        "TJOM_ANNEE": "2025",
+        "TJM": 11016,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 290,
+        "PRESELECTION": "Tourner_Droite",
+        "ID_GM_TRONCON": 117497,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Communes-Réunies (Tunnel) / Bretelle Saint-Julien",
+        "HPM": 744,
+        "HPS": 840
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 560,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.124206216158885,
+          46.19389538174428
+        ]
+      },
+      "properties": {
+        "OBJECTID": 560,
+        "NO_SIREDO": 6110.2,
+        "NO_POINT_MESURE": "5413",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie ville",
+        "TJOM": 5063,
+        "TJOM_ANNEE": "2025",
+        "TJM": 4592,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 45,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 115673,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Chancy / Quidort",
+        "HPM": 357,
+        "HPS": 369
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 561,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.124400200497996,
+          46.242769102687625
+        ]
+      },
+      "properties": {
+        "OBJECTID": 561,
+        "NO_SIREDO": 6051.2,
+        "NO_POINT_MESURE": "23543",
+        "CODE_VOIE": "91243",
+        "NOM_VOIE": "A1",
+        "DIRECTION": "Genève",
+        "TJOM": 9828,
+        "TJOM_ANNEE": "2019",
+        "TJM": 9320,
+        "TJM_ANNEE": "2019",
+        "DISPONIBILITE": "non",
+        "ANGLE": 105,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115736,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009675000,
+        "NOM_POINT_DE_MESURE": "Ferney / pont A1",
+        "HPM": 836,
+        "HPS": 650
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 562,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.096306538255928,
+          46.22031153459456
+        ]
+      },
+      "properties": {
+        "OBJECTID": 562,
+        "NO_SIREDO": 221.20000000000002,
+        "NO_POINT_MESURE": "27780",
+        "CODE_VOIE": "19470",
+        "NOM_VOIE": "Pré-Bois",
+        "DIRECTION": "Rte de Vernier",
+        "TJOM": 11368,
+        "TJOM_ANNEE": "2025",
+        "TJM": 10616,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 200,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115077,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Pré-Bois / Coquelicots",
+        "HPM": 550,
+        "HPS": 912
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 563,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.073301636208479,
+          46.22170532180975
+        ]
+      },
+      "properties": {
+        "OBJECTID": 563,
+        "NO_SIREDO": 3160.2000000000003,
+        "NO_POINT_MESURE": "161",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Genève",
+        "TJOM": 8299,
+        "TJOM_ANNEE": "2023",
+        "TJM": 6663,
+        "TJM_ANNEE": "2023",
+        "DISPONIBILITE": "3 semaines/an",
+        "ANGLE": 105,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 116448,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Nant-d’Avril / CFF",
+        "HPM": 429,
+        "HPS": 651
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 564,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.073412365548348,
+          46.22178142614351
+        ]
+      },
+      "properties": {
+        "OBJECTID": 564,
+        "NO_SIREDO": 3160.1,
+        "NO_POINT_MESURE": "160",
+        "CODE_VOIE": "16780",
+        "NOM_VOIE": "Nant-d'Avril",
+        "DIRECTION": "Mandement",
+        "TJOM": 10357,
+        "TJOM_ANNEE": "2023",
+        "TJM": 8292,
+        "TJM_ANNEE": "2023",
+        "DISPONIBILITE": "3 semaines/an",
+        "ANGLE": 285,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 116448,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Nant-d’Avril / CFF",
+        "HPM": 939,
+        "HPS": 597
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 565,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.24748370696028,
+          46.302706448288404
+        ]
+      },
+      "properties": {
+        "OBJECTID": 565,
+        "NO_SIREDO": 3132.2000000000003,
+        "NO_POINT_MESURE": "133",
+        "CODE_VOIE": "12599",
+        "NOM_VOIE": "Hermance",
+        "DIRECTION": "Genève",
+        "TJOM": 2529,
+        "TJOM_ANNEE": "2025",
+        "TJM": 2241,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "3 semaines/an",
+        "ANGLE": 205,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110839,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Douane d’Hermance (Route d'Hermance)",
+        "HPM": 448,
+        "HPS": 112
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 566,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2474888998915015,
+          46.30265909057204
+        ]
+      },
+      "properties": {
+        "OBJECTID": 566,
+        "NO_SIREDO": 3132.1,
+        "NO_POINT_MESURE": "132",
+        "CODE_VOIE": "12599",
+        "NOM_VOIE": "Hermance",
+        "DIRECTION": "France",
+        "TJOM": 2276,
+        "TJOM_ANNEE": "2025",
+        "TJM": 1993,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "3 semaines/an",
+        "ANGLE": 25,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110839,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Douane d’Hermance (Route d'Hermance)",
+        "HPM": 29,
+        "HPS": 341
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 567,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.100214201682048,
+          46.162630093526246
+        ]
+      },
+      "properties": {
+        "OBJECTID": 567,
+        "NO_SIREDO": 1019.1,
+        "NO_POINT_MESURE": "bpexpei02190b",
+        "CODE_VOIE": "91251",
+        "NOM_VOIE": "A1a",
+        "DIRECTION": "Route de St-Julien",
+        "TJOM": 6114,
+        "TJOM_ANNEE": "2025",
+        "TJM": 5513,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 190,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 116398,
+        "CAPTEUR": "CAR",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Perly19",
+        "HPM": 172,
+        "HPS": 594
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 568,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.095733206901121,
+          46.219546812646314
+        ]
+      },
+      "properties": {
+        "OBJECTID": 568,
+        "NO_SIREDO": 6095.2,
+        "NO_POINT_MESURE": "27515",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Sortie parking",
+        "TJOM": 807,
+        "TJOM_ANNEE": "2025",
+        "TJM": 782,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 110,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": null,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Ikea / Pré-bois",
+        "HPM": 0,
+        "HPS": 76
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 569,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.044479707448834,
+          46.14488553248776
+        ]
+      },
+      "properties": {
+        "OBJECTID": 569,
+        "NO_SIREDO": 5267.2,
+        "NO_POINT_MESURE": "2672",
+        "CODE_VOIE": "22640",
+        "NOM_VOIE": "Soral",
+        "DIRECTION": "Lully",
+        "TJOM": 3591,
+        "TJOM_ANNEE": "2021",
+        "TJM": 3138,
+        "TJM_ANNEE": "2021",
+        "DISPONIBILITE": "non",
+        "ANGLE": 45,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 16912,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1635206400000,
+        "NOM_POINT_DE_MESURE": "Route de Soral",
+        "HPM": 782,
+        "HPS": 99
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 570,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.044436563087723,
+          46.14491747793625
+        ]
+      },
+      "properties": {
+        "OBJECTID": 570,
+        "NO_SIREDO": 5267.1,
+        "NO_POINT_MESURE": "2671",
+        "CODE_VOIE": "22640",
+        "NOM_VOIE": "Soral",
+        "DIRECTION": "Creux-de-Boisset",
+        "TJOM": 3766,
+        "TJOM_ANNEE": "2021",
+        "TJM": 3321,
+        "TJM_ANNEE": "2021",
+        "DISPONIBILITE": "non",
+        "ANGLE": 225,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": 16912,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1635206400000,
+        "NOM_POINT_DE_MESURE": "Route de Soral",
+        "HPM": 36,
+        "HPS": 677
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 571,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.093976049700233,
+          46.21912633655066
+        ]
+      },
+      "properties": {
+        "OBJECTID": 571,
+        "NO_SIREDO": 6094.1,
+        "NO_POINT_MESURE": "25606",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Ikea (TàD)",
+        "TJOM": 919,
+        "TJOM_ANNEE": "2025",
+        "TJM": 850,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 285,
+        "PRESELECTION": "Tourner_Droite",
+        "ID_GM_TRONCON": 119242,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Croisette / Vernier",
+        "HPM": 59,
+        "HPS": 47
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 572,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.182307332849941,
+          46.191801113357634
+        ]
+      },
+      "properties": {
+        "OBJECTID": 572,
+        "NO_SIREDO": 109.10000000000001,
+        "NO_POINT_MESURE": "11466",
+        "CODE_VOIE": "14605",
+        "NOM_VOIE": "Malagnou",
+        "DIRECTION": "Entrée ville",
+        "TJOM": 16726,
+        "TJOM_ANNEE": "2025",
+        "TJM": 16462,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "non",
+        "ANGLE": 322,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 119924,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Malagnou / Vallon",
+        "HPM": 1324,
+        "HPS": 843
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 573,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.118929087427311,
+          46.213561128981375
+        ]
+      },
+      "properties": {
+        "OBJECTID": 573,
+        "NO_SIREDO": 130.2,
+        "NO_POINT_MESURE": "25708",
+        "CODE_VOIE": "10758",
+        "NOM_VOIE": "Franchises",
+        "DIRECTION": "Rte de Lyon",
+        "TJOM": 5795,
+        "TJOM_ANNEE": "2017",
+        "TJM": 5431,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 140,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 119213,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009924000,
+        "NOM_POINT_DE_MESURE": "Franchises / ECG Dunant",
+        "HPM": 374,
+        "HPS": 444
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 574,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.122016498626426,
+          46.207166048570976
+        ]
+      },
+      "properties": {
+        "OBJECTID": 574,
+        "NO_SIREDO": 6081.2,
+        "NO_POINT_MESURE": "2612",
+        "CODE_VOIE": "00167",
+        "NOM_VOIE": "Aïre",
+        "DIRECTION": "Entrée ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 72,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110326,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009925000,
+        "NOM_POINT_DE_MESURE": "Aïre / Furet",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 575,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.188021831650907,
+          46.197471836963956
+        ]
+      },
+      "properties": {
+        "OBJECTID": 575,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "6725",
+        "CODE_VOIE": "24546",
+        "NOM_VOIE": "Vallon",
+        "DIRECTION": "Route Chêne (TD + TàG)",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 40,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115499,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Vallon / Chêne",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 576,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.174779941487497,
+          46.19937254927964
+        ]
+      },
+      "properties": {
+        "OBJECTID": 576,
+        "NO_SIREDO": 6080.2,
+        "NO_POINT_MESURE": "3629",
+        "CODE_VOIE": "05711",
+        "NOM_VOIE": "Chevillarde",
+        "DIRECTION": "Route Malagnou",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 200,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110011,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Chevillarde /Chêne",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 577,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.174828407041705,
+          46.199344302585985
+        ]
+      },
+      "properties": {
+        "OBJECTID": 577,
+        "NO_SIREDO": 6080.1,
+        "NO_POINT_MESURE": "3628",
+        "CODE_VOIE": "05711",
+        "NOM_VOIE": "Chevillarde",
+        "DIRECTION": "Route Chêne",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 23,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110011,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Chevillarde /Chêne",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 578,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.174318953144108,
+          46.19984070377032
+        ]
+      },
+      "properties": {
+        "OBJECTID": 578,
+        "NO_SIREDO": 6126.2,
+        "NO_POINT_MESURE": "3651",
+        "CODE_VOIE": "12041",
+        "NOM_VOIE": "Grange-Canal",
+        "DIRECTION": "Route Chêne",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 220,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 114982,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1728518400000,
+        "NOM_POINT_DE_MESURE": "Grange-Canal / Chêne",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 579,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.174439197982859,
+          46.199868231924825
+        ]
+      },
+      "properties": {
+        "OBJECTID": 579,
+        "NO_SIREDO": 6126.1,
+        "NO_POINT_MESURE": "3613",
+        "CODE_VOIE": "12041",
+        "NOM_VOIE": "Grange-Canal",
+        "DIRECTION": "Frontenex",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 35,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 114982,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Grange-Canal / Chêne",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 580,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.17388723761435,
+          46.1997795447967
+        ]
+      },
+      "properties": {
+        "OBJECTID": 580,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "3606",
+        "CODE_VOIE": "05517",
+        "NOM_VOIE": "Chêne",
+        "DIRECTION": "Entrée ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 287,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115218,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Chêne / Grange-Canal",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 581,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.17380508335338,
+          46.199690815245965
+        ]
+      },
+      "properties": {
+        "OBJECTID": 581,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "3681",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 102,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115218,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Chêne / Grange-Canal",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 582,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.112336546067479,
+          46.221279377014575
+        ]
+      },
+      "properties": {
+        "OBJECTID": 582,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "m181",
+        "CODE_VOIE": "04081",
+        "NOM_VOIE": "CASAÏ",
+        "DIRECTION": "Sortie ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 308,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115300,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Casaï / Coudrier",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 583,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.112228173898099,
+          46.221253271966454
+        ]
+      },
+      "properties": {
+        "OBJECTID": 583,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "m182",
+        "CODE_VOIE": "04081",
+        "NOM_VOIE": "CASAÏ",
+        "DIRECTION": "Entrée ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 128,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115300,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Casaï / Coudrier",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 584,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1126571808182515,
+          46.22109501945514
+        ]
+      },
+      "properties": {
+        "OBJECTID": 584,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "m180",
+        "CODE_VOIE": "04081",
+        "NOM_VOIE": "CASAÏ",
+        "DIRECTION": "Sortie ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 308,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115300,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Casaï / Coudrier",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 585,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.062598733725469,
+          46.231509015039116
+        ]
+      },
+      "properties": {
+        "OBJECTID": 585,
+        "NO_SIREDO": 1100.1000000000001,
+        "NO_POINT_MESURE": "100",
+        "CODE_VOIE": "15482",
+        "NOM_VOIE": "Meyrin",
+        "DIRECTION": "France",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 290,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115405,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Meyrin / Rendu",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 586,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.062509473760796,
+          46.23148084596586
+        ]
+      },
+      "properties": {
+        "OBJECTID": 586,
+        "NO_SIREDO": 1100.2,
+        "NO_POINT_MESURE": "101",
+        "CODE_VOIE": "15482",
+        "NOM_VOIE": "Meyrin",
+        "DIRECTION": "Meyrin",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 110,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115405,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Meyrin / Rendu",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 587,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.122941361671162,
+          46.240286066083875
+        ]
+      },
+      "properties": {
+        "OBJECTID": 587,
+        "NO_SIREDO": 347.2,
+        "NO_POINT_MESURE": "m348",
+        "CODE_VOIE": "59650",
+        "NOM_VOIE": "PEYROT",
+        "DIRECTION": "TàG",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 80,
+        "PRESELECTION": "Tourner_Gauche",
+        "ID_GM_TRONCON": 120244,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Peyrot / Ferney",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 588,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.122935567786375,
+          46.24022544953624
+        ]
+      },
+      "properties": {
+        "OBJECTID": 588,
+        "NO_SIREDO": 347.1,
+        "NO_POINT_MESURE": "m347",
+        "CODE_VOIE": "59650",
+        "NOM_VOIE": "PEYROT",
+        "DIRECTION": "TàD",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 88,
+        "PRESELECTION": "Tourner_Droite",
+        "ID_GM_TRONCON": 120244,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Peyrot / Ferney",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 589,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.142961793643409,
+          46.195048402539776
+        ]
+      },
+      "properties": {
+        "OBJECTID": 589,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "6906",
+        "CODE_VOIE": "18953",
+        "NOM_VOIE": "Pont-d'Arve",
+        "DIRECTION": "Hôpital",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 75,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110119,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Pont-d'Arve / XXIII-Cantons",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 590,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.141985865549342,
+          46.19902665278415
+        ]
+      },
+      "properties": {
+        "OBJECTID": 590,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "m152",
+        "CODE_VOIE": "0",
+        "NOM_VOIE": "FAVON",
+        "DIRECTION": "Coulouvrenière",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 330,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 120703,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Georges-Favon / De Saussure",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 591,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.141610646793891,
+          46.19954829418383
+        ]
+      },
+      "properties": {
+        "OBJECTID": 591,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "20155",
+        "CODE_VOIE": "09920",
+        "NOM_VOIE": "FAVON",
+        "DIRECTION": "Coulouvrenière",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 330,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 112932,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Georges-Favon / nord Saussure",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 592,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.140970204098617,
+          46.20044439106688
+        ]
+      },
+      "properties": {
+        "OBJECTID": 592,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "m154",
+        "CODE_VOIE": "09920",
+        "NOM_VOIE": "FAVON",
+        "DIRECTION": "Cirque",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 335,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110195,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Georges-Favon / Bartholoni",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 593,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.139965786628962,
+          46.203331793530495
+        ]
+      },
+      "properties": {
+        "OBJECTID": 593,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "22233",
+        "CODE_VOIE": "09920",
+        "NOM_VOIE": "FAVON",
+        "DIRECTION": "Plainpalais",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 172,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 112602,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1329091200000,
+        "NOM_POINT_DE_MESURE": "Georges-Favon / Stand",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 594,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.139663396847939,
+          46.2053322678711
+        ]
+      },
+      "properties": {
+        "OBJECTID": 594,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "26275",
+        "CODE_VOIE": "90190",
+        "NOM_VOIE": "Coulouvrenière",
+        "DIRECTION": "Plainpalais",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 172,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110134,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Coulouvrenière (Pont)",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 595,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.140101056824224,
+          46.20620316145167
+        ]
+      },
+      "properties": {
+        "OBJECTID": 595,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "26260",
+        "CODE_VOIE": "23515",
+        "NOM_VOIE": "Terreaux-du-Temple",
+        "DIRECTION": "Cornavin",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 35,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110133,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Terreaux-Temple / Fazy",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 596,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.140559540258796,
+          46.20799385947933
+        ]
+      },
+      "properties": {
+        "OBJECTID": 596,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "2280",
+        "CODE_VOIE": "09997",
+        "NOM_VOIE": "FAZY",
+        "DIRECTION": "Coulouvrenière",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 220,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 117149,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Fazy",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 597,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.160712769478431,
+          46.20139462682022
+        ]
+      },
+      "properties": {
+        "OBJECTID": 597,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "8056",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 270,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 116067,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Frontenex / Jargonnant",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 598,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.141944302514865,
+          46.207950043176595
+        ]
+      },
+      "properties": {
+        "OBJECTID": 598,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "34160",
+        "CODE_VOIE": "23515",
+        "NOM_VOIE": "Terreaux-du-Temple",
+        "DIRECTION": "Route Chêne (TD + TàG)",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 35,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 113428,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Vallon / Chêne",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 599,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1280888037386525,
+          46.19687371170973
+        ]
+      },
+      "properties": {
+        "OBJECTID": 599,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "8355",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Jonction",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 345,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 117839,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Jeunes / Dussaud",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 600,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.141392637317161,
+          46.20843978740047
+        ]
+      },
+      "properties": {
+        "OBJECTID": 600,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "2201",
+        "CODE_VOIE": "65560",
+        "NOM_VOIE": "GIRARDIN",
+        "DIRECTION": "Entrée ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 108,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110124,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Girardin / Fazy",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 601,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.132985254718943,
+          46.205450865467434
+        ]
+      },
+      "properties": {
+        "OBJECTID": 601,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "8665",
+        "CODE_VOIE": "21601",
+        "NOM_VOIE": "Saint-Jean",
+        "DIRECTION": "Entrée ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 82,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 111235,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Saint-Jean / Délices",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 602,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.134824170711365,
+          46.20570298999633
+        ]
+      },
+      "properties": {
+        "OBJECTID": 602,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "8505",
+        "CODE_VOIE": "21601",
+        "NOM_VOIE": "Saint-Jean",
+        "DIRECTION": "Coulouvrenière",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 80,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110143,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Saint-Jean / Sous-Terre",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 603,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.134128799355675,
+          46.20561829905157
+        ]
+      },
+      "properties": {
+        "OBJECTID": 603,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "8585",
+        "CODE_VOIE": "21601",
+        "NOM_VOIE": "Saint-Jean",
+        "DIRECTION": "Charmilles",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 77,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 111235,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Saint-Jean / Sous-Terre",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 604,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.100615806110557,
+          46.161899544612105
+        ]
+      },
+      "properties": {
+        "OBJECTID": 604,
+        "NO_SIREDO": 1010.1,
+        "NO_POINT_MESURE": "bpexpea02190b",
+        "CODE_VOIE": "91251",
+        "NOM_VOIE": "A1a",
+        "DIRECTION": "Bardonnex",
+        "TJOM": 5781,
+        "TJOM_ANNEE": "2025",
+        "TJM": 5140,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 160,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 116397,
+        "CAPTEUR": "CAR",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Perly10",
+        "HPM": 79,
+        "HPS": 763
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 605,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.14042306452036,
+          46.208716804617985
+        ]
+      },
+      "properties": {
+        "OBJECTID": 605,
+        "NO_SIREDO": 6079.1,
+        "NO_POINT_MESURE": "14861",
+        "CODE_VOIE": "95150",
+        "NOM_VOIE": "Servette",
+        "DIRECTION": "Sortie ville",
+        "TJOM": 5533,
+        "TJOM_ANNEE": "2025",
+        "TJM": 5419,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 307,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110125,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Servette / Malatrex",
+        "HPM": 293,
+        "HPS": 280
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 606,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.142099094342064,
+          46.197983422217085
+        ]
+      },
+      "properties": {
+        "OBJECTID": 606,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "20010",
+        "CODE_VOIE": "08869",
+        "NOM_VOIE": "DUNANT",
+        "DIRECTION": "Coulouvrenière",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 10,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 120704,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Georges-Favon / Plainpalais",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 607,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.137505609652089,
+          46.24952260660162
+        ]
+      },
+      "properties": {
+        "OBJECTID": 607,
+        "NO_SIREDO": 1056.1,
+        "NO_POINT_MESURE": "blcxvgb14450b",
+        "CODE_VOIE": "91243",
+        "NOM_VOIE": "A1",
+        "DIRECTION": "Romelles (sortie RN)",
+        "TJOM": 8791,
+        "TJOM_ANNEE": "2017",
+        "TJM": 785,
+        "TJM_ANNEE": "2017",
+        "DISPONIBILITE": "non",
+        "ANGLE": 60,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115916,
+        "CAPTEUR": "CAR",
+        "DATEDT": 1621009936000,
+        "NOM_POINT_DE_MESURE": "Romelles56",
+        "HPM": 611,
+        "HPS": 796
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 608,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.0956942451078175,
+          46.21943973541227
+        ]
+      },
+      "properties": {
+        "OBJECTID": 608,
+        "NO_SIREDO": 6095.1,
+        "NO_POINT_MESURE": "27516",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Entrée parking",
+        "TJOM": 999,
+        "TJOM_ANNEE": "2025",
+        "TJM": 965,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 290,
+        "PRESELECTION": "Toutes_DIrections",
+        "ID_GM_TRONCON": null,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Ikea / Pré-bois",
+        "HPM": 8,
+        "HPS": 85
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 609,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.140377387570749,
+          46.19655390759125
+        ]
+      },
+      "properties": {
+        "OBJECTID": 609,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "47770",
+        "CODE_VOIE": "14346",
+        "NOM_VOIE": "Mail",
+        "DIRECTION": "XXIII-Cantons",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 140,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 119988,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Mail / Patru",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 610,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.191225734749858,
+          46.195905712216806
+        ]
+      },
+      "properties": {
+        "OBJECTID": 610,
+        "NO_SIREDO": 0,
+        "NO_POINT_MESURE": "6708",
+        "CODE_VOIE": "05525",
+        "NOM_VOIE": "Chêne-Bougeries",
+        "DIRECTION": "Entrée ville",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 120,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115469,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Chêne / est Montagne",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 611,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.135637551679194,
+          46.194998675672245
+        ]
+      },
+      "properties": {
+        "OBJECTID": 611,
+        "NO_SIREDO": 3182.1,
+        "NO_POINT_MESURE": "182",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Vernets",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 220,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110604,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Ecole-de-Médecine (Passerelle)",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 612,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.135646813295242,
+          46.19497440121454
+        ]
+      },
+      "properties": {
+        "OBJECTID": 612,
+        "NO_SIREDO": 3182.2000000000003,
+        "NO_POINT_MESURE": "183",
+        "CODE_VOIE": null,
+        "NOM_VOIE": null,
+        "DIRECTION": "Plainpalais",
+        "TJOM": null,
+        "TJOM_ANNEE": null,
+        "TJM": null,
+        "TJM_ANNEE": null,
+        "DISPONIBILITE": "non",
+        "ANGLE": 35,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110604,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1271030400000,
+        "NOM_POINT_DE_MESURE": "Ecole-de-Médecine (Passerelle)",
+        "HPM": null,
+        "HPS": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 613,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.992299087244553,
+          46.19611769695536
+        ]
+      },
+      "properties": {
+        "OBJECTID": 613,
+        "NO_SIREDO": 5238.1,
+        "NO_POINT_MESURE": "2381",
+        "CODE_VOIE": "14796",
+        "NOM_VOIE": "Mandement",
+        "DIRECTION": "France",
+        "TJOM": 1442,
+        "TJOM_ANNEE": "2024",
+        "TJM": 1207,
+        "TJM_ANNEE": "2024",
+        "DISPONIBILITE": "1 fois tous les 5 ans",
+        "ANGLE": 292,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 112969,
+        "CAPTEUR": "PERIOD",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Douane de Dardagny (Mandement)",
+        "HPM": 8,
+        "HPS": 394
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 614,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.152261956513814,
+          46.18267465271732
+        ]
+      },
+      "properties": {
+        "OBJECTID": 614,
+        "NO_SIREDO": 6063.2,
+        "NO_POINT_MESURE": "24610",
+        "CODE_VOIE": "59790",
+        "NOM_VOIE": "Val-d'Arve",
+        "DIRECTION": "Carouge",
+        "TJOM": 10601,
+        "TJOM_ANNEE": "2024",
+        "TJM": 9636,
+        "TJM_ANNEE": "2024",
+        "DISPONIBILITE": "non",
+        "ANGLE": 286,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110421,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Val-d'Arve / Veyrier",
+        "HPM": 779,
+        "HPS": 598
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 615,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1274956174482,
+          46.19473690292643
+        ]
+      },
+      "properties": {
+        "OBJECTID": 615,
+        "NO_SIREDO": 94.2,
+        "NO_POINT_MESURE": "8309",
+        "CODE_VOIE": "20168",
+        "NOM_VOIE": "QUIDORT",
+        "DIRECTION": "Voie centrale",
+        "TJOM": 5087,
+        "TJOM_ANNEE": "2025",
+        "TJM": 4525,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 72,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 117692,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Quidort / Jeunes",
+        "HPM": 332,
+        "HPS": 384
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 616,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.149731766624596,
+          46.220131989451815
+        ]
+      },
+      "properties": {
+        "OBJECTID": 616,
+        "NO_SIREDO": 6022.1,
+        "NO_POINT_MESURE": "34871",
+        "CODE_VOIE": "13617",
+        "NOM_VOIE": "Lausanne",
+        "DIRECTION": "Sortie ville",
+        "TJOM": 16372,
+        "TJOM_ANNEE": "2025",
+        "TJM": 15416,
+        "TJM_ANNEE": "2025",
+        "DISPONIBILITE": "365 jrs/an",
+        "ANGLE": 30,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 110080,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1780567501000,
+        "NOM_POINT_DE_MESURE": "Lausanne / Sécheron",
+        "HPM": 1032,
+        "HPS": 1187
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 617,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.152591567748796,
+          46.21137526378673
+        ]
+      },
+      "properties": {
+        "OBJECTID": 617,
+        "NO_SIREDO": 6047.2,
+        "NO_POINT_MESURE": "47080",
+        "CODE_VOIE": "15997",
+        "NOM_VOIE": "Mont-Blanc",
+        "DIRECTION": "Entrée ville",
+        "TJOM": 17188,
+        "TJOM_ANNEE": "2019",
+        "TJM": 16877,
+        "TJM_ANNEE": "2019",
+        "DISPONIBILITE": "non",
+        "ANGLE": 210,
+        "PRESELECTION": null,
+        "ID_GM_TRONCON": 115045,
+        "CAPTEUR": "PCRT",
+        "DATEDT": 1621009677000,
+        "NOM_POINT_DE_MESURE": "Mont-Blanc (Quai) / Léman",
+        "HPM": 1118,
+        "HPS": 759
+      }
+    }
+  ]
+}

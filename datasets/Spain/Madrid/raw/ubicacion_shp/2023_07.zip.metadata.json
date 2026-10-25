@@ -1,0 +1,15 @@
+{
+  "retrieved_at_utc": null,
+  "source_url": "https://datos.madrid.es/dataset/202468-0-intensidad-trafico/resource/202468-105-intensidad-trafico-zip/download/202468-105-intensidad-trafico-zip.zip",
+  "catalog_url": "https://datos.madrid.es/dataset/202468-0-intensidad-trafico",
+  "catalog_index": "https://datos.gob.es/apidata/catalog/dataset/publisher/L01280796",
+  "publisher": "Ayuntamiento de Madrid (datos.madrid.es)",
+  "source_kind": "government_direct",
+  "method": "chrome_browser_download_via_vpn_extension",
+  "label": "Ubicación de los puntos de medida del tráfico. Julio 2023 (ZIP)",
+  "year": "2023",
+  "month": "7",
+  "sha256": "e8871670939a550f1624e8cd135de90acb47c03abf2ab6b8c851a6b12b455669",
+  "bytes": 876200,
+  "catalog_bytes": 876200
+}

@@ -1,0 +1,19 @@
+{
+  "retrieved_at_utc": "2026-10-18T11:02:22.974138+00:00",
+  "source_url": "https://geoserver.city-of-malmo.datopian.com/geoserver/ckan/r_c2ec6145-fefd-4d49-a909-48a3e09a080b/wfs",
+  "sha256": "27fe1b407a5eadac30bce758980fa68fd19074dbdf749c5df1cdf7a4cd024211",
+  "bytes": 2079509,
+  "years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "expected": 1965
+}

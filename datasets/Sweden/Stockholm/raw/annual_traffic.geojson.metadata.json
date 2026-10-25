@@ -1,0 +1,9 @@
+{
+  "retrieved_at_utc": "2026-10-19T15:25:31.431667+00:00",
+  "source_url": "https://openstreetgs.stockholm.se/Home/Data/",
+  "sha256": "ff7534ca014f7891a89688ba366b88e96c366daafa252d55f2da835c5bfb43a5",
+  "bytes": 340695640,
+  "method": "OGC_API_CRS84",
+  "collection": "Arstrafik",
+  "expected": 49414
+}

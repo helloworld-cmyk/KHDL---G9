@@ -1,0 +1,19 @@
+{
+  "retrieved_at_utc": "2026-10-24T09:24:34.727Z",
+  "source_url": "https://datos.madrid.es/dataset/208627-0-transporte-ptomedida-historico/resource/208627-102-transporte-ptomedida-historico-zip/download/208627-102-transporte-ptomedida-historico-zip.zip",
+  "catalog_url": "https://datos.madrid.es/dataset/208627-0-transporte-ptomedida-historico",
+  "catalog_index": "https://datos.gob.es/apidata/catalog/dataset/publisher/L01280796",
+  "publisher": "Ayuntamiento de Madrid (datos.madrid.es)",
+  "source_kind": "government_direct",
+  "method": "chrome_browser_download_via_vpn_extension",
+  "label": "Histórico de datos del tráfico. Agosto 2022",
+  "year": "2022",
+  "month": "8",
+  "sha256": "2eba2802c05e2d4483f1f7588d647360f68046e17bd0496fc17f6d6b36c0b17f",
+  "bytes": 69493042,
+  "catalog_bytes": 69493042,
+  "content_type": "application/zip",
+  "etag": "\"1771195094.474625-69493042-1763055903\"",
+  "last_modified": "Sun, 15 Feb 2026 22:38:14 GMT",
+  "final_url": "https://datos.madrid.es/dataset/208627-0-transporte-ptomedida-historico/resource/208627-102-transporte-ptomedida-historico-zip/download/208627-102-transporte-ptomedida-historico-zip.zip"
+}
