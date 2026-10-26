@@ -5,7 +5,7 @@ Copenhagen,Denmark,run,482,482,Count locations change between years.,2015-2025,1
 Helsinki,Finland,run,560,1120,Representative-day counts.,2015-2024,10,56,0.25,0.0179,0.9821,0.0,,1.0,0,0,20,AADT_weekday_proxy;TR_AADT_weekday_proxy,proxy
 Paris,France,run,1887,3774,All 68 weekly files of 2023 (49 large files on Drive).,2023-2023,1,1887,0.1945,0.0265,0.9735,1.0,12.0,1.0,0,0,0,AADT;AAWT,observed
 Grenoble,France,run,113,113,,2022-2022,1,113,0.1681,0.0265,0.9735,0.0,,1.0,0,0,0,AADT,observed
-Toulouse,France,run,5376,10752,cities_summary: sensor location changes between years; no flag agreed.,2018-2023,6,2368,0.7065,0.0608,0.9392,0.0,,0.8681,1438,42,14,AAWT;TR_AAWT,observed
+Toulouse,France,run,5376,10752,Sensor location changes between years; layer 2 flags station_moved and multi_geometry_id.,2018-2023,6,2368,0.7065,0.0608,0.9392,0.0,,0.8681,1438,42,14,AAWT;TR_AAWT,observed
 Lyon,France,run,1695,1695,,2019-2024,6,1695,0.2614,0.0018,0.9982,0.0,,1.0,0,0,0,AAWT,observed
 Lille,France,run,8441,16882,,2015-2025,11,3768,0.6102,0.0264,0.9736,0.0,,1.0,0,0,0,AAWT;TR_AAWT,observed
 Bordeaux,France,run,2774,3192,,2019-2025,7,546,0.3086,0.0025,0.9975,0.0,,1.0,0,0,0,AAWT;TR_AAWT,observed
@@ -16,8 +16,8 @@ Montpellier,France,run,16285,42273,,2015-2025,11,1746,0.6114,0.0,0.997,0.0,,0.22
 Berlin,Germany,run,423,1692,,2023-2024,2,217,0.2199,0.0213,0.9787,1.0,12.0,1.0,0,0,0,AADT;AAWT;TR_AADT;TR_AAWT,observed
 Hamburg,Germany,run,3429,6858,,2015-2025,11,364,0.3094,0.0134,0.9915,0.0,,1.0,0,0,0,AADT;AAWT,observed
 Dublin,Ireland,run,546,1092,,2023-2023,1,546,0.6136,0.011,0.9963,1.0,12.0,0.9963,0,0,0,AADT;AAWT,observed
-Milan,Italy,run,80,160,"If 2024 still lacks December, flag partial_year_jan_nov in the notebook; no extrapolation.",2023-2024,2,40,0.225,0.0,1.0,1.0,11.5,1.0,0,0,0,AADT;AAWT,observed
-Luxembourg,Luxembourg,run,524,1990,2025 lacks the PC counter group: flag network_change for 2025 in the notebook.,2023-2025,3,187,0.7939,0.0611,0.9389,1.0,12.0,1.0,0,0,28,AADT;AAWT;TR_AADT;TR_AAWT,observed
+Milan,Italy,run,80,160,2024 covers January to November only: flag partial_year_jan_nov; no extrapolation.,2023-2024,2,40,0.225,0.0,1.0,1.0,11.5,1.0,0,0,0,AADT;AAWT,observed
+Luxembourg,Luxembourg,run,524,1990,2025 lacks the PC counter group: flag network_change.,2023-2025,3,187,0.7939,0.0611,0.9389,1.0,12.0,1.0,0,0,28,AADT;AAWT;TR_AADT;TR_AAWT,observed
 Amsterdam,Netherlands,run,9790,9790,Model values; years 2019 and 2025 only.,2019-2025,2,4939,0.5143,0.0651,0.9349,0.0,,0.0,0,0,0,AADT_modelled,modelled
 Oslo,Norway,run,4216,4216,"API annual average daily traffic per VEHICLE registration point; provider annual_coverage_percentage kept in raw, not used.",2015-2025,11,861,0.4511,0.0002,0.9998,0.0,,1.0,0,0,0,AADT,observed
 Lisbon,Portugal,run,32,128,Hourly counts of both directions per sensor; one hand-made LineString per sensor and direction (paper referential); hours without record are missing values (sum(min_count=1)).,2021-2024,4,5,0.0,0.0,1.0,1.0,3.0,1.0,0,0,0,AADT;AAWT;TR_AADT;TR_AAWT,observed
