@@ -49,6 +49,7 @@ datasets/**/raw/osm/
 !/harmonized_traffic_data/traffic_paper_v2_dropped.csv
 !/harmonized_traffic_data/traffic_clean.parquet
 !/harmonized_traffic_data/quality_by_city.csv
+!/harmonized_traffic_data/SHA256SUMS
 
 # Team outputs under outputs/<team>/ are tracked; archives stay local.
 /outputs/**/*.zip

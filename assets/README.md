@@ -25,4 +25,4 @@ python -m pip install -r requirements.txt
 python -m pip install --no-deps -r requirements-pytrack.txt
 ```
 
-Cài PyTrack riêng vì các ràng buộc phụ thuộc cũ của gói này không khớp bộ GIS đang dùng. `requirements-lock.txt` ghi đúng phiên bản đã dùng để dựng `harmonized_traffic_data`; dùng file này thay cho `requirements.txt` khi cần môi trường giống hệt (ví dụ để nạp mô hình `joblib`).
+Cài PyTrack riêng vì các ràng buộc phụ thuộc cũ của gói này không khớp bộ GIS đang dùng. `requirements-lock.txt` ghi đúng phiên bản đã dùng để dựng `harmonized_traffic_data`; dùng file này thay cho `requirements.txt` khi cần môi trường giống hệt.

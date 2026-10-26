@@ -69,7 +69,7 @@ Theo [copenhagen.ipynb](copenhagen.ipynb):
 
 `AADT_aashto`, `s85`, `savg`, `raw_oneway`, `raw_direction`, `raw_lanes`, `raw_techno`, `n_valid_days`, `n_expected_days`, `months_covered`, `dow_month_cells` có trong schema chung nhưng luôn trống ở Copenhagen.
 
-Phần lớn là đếm tạm thời. Nguồn chỉ giữ lần đếm mới nhất của mỗi mã đếm `t_nr`: khi một điểm được đếm lại, dòng của năm cũ bị thay bằng dòng mới, nên mỗi mã chỉ còn một năm và số dòng của các năm cũ giảm dần theo thời điểm tải. Mọi dòng mang cờ `not_for_trend`: không dùng để so sánh xu hướng theo năm.
+Phần lớn là đếm tạm thời. Nguồn chỉ giữ lần đếm mới nhất của mỗi mã `t_nr`, nên mỗi mã chỉ có một năm. Mọi dòng mang cờ `not_for_trend`: không dùng để so sánh xu hướng theo năm.
 
 ## 4. Một bản ghi mẫu
 
