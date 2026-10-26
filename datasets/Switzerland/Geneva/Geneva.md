@@ -72,7 +72,7 @@ Theo [geneva.ipynb](geneva.ipynb):
 
 `AADT_aashto`, `s85`, `savg`, `raw_lanes`, `raw_techno`, `n_valid_days`, `n_expected_days`, `months_covered`, `dow_month_cells` có trong schema chung nhưng luôn trống ở Geneva.
 
-`id_not_stable_across_years`: nguồn chỉ giữ năm đếm cuối của mỗi điểm và không giữ mã điểm qua các năm, nên không nối được một điểm giữa các năm.
+`id_not_stable_across_years`: nguồn chỉ giữ năm đếm cuối của mỗi điểm nên mỗi mã chỉ có một năm, không nối được một điểm giữa các năm.
 
 ## 4. Một bản ghi mẫu
 

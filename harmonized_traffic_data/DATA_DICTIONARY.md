@@ -83,7 +83,7 @@ Dòng proxy vẫn có thể là `True`; lọc thêm theo `metric_type` khi cần
 | Cờ | Ý nghĩa |
 |---|---|
 | `not_for_trend` | Copenhagen: vị trí đếm thay đổi giữa các năm |
-| `id_not_stable_across_years` | Geneva: mã trạm không giữ qua các năm |
+| `id_not_stable_across_years` | Geneva: nguồn chỉ giữ năm đếm gần nhất của mỗi điểm, mỗi mã chỉ có một năm |
 | `partial_year_jan_nov` | Milan 2024: chỉ có tháng 1–11, không ngoại suy |
 | `network_change` | Luxembourg 2025: không còn nhóm máy đếm PC |
 | `single_day_count_expanded`, `carried_forward`, `derived_from_neighbour` | UK: cách DfT tạo số liệu (`assets/derivation_map.csv`) |
@@ -91,5 +91,5 @@ Dòng proxy vẫn có thể là `True`; lọc thêm theo `metric_type` khi cần
 | `source_total_of_directions` | Stockholm: dòng "Totalt" (tổng hai chiều) |
 | `duplicate_key` | Lớp 2: trùng khóa; giữ mọi dòng, không lấy trung bình, `ml_label_ok = False` (trừ `same_value_copies`) |
 | `same_value_copies` | Lớp 2: các dòng trùng khóa cùng giá trị và cùng `osmid`, tức bản sao của một số đo trên nhiều đoạn đường (Montpellier, Madrid, Marseille, Toulouse); chỉ dòng đầu là nhãn |
-| `station_moved` | Lớp 2: cùng mã nguồn và hướng, mỗi năm một vị trí, nhưng vị trí giữa các năm lệch quá 18 m |
+| `station_moved` | Lớp 2: cùng mã nguồn và hướng, mỗi năm một vị trí, nhưng vị trí giữa các năm lệch quá 18 m. Cờ gắn cho mọi năm của mã. Ở Zurich, Luxembourg và Madrid phần lớn là tọa độ được cập nhật, lưu lượng vẫn liên tục |
 | `multi_geometry_id` | Lớp 2: một mã nguồn có nhiều vị trí cách nhau quá 18 m trong cùng một năm (một mã gắn nhiều đoạn đường); không gắn `station_moved` |

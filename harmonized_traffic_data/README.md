@@ -41,7 +41,8 @@ labels = clean[clean.ml_label_ok]
 - **Không trộn chỉ tiêu:** `AAWT_as_AADT` (Stockholm), `AADT_weekday_proxy` (Helsinki, Malmö), `AADT_modelled` (Amsterdam, Marseille) khác AADT; lọc theo `metric_type`.
 - **`ml_label_ok`** loại số liệu mô hình hoặc do nhà cung cấp ước tính (phần lớn dòng UK), giá trị ngoài 2–200.000, dòng trùng khóa khác giá trị, và dòng theo chiều của Stockholm khi đã có dòng "Totalt". Với nhóm trùng khóa cùng giá trị (cờ `same_value_copies`, chủ yếu Montpellier và Madrid), chỉ dòng đầu là nhãn.
 - **Chia train/test theo `location_id`** (hoặc theo `city`), không chia ngẫu nhiên theo dòng: chép AADT năm trước của cùng trạm đã đạt R² 0,92–0,995.
-- **Lọc theo độ phủ:** thành phố có số liệu năm do nguồn công bố sẵn không có `months_covered`; lọc đúng là `df[df.months_covered.isna() | (df.months_covered >= 9)]`.
+- **Lọc theo độ phủ:** thành phố có số liệu năm do nguồn công bố sẵn không có `months_covered`; lọc đúng là `df[df.months_covered.isna() | (df.months_covered >= 9)]`. `months_covered` đếm tháng có ít nhất 1 ngày hợp lệ, nên 113 nhãn `AADT` qua bộ lọc này vẫn có dưới 180 ngày hợp lệ (Berlin 55, Madrid 42, Paris 15, Zurich 1); xem thêm `n_valid_days` khi cần.
+- **Thống kê không gian và bản đồ:** lớp 1 và lớp 2 có các bản sao cùng giá trị của một số đo (`same_value_copies`, chủ yếu Montpellier và Madrid), ở Madrid phần lớn trùng cả vị trí. Trước khi tính Moran's I, LISA hay vẽ bản đồ, lọc `ml_label_ok` hoặc bỏ trùng theo `(city, location_id, year, direction, metric_type)`.
 - **Hai cột oneway:** `osm_oneway` theo cách hiểu của code gốc (để so sánh), `osm_oneway_implied` theo quy ước OSM (để phân tích và làm đặc trưng).
 - **Thuộc tính OSM** phản ánh ngày tải OSM (`osm_download_date`), không phải năm của số liệu.
 
@@ -130,8 +131,9 @@ panel = clean[
 - Mỗi thành phố lấy một chỉ tiêu, theo thứ tự ưu tiên `AADT`, `AAWT_as_AADT`, `AADT_weekday_proxy`, `AAWT`.
 - Thành phố UK chỉ còn năm có đếm thật; năm DfT ước tính không có `ml_label_ok`.
 - Brno: mỗi đoạn có giá trị cho mọi năm do nguồn công bố sẵn (`provider_annual`); cách nguồn tạo số liệu chưa được xác minh.
+- `station_moved` loại cả chuỗi của mã. Ở Zurich, Luxembourg và Madrid phần lớn là tọa độ được cập nhật, lưu lượng vẫn liên tục; có thể giữ lại các chuỗi này để kiểm tra độ nhạy.
 - Không dùng cho xu hướng:
-  - Copenhagen (`not_for_trend`), Geneva (`id_not_stable_across_years`);
+  - Copenhagen (`not_for_trend`), Geneva (`id_not_stable_across_years`: nguồn chỉ giữ năm đếm gần nhất của mỗi điểm);
   - Lyon: nguồn chỉ giữ năm đếm gần nhất;
   - Toulouse: mã trạm có tối đa 3 năm;
   - Madrid, Luxembourg, Berlin, Milan, Lisbon, Paris, Dublin, Grenoble: dưới 5 năm;
