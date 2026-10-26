@@ -91,5 +91,5 @@ Dòng proxy vẫn có thể là `True`; lọc thêm theo `metric_type` khi cần
 | `source_total_of_directions` | Stockholm: dòng "Totalt" (tổng hai chiều) |
 | `duplicate_key` | Lớp 2: trùng khóa; giữ mọi dòng, không lấy trung bình, `ml_label_ok = False` (trừ `same_value_copies`) |
 | `same_value_copies` | Lớp 2: các dòng trùng khóa cùng giá trị và cùng `osmid`, tức bản sao của một số đo trên nhiều đoạn đường (Montpellier, Madrid, Marseille, Toulouse); chỉ dòng đầu là nhãn |
-| `station_moved` | Lớp 2: cùng mã nguồn và hướng, mỗi năm một vị trí, nhưng vị trí giữa các năm lệch quá 18 m. Cờ gắn cho mọi năm của mã. Ở Zurich, Luxembourg và Madrid phần lớn là tọa độ được cập nhật, lưu lượng vẫn liên tục |
+| `station_moved` | Lớp 2: cùng mã nguồn và hướng, mỗi năm một vị trí, nhưng vị trí giữa các năm lệch quá 18 m. Cờ gắn cho mọi năm của mã |
 | `multi_geometry_id` | Lớp 2: một mã nguồn có nhiều vị trí cách nhau quá 18 m trong cùng một năm (một mã gắn nhiều đoạn đường); không gắn `station_moved` |
