@@ -36,7 +36,7 @@ Theo [madrid.ipynb](madrid.ipynb):
 
 4. **Vị trí theo năm.** Đọc mọi shapefile của năm bằng UTF-8, đưa tên cột về chữ thường, bỏ dòng trùng `id`, `cod_cent`, `nombre`, đổi sang EPSG:4326. Mỗi mũi tên được đổi thành một đường có hướng: từ trung điểm cạnh ngắn nhất qua tâm đa giác, kéo dài thêm năm lần vector đó.
 
-5. **Nối số liệu với vị trí.** Nối `inner` theo `id`; `nombre` → `raw_name`, `vmed` → `savg`; `station_id` là `id`; `raw_oneway=True` vì mỗi điểm đo một chiều.
+5. **Nối số liệu với vị trí.** Nối `inner` theo `id`; `nombre` → `raw_name`, `vmed` → `savg`; `station_id` là `id`; `raw_oneway=True` vì mỗi điểm đo một chiều. Khi `nombre` hoặc `cod_cent` đổi trong năm, một `id` có 2–3 dòng cùng giá trị (816 trạm-năm); lớp 2 gắn cờ `same_value_copies` và chỉ lấy dòng đầu làm nhãn.
 
 6. **Ghép OSM.** Lấy một dòng cho mỗi hình học, gọi `lines_matching`: tải đồ thị đường `drive` của OSM trong khung bao (OSMnx, không cache), với mỗi đoạn lấy phần đồ thị quanh đoạn (mở rộng 100 m) và ghép theo HMM của PyTrack (bán kính 30 m, nội suy 5 m); giữ `osmid` xuất hiện nhiều nhất trên đường ghép. `osm_oneway` đọc từ thẻ gốc của đường. Nối kết quả về mọi năm theo hình học (`inner`).
 
