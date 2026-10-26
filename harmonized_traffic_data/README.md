@@ -45,6 +45,98 @@ labels = clean[clean.ml_label_ok]
 - **Hai cột oneway:** `osm_oneway` theo cách hiểu của code gốc (để so sánh), `osm_oneway_implied` theo quy ước OSM (để phân tích và làm đặc trưng).
 - **Thuộc tính OSM** phản ánh ngày tải OSM (`osm_download_date`), không phải năm của số liệu.
 
+## Nhãn AADT cho mô hình
+
+```python
+cov = clean.months_covered.isna() | (clean.months_covered >= 9)
+labels = clean[clean.ml_label_ok & (clean.metric_type == "AADT") & cov]
+```
+
+| Thành phố | Năm | Dòng nhãn | `location_id` | `whole_road` | `one_direction` | `both_on_oneway_way` | `unknown` |
+|---|---|---|---|---|---|---|---|
+| Madrid | 2022–2025 | 17.700 | 4.787 | 61% | 39% | 0% | 0% |
+| London | 2015–2025 | 8.046 | 2.587 | 69% | 0% | 30% | 1% |
+| Brno | 2015–2023 | 5.296 | 589 | 0% | 0% | 0% | 100% |
+| Oslo | 2015–2025 | 4.216 | 861 | 52% | 48% | 0% | 0% |
+| Rennes | 2015–2025 | 4.062 | 2.133 | 71% | 1% | 28% | 1% |
+| Montpellier | 2015–2025 | 3.672 | 1.746 | 78% | 5% | 17% | 0% |
+| Hamburg | 2015–2025 | 3.429 | 364 | 48% | 0% | 50% | 1% |
+| Rouen | 2015–2025 | 2.485 | 1.747 | 90% | 1% | 9% | 0% |
+| Barcelona | 2017–2025 | 2.118 | 509 | 63% | 23% | 14% | 0% |
+| Zurich | 2015–2025 | 1.888 | 214 | 47% | 53% | 0% | 0% |
+| Paris | 2023 | 1.556 | 1.556 | 57% | 43% | 0% | 0% |
+| Birmingham | 2015–2025 | 1.155 | 329 | 72% | 0% | 26% | 2% |
+| Vienna | 2016–2025 | 684 | 71 | 57% | 3% | 37% | 3% |
+| Manchester | 2015–2025 | 656 | 228 | 63% | 0% | 35% | 2% |
+| Glasgow | 2015–2025 | 646 | 206 | 24% | 0% | 72% | 4% |
+| Dublin | 2023 | 545 | 545 | 70% | 0% | 28% | 1% |
+| Geneva | 2015–2025 | 525 | 525 | 47% | 53% | 0% | 0% |
+| Luxembourg | 2023–2025 | 509 | 186 | 82% | 0% | 12% | 6% |
+| Copenhagen | 2015–2025 | 482 | 482 | 61% | 0% | 36% | 3% |
+| Cardiff | 2015–2025 | 463 | 136 | 76% | 0% | 24% | 0% |
+| Berlin | 2023–2024 | 358 | 202 | 72% | 28% | 0% | 0% |
+| Edinburgh | 2015–2025 | 329 | 118 | 54% | 0% | 41% | 5% |
+| Grenoble | 2022 | 113 | 113 | 67% | 33% | 0% | 0% |
+| Milan | 2023–2024 | 80 | 40 | 70% | 30% | 0% | 0% |
+| Lisbon | 2022–2023 | 12 | 3 | 33% | 67% | 0% | 0% |
+| **Tổng** | | **61.025** | **20.277** | | | | |
+
+- Không có nhãn `AADT`:
+  - chỉ có `AAWT`: Bordeaux, Lille, Lyon, Toulouse, Valencia;
+  - chỉ tiêu khác: Stockholm (`AAWT_as_AADT`), Helsinki và Malmö (`AADT_weekday_proxy`);
+  - số liệu mô hình: Amsterdam, Marseille.
+- Brno không có thông tin chiều đếm nên toàn bộ `flow_scope` là `unknown`.
+- Lọc độ phủ bỏ 1.033 dòng Madrid, 397 Barcelona, 331 Paris, 134 Zurich, 65 Berlin, 20 Lisbon, 15 Luxembourg và 1 Dublin.
+
+## Chuỗi trạm qua nhiều năm
+
+Chuỗi là một cặp `(location_id, direction)` của một `metric_type`, chỉ lấy mã của nguồn và bỏ các dòng có cờ ảnh hưởng tới so sánh giữa các năm:
+
+```python
+flags = clean.quality_flags.fillna("")
+panel = clean[
+    clean.ml_label_ok
+    & ~clean.metric_type.str.match(r"^(TR|2W)_")
+    & (clean.months_covered.isna() | (clean.months_covered >= 9))
+    & (clean.location_id_kind == "source_id")
+    & ~flags.str.contains("not_for_trend|id_not_stable_across_years|station_moved|partial_year_jan_nov")
+]
+```
+
+| Thành phố | `metric_type` | Năm | Chuỗi | ≥ 5 năm | Đủ 2019–2022 |
+|---|---|---|---|---|---|
+| London | `AADT` | 2015–2025 | 2.464 | 684 | 226 |
+| Brno | `AADT` | 2015–2023 | 589 | 589 | 587 |
+| Stockholm | `AAWT_as_AADT` | 2015–2025 | 3.718 | 542 | 461 |
+| Oslo | `AADT` | 2015–2025 | 861 | 412 | 350 |
+| Hamburg | `AADT` | 2015–2025 | 364 | 362 | 192 |
+| Bordeaux | `AAWT` | 2019–2025 | 580 | 337 | 292 |
+| Zurich | `AADT` | 2015–2025 | 211 | 181 | 152 |
+| Montpellier | `AADT` | 2015–2025 | 1.888 | 152 | 127 |
+| Malmo | `AADT_weekday_proxy` | 2015–2025 | 790 | 147 | 39 |
+| Barcelona | `AADT` | 2017–2025 | 678 | 143 | 20 |
+| Rennes | `AADT` | 2015–2025 | 2.186 | 124 | 66 |
+| Lille | `AAWT` | 2015–2025 | 6.506 | 108 | 3 |
+| Birmingham | `AADT` | 2015–2025 | 296 | 105 | 19 |
+| Rouen | `AADT` | 2015–2025 | 1.746 | 85 | 0 |
+| Vienna | `AADT` | 2016–2025 | 71 | 71 | 71 |
+| Manchester | `AADT` | 2015–2025 | 220 | 59 | 12 |
+| Helsinki | `AADT_weekday_proxy` | 2015–2024 | 55 | 55 | 55 |
+| Glasgow | `AADT` | 2015–2025 | 186 | 53 | 7 |
+| Cardiff | `AADT` | 2015–2025 | 110 | 47 | 7 |
+| Valencia | `AAWT` | 2016–2022 | 32 | 32 | 30 |
+| Edinburgh | `AADT` | 2015–2025 | 101 | 24 | 3 |
+
+- Mỗi thành phố lấy một chỉ tiêu, theo thứ tự ưu tiên `AADT`, `AAWT_as_AADT`, `AADT_weekday_proxy`, `AAWT`.
+- Thành phố UK chỉ còn năm có đếm thật; năm DfT ước tính không có `ml_label_ok`.
+- Brno: mỗi đoạn có giá trị cho mọi năm do nguồn công bố sẵn (`provider_annual`); cách nguồn tạo số liệu chưa được xác minh.
+- Không dùng cho xu hướng:
+  - Copenhagen (`not_for_trend`), Geneva (`id_not_stable_across_years`);
+  - Lyon: nguồn chỉ giữ năm đếm gần nhất;
+  - Toulouse: mã trạm có tối đa 3 năm;
+  - Madrid, Luxembourg, Berlin, Milan, Lisbon, Paris, Dublin, Grenoble: dưới 5 năm;
+  - Amsterdam, Marseille: số liệu mô hình.
+
 ## 35 thành phố
 
 | Quốc gia | Thành phố | Năm | Dòng lớp 1 | `metric_type` | `data_kind` | `ml_label_ok` (lớp 2) |
