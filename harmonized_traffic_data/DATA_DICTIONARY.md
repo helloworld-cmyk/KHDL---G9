@@ -82,7 +82,7 @@ Dòng proxy vẫn có thể là `True`; lọc thêm theo `metric_type` khi cần
 
 | Cờ | Ý nghĩa |
 |---|---|
-| `not_for_trend` | Copenhagen: vị trí đếm thay đổi giữa các năm |
+| `not_for_trend` | Copenhagen: nguồn chỉ giữ lần đếm mới nhất của mỗi mã đếm, mỗi mã chỉ còn một năm |
 | `id_not_stable_across_years` | Geneva: nguồn chỉ giữ năm đếm gần nhất của mỗi điểm, mỗi mã chỉ có một năm |
 | `partial_year_jan_nov` | Milan 2024: chỉ có tháng 1–11, không ngoại suy |
 | `network_change` | Luxembourg 2025: không còn nhóm máy đếm PC |

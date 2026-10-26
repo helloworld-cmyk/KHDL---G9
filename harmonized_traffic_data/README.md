@@ -135,7 +135,7 @@ panel = clean[
 - Luxembourg: mạng đếm trong vùng FUA tăng từ khoảng 110 trạm (2016–2020) lên khoảng 180 (từ 2021); so sánh cấp thành phố theo năm cần dùng tập trạm cố định.
 - `station_moved` loại cả chuỗi của mã. Ở Zurich, Luxembourg và Madrid phần lớn là tọa độ được cập nhật, lưu lượng vẫn liên tục; có thể giữ lại các chuỗi này để kiểm tra độ nhạy.
 - Không dùng cho xu hướng:
-  - Copenhagen (`not_for_trend`), Geneva (`id_not_stable_across_years`: nguồn chỉ giữ năm đếm gần nhất của mỗi điểm);
+  - Copenhagen (`not_for_trend`) và Geneva (`id_not_stable_across_years`): nguồn chỉ giữ lần đếm gần nhất của mỗi điểm;
   - Lyon: nguồn chỉ giữ năm đếm gần nhất;
   - Toulouse: mã trạm có tối đa 3 năm;
   - Madrid, Berlin, Milan, Lisbon, Paris, Dublin, Grenoble: dưới 5 năm;
