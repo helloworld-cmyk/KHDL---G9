@@ -11,7 +11,7 @@ Bộ dữ liệu AADT/AAWT theo điểm đo hoặc đoạn đường cho 35 thà
 | `traffic_paper_v2_dropped.csv` | Dòng bị bỏ khi ghép (8 dòng trùng y hệt, 1 hình học hỏng) và lý do |
 | `traffic_clean.parquet` | **Lớp 2:** bảng sạch cho thống kê và ML (340.827 dòng; 183.007 dòng `ml_label_ok`) |
 | `quality_by_city.csv` | Chất lượng từng thành phố: số dòng, năm, tỷ lệ thiếu, tỷ lệ ghép OSM, độ phủ, số dòng trùng khóa |
-| `traffic_data_35_cities.geojson.gz` | Bản ghép cũ (161.050 dòng, 34 thành phố), giữ tạm cho các nhóm đang dùng; đọc bằng `gpd.read_file(gzip.open(path))` |
+| [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) | Ý nghĩa từng cột của lớp 1, lớp 2 và các cờ chất lượng |
 
 Tạo lại từ gốc repository:
 
@@ -34,7 +34,6 @@ labels = clean[clean.ml_label_ok]
 
 - `gpd.read_file` thuần đọc cột bool có ô rỗng thành `1.0/0.0/NaN`; `read_merged` (file ghép) và `assets.schema.read_treated` (file từng thành phố) trả về đúng kiểu.
 - Không cần hình học thì đọc lớp 2 bằng `pandas.read_parquet`.
-- Chuyển từ bản ghép cũ: thay `gpd.read_file("harmonized_traffic_data/traffic_data_35_cities.geojson.gz")` bằng `gpd.read_parquet("harmonized_traffic_data/traffic_clean.parquet")`.
 
 ## Lưu ý khi dùng
 

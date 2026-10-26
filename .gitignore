@@ -6,6 +6,8 @@
 # Python environments, secrets and editor caches.
 venv/
 .venv-traffic/
+.venv-311/
+.vscode/
 __pycache__/
 *.py[cod]
 .env
@@ -41,19 +43,16 @@ datasets/**/raw/osm/
 /harmonized_traffic_data/
 !/harmonized_traffic_data/
 /harmonized_traffic_data/*
-!/harmonized_traffic_data/traffic_data_35_cities.geojson.gz
-!/harmonized_traffic_data/prepared_18_cities.tar.gz
 !/harmonized_traffic_data/README.md
+!/harmonized_traffic_data/DATA_DICTIONARY.md
 !/harmonized_traffic_data/traffic_paper_v2.geojson.gz
 !/harmonized_traffic_data/traffic_paper_v2_counts.csv
 !/harmonized_traffic_data/traffic_paper_v2_dropped.csv
 !/harmonized_traffic_data/traffic_clean.parquet
 !/harmonized_traffic_data/quality_by_city.csv
 
-# Demo outputs.
-/outputs/*
-!/outputs/demo/
-/outputs/demo/*.zip
+# Team outputs under outputs/<team>/ are tracked; archives stay local.
+/outputs/**/*.zip
 
 # Temporary output folders.
 /tmp/
