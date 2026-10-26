@@ -17,7 +17,7 @@ Berlin,Germany,run,423,1692,,2023-2024,2,217,0.2199,0.0213,0.9787,1.0,12.0,1.0,0
 Hamburg,Germany,run,3429,6858,,2015-2025,11,364,0.3094,0.0134,0.9915,0.0,,1.0,0,0,0,AADT;AAWT,observed
 Dublin,Ireland,run,546,1092,,2023-2023,1,546,0.6136,0.011,0.9963,1.0,12.0,0.9963,0,0,0,AADT;AAWT,observed
 Milan,Italy,run,80,160,2024 covers January to November only: flag partial_year_jan_nov; no extrapolation.,2023-2024,2,40,0.225,0.0,1.0,1.0,11.5,1.0,0,0,0,AADT;AAWT,observed
-Luxembourg,Luxembourg,run,524,1990,2025 lacks the PC counter group: flag network_change.,2023-2025,3,187,0.7939,0.0611,0.9389,1.0,12.0,1.0,0,0,28,AADT;AAWT;TR_AADT;TR_AAWT,observed
+Luxembourg,Luxembourg,run,1420,5356,About 110 posts in the FUA in 2016-2020 and about 180 from 2021; 2025 lacks the PC counter group: flag network_change.,2016-2025,10,219,0.7944,0.0697,0.9303,1.0,12.0,1.0,0,0,880,AADT;AAWT;TR_AADT;TR_AAWT,observed
 Amsterdam,Netherlands,run,9790,9790,Model values; years 2019 and 2025 only.,2019-2025,2,4939,0.5143,0.0651,0.9349,0.0,,0.0,0,0,0,AADT_modelled,modelled
 Oslo,Norway,run,4216,4216,"API annual average daily traffic per VEHICLE registration point; provider annual_coverage_percentage kept in raw, not used.",2015-2025,11,861,0.4511,0.0002,0.9998,0.0,,1.0,0,0,0,AADT,observed
 Lisbon,Portugal,run,32,128,Hourly counts of both directions per sensor; one hand-made LineString per sensor and direction (paper referential); hours without record are missing values (sum(min_count=1)).,2021-2024,4,5,0.0,0.0,1.0,1.0,3.0,1.0,0,0,0,AADT;AAWT;TR_AADT;TR_AAWT,observed

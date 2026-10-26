@@ -6,10 +6,10 @@ Bộ dữ liệu AADT/AAWT theo điểm đo hoặc đoạn đường cho 35 thà
 
 | File | Nội dung |
 |---|---|
-| `traffic_paper_v2.geojson.gz` | **Lớp 1:** dữ liệu theo schema chung, ghép 35 thành phố (157.382 dòng), thêm `city`, `country`; EPSG:4326 |
+| `traffic_paper_v2.geojson.gz` | **Lớp 1:** dữ liệu theo schema chung, ghép 35 thành phố (158.278 dòng), thêm `city`, `country`; EPSG:4326 |
 | `traffic_paper_v2_counts.csv` | Số dòng lớp 1 theo thành phố × năm |
 | `traffic_paper_v2_dropped.csv` | Dòng bị bỏ khi ghép (8 dòng trùng y hệt, 1 hình học hỏng) và lý do |
-| `traffic_clean.parquet` | **Lớp 2:** bảng sạch cho thống kê và ML (340.827 dòng; 183.007 dòng `ml_label_ok`) |
+| `traffic_clean.parquet` | **Lớp 2:** bảng sạch cho thống kê và ML (344.193 dòng; 186.373 dòng `ml_label_ok`) |
 | `quality_by_city.csv` | Chất lượng từng thành phố: số dòng, năm, tỷ lệ thiếu, tỷ lệ ghép OSM, độ phủ, số dòng trùng khóa |
 | [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) | Ý nghĩa từng cột của lớp 1, lớp 2 và các cờ chất lượng |
 
@@ -66,13 +66,13 @@ labels = clean[clean.ml_label_ok & (clean.metric_type == "AADT") & cov]
 | Barcelona | 2017–2025 | 2.118 | 509 | 63% | 23% | 14% | 0% |
 | Zurich | 2015–2025 | 1.888 | 214 | 47% | 53% | 0% | 0% |
 | Paris | 2023 | 1.556 | 1.556 | 57% | 43% | 0% | 0% |
+| Luxembourg | 2016–2025 | 1.366 | 218 | 81% | 0% | 12% | 7% |
 | Birmingham | 2015–2025 | 1.155 | 329 | 72% | 0% | 26% | 2% |
 | Vienna | 2016–2025 | 684 | 71 | 57% | 3% | 37% | 3% |
 | Manchester | 2015–2025 | 656 | 228 | 63% | 0% | 35% | 2% |
 | Glasgow | 2015–2025 | 646 | 206 | 24% | 0% | 72% | 4% |
 | Dublin | 2023 | 545 | 545 | 70% | 0% | 28% | 1% |
 | Geneva | 2015–2025 | 525 | 525 | 47% | 53% | 0% | 0% |
-| Luxembourg | 2023–2025 | 509 | 186 | 82% | 0% | 12% | 6% |
 | Copenhagen | 2015–2025 | 482 | 482 | 61% | 0% | 36% | 3% |
 | Cardiff | 2015–2025 | 463 | 136 | 76% | 0% | 24% | 0% |
 | Berlin | 2023–2024 | 358 | 202 | 72% | 28% | 0% | 0% |
@@ -80,14 +80,14 @@ labels = clean[clean.ml_label_ok & (clean.metric_type == "AADT") & cov]
 | Grenoble | 2022 | 113 | 113 | 67% | 33% | 0% | 0% |
 | Milan | 2023–2024 | 80 | 40 | 70% | 30% | 0% | 0% |
 | Lisbon | 2022–2023 | 12 | 3 | 33% | 67% | 0% | 0% |
-| **Tổng** | | **61.025** | **20.277** | | | | |
+| **Tổng** | | **61.882** | **20.309** | | | | |
 
 - Không có nhãn `AADT`:
   - chỉ có `AAWT`: Bordeaux, Lille, Lyon, Toulouse, Valencia;
   - chỉ tiêu khác: Stockholm (`AAWT_as_AADT`), Helsinki và Malmö (`AADT_weekday_proxy`);
   - số liệu mô hình: Amsterdam, Marseille.
 - Brno không có thông tin chiều đếm nên toàn bộ `flow_scope` là `unknown`.
-- Lọc độ phủ bỏ 1.033 dòng Madrid, 397 Barcelona, 331 Paris, 134 Zurich, 65 Berlin, 20 Lisbon, 15 Luxembourg và 1 Dublin.
+- Lọc độ phủ bỏ 1.033 dòng Madrid, 397 Barcelona, 331 Paris, 134 Zurich, 65 Berlin, 54 Luxembourg, 20 Lisbon và 1 Dublin.
 
 ## Chuỗi trạm qua nhiều năm
 
@@ -116,6 +116,7 @@ panel = clean[
 | Montpellier | `AADT` | 2015–2025 | 1.888 | 152 | 127 |
 | Malmo | `AADT_weekday_proxy` | 2015–2025 | 790 | 147 | 39 |
 | Barcelona | `AADT` | 2017–2025 | 678 | 143 | 20 |
+| Luxembourg | `AADT` | 2016–2025 | 191 | 139 | 58 |
 | Rennes | `AADT` | 2015–2025 | 2.186 | 124 | 66 |
 | Lille | `AAWT` | 2015–2025 | 6.506 | 108 | 3 |
 | Birmingham | `AADT` | 2015–2025 | 296 | 105 | 19 |
@@ -131,12 +132,13 @@ panel = clean[
 - Mỗi thành phố lấy một chỉ tiêu, theo thứ tự ưu tiên `AADT`, `AAWT_as_AADT`, `AADT_weekday_proxy`, `AAWT`.
 - Thành phố UK chỉ còn năm có đếm thật; năm DfT ước tính không có `ml_label_ok`.
 - Brno: mỗi đoạn có giá trị cho mọi năm do nguồn công bố sẵn (`provider_annual`); cách nguồn tạo số liệu chưa được xác minh.
+- Luxembourg: mạng đếm trong vùng FUA tăng từ khoảng 110 trạm (2016–2020) lên khoảng 180 (từ 2021); so sánh cấp thành phố theo năm cần dùng tập trạm cố định.
 - `station_moved` loại cả chuỗi của mã. Ở Zurich, Luxembourg và Madrid phần lớn là tọa độ được cập nhật, lưu lượng vẫn liên tục; có thể giữ lại các chuỗi này để kiểm tra độ nhạy.
 - Không dùng cho xu hướng:
   - Copenhagen (`not_for_trend`), Geneva (`id_not_stable_across_years`: nguồn chỉ giữ năm đếm gần nhất của mỗi điểm);
   - Lyon: nguồn chỉ giữ năm đếm gần nhất;
   - Toulouse: mã trạm có tối đa 3 năm;
-  - Madrid, Luxembourg, Berlin, Milan, Lisbon, Paris, Dublin, Grenoble: dưới 5 năm;
+  - Madrid, Berlin, Milan, Lisbon, Paris, Dublin, Grenoble: dưới 5 năm;
   - Amsterdam, Marseille: số liệu mô hình.
 
 ## 35 thành phố
@@ -161,7 +163,7 @@ panel = clean[
 | Germany | Hamburg | 2015–2025 | 3.429 | `AADT;AAWT` | observed | 100% |
 | Ireland | Dublin | 2023 | 546 | `AADT;AAWT` | observed | 100% |
 | Italy | Milan | 2023–2024 | 80 | `AADT;AAWT` | observed | 100% |
-| Luxembourg | Luxembourg | 2023–2025 | 524 | `AADT;AAWT` | observed | 100% |
+| Luxembourg | Luxembourg | 2016–2025 | 1.420 | `AADT;AAWT` | observed | 100% |
 | Netherlands | Amsterdam | 2019; 2025 | 9.790 | `AADT_modelled` | modelled | 0% |
 | Norway | Oslo | 2015–2025 | 4.216 | `AADT` | observed | 100% |
 | Portugal | Lisbon | 2021–2024 | 32 | `AADT;AAWT` | observed | 100% |

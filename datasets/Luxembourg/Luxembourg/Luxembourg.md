@@ -6,7 +6,7 @@
 
 ## 1. Trường đầu vào
 
-- `raw/donneestrafic-YYYY.xlsx` cho 2023, 2024, 2025: tổng lưu lượng ngày theo trạm, hướng và nhóm xe; không có trên Git, xem [LARGE_FILES.md](raw/LARGE_FILES.md)
+- `raw/donneestrafic-YYYY.xlsx` cho 2016–2025: tổng lưu lượng ngày theo trạm, hướng và nhóm xe; không có trên Git, xem [LARGE_FILES.md](raw/LARGE_FILES.md). File 2019 có thêm cột `Unnamed: 36`, `Unnamed: 37` vì dấu phẩy thập phân tách tọa độ; file 2021 đổi tên `SENS` thành `DIRECTION_1` (không dùng)
 - [annual_sources.json](raw/annual_sources.json): danh sách file năm, URL và SHA-256
 - [fua_boundary.geojson](raw/fua_boundary.geojson): ranh giới vùng đô thị chức năng (FUA, GHSL) của Luxembourg
 
@@ -27,9 +27,9 @@ Theo [luxembourg.ipynb](luxembourg.ipynb):
 
 1. **Đọc dữ liệu.** Đọc các file năm trong 2015–2025 có trong `annual_sources.json`, kiểm tra SHA-256 của từng file. Bật `DOWNLOAD` để tải lại file năm và ranh giới FUA. Lấy đa giác FUA có `eFUA_name == 'Luxembourg'`.
 
-2. **Tính AADT, AAWT từ số liệu ngày.** Với mỗi năm, chỉ giữ ngày thuộc năm đó và dòng `DIRECTION == 3` (tổng hai chiều). `daily_to_aadt` trên `SUM_TRAF`: `AADT` là trung bình mọi ngày có số liệu, `AAWT` là trung bình các ngày thứ Hai–Sáu có số liệu (không loại ngày lễ); làm riêng cho `VEHICULE == 'U'` và `VEHICULE == 'C'` (`TR_AADT`, `TR_AAWT`). `daily_coverage` trên số liệu ngày của tất cả xe tính `n_valid_days`, `n_expected_days`, `months_covered`, `dow_month_cells` và `AADT_aashto`.
+2. **Tính AADT, AAWT từ số liệu ngày.** Với mỗi năm, chỉ giữ ngày thuộc năm đó và dòng `DIRECTION == 3` (tổng hai chiều). `daily_to_aadt` trên `SUM_TRAF`: `AADT` là trung bình mọi ngày có số liệu, `AAWT` là trung bình các ngày thứ Hai–Sáu có số liệu (không loại ngày lễ); làm riêng cho `VEHICULE == 'U'` và `VEHICULE == 'C'` (`TR_AADT`, `TR_AAWT`). `SUM_TRAF` âm (ngày đổi giờ: 3 dòng năm 2021, 6 dòng năm 2022) coi là thiếu. `daily_coverage` trên số liệu ngày của tất cả xe tính `n_valid_days`, `n_expected_days`, `months_covered`, `dow_month_cells` và `AADT_aashto`.
 
-3. **Vị trí trạm.** Lấy `POSTE_ID`, `COORD_X`, `COORD_Y`, `ROUTE` không trùng; dừng nếu một trạm có nhiều vị trí. Tạo điểm trong EPSG:2169, đổi sang EPSG:4326, nối với số liệu năm (`left`) rồi cắt theo ranh giới FUA.
+3. **Vị trí trạm.** Năm 2019 lấy `Unnamed: 36` làm `COORD_Y` khi cột này có giá trị (phần nguyên của tọa độ, sai số dưới 1,5 m). Lấy `POSTE_ID`, `COORD_X`, `COORD_Y`, `ROUTE` không trùng; trạm có nhiều vị trí trong một năm bị bỏ ở năm đó (trạm 474 năm 2021: mọi dòng lặp lại ở hai vị trí cách nhau 383 m). Tạo điểm trong EPSG:2169, đổi sang EPSG:4326, nối với số liệu năm (`left`) rồi cắt theo ranh giới FUA.
 
 4. **Chuẩn hóa cột.** `raw_oneway=False` vì đã lấy tổng hai chiều; `ROUTE` → `raw_name`; `station_id` là `POSTE_ID`. Năm 2025 nhận cờ `network_change`.
 
@@ -81,6 +81,8 @@ Theo [luxembourg.ipynb](luxembourg.ipynb):
 
 `network_change`: bản 2025 của nguồn không còn nhóm máy đếm PC, nên tập trạm năm 2025 khác các năm trước.
 
+Số trạm trong vùng FUA: khoảng 110 mỗi năm 2016–2020, khoảng 180 từ 2021. Có 28 lần một trạm đổi tọa độ quá 18 m giữa hai năm, phần lớn giữa 2018 và 2019; lưu lượng vẫn liên tục (tỷ số với năm trước 0,83–1,47). Lớp 2 gắn cờ `station_moved` cho các trạm này.
+
 ## 4. Một bản ghi mẫu
 
 [Luxembourg_AADT_AAWT_2025.geojson](treated/Luxembourg_AADT_AAWT_2025.geojson):
@@ -114,7 +116,7 @@ Theo [luxembourg.ipynb](luxembourg.ipynb):
     "osm_nearest_distance": 2.3823752312760367,
     "osm_n_candidates": 1,
     "importance_override": false,
-    "osm_download_date": "2026-10-25",
+    "osm_download_date": "2026-10-26",
     "n_valid_days": 357,
     "n_expected_days": 365,
     "months_covered": 12,

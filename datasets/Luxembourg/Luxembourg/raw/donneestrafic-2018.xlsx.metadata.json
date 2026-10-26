@@ -1,0 +1,9 @@
+{
+  "retrieved_at_utc": "2026-10-26T19:54:36.690609+00:00",
+  "source_url": "https://download.data.public.lu/resources/pch-comptage-trafic/20190618-154117/donneestrafic-2018.xlsx",
+  "sha256": "dd4175236a5dddff75f8d671ccdba06ab3b8be588384c0c8059ee72f98e44bdb",
+  "bytes": 81722130,
+  "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "etag": "\"9fee02aba53d72ebcb00b5818d5ccff8-8\"",
+  "last_modified": "Tue, 18 Jun 2019 13:41:21 GMT"
+}
