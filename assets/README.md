@@ -13,6 +13,7 @@
 | `cities_metadata.csv`, `derivation_map.csv` | Metadata 35 thành phố; ánh xạ cách tạo số liệu của DfT sang `data_kind` và cờ |
 | `geography.py` | Lọc vùng GHSL FUA |
 | `common.py`, `network.py`, `config.py` | Tìm file raw, tải file, kiểm tra checksum; năm 2015–2025 và cấu hình phần thu thập |
+| `spatial_analysis.py` |Phân tích không gian và phân cụm: spatial weights, Moran/LISA, K-Means, validation và review bundle |
 
 Ba file đầu lấy từ `10_processed_cities@9f6671a`, có sửa một số chỗ: số làn, tốc độ, oneway, khoảng cách tính bằng mét, kiểm tra giờ trùng, thử lại khi tải OSM, không cache OSM.
 
