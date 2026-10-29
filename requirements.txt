@@ -1,4 +1,4 @@
-# Source notebooks; Python 3.12. Shared matching uses the friend branch helpers.
+# Source notebooks; Python 3.11. Shared matching uses the friend branch helpers.
 pandas>=2.2,<3
 numpy>=1.26,<3
 requests>=2.32,<3
@@ -20,13 +20,14 @@ tqdm==4.67.1
 # Basemaps in the paper notebooks.
 contextily==1.7.1
 
-# Shared matching helper imports (versions verified in .venv-traffic).
+# Shared matching helper imports.
 # Install PyTrack separately with --no-deps; see requirements-pytrack.txt.
-osmnx==2.1.1
-networkx==3.7
-scipy==1.18.1
-scikit-learn==1.9.1
+osmnx>=2.1,<2.2
+networkx>=3.1,<4
+scipy>=1.15,<2
+scikit-learn>=1.7,<2
 folium==0.20.0
 pydot==4.0.1
 graphviz==0.21
-setuptools==80.10.2
+# PyTrack imports pkg_resources.
+setuptools<81

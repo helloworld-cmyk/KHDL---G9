@@ -1,0 +1,9 @@
+{
+  "retrieved_at_utc": "2026-10-26T19:55:23.798174+00:00",
+  "source_url": "https://download.data.public.lu/resources/pch-comptage-trafic/20220707-162542/donneestrafic-2021.xlsx",
+  "sha256": "5689932dba6e2e1897ecb455f78f34255249ff962081c8cbfc15cbf1c7cf57c0",
+  "bytes": 145187584,
+  "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "etag": "\"6b626b7c14395140d8edf6eaa3708c53-14\"",
+  "last_modified": "Thu, 07 Jul 2022 14:25:52 GMT"
+}

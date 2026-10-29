@@ -16,10 +16,11 @@ Xem [notebook mẫu](notebooks/02_doc_du_lieu_35_thanh_pho.ipynb) và phần lư
 
 ## Chạy lại
 
-Từ thư mục dự án, mở notebook của thành phố trong `datasets/<country>/<city>/`, chọn môi trường `.venv-traffic` rồi Run All:
+Tạo môi trường Python 3.11 và cài thư viện theo [assets/README.md](assets/README.md). Từ thư mục dự án, mở notebook của thành phố trong `datasets/<country>/<city>/`, chọn môi trường `.venv-311` rồi Run All:
 
 ```powershell
-.\.venv-traffic\Scripts\python.exe -m notebook
+py -3.11 -m venv .venv-311
+.\.venv-311\Scripts\python.exe -m notebook
 ```
 
 Phần tải raw trong notebook mặc định tắt. Raw lớn hơn 100 MB không có trên Git, xem `raw/LARGE_FILES.md` của từng thành phố. OSM được tải lại ở mỗi lần chạy qua Overpass; nếu máy chủ quá tải thì chạy lại sau.
@@ -51,6 +52,6 @@ bảng kết quả và lớp nền OpenStreetMap trong bản đồ tương tác.
 
 - `datasets/<country>/<city>/`: notebook, tài liệu thành phố `{City}.md`, `raw/`, `treated/`.
 - `assets/`: hàm dùng chung, metadata thành phố và cách cài thư viện ([assets/README.md](assets/README.md)).
-- `harmonized_traffic_data/`: dữ liệu ghép (lớp 1, lớp 2, chất lượng từng thành phố) và bản ghép cũ giữ tạm.
+- `harmonized_traffic_data/`: dữ liệu ghép (lớp 1, lớp 2, chất lượng từng thành phố) và [từ điển dữ liệu](harmonized_traffic_data/DATA_DICTIONARY.md).
 
 Amsterdam và Marseille là lưu lượng mô hình; Helsinki và Malmö là đếm ngày đại diện; Stockholm là AAWT dùng làm AADT. Cột `metric_type`, `data_kind` và `quality_flags` ghi rõ cho từng dòng.

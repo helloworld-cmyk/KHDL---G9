@@ -67,7 +67,7 @@ SOURCE_YEARS = {
     'helsinki': tuple(range(2015, 2025)),
     'geneva': (2017, 2019, 2021, 2022, 2023, 2024, 2025),
     'zurich': (2024, 2025, 2026),
-    'luxembourg': (2023, 2024, 2025),
+    'luxembourg': tuple(range(2016, 2026)),
     'amsterdam': (2019, 2025, 2030, 2035, 2040, 2050),
     'oslo': tuple(range(2015, 2026)),
     **{key: tuple(range(2015, 2026)) for key in ['birmingham','cardiff','edinburgh','glasgow','london','manchester']},

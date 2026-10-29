@@ -19,11 +19,11 @@ Ba file đầu lấy từ `10_processed_cities@9f6671a`, có sửa một số ch
 
 ## Cài thư viện
 
-Môi trường hiện tại dùng Python 3.12. Khi cài mới:
+Dự án dùng Python 3.11. Khi cài mới:
 
 ```powershell
 python -m pip install -r requirements.txt
 python -m pip install --no-deps -r requirements-pytrack.txt
 ```
 
-Cài PyTrack riêng vì các ràng buộc phụ thuộc cũ của gói này không khớp bộ GIS đang dùng.
+Cài PyTrack riêng vì các ràng buộc phụ thuộc cũ của gói này không khớp bộ GIS đang dùng. `requirements-lock.txt` ghi đúng phiên bản đã dùng để dựng `harmonized_traffic_data`; dùng file này thay cho `requirements.txt` khi cần môi trường giống hệt.

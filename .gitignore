@@ -6,6 +6,8 @@
 # Python environments, secrets and editor caches.
 venv/
 .venv-traffic/
+.venv-311/
+.vscode/
 __pycache__/
 *.py[cod]
 .env
@@ -31,9 +33,8 @@ __pycache__/
 datasets/**/raw/osm/
 
 # Raw files of 100 MiB or more (see raw/LARGE_FILES.md).
-/datasets/Luxembourg/Luxembourg/raw/donneestrafic-2023.xlsx
-/datasets/Luxembourg/Luxembourg/raw/donneestrafic-2024.xlsx
-/datasets/Luxembourg/Luxembourg/raw/donneestrafic-2025.xlsx
+# Luxembourg: every yearly file, including the ones under 100 MiB (about 1.2 GB together).
+/datasets/Luxembourg/Luxembourg/raw/donneestrafic-*.xlsx
 /datasets/Sweden/Stockholm/raw/annual_traffic.geojson
 /datasets/Switzerland/Zurich/raw/traffic_hourly_2024.csv
 # Madrid: 48 monthly archives under 100 MiB each but about 3.8 GB together.
@@ -41,19 +42,17 @@ datasets/**/raw/osm/
 /harmonized_traffic_data/
 !/harmonized_traffic_data/
 /harmonized_traffic_data/*
-!/harmonized_traffic_data/traffic_data_35_cities.geojson.gz
-!/harmonized_traffic_data/prepared_18_cities.tar.gz
 !/harmonized_traffic_data/README.md
+!/harmonized_traffic_data/DATA_DICTIONARY.md
 !/harmonized_traffic_data/traffic_paper_v2.geojson.gz
 !/harmonized_traffic_data/traffic_paper_v2_counts.csv
 !/harmonized_traffic_data/traffic_paper_v2_dropped.csv
 !/harmonized_traffic_data/traffic_clean.parquet
 !/harmonized_traffic_data/quality_by_city.csv
+!/harmonized_traffic_data/SHA256SUMS
 
-# Demo outputs.
-/outputs/*
-!/outputs/demo/
-/outputs/demo/*.zip
+# Team outputs under outputs/<team>/ are tracked; archives stay local.
+/outputs/**/*.zip
 
 # Temporary output folders.
 /tmp/
