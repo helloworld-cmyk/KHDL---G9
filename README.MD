@@ -33,6 +33,21 @@ python -m assets.merge_treated
 python -m assets.build_dataset
 ```
 
+### Phân tích không gian và phân cụm
+
+Chạy phân tích không gian và phân cụm London/Madrid trên AADT năm 2025:
+
+```bash
+python -m assets.spatial_analysis \
+  --input harmonized_traffic_data/traffic_clean.parquet \
+  --output outputs/2025 \
+  --cities London Madrid \
+  --year 2025
+```
+
+Mở [review bundle](outputs/demo/2025/view/index.html) để xem bản đồ,
+bảng kết quả và lớp nền OpenStreetMap trong bản đồ tương tác.
+
 ## Cấu trúc
 
 - `datasets/<country>/<city>/`: notebook, tài liệu thành phố `{City}.md`, `raw/`, `treated/`.

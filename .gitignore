@@ -59,6 +59,9 @@ datasets/**/raw/osm/
 /output/
 /reports/
 
+# local documents.
+docs/
+
 # Additional exclusions from vienna-milan_data.
 .venv/
 Thumbs.db
