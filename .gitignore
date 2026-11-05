@@ -121,3 +121,9 @@ Desktop.ini
 /datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W51_20231224_20231231.txt
 osm_cache/
 tmp/
+
+
+AGENTS.MD
+
+# Agent scratch space (temp files, logs).
+.agent/

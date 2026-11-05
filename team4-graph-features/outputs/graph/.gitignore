@@ -1,0 +1,6 @@
+# Caches và artefact lớn, tái tạo được tại chỗ (không commit).
+cache/
+# Bảng nhãn AADT trung gian, dựng lại được từ traffic_clean.parquet.
+gd3/labels/
+# File tạm khi ghi lại graphml.
+*.tmp.graphml

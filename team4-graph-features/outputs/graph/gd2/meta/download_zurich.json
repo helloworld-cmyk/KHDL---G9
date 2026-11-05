@@ -1,0 +1,18 @@
+{
+  "city": "Zurich",
+  "source": "Overpass API (tải mới)",
+  "overpass_url": "https://overpass-api.de/api",
+  "downloaded_at_utc": "2026-11-03 16:08:43",
+  "osm_graph_created_date": "2026-11-03 16:08:43",
+  "network_type": "drive",
+  "simplify": true,
+  "buffer_m": 2000,
+  "nodes": 58083,
+  "edges": 137358,
+  "download_seconds": null,
+  "load_seconds": 8.1,
+  "graphml_mib": 96.1,
+  "osmnx_version": "2.1.1",
+  "data_version": "79956ef691d2",
+  "fua_area_km2": 2588.0
+}
