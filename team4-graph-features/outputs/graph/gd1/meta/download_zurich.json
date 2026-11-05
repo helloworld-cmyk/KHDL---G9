@@ -10,7 +10,8 @@
   "nodes": 58083,
   "edges": 137358,
   "download_seconds": 413.6,
+  "load_seconds": 8.5,
+  "graphml_before_mib": 84.7,
   "osmnx_version": "2.1.1",
-  "data_version": "79956ef691d2",
-  "downloaded_by": "team4-graph-features/download_graphs.py"
+  "data_version": "79956ef691d2"
 }

@@ -1,0 +1,17 @@
+{
+  "city": "Oslo",
+  "source": "Overpass API (tải mới)",
+  "overpass_url": "https://overpass-api.de/api",
+  "downloaded_at_utc": "2026-11-04 09:49:37",
+  "osm_graph_created_date": "2026-11-05 14:56:13",
+  "network_type": "drive",
+  "simplify": true,
+  "buffer_m": 2000,
+  "nodes": 47903,
+  "edges": 104409,
+  "download_seconds": null,
+  "load_seconds": 6.9,
+  "graphml_before_mib": 72.1,
+  "osmnx_version": "2.1.1",
+  "data_version": "79956ef691d2"
+}

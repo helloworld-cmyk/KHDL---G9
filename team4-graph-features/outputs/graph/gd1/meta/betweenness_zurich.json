@@ -1,0 +1,40 @@
+{
+  "city": "Zurich",
+  "k": 200,
+  "seed": 42,
+  "weight": "length",
+  "speed": {
+    "n_edges": 137358,
+    "n_missing_speed_before": 137358,
+    "n_missing_speed_after": 0,
+    "n_fallback_edges": 17,
+    "fallback_hwys": {
+      "busway": 5,
+      "crossing": 4,
+      "link": 2,
+      "road": 6
+    },
+    "speed_min": 10.0,
+    "speed_median": 34.167682661325436,
+    "speed_max": 120.0,
+    "time_min": 0.06756103713498106,
+    "time_median": 9.346013559016917,
+    "time_max": 543.6185357893019,
+    "n_times": 137358
+  },
+  "simple": {
+    "edges_multidigraph": 137358,
+    "edges_simple": 136070,
+    "parallel_edges_merged": 1054,
+    "selfloops_removed": 234
+  },
+  "betweenness": {
+    "seconds": 81.2,
+    "edges": 136070,
+    "nonzero_edges": 99155,
+    "max": 0.0685473124203712
+  },
+  "graphml_after_mib": 96.1,
+  "seconds_total": 105.0,
+  "data_version": "79956ef691d2"
+}

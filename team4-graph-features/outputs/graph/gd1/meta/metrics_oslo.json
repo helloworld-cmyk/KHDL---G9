@@ -1,0 +1,71 @@
+{
+  "city": "Oslo",
+  "data_version": "79956ef691d2",
+  "updated_at_utc": "2026-11-05T11:40:01+00:00",
+  "fua": {
+    "source": "assets/GHS_FUA_UCDB2015_GLOBE_R2019A_54009_1K_V1_0/GHS_FUA_UCDB2015_GLOBE_R2019A_54009_1K_V1_0.gpkg",
+    "eFUA_name": "Oslo",
+    "eFUA_ID": 596,
+    "country_iso": "NOR",
+    "buffer_m": 2000,
+    "fua_area_km2": 4286.3,
+    "buffer_area_km2": 5023.8,
+    "buffer_file": "team4-graph-features/outputs/graph/shared/geo/fua_buffer_oslo.geojson"
+  },
+  "traffic": {
+    "rows": 4216,
+    "locations": 861,
+    "locations_inside_polygon": 861
+  },
+  "graph": {
+    "source": "Overpass API (tải mới)",
+    "overpass_url": "https://overpass-api.de/api",
+    "downloaded_at_utc": "2026-11-04 09:49:37",
+    "network_type": "drive",
+    "simplify": true,
+    "nodes": 47903,
+    "edges": 104409,
+    "fallback_speed_kph": 50,
+    "weak_components": 1,
+    "weak_largest_share": 1.0,
+    "strong_components": 62,
+    "strong_largest_share": 0.9984,
+    "download_seconds": null,
+    "load_seconds": 6.9,
+    "graphml_before_mib": 72.1,
+    "graphml_after_mib": 81.0
+  },
+  "speed": {
+    "n_edges": 104409,
+    "n_missing_speed_before": 104409,
+    "n_missing_speed_after": 0,
+    "n_fallback_edges": 9,
+    "fallback_hwys": {
+      "F": 2,
+      "busway": 7
+    },
+    "speed_min": 5.0,
+    "speed_median": 32.441784438967964,
+    "speed_max": 110.0,
+    "time_min": 0.030751685406770927,
+    "time_median": 9.885712141597477,
+    "time_max": 887.0961985622704,
+    "n_times": 104409
+  },
+  "betweenness": {
+    "k": 200,
+    "seed": 42,
+    "weight": "length",
+    "normalized": true,
+    "seconds": 59.2,
+    "edges": 102389,
+    "edges_used": 102389,
+    "parallel_edges_merged": 1508,
+    "selfloops_removed": 512,
+    "nonzero_edges": 68699,
+    "max": 0.13064475387248967,
+    "seconds_per_k": 0.296,
+    "estimate_k1000_seconds": 296.0,
+    "estimate_k1000_human": "4.9 phút"
+  }
+}
