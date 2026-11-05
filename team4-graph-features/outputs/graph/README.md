@@ -5,7 +5,7 @@ File này ghi tham số, thời gian chạy và cách tái lập cho `team4-grap
 <!-- GD1:START -->
 ## GĐ 1 — Khởi động trên Zurich
 
-Cập nhật: 2026-11-03T09:22:28+00:00 (UTC)
+Cập nhật: 2026-11-05T08:21:15+00:00 (UTC)
 
 ### Vùng tải
 
@@ -23,16 +23,17 @@ Cập nhật: 2026-11-03T09:22:28+00:00 (UTC)
 
 | Thông số | Giá trị |
 | :--- | :--- |
-| Ngày tải (UTC) | 2026-11-03 16:08:43 |
-| Nguồn | Overpass API (tải mới) (`https://overpass-api.de/api`) |
+| Ngày tải (UTC) | 2026-11-05 14:47:59 |
+| Nguồn | Overpass API (tải mới) (`https://lz4.overpass-api.de/api`) |
 | network_type | `drive` |
 | simplify | `True` |
 | Nút / cạnh (MultiDiGraph) | 58,083 / 137,358 |
 | Thành phần liên thông yếu | 1 (lớn nhất 100.0% nút) |
 | Thành phần liên thông mạnh | 154 (lớn nhất 99.7% nút) |
-| File graphml | `team4-graph-features/outputs/graph/cache/graphs/road_graph_zurich.graphml` (96.1 MiB; 100.7 MB thập phân) |
-| Cache OSMnx | `team4-graph-features/outputs/graph/cache/osmnx/` (không commit) |
-| Thời gian tải | 3.4 phút |
+| File graphml (before) | `team4-graph-features/outputs/graph/cache/graph_before/road_graph_zurich.graphml` (84.7 MiB) |
+| File graphml (after) | `team4-graph-features/outputs/graph/cache/graph_after/road_graph_zurich.graphml` (96.1 MiB; 100.8 MB thập phân) |
+| Cache OSMnx | `team4-graph-features/outputs/graph/cache/` (không commit) |
+| Thời gian tải | 6.9 phút |
 | Tốc độ / thời gian | `ox.add_edge_speeds(fallback=50)` + `ox.add_edge_travel_times` |
 
 ### Betweenness ước lượng
@@ -43,16 +44,16 @@ Cập nhật: 2026-11-03T09:22:28+00:00 (UTC)
 | k / seed / weight | 200 / 42 / `length` |
 | Đồ thị dùng để chạy | `nx.DiGraph` (đơn, bỏ self-loop, giữ cạnh ngắn nhất khi song song) |
 | Cạnh sau khi đơn giản hóa | 136,070 (gộp 1,054 cạnh song song, bỏ 234 self-loop) |
-| Thời gian chạy k=200 | 59.4 giây |
-| Ước lượng k=1.000 | 4.9 phút |
-| Ước lượng Oslo | ~8.2 phút (thô theo tỷ lệ diện tích FUA 1.65×) |
-| Ước lượng Hamburg | ~6.1 phút (thô theo tỷ lệ diện tích FUA 1.24×) |
+| Thời gian chạy k=200 | 77.4 giây |
+| Ước lượng k=1.000 | 6.4 phút |
+| Ước lượng Oslo | ~10.6 phút (thô theo tỷ lệ diện tích FUA 1.65×) |
+| Ước lượng Hamburg | ~8.0 phút (thô theo tỷ lệ diện tích FUA 1.24×) |
 | data_version | `79956ef691d2` |
 
 ### Cách chạy lại
 
 1. Chạy notebook `team4-graph-features/gd1.ipynb` từ thư mục bất kỳ trong repo.
-2. Nếu `team4-graph-features/outputs/graph/cache/graphs/road_graph_zurich.graphml` đã có, bước 1.2 đọc lại graphml và không tải OSM.
+2. Nếu `team4-graph-features/outputs/graph/cache/graph_before/road_graph_zurich.graphml` đã có, bước 1.2 đọc lại graphml và không tải OSM.
 3. Đặt `FORCE_DOWNLOAD = True` trong cell cấu hình để tải lại từ Overpass API.
 4. Nếu Overpass trả 502/429: thử lại sau, thêm mirror vào `OVERPASS_URLS` (wiki OSM, trang *Overpass API*) và tăng `ox.settings.requests_timeout`.
 <!-- GD1:END -->

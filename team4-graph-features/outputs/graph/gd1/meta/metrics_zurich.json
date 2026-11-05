@@ -1,7 +1,7 @@
 {
   "city": "Zurich",
   "data_version": "79956ef691d2",
-  "updated_at_utc": "2026-11-03T09:22:28+00:00",
+  "updated_at_utc": "2026-11-05T08:21:15+00:00",
   "fua": {
     "source": "assets/GHS_FUA_UCDB2015_GLOBE_R2019A_54009_1K_V1_0/GHS_FUA_UCDB2015_GLOBE_R2019A_54009_1K_V1_0.gpkg",
     "eFUA_name": "Zurich",
@@ -16,8 +16,8 @@
   },
   "graph": {
     "source": "Overpass API (tải mới)",
-    "overpass_url": "https://overpass-api.de/api",
-    "downloaded_at_utc": "2026-11-03 16:08:43",
+    "overpass_url": "https://lz4.overpass-api.de/api",
+    "downloaded_at_utc": "2026-11-05 14:47:59",
     "network_type": "drive",
     "simplify": true,
     "nodes": 58083,
@@ -27,38 +27,38 @@
     "weak_largest_share": 1.0,
     "strong_components": 154,
     "strong_largest_share": 0.9968,
-    "download_seconds": 205.3,
+    "download_seconds": 413.6,
     "graphml_mib": 96.1,
-    "graphml_mb_decimal": 100.7
+    "graphml_mb_decimal": 100.8
   },
   "betweenness": {
     "k": 200,
     "seed": 42,
     "weight": "length",
     "normalized": true,
-    "seconds": 59.4,
+    "seconds": 77.4,
     "edges": 136070,
     "edges_used": 136070,
     "parallel_edges_merged": 1054,
     "selfloops_removed": 234,
-    "nonzero_edges": 99061,
-    "max": 0.06713482662442753
+    "nonzero_edges": 99155,
+    "max": 0.0685473124203712
   },
   "estimates": {
-    "seconds_per_k": 0.2968,
-    "k_1000_seconds": 296.8,
-    "k_1000_human": "4.9 phút",
+    "seconds_per_k": 0.387,
+    "k_1000_seconds": 387.0,
+    "k_1000_human": "6.4 phút",
     "oslo": {
       "fua_area_km2": 4272.0,
       "area_ratio_vs_zurich": 1.65,
-      "seconds": 489.7,
-      "human": "8.2 phút"
+      "seconds": 638.4,
+      "human": "10.6 phút"
     },
     "hamburg": {
       "fua_area_km2": 3206.0,
       "area_ratio_vs_zurich": 1.238,
-      "seconds": 367.5,
-      "human": "6.1 phút"
+      "seconds": 479.1,
+      "human": "8.0 phút"
     }
   }
 }
