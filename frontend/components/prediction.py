@@ -1,0 +1,91 @@
+import streamlit as st
+import api_client
+import config
+from formatters import fmt
+
+
+def _fallback(cities):
+    """Dùng khi chưa đọc được model_schema.json: chỉ gồm trường theo tài liệu API; server vẫn validate (422)."""
+    return {"model_version": None, "target_unit": config.EXPECTED_UNIT, "fields": {
+        "city": {"type": "str", "required": True, "allowed": [c["city"] for c in cities]},
+        "osm_type": {"type": "str", "required": True},
+        "osm_lanes": {"type": "float", "required": False, "unit": "lanes"},
+        "osm_maxspeed": {"type": "float", "required": False, "unit": "km/h"},
+        "osm_oneway_implied": {"type": "bool", "required": False},
+        "flow_scope": {"type": "str", "required": True, "allowed": config.FLOW_SCOPES},
+        "lon": {"type": "float", "required": True, "min": -180, "max": 180, "unit": "°"},
+        "lat": {"type": "float", "required": True, "min": -90, "max": 90, "unit": "°"}}}
+
+
+def _validate(F, body):
+    errs = {}
+    for k, s in F.items():
+        v = body.get(k)
+        if v in (None, ""):
+            if s.get("required"):
+                errs[k] = "Bắt buộc"
+            continue
+        if "allowed" in s and v not in s["allowed"]:
+            errs[k] = f"Giá trị không thuộc {s['allowed']}"
+        elif ("min" in s and v < s["min"]) or ("max" in s and v > s["max"]):
+            errs[k] = f"Ngoài khoảng [{s.get('min')}, {s.get('max')}] {s.get('unit', '')}"
+    return errs
+
+
+def render(cities, health):
+    if not health.get("capabilities", {}).get("predict", True) or not health.get("model_loaded", True):
+        st.error(
+            "Model chưa sẵn sàng (capability predict / model_loaded = false). Không thể dự báo.")
+        st.button("Dự báo AADT", disabled=True)
+        return
+    try:
+        schema = api_client.model_schema()
+        if not isinstance(schema.get("fields"), dict):
+            raise ValueError("cấu trúc không có 'fields'")
+    except (api_client.ApiError, ValueError) as e:
+        st.warning(
+            f"Chưa đọc được model_schema.json ({e}). Dùng schema tối thiểu theo tài liệu API; server vẫn kiểm tra đầu vào.")
+        schema = _fallback(cities)
+    F = schema["fields"]
+    st.info(f"Model: **{schema.get('model_version') or 'chưa rõ phiên bản'}** · đầu ra: {schema.get('target_unit', config.EXPECTED_UNIT)}. "
+            "Chỉ áp dụng trong miền dữ liệu huấn luyện. Thay đổi input là thay đổi đầu vào mô hình, không phải tác động nhân quả của việc sửa đường.")
+    center = {c["city"]: c.get("center") for c in cities}
+    body, cols = {}, st.columns(2)
+    for i, (k, s) in enumerate(F.items()):
+        col, key, label = cols[i % 2], f"pred_{k}_{body.get('city')}", f"{k} ({s['unit']})" if s.get(
+            "unit") else k
+        if "allowed" in s:
+            body[k] = col.selectbox(label, s["allowed"], key=key)
+        elif s.get("type") == "bool":
+            body[k] = col.checkbox(label, key=key)
+        elif s.get("type") in ("int", "float"):
+            if not s.get("required") and col.checkbox(f"{k} chưa rõ (missing)", key=f"miss_{key}"):
+                body[k] = None
+                continue
+            d = (center.get(body.get("city")) or [None, None])
+            dv = {"lon": d[0], "lat": d[1]}.get(k)
+            kw = {"step": 1} if s["type"] == "int" else {"format": "%.4f"}
+            default = dv if dv is not None else s.get("min", 0)
+            body[k] = col.number_input(label, value=int(
+                default) if s["type"] == "int" else float(default), key=key, **kw)
+        else:
+            body[k] = col.text_input(label, key=key) or None
+    if st.button("Dự báo AADT", type="primary"):
+        errs = _validate(F, body)
+        if errs:
+            for k, m in errs.items():
+                st.error(f"**{k}**: {m}")
+            return  # không gọi API khi input sai
+        try:
+            r = api_client.predict(body)
+        except api_client.ApiError as e:
+            st.error(f"**{e.code}**: {e}")
+            return
+        st.metric("predicted_aadt",
+                  f"{r['predicted_aadt']:,.0f} {r.get('unit', config.EXPECTED_UNIT)}")
+        st.write(
+            f"Model version: `{fmt(r.get('model_version'))}` · Khoảng tham chiếu: {fmt(r.get('reference_interval'))}")
+        for w in r.get("warnings") or []:
+            st.warning(w)
+        with st.expander("Response đầy đủ"):
+            st.json(r)
