@@ -1,0 +1,3203 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KHDL Team 7 Traffic API",
+    "description": "Read-only API over the harmonized traffic data (Team 1) and the outputs of Teams 2-6. Every traffic value is in vehicles_per_day; missing values are null, never 0. Endpoints marked PROVISIONAL follow the Team 7 spec until the owning team delivers its format.",
+    "version": "1.3.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Service status, loaded data and capabilities",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cities": {
+      "get": {
+        "tags": [
+          "metadata"
+        ],
+        "summary": "The 35 cities with their metadata",
+        "operationId": "cities_api_v1_cities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitiesResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`artifact_unavailable`: A required output of another team is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/traffic": {
+      "get": {
+        "tags": [
+          "traffic"
+        ],
+        "summary": "Traffic records of one city (layer 2), sorted by the logical key",
+        "operationId": "traffic_api_v1_traffic_get",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "City name as in /cities",
+              "examples": [
+                "London"
+              ],
+              "title": "City"
+            },
+            "description": "City name as in /cities"
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "2015..2025",
+              "title": "Year"
+            },
+            "description": "2015..2025"
+          },
+          {
+            "name": "metric_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact metric_type, e.g. AADT, AAWT, TR_AADT",
+              "title": "Metric Type"
+            },
+            "description": "Exact metric_type, e.g. AADT, AAWT, TR_AADT"
+          },
+          {
+            "name": "flow_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "whole_road",
+                    "one_direction",
+                    "both_on_oneway_way",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Flow Scope"
+            }
+          },
+          {
+            "name": "ml_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only rows with ml_label_ok = true",
+              "default": false,
+              "title": "Ml Only"
+            },
+            "description": "Only rows with ml_label_ok = true"
+          },
+          {
+            "name": "coverage_ok",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only rows with months_covered null (provider annual figure) or >= 9",
+              "default": false,
+              "title": "Coverage Ok"
+            },
+            "description": "Only rows with months_covered null (provider annual figure) or >= 9"
+          },
+          {
+            "name": "bbox",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "min_lon,min_lat,max_lon,max_lat (EPSG:4326), tested on the representative point",
+              "title": "Bbox"
+            },
+            "description": "min_lon,min_lat,max_lon,max_lat (EPSG:4326), tested on the representative point"
+          },
+          {
+            "name": "geometry_mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "point",
+                "full"
+              ],
+              "type": "string",
+              "description": "point: lon/lat only; full: GeoJSON geometry and all columns",
+              "default": "point",
+              "title": "Geometry Mode"
+            },
+            "description": "point: lon/lat only; full: GeoJSON geometry and all columns"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "1..5000; above 5000 -> 413",
+              "default": 5000,
+              "title": "Limit"
+            },
+            "description": "1..5000; above 5000 -> 413"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TrafficPointResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TrafficFullResponse"
+                    }
+                  ],
+                  "title": "Response Traffic Api V1 Traffic Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_filter`: Query parameters are malformed or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`city_not_found`: The city is not in the loaded data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`limit_too_large`: limit is above the hard cap of 5000 records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`artifact_unavailable`: A required output of another team is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stats/eda": {
+      "get": {
+        "tags": [
+          "stats"
+        ],
+        "summary": "Team 2 statistics by osm_type",
+        "description": "Rows of outputs/eda/eda_summary.json (`by_city_road_type`) for one city, in the file order (metric_type, flow_scope, osm_type). 404 not_found with the available cities when Team 2 has no statistics for the city (modelled and proxy cities are left out by Team 2).",
+        "operationId": "eda_api_v1_stats_eda_get",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "London"
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "metric_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Metric Type"
+            }
+          },
+          {
+            "name": "flow_scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "whole_road",
+                    "one_direction",
+                    "both_on_oneway_way",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Flow Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_filter`: Query parameters are malformed or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`city_not_found`: The city is not in the loaded data; `not_found`: Unknown route or layer type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`artifact_unavailable`: A required output of another team is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stats/temporal": {
+      "get": {
+        "tags": [
+          "stats"
+        ],
+        "summary": "PROVISIONAL: Team 3 yearly series, trend and Theil-Sen",
+        "operationId": "temporal_api_v1_stats_temporal_get",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "London"
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "location_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location Id"
+            }
+          },
+          {
+            "name": "metric_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Metric Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_filter`: Query parameters are malformed or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`city_not_found`: The city is not in the loaded data; `location_not_found`: The location is not in the loaded data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`artifact_unavailable`: A required output of another team is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/layers/{layer_type}": {
+      "get": {
+        "tags": [
+          "layers"
+        ],
+        "summary": "PROVISIONAL: clusters / LISA (Team 5) or graph centrality (Team 4) as GeoJSON",
+        "description": "clusters and lisa: Team 5 points (EPSG:4326), one feature per location, sorted by location_id; geometry_mode=full returns the same Point. 404 not_found with the available city/year pairs when the layer has no data for the requested city and year.",
+        "operationId": "layer_api_v1_layers__layer_type__get",
+        "parameters": [
+          {
+            "name": "layer_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "clusters",
+                "lisa",
+                "graph"
+              ],
+              "type": "string",
+              "title": "Layer Type"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "London"
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "examples": [
+                2025
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "name": "bbox",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "min_lon,min_lat,max_lon,max_lat (EPSG:4326)",
+              "title": "Bbox"
+            },
+            "description": "min_lon,min_lat,max_lon,max_lat (EPSG:4326)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "1..5000",
+              "default": 5000,
+              "title": "Limit"
+            },
+            "description": "1..5000"
+          },
+          {
+            "name": "geometry_mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "point",
+                "full"
+              ],
+              "type": "string",
+              "default": "point",
+              "title": "Geometry Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ClusterLayerResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LisaLayerResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GraphLayerResponse"
+                    }
+                  ],
+                  "title": "Response Layer Api V1 Layers  Layer Type  Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_filter`: Query parameters are malformed or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`city_not_found`: The city is not in the loaded data; `not_found`: Unknown route or layer type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`limit_too_large`: limit is above the hard cap of 5000 records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`artifact_unavailable`: A required output of another team is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/predict": {
+      "post": {
+        "tags": [
+          "predict"
+        ],
+        "summary": "PROVISIONAL: AADT prediction with the Team 6 pipeline",
+        "operationId": "predict_api_v1_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`invalid_prediction_input`: Prediction body does not match the model input schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`model_not_loaded`: The Team 6 model is not loaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Capabilities": {
+        "properties": {
+          "traffic": {
+            "type": "boolean",
+            "title": "Traffic"
+          },
+          "eda": {
+            "type": "boolean",
+            "title": "Eda"
+          },
+          "temporal": {
+            "type": "boolean",
+            "title": "Temporal"
+          },
+          "spatial": {
+            "type": "boolean",
+            "title": "Spatial"
+          },
+          "graph": {
+            "type": "boolean",
+            "title": "Graph"
+          },
+          "predict": {
+            "type": "boolean",
+            "title": "Predict"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "traffic",
+          "eda",
+          "temporal",
+          "spatial",
+          "graph",
+          "predict"
+        ],
+        "title": "Capabilities"
+      },
+      "CitiesResponse": {
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "title": "Api Version",
+            "default": "v1",
+            "examples": [
+              "v1"
+            ]
+          },
+          "data_version": {
+            "type": "string",
+            "title": "Data Version",
+            "description": "Version of the harmonized data layers",
+            "default": "v2",
+            "examples": [
+              "v2"
+            ]
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At",
+            "description": "UTC time the response was generated"
+          },
+          "unit": {
+            "type": "string",
+            "const": "vehicles_per_day",
+            "title": "Unit",
+            "description": "Unit of every traffic value in the response",
+            "default": "vehicles_per_day"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/City"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "data"
+        ],
+        "title": "CitiesResponse"
+      },
+      "City": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City",
+            "examples": [
+              "London"
+            ]
+          },
+          "country": {
+            "type": "string",
+            "title": "Country",
+            "examples": [
+              "United Kingdom"
+            ]
+          },
+          "year_min": {
+            "type": "integer",
+            "title": "Year Min"
+          },
+          "year_max": {
+            "type": "integer",
+            "title": "Year Max"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years",
+            "description": "Years present in traffic_clean.parquet (may have gaps)"
+          },
+          "n_locations": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Locations"
+          },
+          "metric_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Metric Types",
+            "examples": [
+              [
+                "2W_AADT",
+                "AADT",
+                "TR_AADT"
+              ]
+            ]
+          },
+          "data_kinds": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "provider_estimated",
+                "modelled",
+                "proxy"
+              ]
+            },
+            "type": "array",
+            "title": "Data Kinds"
+          },
+          "ml_label_ok_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ml Label Ok Rate"
+          },
+          "center": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Center",
+            "description": "[lon, lat] from assets/cities_metadata.csv; null when not available"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning",
+            "description": "Caveat derived from data_kinds and metric_types"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "city",
+          "country",
+          "year_min",
+          "year_max",
+          "years",
+          "n_locations",
+          "metric_types",
+          "data_kinds",
+          "ml_label_ok_rate",
+          "center",
+          "warning"
+        ],
+        "title": "City"
+      },
+      "ClusterFeature": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Feature",
+            "title": "Type",
+            "default": "Feature"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Geometry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "properties": {
+            "$ref": "#/components/schemas/ClusterProperties"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "geometry",
+          "properties"
+        ],
+        "title": "ClusterFeature"
+      },
+      "ClusterFeatureCollection": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "FeatureCollection",
+            "title": "Type",
+            "default": "FeatureCollection"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/ClusterFeature"
+            },
+            "type": "array",
+            "title": "Features"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "features"
+        ],
+        "title": "ClusterFeatureCollection",
+        "description": "GeoJSON FeatureCollection in EPSG:4326."
+      },
+      "ClusterLayerResponse": {
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "title": "Api Version",
+            "default": "v1",
+            "examples": [
+              "v1"
+            ]
+          },
+          "data_version": {
+            "type": "string",
+            "title": "Data Version",
+            "description": "Version of the harmonized data layers",
+            "default": "v2",
+            "examples": [
+              "v2"
+            ]
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At",
+            "description": "UTC time the response was generated"
+          },
+          "unit": {
+            "type": "string",
+            "const": "vehicles_per_day",
+            "title": "Unit",
+            "description": "Unit of every traffic value in the response",
+            "default": "vehicles_per_day"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ClusterFeatureCollection"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total",
+            "description": "Records matching the filters before `limit` was applied"
+          },
+          "returned": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Returned",
+            "description": "Records in `data`"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "True when total > returned"
+          },
+          "layer_type": {
+            "type": "string",
+            "const": "clusters",
+            "title": "Layer Type",
+            "default": "clusters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "data",
+          "total",
+          "returned",
+          "truncated"
+        ],
+        "title": "ClusterLayerResponse"
+      },
+      "ClusterProperties": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "location_id": {
+            "type": "string",
+            "title": "Location Id"
+          },
+          "metric_type": {
+            "type": "string",
+            "title": "Metric Type"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "data_kind": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "provider_estimated",
+              "modelled",
+              "proxy"
+            ],
+            "title": "Data Kind"
+          },
+          "flow_scope": {
+            "type": "string",
+            "enum": [
+              "whole_road",
+              "one_direction",
+              "both_on_oneway_way",
+              "unknown"
+            ],
+            "title": "Flow Scope"
+          },
+          "quality_flags": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality Flags"
+          },
+          "cluster_id": {
+            "type": "integer",
+            "title": "Cluster Id"
+          },
+          "cluster_method": {
+            "type": "string",
+            "title": "Cluster Method"
+          },
+          "imputed_any": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imputed Any"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "city",
+          "year",
+          "location_id",
+          "metric_type",
+          "value",
+          "data_kind",
+          "flow_scope",
+          "quality_flags",
+          "cluster_id",
+          "cluster_method",
+          "imputed_any",
+          "lon",
+          "lat"
+        ],
+        "title": "ClusterProperties",
+        "description": "PROVISIONAL: from the code of assets/spatial_analysis.py, not from a delivered file."
+      },
+      "EdaResponse": {
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "title": "Api Version",
+            "default": "v1",
+            "examples": [
+              "v1"
+            ]
+          },
+          "data_version": {
+            "type": "string",
+            "title": "Data Version",
+            "description": "Version of the harmonized data layers",
+            "default": "v2",
+            "examples": [
+              "v2"
+            ]
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At",
+            "description": "UTC time the response was generated"
+          },
+          "unit": {
+            "type": "string",
+            "const": "vehicles_per_day",
+            "title": "Unit",
+            "description": "Unit of every traffic value in the response",
+            "default": "vehicles_per_day"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/EdaStat"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "data"
+        ],
+        "title": "EdaResponse"
+      },
+      "EdaStat": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "metric_type": {
+            "type": "string",
+            "title": "Metric Type"
+          },
+          "flow_scope": {
+            "type": "string",
+            "enum": [
+              "whole_road",
+              "one_direction",
+              "both_on_oneway_way",
+              "unknown"
+            ],
+            "title": "Flow Scope"
+          },
+          "osm_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Type"
+          },
+          "year_window": {
+            "type": "string",
+            "title": "Year Window",
+            "examples": [
+              "2017-2025"
+            ]
+          },
+          "n_locations": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Locations"
+          },
+          "n_observations": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Observations"
+          },
+          "mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "iqr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iqr"
+          },
+          "p10": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P10"
+          },
+          "p90": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P90"
+          },
+          "missing_lanes_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing Lanes Rate"
+          },
+          "missing_maxspeed_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing Maxspeed Rate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "city",
+          "metric_type",
+          "flow_scope",
+          "osm_type",
+          "year_window",
+          "n_locations",
+          "n_observations",
+          "mean",
+          "median",
+          "iqr",
+          "p10",
+          "p90",
+          "missing_lanes_rate",
+          "missing_maxspeed_rate"
+        ],
+        "title": "EdaStat",
+        "description": "One row of outputs/eda/eda_summary.json `by_city_road_type` (Team 2, real format)."
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "invalid_filter",
+          "city_not_found",
+          "location_not_found",
+          "not_found",
+          "method_not_allowed",
+          "limit_too_large",
+          "invalid_prediction_input",
+          "artifact_unavailable",
+          "model_not_loaded",
+          "internal_error"
+        ],
+        "title": "ErrorCode"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "Geometry": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "Point",
+              "LineString",
+              "MultiLineString",
+              "MultiPoint",
+              "Polygon",
+              "MultiPolygon"
+            ],
+            "title": "Type"
+          },
+          "coordinates": {
+            "items": {},
+            "type": "array",
+            "title": "Coordinates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "Geometry",
+        "description": "GeoJSON geometry in EPSG:4326 (lon, lat)."
+      },
+      "GraphFeature": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Feature",
+            "title": "Type",
+            "default": "Feature"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Geometry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "properties": {
+            "$ref": "#/components/schemas/GraphProperties"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "geometry",
+          "properties"
+        ],
+        "title": "GraphFeature"
+      },
+      "GraphFeatureCollection": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "FeatureCollection",
+            "title": "Type",
+            "default": "FeatureCollection"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/GraphFeature"
+            },
+            "type": "array",
+            "title": "Features"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "features"
+        ],
+        "title": "GraphFeatureCollection",
+        "description": "GeoJSON FeatureCollection in EPSG:4326."
+      },
+      "GraphLayerResponse": {
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "title": "Api Version",
+            "default": "v1",
+            "examples": [
+              "v1"
+            ]
+          },
+          "data_version": {
+            "type": "string",
+            "title": "Data Version",
+            "description": "Version of the harmonized data layers",
+            "default": "v2",
+            "examples": [
+              "v2"
+            ]
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At",
+            "description": "UTC time the response was generated"
+          },
+          "unit": {
+            "type": "string",
+            "const": "vehicles_per_day",
+            "title": "Unit",
+            "description": "Unit of every traffic value in the response",
+            "default": "vehicles_per_day"
+          },
+          "data": {
+            "$ref": "#/components/schemas/GraphFeatureCollection"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total",
+            "description": "Records matching the filters before `limit` was applied"
+          },
+          "returned": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Returned",
+            "description": "Records in `data`"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "True when total > returned"
+          },
+          "layer_type": {
+            "type": "string",
+            "const": "graph",
+            "title": "Layer Type",
+            "default": "graph"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "data",
+          "total",
+          "returned",
+          "truncated"
+        ],
+        "title": "GraphLayerResponse"
+      },
+      "GraphProperties": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "location_id": {
+            "type": "string",
+            "title": "Location Id"
+          },
+          "betweenness_length": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betweenness Length"
+          },
+          "betweenness_time": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betweenness Time"
+          },
+          "betweenness_local_2km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betweenness Local 2Km"
+          },
+          "betweenness_local_5km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betweenness Local 5Km"
+          },
+          "degree_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Degree Avg"
+          },
+          "closeness_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closeness Avg"
+          },
+          "intersection_density_300m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intersection Density 300M"
+          },
+          "graph_match_status": {
+            "type": "string",
+            "title": "Graph Match Status"
+          },
+          "direction_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction Mode"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "city",
+          "location_id",
+          "betweenness_length",
+          "betweenness_time",
+          "betweenness_local_2km",
+          "betweenness_local_5km",
+          "degree_avg",
+          "closeness_avg",
+          "intersection_density_300m",
+          "graph_match_status",
+          "direction_mode",
+          "lon",
+          "lat"
+        ],
+        "title": "GraphProperties",
+        "description": "PROVISIONAL: from graph_features.parquet on the Team 4 branch (not merged)."
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status",
+            "description": "degraded when an optional artifact is missing or invalid (see missing_artifacts)"
+          },
+          "api_version": {
+            "type": "string",
+            "title": "Api Version",
+            "default": "v1"
+          },
+          "data_version": {
+            "type": "string",
+            "title": "Data Version",
+            "default": "v2"
+          },
+          "data_fingerprint": {
+            "type": "string",
+            "title": "Data Fingerprint",
+            "description": "First 12 hex characters of the SHA-256 of traffic_clean.parquet",
+            "examples": [
+              "79956ef691d2"
+            ]
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "rows_loaded": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rows Loaded"
+          },
+          "cities_loaded": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Cities Loaded"
+          },
+          "model_loaded": {
+            "type": "boolean",
+            "title": "Model Loaded"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/Capabilities"
+          },
+          "missing_artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/MissingArtifact"
+            },
+            "type": "array",
+            "title": "Missing Artifacts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "data_fingerprint",
+          "generated_at",
+          "rows_loaded",
+          "cities_loaded",
+          "model_loaded",
+          "capabilities",
+          "missing_artifacts"
+        ],
+        "title": "HealthResponse"
+      },
+      "LisaFeature": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Feature",
+            "title": "Type",
+            "default": "Feature"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Geometry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "properties": {
+            "$ref": "#/components/schemas/LisaProperties"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "geometry",
+          "properties"
+        ],
+        "title": "LisaFeature"
+      },
+      "LisaFeatureCollection": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "FeatureCollection",
+            "title": "Type",
+            "default": "FeatureCollection"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/LisaFeature"
+            },
+            "type": "array",
+            "title": "Features"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "features"
+        ],
+        "title": "LisaFeatureCollection",
+        "description": "GeoJSON FeatureCollection in EPSG:4326."
+      },
+      "LisaLayerResponse": {
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "title": "Api Version",
+            "default": "v1",
+            "examples": [
+              "v1"
+            ]
+          },
+          "data_version": {
+            "type": "string",
+            "title": "Data Version",
+            "description": "Version of the harmonized data layers",
+            "default": "v2",
+            "examples": [
+              "v2"
+            ]
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At",
+            "description": "UTC time the response was generated"
+          },
+          "unit": {
+            "type": "string",
+            "const": "vehicles_per_day",
+            "title": "Unit",
+            "description": "Unit of every traffic value in the response",
+            "default": "vehicles_per_day"
+          },
+          "data": {
+            "$ref": "#/components/schemas/LisaFeatureCollection"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total",
+            "description": "Records matching the filters before `limit` was applied"
+          },
+          "returned": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Returned",
+            "description": "Records in `data`"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "True when total > returned"
+          },
+          "layer_type": {
+            "type": "string",
+            "const": "lisa",
+            "title": "Layer Type",
+            "default": "lisa"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "data",
+          "total",
+          "returned",
+          "truncated"
+        ],
+        "title": "LisaLayerResponse"
+      },
+      "LisaProperties": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "location_id": {
+            "type": "string",
+            "title": "Location Id"
+          },
+          "metric_type": {
+            "type": "string",
+            "title": "Metric Type"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "data_kind": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "provider_estimated",
+              "modelled",
+              "proxy"
+            ],
+            "title": "Data Kind"
+          },
+          "flow_scope": {
+            "type": "string",
+            "enum": [
+              "whole_road",
+              "one_direction",
+              "both_on_oneway_way",
+              "unknown"
+            ],
+            "title": "Flow Scope"
+          },
+          "quality_flags": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality Flags"
+          },
+          "lisa_quadrant": {
+            "type": "string",
+            "enum": [
+              "HH",
+              "LL",
+              "HL",
+              "LH",
+              "Not Significant"
+            ],
+            "title": "Lisa Quadrant"
+          },
+          "lisa_p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lisa P Value"
+          },
+          "lisa_q_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lisa Q Value"
+          },
+          "significance": {
+            "type": "boolean",
+            "title": "Significance",
+            "description": "Team 5 lisa_significant (q_value < 0.05)"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "city",
+          "year",
+          "location_id",
+          "metric_type",
+          "value",
+          "data_kind",
+          "flow_scope",
+          "quality_flags",
+          "lisa_quadrant",
+          "lisa_p_value",
+          "lisa_q_value",
+          "significance",
+          "lon",
+          "lat"
+        ],
+        "title": "LisaProperties",
+        "description": "PROVISIONAL: from the code of assets/spatial_analysis.py, not from a delivered file."
+      },
+      "MissingArtifact": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "spatial_layers"
+            ]
+          },
+          "team": {
+            "type": "integer",
+            "title": "Team",
+            "examples": [
+              5
+            ]
+          },
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "Path relative to the repository root",
+            "examples": [
+              "outputs/2025/spatial_layers.geojson"
+            ]
+          },
+          "capability": {
+            "type": "string",
+            "title": "Capability",
+            "examples": [
+              "spatial"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "not_found",
+              "not_integrated",
+              "unreadable",
+              "invalid_schema",
+              "data_version_mismatch"
+            ],
+            "title": "Reason"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "team",
+          "path",
+          "capability",
+          "reason"
+        ],
+        "title": "MissingArtifact"
+      },
+      "PredictRequest": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "osm_type": {
+            "type": "string",
+            "title": "Osm Type"
+          },
+          "osm_lanes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Lanes"
+          },
+          "osm_maxspeed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Maxspeed"
+          },
+          "osm_oneway_implied": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Oneway Implied"
+          },
+          "flow_scope": {
+            "type": "string",
+            "enum": [
+              "whole_road",
+              "one_direction",
+              "both_on_oneway_way",
+              "unknown"
+            ],
+            "title": "Flow Scope"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "city",
+          "osm_type",
+          "flow_scope",
+          "lon",
+          "lat"
+        ],
+        "title": "PredictRequest",
+        "description": "PROVISIONAL: example body of the spec (5.7). The final fields, allowed values and ranges\ncome from outputs/ml/model_schema.json. cluster_id and lisa_quadrant are never accepted."
+      },
+      "PredictResponse": {
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "title": "Api Version",
+            "default": "v1",
+            "examples": [
+              "v1"
+            ]
+          },
+          "data_version": {
+            "type": "string",
+            "title": "Data Version",
+            "description": "Version of the harmonized data layers",
+            "default": "v2",
+            "examples": [
+              "v2"
+            ]
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At",
+            "description": "UTC time the response was generated"
+          },
+          "unit": {
+            "type": "string",
+            "const": "vehicles_per_day",
+            "title": "Unit",
+            "description": "Unit of every traffic value in the response",
+            "default": "vehicles_per_day"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PredictionResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "data"
+        ],
+        "title": "PredictResponse"
+      },
+      "PredictionResult": {
+        "properties": {
+          "predicted_aadt": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Predicted Aadt"
+          },
+          "unit": {
+            "type": "string",
+            "const": "vehicles_per_day",
+            "title": "Unit",
+            "default": "vehicles_per_day"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "reference_interval": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Interval",
+            "description": "Interval provided by Team 6, null when the model has none"
+          },
+          "out_of_domain": {
+            "type": "boolean",
+            "title": "Out Of Domain",
+            "description": "Input outside the domain declared in model_schema.json"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "description": "A prediction is an association, not a causal effect"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "predicted_aadt",
+          "model_version",
+          "reference_interval",
+          "out_of_domain",
+          "warnings",
+          "disclaimer"
+        ],
+        "title": "PredictionResult",
+        "description": "PROVISIONAL until model_schema.json is delivered."
+      },
+      "TemporalPoint": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "base_year_index": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Year Index"
+          },
+          "n_locations": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Locations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "year",
+          "value",
+          "base_year_index"
+        ],
+        "title": "TemporalPoint",
+        "description": "PROVISIONAL: waiting for the Team 3 format."
+      },
+      "TemporalResponse": {
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "title": "Api Version",
+            "default": "v1",
+            "examples": [
+              "v1"
+            ]
+          },
+          "data_version": {
+            "type": "string",
+            "title": "Data Version",
+            "description": "Version of the harmonized data layers",
+            "default": "v2",
+            "examples": [
+              "v2"
+            ]
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At",
+            "description": "UTC time the response was generated"
+          },
+          "unit": {
+            "type": "string",
+            "const": "vehicles_per_day",
+            "title": "Unit",
+            "description": "Unit of every traffic value in the response",
+            "default": "vehicles_per_day"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TemporalSeries"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "data"
+        ],
+        "title": "TemporalResponse"
+      },
+      "TemporalSeries": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "metric_type": {
+            "type": "string",
+            "title": "Metric Type"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/TemporalPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "trend": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trend"
+          },
+          "theil_sen_slope": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theil Sen Slope"
+          },
+          "mann_kendall_p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mann Kendall P Value"
+          },
+          "quality_flags": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality Flags"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "city",
+          "location_id",
+          "metric_type",
+          "direction",
+          "points",
+          "trend",
+          "theil_sen_slope",
+          "mann_kendall_p_value",
+          "quality_flags"
+        ],
+        "title": "TemporalSeries",
+        "description": "PROVISIONAL: waiting for the Team 3 format. One series never mixes metric_type or direction."
+      },
+      "TrafficFullResponse": {
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "title": "Api Version",
+            "default": "v1",
+            "examples": [
+              "v1"
+            ]
+          },
+          "data_version": {
+            "type": "string",
+            "title": "Data Version",
+            "description": "Version of the harmonized data layers",
+            "default": "v2",
+            "examples": [
+              "v2"
+            ]
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At",
+            "description": "UTC time the response was generated"
+          },
+          "unit": {
+            "type": "string",
+            "const": "vehicles_per_day",
+            "title": "Unit",
+            "description": "Unit of every traffic value in the response",
+            "default": "vehicles_per_day"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TrafficRecordFull"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total",
+            "description": "Records matching the filters before `limit` was applied"
+          },
+          "returned": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Returned",
+            "description": "Records in `data`"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "True when total > returned"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "data",
+          "total",
+          "returned",
+          "truncated"
+        ],
+        "title": "TrafficFullResponse",
+        "description": "/traffic with geometry_mode=full."
+      },
+      "TrafficPointResponse": {
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "title": "Api Version",
+            "default": "v1",
+            "examples": [
+              "v1"
+            ]
+          },
+          "data_version": {
+            "type": "string",
+            "title": "Data Version",
+            "description": "Version of the harmonized data layers",
+            "default": "v2",
+            "examples": [
+              "v2"
+            ]
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At",
+            "description": "UTC time the response was generated"
+          },
+          "unit": {
+            "type": "string",
+            "const": "vehicles_per_day",
+            "title": "Unit",
+            "description": "Unit of every traffic value in the response",
+            "default": "vehicles_per_day"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TrafficRecord"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total",
+            "description": "Records matching the filters before `limit` was applied"
+          },
+          "returned": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Returned",
+            "description": "Records in `data`"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "True when total > returned"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "data",
+          "total",
+          "returned",
+          "truncated"
+        ],
+        "title": "TrafficPointResponse",
+        "description": "/traffic with geometry_mode=point (default)."
+      },
+      "TrafficRecord": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "location_id": {
+            "type": "string",
+            "title": "Location Id"
+          },
+          "direction": {
+            "type": "string",
+            "title": "Direction"
+          },
+          "metric_type": {
+            "type": "string",
+            "title": "Metric Type",
+            "description": "Exact metric of the source; AAWT_as_AADT, AADT_weekday_proxy and *_modelled are not true AADT"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "const": "vehicles_per_day",
+            "title": "Unit",
+            "default": "vehicles_per_day"
+          },
+          "data_kind": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "provider_estimated",
+              "modelled",
+              "proxy"
+            ],
+            "title": "Data Kind"
+          },
+          "flow_scope": {
+            "type": "string",
+            "enum": [
+              "whole_road",
+              "one_direction",
+              "both_on_oneway_way",
+              "unknown"
+            ],
+            "title": "Flow Scope"
+          },
+          "osm_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Type"
+          },
+          "osm_lanes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Lanes"
+          },
+          "osm_maxspeed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Maxspeed",
+            "description": "km/h"
+          },
+          "osm_oneway_implied": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Oneway Implied"
+          },
+          "osm_match_status": {
+            "type": "string",
+            "enum": [
+              "matched",
+              "no_candidate",
+              "not_run"
+            ],
+            "title": "Osm Match Status"
+          },
+          "osm_download_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Download Date",
+            "description": "OSM attributes reflect this date, not the data year (YYYY-MM-DD)"
+          },
+          "months_covered": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months Covered",
+            "description": "Months with at least one valid day; null means the provider published an annual figure (not missing coverage)"
+          },
+          "coverage_known": {
+            "type": "boolean",
+            "title": "Coverage Known",
+            "description": "false when the provider published the annual figure itself, so months_covered is null"
+          },
+          "quality_flags": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality Flags",
+            "description": "Flags separated by ';' (not ',')"
+          },
+          "ml_label_ok": {
+            "type": "boolean",
+            "title": "Ml Label Ok"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon",
+            "description": "Representative point (midpoint for lines), EPSG:4326"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "city",
+          "year",
+          "location_id",
+          "direction",
+          "metric_type",
+          "value",
+          "data_kind",
+          "flow_scope",
+          "osm_type",
+          "osm_lanes",
+          "osm_maxspeed",
+          "osm_oneway_implied",
+          "osm_match_status",
+          "osm_download_date",
+          "months_covered",
+          "coverage_known",
+          "quality_flags",
+          "ml_label_ok",
+          "lon",
+          "lat"
+        ],
+        "title": "TrafficRecord",
+        "description": "One row of traffic_clean.parquet in geometry_mode=point."
+      },
+      "TrafficRecordFull": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "location_id": {
+            "type": "string",
+            "title": "Location Id"
+          },
+          "direction": {
+            "type": "string",
+            "title": "Direction"
+          },
+          "metric_type": {
+            "type": "string",
+            "title": "Metric Type",
+            "description": "Exact metric of the source; AAWT_as_AADT, AADT_weekday_proxy and *_modelled are not true AADT"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "const": "vehicles_per_day",
+            "title": "Unit",
+            "default": "vehicles_per_day"
+          },
+          "data_kind": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "provider_estimated",
+              "modelled",
+              "proxy"
+            ],
+            "title": "Data Kind"
+          },
+          "flow_scope": {
+            "type": "string",
+            "enum": [
+              "whole_road",
+              "one_direction",
+              "both_on_oneway_way",
+              "unknown"
+            ],
+            "title": "Flow Scope"
+          },
+          "osm_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Type"
+          },
+          "osm_lanes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Lanes"
+          },
+          "osm_maxspeed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Maxspeed",
+            "description": "km/h"
+          },
+          "osm_oneway_implied": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Oneway Implied"
+          },
+          "osm_match_status": {
+            "type": "string",
+            "enum": [
+              "matched",
+              "no_candidate",
+              "not_run"
+            ],
+            "title": "Osm Match Status"
+          },
+          "osm_download_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Download Date",
+            "description": "OSM attributes reflect this date, not the data year (YYYY-MM-DD)"
+          },
+          "months_covered": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months Covered",
+            "description": "Months with at least one valid day; null means the provider published an annual figure (not missing coverage)"
+          },
+          "coverage_known": {
+            "type": "boolean",
+            "title": "Coverage Known",
+            "description": "false when the provider published the annual figure itself, so months_covered is null"
+          },
+          "quality_flags": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality Flags",
+            "description": "Flags separated by ';' (not ',')"
+          },
+          "ml_label_ok": {
+            "type": "boolean",
+            "title": "Ml Label Ok"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon",
+            "description": "Representative point (midpoint for lines), EPSG:4326"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "location_id_kind": {
+            "type": "string",
+            "enum": [
+              "source_id",
+              "geometry_derived"
+            ],
+            "title": "Location Id Kind"
+          },
+          "flow_scope_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flow Scope Source"
+          },
+          "osmid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osmid"
+          },
+          "osm_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Name"
+          },
+          "osm_oneway": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Osm Oneway",
+            "description": "Upstream-code interpretation; prefer osm_oneway_implied"
+          },
+          "n_valid_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Valid Days"
+          },
+          "n_expected_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Expected Days"
+          },
+          "s85": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "S85",
+            "description": "85th percentile speed, km/h"
+          },
+          "savg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Savg",
+            "description": "Mean speed, km/h"
+          },
+          "tr_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tr Pct",
+            "description": "Heavy vehicle share, percent (not vehicles per day)"
+          },
+          "tr_savg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tr Savg",
+            "description": "Heavy vehicle mean speed, km/h"
+          },
+          "tr_s85": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tr S85",
+            "description": "Heavy vehicle 85th percentile speed, km/h"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Geometry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "city",
+          "year",
+          "location_id",
+          "direction",
+          "metric_type",
+          "value",
+          "data_kind",
+          "flow_scope",
+          "osm_type",
+          "osm_lanes",
+          "osm_maxspeed",
+          "osm_oneway_implied",
+          "osm_match_status",
+          "osm_download_date",
+          "months_covered",
+          "coverage_known",
+          "quality_flags",
+          "ml_label_ok",
+          "lon",
+          "lat",
+          "country",
+          "location_id_kind",
+          "flow_scope_source",
+          "osmid",
+          "osm_name",
+          "osm_oneway",
+          "n_valid_days",
+          "n_expected_days",
+          "s85",
+          "savg",
+          "tr_pct",
+          "tr_savg",
+          "tr_s85",
+          "geometry"
+        ],
+        "title": "TrafficRecordFull",
+        "description": "geometry_mode=full: the point fields plus the source geometry and remaining columns."
+      }
+    }
+  }
+}
