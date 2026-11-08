@@ -1,0 +1,81 @@
+{
+  "_note": "MẪU MINH HỌA, CHƯA TỪ OUTPUT THẬT. Giá trị và location_id là bịa, chỉ để dựng giao diện; không dùng để phân tích hay demo. Thay bằng output thật của Team 5 (outputs/2025/spatial_layers.geojson) khi có.",
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.12,
+          51.5
+        ]
+      },
+      "properties": {
+        "city": "London",
+        "year": 2025,
+        "location_id": "MAU-0001",
+        "metric_type": "AADT",
+        "value": 12000.0,
+        "data_kind": "observed",
+        "flow_scope": "whole_road",
+        "quality_flags": null,
+        "cluster_id": 0,
+        "cluster_method": "kmeans",
+        "imputed_any": false,
+        "lon": -0.12,
+        "lat": 51.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.1,
+          51.52
+        ]
+      },
+      "properties": {
+        "city": "London",
+        "year": 2025,
+        "location_id": "MAU-0002",
+        "metric_type": "AADT",
+        "value": 45000.0,
+        "data_kind": "observed",
+        "flow_scope": "whole_road",
+        "quality_flags": null,
+        "cluster_id": 1,
+        "cluster_method": "kmeans",
+        "imputed_any": false,
+        "lon": -0.1,
+        "lat": 51.52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.14,
+          51.49
+        ]
+      },
+      "properties": {
+        "city": "London",
+        "year": 2025,
+        "location_id": "MAU-0003",
+        "metric_type": "AADT",
+        "value": 3500.0,
+        "data_kind": "observed",
+        "flow_scope": "whole_road",
+        "quality_flags": null,
+        "cluster_id": 2,
+        "cluster_method": "kmeans",
+        "imputed_any": false,
+        "lon": -0.14,
+        "lat": 51.49
+      }
+    }
+  ]
+}

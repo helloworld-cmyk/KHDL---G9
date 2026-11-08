@@ -1,0 +1,84 @@
+{
+  "data_version": "FAKEVERSION0",
+  "by_city_road_type": [
+    {
+      "city": "FakeCityA",
+      "metric_type": "AADT",
+      "flow_scope": "one_direction",
+      "osm_type": null,
+      "year_window": "2024-2025",
+      "n_locations": 2,
+      "n_observations": 3,
+      "mean": 900.0,
+      "median": 850.0,
+      "iqr": 100.0,
+      "p10": 800.0,
+      "p90": 1000.0,
+      "missing_lanes_rate": 0.0,
+      "missing_maxspeed_rate": 0.5
+    },
+    {
+      "city": "FakeCityA",
+      "metric_type": "AADT",
+      "flow_scope": "whole_road",
+      "osm_type": "primary",
+      "year_window": "2023-2025",
+      "n_locations": 3,
+      "n_observations": 5,
+      "mean": 12000.5,
+      "median": 11000.0,
+      "iqr": 3000.0,
+      "p10": 8000.0,
+      "p90": 16000.0,
+      "missing_lanes_rate": 0.2,
+      "missing_maxspeed_rate": 0.0
+    },
+    {
+      "city": "FakeCityA",
+      "metric_type": "AADT",
+      "flow_scope": "whole_road",
+      "osm_type": "residential",
+      "year_window": "2025",
+      "n_locations": 1,
+      "n_observations": 1,
+      "mean": 1500.0,
+      "median": 1500.0,
+      "iqr": 0.0,
+      "p10": 1500.0,
+      "p90": 1500.0,
+      "missing_lanes_rate": 1.0,
+      "missing_maxspeed_rate": NaN
+    },
+    {
+      "city": "FakeCityA",
+      "metric_type": "AAWT",
+      "flow_scope": "whole_road",
+      "osm_type": "primary",
+      "year_window": "2023-2024",
+      "n_locations": 2,
+      "n_observations": 2,
+      "mean": 13000.0,
+      "median": 13000.0,
+      "iqr": NaN,
+      "p10": 12500.0,
+      "p90": 13500.0,
+      "missing_lanes_rate": 0.0,
+      "missing_maxspeed_rate": 0.0
+    }
+  ],
+  "tests": [
+    {
+      "name": "kruskal_wallis_osm_type",
+      "city": "FakeCityA",
+      "metric_type": "AADT",
+      "flow_scope": "whole_road",
+      "statistic": 1.5,
+      "effect_size": 0.1,
+      "effect_size_name": "epsilon_squared",
+      "ci_low": null,
+      "ci_high": null,
+      "p_adj": 0.5,
+      "n": 6
+    }
+  ]
+}
