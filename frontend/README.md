@@ -9,7 +9,6 @@ Giao diện Streamlit + PyDeck hiển thị dữ liệu lưu lượng giao thôn
 
 ## Cài đặt và chạy
 
-
 ### Chạy với API thật
 
 #### Khởi động Backend
@@ -17,11 +16,9 @@ Giao diện Streamlit + PyDeck hiển thị dữ liệu lưu lượng giao thôn
 ```bash
 cd backend
 pip install -r requirements.txt
+cd ..
 
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
-
-# Trở về thư mục gốc
-cd .. 
 
 ```
 
