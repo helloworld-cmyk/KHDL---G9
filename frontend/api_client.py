@@ -95,6 +95,7 @@ def layer(name, f, limit=config.DEFAULT_POINT_LIMIT):
     """name: clusters | lisa | graph. Trả list thuộc tính (lon/lat lấy từ geometry Point nếu có)."""
     data, _ = _data(_send("GET", f"/layers/{name}", {
                     "city": f["city"], "year": f["year"], "limit": min(limit, config.HARD_LIMIT)}))
+
     feats = data.get("features", []) if isinstance(data, dict) else data
     out = []
     for it in feats:

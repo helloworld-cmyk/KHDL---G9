@@ -1,6 +1,7 @@
 """Mock mô phỏng HỢP ĐỒNG API Team 7 (envelope, mã lỗi, GeoJSON layer). Chỉ dùng khi USE_MOCK=1."""
 import hashlib
 from datetime import datetime, timezone
+from functools import lru_cache
 import numpy as np
 
 _C = {
@@ -61,6 +62,12 @@ def _geo(city, m):  # vị trí & thuộc tính tĩnh theo (city, i): ổn đị
                  oneway=bool(r.random() < .3)) for i in range(_N)]
 
 
+def _centre_factor(g, m):
+    """Hệ số theo khoảng cách tới trung tâm: tạo cụm AADT cao/thấp để LISA và cluster có cấu trúc."""
+    cx, cy = m["center"] or [24.94, 60.17]
+    return 0.25 + 3.0 * float(np.exp(-(np.hypot(g["lon"] - cx, g["lat"] - cy) / .045) ** 2))
+
+
 def _traffic(p):
     city, m = _city(p)
     year = _year(m, p.get("year"))
@@ -79,7 +86,7 @@ def _traffic(p):
         if city == "Madrid" and r.random() < .05:
             fl.append(str(r.choice(["same_value_copies", "station_moved"])))
         out.append(dict(city=city, year=year, location_id=f"{city[:3].upper()}{g['i']:05d}", direction="both", metric_type=metric,
-                        value=float(_BASE[g["osm"]] * r.lognormal(0, .5)), unit="vehicles_per_day", data_kind=kind,
+                        value=float(_BASE[g["osm"]] * r.lognormal(0, .3) * _centre_factor(g, m)), unit="vehicles_per_day", data_kind=kind,
                         flow_scope=flow or str(r.choice(_FLOWS[:2])), osm_type=g["osm"], osm_lanes=g["lanes"], osm_maxspeed=g["speed"],
                         osm_oneway_implied=g["oneway"], osm_match_status=str(
                             r.choice(["matched", "matched", "matched", "unmatched"])),
@@ -89,28 +96,73 @@ def _traffic(p):
     return out[:limit]
 
 
+@lru_cache(maxsize=64)
+def _layer_tables(city, year):
+    """Tính cluster / LISA / graph từ các điểm traffic của (city, year). Đây là MOCK mô phỏng, không phải kết quả Team 4–5."""
+    m = _C[city]
+    geo = _geo(city, m)
+    rows = _traffic({"city": city, "year": year,
+                    "metric_type": m["metrics"][0], "limit": 5000})
+    lon, lat = np.array([g["lon"] for g in geo]), np.array(
+        [g["lat"] for g in geo])
+    x = np.log10([r["value"] for r in rows])
+    n, rng = len(x), _rng("layers", city, year)
+    d = np.linalg.norm(np.column_stack([lon, lat])[
+                       :, None] - np.column_stack([lon, lat])[None], axis=2)
+    np.fill_diagonal(d, np.inf)
+    # 8 láng giềng gần nhất
+    nn = np.argsort(d, axis=1)[:, :8]
+    z = (x - x.mean()) / x.std()
+    # cluster: k-means (5 cụm) trên vị trí + log AADT
+    f = np.column_stack([(lon - lon.mean()) / lon.std(),
+                        (lat - lat.mean()) / lat.std(), z])
+    cen = f[rng.choice(n, 5, replace=False)]
+    for _ in range(25):
+        lab = np.argmin(((f[:, None] - cen[None]) ** 2).sum(2), axis=1)
+        cen = np.array([f[lab == j].mean(0) if (lab == j).any()
+                       else cen[j] for j in range(5)])
+    # LISA: Moran địa phương, p-value bằng hoán vị, q-value theo Benjamini–Hochberg
+    lag = z[nn].mean(1)
+    stat = z * lag
+    perm = z[rng.integers(0, n, size=(n, 99, 8))].mean(2) * z[:, None]
+    p = (1 + (np.abs(perm) >= np.abs(stat)[:, None]).sum(1)) / 100
+    order = np.argsort(p)
+    q = np.empty(n)
+    q[order] = np.minimum.accumulate(
+        (p[order] * n / (np.arange(n) + 1))[::-1])[::-1].clip(max=1)
+    quad = np.where(z > 0, np.where(lag > 0, "HH", "HL"),
+                    np.where(lag > 0, "LH", "LL"))
+    quad = np.where(p < .05, quad, "Not Significant")
+    # graph (xấp xỉ): bậc theo đồ thị 4-NN đối xứng, closeness ~ mật độ láng giềng, betweenness ~ bậc × closeness
+    adj = np.zeros((n, n), bool)
+    adj[np.arange(n)[:, None], nn[:, :4]] = True
+    adj |= adj.T
+    deg = adj.sum(1)
+    inv = 1 / d[np.arange(n)[:, None], nn].mean(1)
+    close = inv / inv.max()
+    btw = deg * close
+    dens = (d < .02).sum(1)
+    return dict(lab=lab, quad=quad, p=p, q=q, deg=deg, close=close, btw=btw / btw.max(), dens=dens / dens.max())
+
+
 def _layer(t, p):
     city, m = _city(p)
-    year = _year(m, p.get("year"))
     if p.get("year") is None:
         raise MockHttpError(400, "invalid_filter", "year is required")
-    r, feats = _rng(t, city, year), []
+    year = _year(m, p.get("year"))
+    T, feats = _layer_tables(city, year), []
     for g in _geo(city, m)[:int(p.get("limit") or _N)]:
+        i = g["i"]
         props = dict(
-            location_id=f"{city[:3].upper()}{g['i']:05d}", city=city, year=year)
+            location_id=f"{city[:3].upper()}{i:05d}", city=city, year=year)
         if t == "clusters":
-            props.update(cluster_id=int(r.integers(0, 5)),
-                         cluster_method="kmeans")
+            props.update(cluster_id=int(T["lab"][i]), cluster_method="kmeans")
         elif t == "lisa":
-            q = str(r.choice(["HH", "LL", "HL", "LH",
-                    "Not Significant"], p=[.1, .1, .05, .05, .7]))
-            pv = float(r.uniform(0, .04)) if q != "Not Significant" else float(
-                r.uniform(.05, 1))
-            props.update(lisa_quadrant=q, lisa_p_value=pv, lisa_q_value=min(
-                1.0, pv * 1.5), significance=q != "Not Significant")
+            props.update(lisa_quadrant=str(T["quad"][i]), lisa_p_value=float(T["p"][i]), lisa_q_value=float(T["q"][i]),
+                         significance=bool(T["p"][i] < .05))
         else:
-            props.update(betweenness=float(r.random()), degree=int(r.integers(
-                1, 8)), closeness=float(r.random()), density=float(r.random() * .1))
+            props.update(betweenness=float(T["btw"][i]), degree=int(T["deg"][i]), closeness=float(T["close"][i]),
+                         density=float(T["dens"][i]))
         feats.append({"type": "Feature", "geometry": {
                      "type": "Point", "coordinates": [g["lon"], g["lat"]]}, "properties": props})
     return {"type": "FeatureCollection", "features": feats}

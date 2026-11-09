@@ -9,6 +9,24 @@ Giao diện Streamlit + PyDeck hiển thị dữ liệu lưu lượng giao thôn
 
 ## Cài đặt và chạy
 
+
+### Chạy với API thật
+
+#### Khởi động Backend
+
+```bash
+cd backend
+pip install -r requirements.txt
+
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+# Trở về thư mục gốc
+cd .. 
+
+```
+
+#### Khởi động Frontend
+
 ```bash
 cd frontend
 pip install -r requirements.txt
@@ -18,7 +36,7 @@ export MODEL_SCHEMA_PATH=outputs/ml/model_schema.json
 streamlit run app.py          # mở http://localhost:8501
 ```
 
-**Chế độ mock** (chỉ để phát triển giao diện, không dùng cho demo cuối):
+### Chế độ mock (chỉ để phát triển giao diện, không dùng cho demo cuối):
 
 ```bash
 USE_MOCK=1 streamlit run app.py
