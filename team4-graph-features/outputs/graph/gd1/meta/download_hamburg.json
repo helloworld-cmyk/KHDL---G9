@@ -1,0 +1,17 @@
+{
+  "city": "Hamburg",
+  "source": "Overpass API (tải mới)",
+  "overpass_url": "https://overpass-api.de/api",
+  "downloaded_at_utc": "2026-11-04 09:56:00",
+  "osm_graph_created_date": "2026-11-05 15:05:15",
+  "network_type": "drive",
+  "simplify": true,
+  "buffer_m": 2000,
+  "nodes": 55248,
+  "edges": 131292,
+  "download_seconds": null,
+  "load_seconds": 8.5,
+  "graphml_before_mib": 74.8,
+  "osmnx_version": "2.1.1",
+  "data_version": "79956ef691d2"
+}
