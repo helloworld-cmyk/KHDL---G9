@@ -82,3 +82,7 @@ datasets/Spain/
 datasets/Sweden/
 datasets/Switzerland/
 datasets/United Kingdom/
+
+# Local source archives; keep on disk, exclude from Git.
+/datasets/France/Marseille/raw_marseille.zip
+/datasets/France/Paris/raw_paris.zip
