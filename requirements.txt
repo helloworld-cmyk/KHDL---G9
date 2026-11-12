@@ -31,3 +31,29 @@ pydot==4.0.1
 graphviz==0.21
 # PyTrack imports pkg_resources.
 setuptools<81
+
+# thư viện cho FE
+altair==6.3.0
+itsdangerous==2.2.0
+jinja2==3.1.6
+markupsafe==3.0.4
+plotly==7.1.0
+protobuf==7.36.2
+pydeck==0.9.3
+pygments==2.21.0
+python-multipart==0.0.33
+pytrack-lib==2.0.8
+pyyaml==6.0.3
+send2trash==2.1.0
+starlette==1.10.0
+streamlit==1.66.3
+streamlit-folium==0.27.4
+uvicorn==0.54.0
+watchdog==6.0.0
+websockets==17.4
+
+# thư viện cho BE (team 7)
+fastapi==0.162.2
+pydantic==2.14.3
+pytest==9.2.0
+httpx==0.28.1
