@@ -1,0 +1,227 @@
+# Backend API Team 7
+
+API FastAPI **chỉ đọc**, phục vụ dữ liệu giao thông đã hài hòa (Team 1) và output của Team 2–6 cho dashboard Team 8.
+
+- Hợp đồng API: `openapi.json`, kèm lịch sử thay đổi trong `CHANGELOG_CONTRACT.md`.
+- Response mẫu: `mock_samples/`.
+- Kết quả kiểm tra và đo hiệu năng: `integration_checks.md`.
+
+## Trạng thái hiện tại
+
+Contract **1.3.0**, ngày 2026-11-08.
+
+| Endpoint | Trạng thái | Nguồn |
+|---|---|---|
+| `GET /api/v1/health` | Chạy | Trạng thái server, capability, artifact còn thiếu |
+| `GET /api/v1/cities` | Chạy, dữ liệu thật | Team 1: `quality_by_city.csv`, `cities_metadata.csv`, parquet |
+| `GET /api/v1/traffic` | Chạy, dữ liệu thật; đã đối chiếu 7 bản ghi với parquet | Team 1: `traffic_clean.parquet` |
+| `GET /api/v1/stats/eda` | Chạy, dữ liệu thật; 749/749 dòng khớp file | Team 2: `outputs/eda/eda_summary.json` |
+| `GET /api/v1/stats/temporal` | 503, chờ Team 3 | `outputs/temporal/temporal_panel.parquet`, `temporal_summary.json` |
+| `GET /api/v1/layers/clusters`, `/layers/lisa` | 503, chờ Team 5. Phần đọc file đã có, kiểm thử trên fixture giả | `outputs/2025/spatial_layers.geojson` |
+| `GET /api/v1/layers/graph` | 503, chờ Team 4 merge vào master | `outputs/graph/graph_features.parquet` |
+| `POST /api/v1/predict` | 503 `model_not_loaded`, chờ Team 6 | `outputs/ml/model_pipeline.joblib`, `model_schema.json` |
+
+Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần khởi động lại server: endpoint tương ứng tự chuyển từ 503 sang 200 nếu file hợp lệ. Ngoại lệ: Team 3, Team 4 và Team 6 cần Team 7 viết thêm phần đọc (xem mục "Tích hợp artifact mới").
+
+## Cài đặt
+
+Dùng Python 3.11 và venv `.venv-311` ở gốc repo. Chạy mọi lệnh từ **gốc repo**:
+
+```powershell
+py -3.11 -m venv .venv-311
+.\.venv-311\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv-311\Scripts\python.exe -m pip install -r backend/requirements.txt
+```
+
+`backend/requirements.txt` chỉ chứa những thư viện mà `requirements.txt` ở gốc repo chưa có: fastapi 0.162.2, starlette 1.10.0, uvicorn 0.54.0, pydantic 2.14.3, pytest 9.2.0, httpx 0.28.1. Các phiên bản này đã được kiểm tra cài được trên Python 3.11.9. Dự án ghim `pandas<3`, nên không dùng Python 3.14 hay pandas 3.
+
+## Chạy server
+
+```powershell
+.\.venv-311\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+- **Tài liệu tương tác:** http://127.0.0.1:8000/docs. **Schema:** http://127.0.0.1:8000/openapi.json, cùng nội dung với `backend/openapi.json`.
+- **Prefix API:** `/api/v1`.
+- **Khởi động mất khoảng 2,5–3 giây,** vì server nạp và kiểm định toàn bộ dữ liệu một lần. Khi xong, log có dòng như sau:
+
+  ```
+  INFO:     backend: loaded 344193 rows, 35 cities (data 79956ef691d2) in 2.46s; capabilities {...}; missing [...]
+  INFO:     Application startup complete.
+  ```
+
+- **Dashboard Team 8:** đặt `TEAM7_API_URL=http://127.0.0.1:8000/api/v1`. Nếu chạy server ở cổng khác, sửa cả `--port` lẫn biến này.
+- **CORS:** mặc định chỉ cho phép `http://localhost:8501` và `http://127.0.0.1:8501` (Streamlit). Để thêm origin, đặt biến môi trường `TEAM7_CORS_ORIGINS` là danh sách origin phân tách bằng dấu phẩy. Wildcard `*` bị từ chối.
+
+## Endpoint và tham số
+
+Chi tiết đầy đủ ở `/docs` và `openapi.json`.
+
+| Endpoint | Tham số |
+|---|---|
+| `GET /health` | (không có) |
+| `GET /cities` | (không có) |
+| `GET /traffic` | `city` (bắt buộc), `year` (2015–2025), `metric_type`, `flow_scope` (`whole_road`, `one_direction`, `both_on_oneway_way`, `unknown`), `ml_only` (mặc định `false`), `coverage_ok` (mặc định `false`), `bbox` (`min_lon,min_lat,max_lon,max_lat`), `geometry_mode` (`point` mặc định, hoặc `full`), `limit` (1–5000, mặc định 5000) |
+| `GET /stats/eda` | `city` (bắt buộc), `metric_type`, `flow_scope` |
+| `GET /stats/temporal` | `city` (bắt buộc), `location_id`, `metric_type` |
+| `GET /layers/{clusters,lisa,graph}` | `city`, `year` (bắt buộc), `bbox`, `limit`, `geometry_mode` |
+| `POST /predict` | Body JSON. Hiện là bản tạm theo spec 5.7; bản cuối sẽ theo `model_schema.json` của Team 6 |
+
+Mọi response thành công (trừ `/health`) có `api_version`, `data_version`, `generated_at` (UTC), `unit` (`vehicles_per_day`) và `data`. `/traffic` và `/layers/*` có thêm `total`, `returned`, `truncated`.
+
+## Đường dẫn input
+
+Mọi đường dẫn **chỉ được khai báo trong `backend/config.py`** và tương đối với gốc repo. Nếu một team đổi chỗ lưu file (ví dụ Team 5 chuyển sang `outputs/spatial/`), chỉ cần sửa file này.
+
+| Team | File | Bắt buộc | Có trong repo (2026-11-08) |
+|---|---|---|---|
+| 1 | `harmonized_traffic_data/traffic_clean.parquet` | Có | Có |
+| 1 | `harmonized_traffic_data/quality_by_city.csv` | Có | Có |
+| 1 | `assets/cities_metadata.csv` | Có | Có |
+| 2 | `outputs/eda/eda_summary.json` | Không | Có |
+| 3 | `outputs/temporal/temporal_panel.parquet`, `outputs/temporal/temporal_summary.json` | Không | Không |
+| 4 | `outputs/graph/graph_features.parquet` | Không | Không (mới ở nhánh `feature/team4-graph-features`) |
+| 5 | `outputs/2025/spatial_layers.geojson` | Không | Không |
+| 6 | `outputs/ml/model_pipeline.joblib`, `outputs/ml/model_schema.json` | Không | Không |
+
+Backend không ghi vào `harmonized_traffic_data/`, `assets/` hay `outputs/`. Chạy server hay chạy test cũng không ghi file nào ra ngoài `backend/`, vì bytecode cache và cache của pytest đã được tắt.
+
+## Phiên bản dữ liệu và contract
+
+- **`data_version`: `v2`**, là phiên bản của các lớp dữ liệu hài hòa (`traffic_paper_v2`, `traffic_clean`).
+- **`data_fingerprint`** (trong `/health`) là 12 ký tự đầu SHA-256 của `traffic_clean.parquet`, hiện là **`79956ef691d2`** (khớp `harmonized_traffic_data/SHA256SUMS`).
+- **Team 2 và Team 4 ghi giá trị này vào file của mình** dưới tên `data_version`. Backend so sánh hai giá trị: nếu output của một team được tính từ parquet cũ, capability đó tắt với `reason: data_version_mismatch`. Hiện mới kiểm tra với Team 2; Team 4 sẽ được kiểm tra khi tích hợp.
+- **Contract** có phiên bản riêng (`info.version` trong OpenAPI, hiện là 1.3.0). Mọi thay đổi trường hay hành vi đều ghi trong `CHANGELOG_CONTRACT.md`.
+
+## Cách xử lý missing
+
+- **Giá trị thiếu luôn là `null`, không bao giờ là 0.** NaN, `pd.NA` và ±Inf đều được trả thành `null`, ở cả `/traffic`, `/stats/eda` lẫn các layer.
+- **Số 0 thật vẫn là 0.** Có 6.344 dòng `TR_*`/`2W_*` có giá trị 0 trong parquet.
+- **`months_covered = null` không có nghĩa là thiếu độ phủ:** nhà cung cấp tự công bố số liệu cả năm, nên không có thông tin số tháng. Khi đó `coverage_known = false`.
+  - Tham số `coverage_ok=true` chỉ giữ dòng có `months_covered` null hoặc ≥ 9 (công thức trong `harmonized_traffic_data/README.md`).
+  - Mặc định không lọc theo độ phủ.
+- **Thuộc tính OSM thiếu** (không ghép được đường) vẫn trả record, với `osm_*` là `null` và `osm_match_status` là `no_candidate` hoặc `not_run`.
+- **Artifact của team khác thiếu, hỏng hoặc chưa tích hợp:**
+  - endpoint liên quan trả **503**, nêu tên file và lý do (`not_found`, `not_integrated`, `unreadable`, `invalid_schema`, `data_version_mismatch`);
+  - `/health` trả `status: degraded` và liệt kê các artifact đó trong `missing_artifacts`;
+  - không endpoint nào trả danh sách rỗng thay cho dữ liệu thiếu.
+- **`metric_type` và `data_kind` giữ nguyên như nguồn.** Các giá trị `AAWT_as_AADT` (Stockholm), `*_weekday_proxy` (Helsinki, Malmo) và `*_modelled` (Amsterdam, Marseille) không phải AADT thật. `/cities` có trường `warning` ghi rõ điều này cho từng thành phố.
+
+## Giới hạn API
+
+- **`limit` tối đa 5.000** cho cả `point` lẫn `full`; vượt quá trả **413 `limit_too_large`**.
+- **Khi có nhiều record hơn `limit`,** response có `truncated: true` và `total`. Bản này không có `offset`, nên cần thu hẹp bộ lọc (`year`, `metric_type`, `flow_scope`, `bbox`). Ví dụ: London 2025 có 6.135 record, Marseille 2020 có 10.393 record cho mỗi metric.
+- **Thứ tự kết quả cố định** theo `(city, location_id, year, direction, metric_type)`, nên cùng một truy vấn luôn trả cùng các record. Chuỗi so sánh theo code point, nên `"16012"` đứng trước `"6000"`.
+- **Tốc độ:**
+  - `geometry_mode=point` (mặc định) dưới 100 ms kể cả khi trả 5.000 record (median khoảng 55 ms);
+  - `geometry_mode=full` với 5.000 đường mất khoảng 160–200 ms. **Chỉ nên dùng `full` với bộ lọc hẹp:** `year` cùng `metric_type`, hoặc `bbox` của vùng đang xem.
+- **`bbox`** được so với điểm đại diện (`lon`, `lat`, là trung điểm nếu là đường), theo EPSG:4326.
+- **`metric_type`** phải là một trong 12 giá trị có trong dữ liệu (400 nếu không).
+- **Dòng trùng khóa logic** được trả đủ, kèm cờ `duplicate_key`, đúng như dữ liệu nguồn. Với `ml_only=true` thì không còn dòng trùng.
+- **Timeout:** server không có timeout xử lý riêng. Thời gian xử lý bị chặn bởi trần 5.000 record và việc lọc trong bộ nhớ; trường hợp xấu nhất đo được khoảng 220 ms. Client nên đặt timeout riêng (Team 8 đặt 15 giây).
+
+## Mã lỗi
+
+Mọi lỗi có dạng `{"error": {"code", "message", "details"}}`. Bảng đầy đủ ở `CHANGELOG_CONTRACT.md`.
+
+| HTTP | `code` | Khi nào |
+|---|---|---|
+| 400 | `invalid_filter` | Tham số query sai hoặc thiếu. Lưu ý: lỗi query của GET là 400, không phải 422 |
+| 404 | `city_not_found` | `city` không có trong dữ liệu |
+| 404 | `not_found` | Route hoặc `layer_type` không tồn tại; layer hay EDA không có dữ liệu cho city/year được hỏi (`details.available` liệt kê những gì có) |
+| 413 | `limit_too_large` | `limit` > 5000 |
+| 422 | `invalid_prediction_input` | Body `/predict` sai schema |
+| 503 | `artifact_unavailable` | Thiếu hoặc hỏng output của team khác (`details.artifacts[].reason`) |
+| 503 | `model_not_loaded` | Chưa có model Team 6 |
+| 500 | `internal_error` | Lỗi ngoài dự kiến; server ghi log phương thức và đường dẫn |
+
+## Lỗi thường gặp
+
+**1. Server không khởi động, log có `RequiredDataError`.** Một trong ba file Team 1 bị thiếu hoặc không hợp lệ. Server cố ý dừng (exit code 3) chứ không chạy với dữ liệu thiếu. Ví dụ output thật khi chạy với thư mục không có dữ liệu:
+
+```
+backend.loaders.RequiredDataError: required Team 1 data is missing or invalid:
+- traffic_clean: file not found (harmonized_traffic_data/traffic_clean.parquet)
+- quality_by_city: file not found (harmonized_traffic_data/quality_by_city.csv)
+- cities_metadata: file not found (assets/cities_metadata.csv)
+ERROR:    Application startup failed. Exiting.
+```
+
+- `file not found`: kiểm tra đã clone đủ repo chưa.
+- `traffic_clean: unreadable (...)`: file parquet hỏng hoặc chưa được tải đầy đủ.
+- `quality_by_city: <City> does not match traffic_clean (...)`: thường gặp sau khi build lại parquet mà quên chạy lại `python -m assets.build_dataset`, lệnh sinh cả `traffic_clean.parquet` lẫn `quality_by_city.csv`.
+
+**2. `ModuleNotFoundError: No module named 'backend'`.** Lệnh uvicorn hoặc pytest đang chạy từ trong thư mục `backend/`. Hãy chạy từ **gốc repo**.
+
+**3. `/health` trả `status: degraded`.** Đây là trạng thái bình thường khi một số team chưa bàn giao. Xem `missing_artifacts[].reason`:
+
+| `reason` | Ý nghĩa | Việc cần làm |
+|---|---|---|
+| `not_found` | Chưa có file ở đường dẫn trong `config.py` | Chờ team bàn giao, hoặc kiểm tra đường dẫn |
+| `not_integrated` | File đã có nhưng backend chưa có phần đọc | Team 7 viết phần đọc |
+| `invalid_schema` | File không đúng định dạng đã thống nhất; `message` nêu chỗ sai | Đối chiếu với team bàn giao |
+| `unreadable` | Không đọc được file (lỗi I/O) | Kiểm tra file |
+| `data_version_mismatch` | File được tính từ một bản `traffic_clean.parquet` khác | Team đó chạy lại trên bản dữ liệu hiện tại |
+
+**4. Response có `truncated: true`.** Kết quả bị cắt ở `limit`. Hãy thêm `year`, `metric_type` hoặc `bbox`.
+
+**5. Lỗi 400 khi gọi `/traffic` với `metric_type` hay `flow_scope`.** Giá trị phải đúng chính tả và có trong dữ liệu. Các giá trị hợp lệ nằm trong:
+- `details.allowed`, với `metric_type`;
+- `details.errors[].msg`, với các tham số có tập giá trị cố định như `flow_scope` và `geometry_mode`. Ví dụ: `"Input should be 'whole_road', 'one_direction', 'both_on_oneway_way' or 'unknown'"`.
+
+**6. Không tìm thấy thành phố `Malmö`.** Tên trong dữ liệu là `Malmo` (không dấu). Danh sách đúng có ở `/cities`.
+
+**7. `quality_flags` bị tách sai.** Các cờ phân tách bằng `;`, không phải dấu phẩy. Ví dụ: `single_day_count_expanded;station_moved`.
+
+**8. `/layers/clusters` trả 404 `not_found` dù file Team 5 đã có.** Team 5 chỉ tính cho một số thành phố và năm (mặc định London và Madrid 2025). `details.available` liệt kê các cặp có dữ liệu.
+
+**9. Trình duyệt báo lỗi CORS.** Origin của trang web chưa nằm trong danh sách cho phép; thêm qua `TEAM7_CORS_ORIGINS`. Dashboard Streamlit gọi API từ phía Python nên không gặp lỗi này.
+
+**10. Mỗi request chậm thêm khoảng 15 ms khi đo bằng `urllib.request` hoặc `http.client` trên Windows.** Đây là chi phí mở kết nối mới phía client (socket có timeout phải chờ một tick timer 15,6 ms), không phải thời gian của server. `requests`, thư viện Team 8 dùng, không gặp vấn đề này. Đo với `/health`:
+- `requests.get`, kết nối mới mỗi lần: 2,4 ms;
+- `requests.Session()`: 1,6 ms.
+
+**11. `/predict` trả 503 `model_not_loaded`.** Chưa có model Team 6. Khi Team 6 bàn giao cả `model_pipeline.joblib` lẫn `model_schema.json`, Team 7 tích hợp và mở endpoint.
+
+## Kiểm thử và kiểm tra tích hợp
+
+```powershell
+.\.venv-311\Scripts\python.exe -m pytest backend/tests                    # unit test + test trên dữ liệu thật
+.\.venv-311\Scripts\python.exe -m backend.scripts.integration_check       # kiểm tra tích hợp trên dữ liệu thật (bảng Markdown)
+.\.venv-311\Scripts\python.exe -m backend.scripts.benchmark --spawn       # đo hiệu năng qua HTTP thật (tự khởi động uvicorn ở cổng 8765)
+```
+
+- Unit test dùng **dữ liệu giả**: `backend/tests/fake_data.py` và `backend/tests/fixtures/FAKE_*`, với thành phố `FakeCityA`/`FakeCityB`. Dữ liệu giả không bao giờ được dùng khi chạy server thật hay khi sinh mock sample.
+- `backend/tests/test_real_data.py` đọc dữ liệu thật (chỉ đọc) và tự bỏ qua nếu không có parquet.
+- Một số test bảo đảm `openapi.json` và các mock sample khớp với code. Nếu báo lệch, hãy sinh lại theo mục dưới.
+
+## Sinh lại contract, response mẫu và fixture
+
+```powershell
+.\.venv-311\Scripts\python.exe -m backend.scripts.export_openapi            # backend/openapi.json
+.\.venv-311\Scripts\python.exe -m backend.scripts.build_mock_samples        # backend/mock_samples/ (dữ liệu thật + mẫu minh họa có đánh dấu)
+.\.venv-311\Scripts\python.exe -m backend.tests.fixtures.build_fake_fixtures # backend/tests/fixtures/FAKE_*
+```
+
+## Tích hợp artifact mới
+
+Dành cho Team 7. Mỗi lần chỉ tích hợp một artifact:
+
+1. **Đọc schema thật** của file được bàn giao (cột, kiểu, null, khóa, `data_version`).
+2. **Viết phần đọc** `read_<artifact>(path, context)` trong `backend/loaders.py` và đăng ký vào `OPTIONAL_READERS`. Phần đọc trả dữ liệu đã kiểm tra, hoặc ném `ValueError` (sai định dạng) hay `DataVersionMismatch`.
+3. **Map dữ liệu sang response** trong `backend/services/` (router không chứa logic đọc).
+4. **Viết test** trên fixture giả `FAKE_*` và test đối chiếu với file thật. Cập nhật `CHANGELOG_CONTRACT.md`, `openapi.json`, `integration_checks.md`.
+
+## Cấu trúc thư mục
+
+```
+backend/
+├── main.py, config.py, schemas.py, errors.py, loaders.py, filters.py
+├── routers/        # chỉ khai báo tham số và gọi service
+├── services/       # map dữ liệu sang response
+├── scripts/        # export_openapi, build_mock_samples, integration_check, benchmark
+├── tests/          # pytest; fixtures/ chứa dữ liệu giả FAKE_*
+├── mock_samples/   # response mẫu cho Team 8 (xem mock_samples/README.md)
+├── openapi.json, CHANGELOG_CONTRACT.md, integration_checks.md
+└── requirements.txt
+```

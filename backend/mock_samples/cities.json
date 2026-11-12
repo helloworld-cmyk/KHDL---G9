@@ -1,0 +1,1068 @@
+{
+  "api_version": "v1",
+  "data_version": "v2",
+  "generated_at": "2026-11-08T06:38:03Z",
+  "unit": "vehicles_per_day",
+  "data": [
+    {
+      "city": "Amsterdam",
+      "country": "Netherlands",
+      "year_min": 2019,
+      "year_max": 2025,
+      "years": [
+        2019,
+        2025
+      ],
+      "n_locations": 4939,
+      "metric_types": [
+        "AADT_modelled"
+      ],
+      "data_kinds": [
+        "modelled"
+      ],
+      "ml_label_ok_rate": 0.0,
+      "center": [
+        4.895704933673371,
+        52.37677284201249
+      ],
+      "warning": "Số liệu mô hình (modelled), không phải số đếm thực địa."
+    },
+    {
+      "city": "Barcelona",
+      "country": "Spain",
+      "year_min": 2017,
+      "year_max": 2025,
+      "years": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 512,
+      "metric_types": [
+        "AADT",
+        "AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        2.1705869148089305,
+        41.39705975025471
+      ],
+      "warning": null
+    },
+    {
+      "city": "Berlin",
+      "country": "Germany",
+      "year_min": 2023,
+      "year_max": 2024,
+      "years": [
+        2023,
+        2024
+      ],
+      "n_locations": 217,
+      "metric_types": [
+        "AADT",
+        "AAWT",
+        "TR_AADT",
+        "TR_AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        13.41093696044321,
+        52.50555030453751
+      ],
+      "warning": null
+    },
+    {
+      "city": "Birmingham",
+      "country": "United Kingdom",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 361,
+      "metric_types": [
+        "2W_AADT",
+        "AADT",
+        "TR_AADT"
+      ],
+      "data_kinds": [
+        "observed",
+        "provider_estimated"
+      ],
+      "ml_label_ok_rate": 0.4287,
+      "center": [
+        -1.8925211955716823,
+        52.480236645810905
+      ],
+      "warning": "Một phần dữ liệu là provider_estimated (ước tính của nhà cung cấp)."
+    },
+    {
+      "city": "Bordeaux",
+      "country": "France",
+      "year_min": 2019,
+      "year_max": 2025,
+      "years": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 546,
+      "metric_types": [
+        "AAWT",
+        "TR_AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        -0.5726270136574566,
+        44.84567800221336
+      ],
+      "warning": null
+    },
+    {
+      "city": "Brno",
+      "country": "Czechia",
+      "year_min": 2015,
+      "year_max": 2023,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "n_locations": 589,
+      "metric_types": [
+        "AADT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        16.610907629578936,
+        49.194344946487774
+      ],
+      "warning": null
+    },
+    {
+      "city": "Cardiff",
+      "country": "United Kingdom",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 161,
+      "metric_types": [
+        "2W_AADT",
+        "AADT",
+        "TR_AADT"
+      ],
+      "data_kinds": [
+        "observed",
+        "provider_estimated"
+      ],
+      "ml_label_ok_rate": 0.4544,
+      "center": [
+        -3.16556788350701,
+        51.481505880531074
+      ],
+      "warning": "Một phần dữ liệu là provider_estimated (ước tính của nhà cung cấp)."
+    },
+    {
+      "city": "Copenhagen",
+      "country": "Denmark",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 482,
+      "metric_types": [
+        "AADT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        12.565661246593129,
+        55.68433214348507
+      ],
+      "warning": null
+    },
+    {
+      "city": "Dublin",
+      "country": "Ireland",
+      "year_min": 2023,
+      "year_max": 2023,
+      "years": [
+        2023
+      ],
+      "n_locations": 546,
+      "metric_types": [
+        "AADT",
+        "AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 0.9963,
+      "center": [
+        -6.270917152837484,
+        53.34551797524628
+      ],
+      "warning": null
+    },
+    {
+      "city": "Edinburgh",
+      "country": "United Kingdom",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 155,
+      "metric_types": [
+        "2W_AADT",
+        "AADT",
+        "TR_AADT"
+      ],
+      "data_kinds": [
+        "observed",
+        "provider_estimated"
+      ],
+      "ml_label_ok_rate": 0.2826,
+      "center": [
+        -3.1893105090776035,
+        55.95147193855486
+      ],
+      "warning": "Một phần dữ liệu là provider_estimated (ước tính của nhà cung cấp)."
+    },
+    {
+      "city": "Geneva",
+      "country": "Switzerland",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2017,
+        2019,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 525,
+      "metric_types": [
+        "AADT",
+        "AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        6.141321350821769,
+        46.2016148046925
+      ],
+      "warning": null
+    },
+    {
+      "city": "Glasgow",
+      "country": "United Kingdom",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 265,
+      "metric_types": [
+        "2W_AADT",
+        "AADT",
+        "TR_AADT"
+      ],
+      "data_kinds": [
+        "observed",
+        "provider_estimated"
+      ],
+      "ml_label_ok_rate": 0.2889,
+      "center": [
+        -4.26385013165214,
+        55.859026308422514
+      ],
+      "warning": "Một phần dữ liệu là provider_estimated (ước tính của nhà cung cấp)."
+    },
+    {
+      "city": "Grenoble",
+      "country": "France",
+      "year_min": 2022,
+      "year_max": 2022,
+      "years": [
+        2022
+      ],
+      "n_locations": 113,
+      "metric_types": [
+        "AADT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        5.722405554558146,
+        45.18446787859696
+      ],
+      "warning": null
+    },
+    {
+      "city": "Hamburg",
+      "country": "Germany",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 364,
+      "metric_types": [
+        "AADT",
+        "AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        10.00452587953389,
+        53.549862928440135
+      ],
+      "warning": null
+    },
+    {
+      "city": "Helsinki",
+      "country": "Finland",
+      "year_min": 2015,
+      "year_max": 2024,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "n_locations": 56,
+      "metric_types": [
+        "AADT_weekday_proxy",
+        "TR_AADT_weekday_proxy"
+      ],
+      "data_kinds": [
+        "proxy"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        24.94339010858924,
+        60.1618370889785
+      ],
+      "warning": "Chỉ tiêu proxy (AADT_weekday_proxy, đếm ngày đại diện), không phải AADT đo trực tiếp."
+    },
+    {
+      "city": "Lille",
+      "country": "France",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 3768,
+      "metric_types": [
+        "AAWT",
+        "TR_AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        3.054790125582174,
+        50.62451788640263
+      ],
+      "warning": null
+    },
+    {
+      "city": "Lisbon",
+      "country": "Portugal",
+      "year_min": 2021,
+      "year_max": 2024,
+      "years": [
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "n_locations": 5,
+      "metric_types": [
+        "AADT",
+        "AAWT",
+        "TR_AADT",
+        "TR_AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        -9.137848275290107,
+        38.71806254519334
+      ],
+      "warning": null
+    },
+    {
+      "city": "London",
+      "country": "United Kingdom",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 2884,
+      "metric_types": [
+        "2W_AADT",
+        "AADT",
+        "TR_AADT"
+      ],
+      "data_kinds": [
+        "observed",
+        "provider_estimated"
+      ],
+      "ml_label_ok_rate": 0.3368,
+      "center": [
+        -0.0988591746669114,
+        51.49305652950391
+      ],
+      "warning": "Một phần dữ liệu là provider_estimated (ước tính của nhà cung cấp)."
+    },
+    {
+      "city": "Luxembourg",
+      "country": "Luxembourg",
+      "year_min": 2016,
+      "year_max": 2025,
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 219,
+      "metric_types": [
+        "AADT",
+        "AAWT",
+        "TR_AADT",
+        "TR_AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        6.130132887146892,
+        49.6028557025366
+      ],
+      "warning": null
+    },
+    {
+      "city": "Lyon",
+      "country": "France",
+      "year_min": 2019,
+      "year_max": 2024,
+      "years": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "n_locations": 1695,
+      "metric_types": [
+        "AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        4.833065679585558,
+        45.75816062227996
+      ],
+      "warning": null
+    },
+    {
+      "city": "Madrid",
+      "country": "Spain",
+      "year_min": 2022,
+      "year_max": 2025,
+      "years": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 4882,
+      "metric_types": [
+        "AADT",
+        "AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 0.9576,
+      "center": [
+        -3.6877958431690616,
+        40.43731469076019
+      ],
+      "warning": null
+    },
+    {
+      "city": "Malmo",
+      "country": "Sweden",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 790,
+      "metric_types": [
+        "AADT_weekday_proxy"
+      ],
+      "data_kinds": [
+        "proxy"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        13.00563401995383,
+        55.59915622249947
+      ],
+      "warning": "Chỉ tiêu proxy (AADT_weekday_proxy, đếm ngày đại diện), không phải AADT đo trực tiếp."
+    },
+    {
+      "city": "Manchester",
+      "country": "United Kingdom",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 264,
+      "metric_types": [
+        "2W_AADT",
+        "AADT",
+        "TR_AADT"
+      ],
+      "data_kinds": [
+        "observed",
+        "provider_estimated"
+      ],
+      "ml_label_ok_rate": 0.3152,
+      "center": [
+        -2.243100705855477,
+        53.47947711512575
+      ],
+      "warning": "Một phần dữ liệu là provider_estimated (ước tính của nhà cung cấp)."
+    },
+    {
+      "city": "Marseille",
+      "country": "France",
+      "year_min": 2020,
+      "year_max": 2020,
+      "years": [
+        2020
+      ],
+      "n_locations": 10193,
+      "metric_types": [
+        "2W_AADT_modelled",
+        "AADT_modelled",
+        "TR_AADT_modelled"
+      ],
+      "data_kinds": [
+        "modelled"
+      ],
+      "ml_label_ok_rate": 0.0,
+      "center": [
+        5.378569784378998,
+        43.2842259615836
+      ],
+      "warning": "Số liệu mô hình (modelled), không phải số đếm thực địa."
+    },
+    {
+      "city": "Milan",
+      "country": "Italy",
+      "year_min": 2023,
+      "year_max": 2024,
+      "years": [
+        2023,
+        2024
+      ],
+      "n_locations": 40,
+      "metric_types": [
+        "AADT",
+        "AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        9.188028356105852,
+        45.46318582513595
+      ],
+      "warning": null
+    },
+    {
+      "city": "Montpellier",
+      "country": "France",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 1746,
+      "metric_types": [
+        "AADT",
+        "AAWT",
+        "TR_AADT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 0.2237,
+      "center": [
+        3.88034547569931,
+        43.60526334348612
+      ],
+      "warning": null
+    },
+    {
+      "city": "Oslo",
+      "country": "Norway",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 861,
+      "metric_types": [
+        "AADT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        10.7686266680462,
+        59.90614908926718
+      ],
+      "warning": null
+    },
+    {
+      "city": "Paris",
+      "country": "France",
+      "year_min": 2023,
+      "year_max": 2023,
+      "years": [
+        2023
+      ],
+      "n_locations": 1887,
+      "metric_types": [
+        "AADT",
+        "AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        2.346719480273853,
+        48.8546842486544
+      ],
+      "warning": null
+    },
+    {
+      "city": "Rennes",
+      "country": "France",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 2133,
+      "metric_types": [
+        "AADT",
+        "TR_AADT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 0.9997,
+      "center": [
+        -1.6805513275203234,
+        48.11063277655209
+      ],
+      "warning": null
+    },
+    {
+      "city": "Rouen",
+      "country": "France",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 1747,
+      "metric_types": [
+        "AADT",
+        "AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        1.0911673550423466,
+        49.43964369246008
+      ],
+      "warning": null
+    },
+    {
+      "city": "Stockholm",
+      "country": "Sweden",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 2928,
+      "metric_types": [
+        "AAWT_as_AADT",
+        "TR_AAWT_as_AADT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 0.5318,
+      "center": [
+        18.071491268785653,
+        59.32401904545032
+      ],
+      "warning": "AAWT dùng làm AADT (AAWT_as_AADT), không phải AADT thật."
+    },
+    {
+      "city": "Toulouse",
+      "country": "France",
+      "year_min": 2018,
+      "year_max": 2023,
+      "years": [
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "n_locations": 2368,
+      "metric_types": [
+        "AAWT",
+        "TR_AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 0.8681,
+      "center": [
+        1.4321372705403463,
+        43.58864984395768
+      ],
+      "warning": null
+    },
+    {
+      "city": "Valencia",
+      "country": "Spain",
+      "year_min": 2016,
+      "year_max": 2022,
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ],
+      "n_locations": 32,
+      "metric_types": [
+        "AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        -0.3782810097947831,
+        39.46886418889253
+      ],
+      "warning": null
+    },
+    {
+      "city": "Vienna",
+      "country": "Austria",
+      "year_min": 2016,
+      "year_max": 2025,
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 71,
+      "metric_types": [
+        "AADT",
+        "AAWT",
+        "TR_AADT",
+        "TR_AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        16.36734148663426,
+        48.20243416573281
+      ],
+      "warning": null
+    },
+    {
+      "city": "Zurich",
+      "country": "Switzerland",
+      "year_min": 2015,
+      "year_max": 2025,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "n_locations": 221,
+      "metric_types": [
+        "AADT",
+        "AAWT"
+      ],
+      "data_kinds": [
+        "observed"
+      ],
+      "ml_label_ok_rate": 1.0,
+      "center": [
+        8.525402388042744,
+        47.38252663572705
+      ],
+      "warning": null
+    }
+  ]
+}

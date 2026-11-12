@@ -1,0 +1,12 @@
+# Thư viện riêng của backend Team 7. Cài SAU requirements.txt ở gốc repo:
+#   python -m pip install -r requirements.txt
+#   python -m pip install -r backend/requirements.txt
+# pandas, numpy, pyarrow, geopandas, shapely, scikit-learn (kèm joblib) đã có trong requirements.txt
+# ở gốc repo nên không lặp lại ở đây.
+# Đã kiểm tra cài được trên Python 3.11.9 (.venv-311) ngày 2026-11-08; pip check không báo xung đột.
+fastapi==0.162.2
+starlette==1.10.0
+uvicorn==0.54.0
+pydantic==2.14.3
+pytest==9.2.0
+httpx==0.28.1
