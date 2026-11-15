@@ -127,3 +127,14 @@ AGENTS.MD
 
 # Agent scratch space (temp files, logs).
 .agent/
+outputs/**/*.parquet
+outputs/**/*.pkl
+outputs/**/*.joblib
+.claude/settings.local.json
+
+# Team6: log hoi thoai Claude Code (hook)
+outputs/logs/
+
+# File rac khi PyCharm/Java bi loi
+replay_pid*.log
+hs_err_pid*.log
