@@ -222,3 +222,6 @@
 - Quyết định cần người dùng chọn (TRƯỚC Bước 6, chưa có điểm model nào):
   1. "1 sd giữa các fold" ở PREREG mục 6 = (a) sd của MAE fold (0,024 với B), hay (b) sd của hiệu số MAE theo cặp fold (nấc mới − nấc cũ)? Ghi vào PREREG "Sửa đổi".
   2. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
+
+### Bước 05 — bổ sung — 2026-11-15
+- Người dùng chọn (b): "1 sd" = sd của hiệu số MAE theo cặp fold. Đã thêm vào PREREG "Sửa đổi" (**người dùng tự commit `PREREG.md`**) và hàm `cham_diem.giu_nac` + test. Chưa có điểm model nào.

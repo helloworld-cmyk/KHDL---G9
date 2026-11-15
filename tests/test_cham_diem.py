@@ -61,3 +61,16 @@ def test_chay_cv_chi_hoc_tu_train():
     k = o1.fold == 0
     np.testing.assert_allclose(o1.pred[k].to_numpy(), o2.pred[k].to_numpy())
     assert not np.allclose(o1.y[k].to_numpy(), o2.y[k].to_numpy())
+
+
+def test_giu_nac_theo_cap():
+    cu = {0: 0.30, 1: 0.26, 2: 0.33, 3: 0.27, 4: 0.29}
+    # giảm đều 0,01 mỗi fold → sd hiệu = 0 → giữ, dù sd MAE fold lớn
+    r = cd.giu_nac({k: v - 0.01 for k, v in cu.items()}, cu)
+    assert r["giu"] and r["sd_hieu"] == pytest.approx(0)
+    # giảm trung bình 0,002 nhưng dao động mạnh → không giữ
+    lech = {0: -0.03, 1: 0.02, 2: -0.02, 3: 0.03, 4: -0.01}
+    r2 = cd.giu_nac({k: cu[k] + lech[k] for k in cu}, cu)
+    assert not r2["giu"]
+    # không giảm → không giữ
+    assert not cd.giu_nac(cu, cu)["giu"]

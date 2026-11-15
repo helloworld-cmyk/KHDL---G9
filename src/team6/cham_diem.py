@@ -118,3 +118,16 @@ def tong_hop(oof: pd.DataFrame) -> pd.DataFrame:
     sd = {"fold": "sd_cac_fold", "n_may": int(f.n_may.sum()), **f[so].std(ddof=1).to_dict(),
           "it_may_khong_dang_tin": False}
     return pd.concat([f, pd.DataFrame([gop, tb, sd])], ignore_index=True)
+
+
+# ---------- luật giữ nấc (PREREG mục 6, Sửa đổi Bước 5) ----------
+def giu_nac(mae_moi_theo_fold, mae_cu_theo_fold) -> dict:
+    """d_k = MAE_mới,k − MAE_cũ,k cùng fold. Giữ nấc mới nếu −mean(d) ≥ sd(d) (ddof=1)."""
+    moi = pd.Series(mae_moi_theo_fold).sort_index()
+    cu = pd.Series(mae_cu_theo_fold).sort_index()
+    if not moi.index.equals(cu.index):
+        raise ValueError("Hai nấc phải có cùng tập fold.")
+    d = moi - cu
+    giam, sd = float(-d.mean()), float(d.std(ddof=1))
+    return {"giam_tb": giam, "sd_hieu": sd, "giu": bool(giam >= sd and giam > 0),
+            "giam_pct": float(100 * giam / cu.mean())}
