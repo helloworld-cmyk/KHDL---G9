@@ -264,3 +264,37 @@
 - **Model chính KHÔNG có đặc trưng hàng xóm** (vì đề thi cuối là TP mới, 0% máy có hàng xóm train). Bản có hàng xóm chỉ là bản phụ cho "TP đã có máy".
 - Chọn TRƯỚC khi có bất kỳ điểm model nào.
 - `PREREG.md` sửa đổi Bước 6 (model chính không có hàng xóm) đã commit: **4a4d750** (thông điệp commit ghi nhầm "Buoc 05 ... 1 sd theo cap"; nội dung đúng là sửa đổi Bước 6).
+
+## Bước 07 — Leo thang model (phần chính) — 2026-11-15 (ghi nhật ký 2026-11-16) — commit: xem `git log --grep "Buoc 07"`
+- Vì sao làm: tìm model tốt nhất cho đường chưa có máy. Mỗi nấc chỉ thêm một thứ, giữ nấc theo luật PREREG mục 6.
+- Đã làm (từng bước, file nào):
+  - `src/team6/leo_thang.py`: mã hóa đặc trưng chỉ học từ train, lưới Ridge (alpha 0,1 / 1 / 10 / 100) và LightGBM (num_leaves 15/31/63 × min_child_samples 20/50 × n_estimators 200/500, learning_rate 0,05), `chay_long_nhau` (vòng trong chia theo không gian để chọn tham số, vòng ngoài chấm), `moran_phan_du` (k = 8), `kriging_phan_du` (cho nhánh phụ).
+  - `src/buoc_07_leo_thang.py` (nấc 0–3, P1, P2, `tong`, `cuoi`). Đọc nhãn/fold/đặc trưng → `loai_thanh_pho_de_thi()` ngay khi đọc. Dùng `cham_diem` của Bước 5 (nhãn + chỉ số năm tính trong fold).
+  - `tests/test_leo_thang.py` (4 test: chia vòng trong LOCO / spatial, mã hóa chỉ học từ train, Moran). Toàn bộ `tests/`: **43 qua** (chạy lại 2026-11-16).
+  - **Thang nấc khác bảng kế hoạch** vì sửa đổi PREREG Bước 6 (model chính không có hàng xóm): nấc 0 Baseline B; 1 Ridge đường + cờ thiếu; 2 Ridge + vị trí, mạng đường; 3 LightGBM cùng đặc trưng nấc 2. Độ trễ không gian và kriging phần dư dời sang nhánh phụ P1/P2.
+  - Thời gian: nấc 1–3 spatial (+ nấc 1–2 LOCO) chạy trong `chay_nac_1_3.txt`; nấc 3 spatial 96 s; nấc 3 LOCO 638 s (`chay_nac_3_loco.txt`). Nấc 3 LOCO vượt 10 phút mà không chạy thử mẫu 10% trước (lệch quy trình CLAUDE.md mục 6, không ảnh hưởng số).
+- Đoán trước: **không tìm thấy bản đoán trước được ghi lại** trước khi chạy (không có trong nhật ký hay file nào). Không viết bù để tránh "đoán sau khi biết".
+- Kết quả thật (`outputs/buoc_07/bang_leo_thang.csv`, `chon_model_cuoi.json`, `nac_*/`):
+  | Nấc | Spatial MAE log10 (sd fold) | So baseline | Moran I phần dư | LOCO MAE gộp | LOCO so baseline |
+  |---|---|---|---|---|---|
+  | 0 Baseline B | 0,286 (0,024) | — | 0,195 | 0,343 | — |
+  | 1 Ridge đường + cờ thiếu | 0,304 (0,013) | +6,5% | 0,233 | 0,333 | −5,1% |
+  | 2 Ridge + vị trí, mạng | 0,291 (0,010) | +1,7% | 0,224 | 0,317 | −10,3% |
+  | 3 LightGBM | **0,259** (0,016) | **−9,4%** | 0,182 | **0,300** | −15,9% |
+  - MAE theo fold, nấc 3: 0,255 / 0,243 / 0,286 / 0,250 / 0,259; nấc 0: 0,287 / 0,264 / 0,324 / 0,267 / 0,288. Nấc 3 tốt hơn baseline ở cả 5 fold; fold 2 vẫn khó nhất.
+  - Luật giữ nấc (so với nấc ĐANG GIỮ, hiệu số theo cặp fold): nấc 1 vs 0: giảm TB −0,0186, sd hiệu 0,0109 → **không đáng thêm**. Nấc 2 vs 0: −0,0048, sd 0,0148 → **không đáng thêm**. Nấc 3 vs 0: +0,0270, sd 0,0086 → **GIỮ**. (Nấc 2 vs nấc 1 vượt 1 sd, nhưng nấc 1 không được giữ nên so với nấc 0.)
+  - **Model cuối = nấc 3 (LightGBM)**, giảm 9,4% ≥ 5% so baseline → "có ích" theo PREREG mục 6.
+  - R² log10 spatial: 0,584 → 0,552 → 0,592 → 0,650. Không nấc nào có R² > 0,95 hoặc giảm > 50% → không nghi rò rỉ theo luật 10.
+  - Tham số vòng trong, nấc 3: n_estimators luôn = 200 (mép dưới lưới), num_leaves 15–31, min_child_samples 20–50.
+  - MAE theo loại đường, nấc 3 spatial: primary 0,192; motorway 0,203; residential 0,339; living_street 0,420; thiếu `osm_type` 0,549 (224 máy). Loại < 10 máy: ít máy, không đáng tin.
+  - Độ phủ khoảng 80%, nấc 3: spatial 80,3%, LOCO 79,9%.
+- So với sandbox / Bước 1: sandbox Ridge thắng LightGBM; thật thì ngược, giống Bước 1 (gbm thắng). Ridge spatial còn thua baseline B, vì B dùng median theo `osm_type` × TP (biết mức của từng TP), còn Ridge không có biến TP. Ở LOCO (B = A, không biết TP) thì Ridge đã thắng.
+- Tiêu chí xong (kế hoạch): [x] Mỗi nấc có số; nấc không vượt 1 sd ghi "không đáng thêm". [x] Chọn model cuối theo PREREG, có lý do (`chon_model_cuoi.json`).
+  - Theo prompt Bước 7, **CHƯA làm**: [ ] nhánh phụ P1 (độ trễ không gian, r chọn bằng CV lồng nhau) và P2 (kriging phần dư); [ ] `model_cuoi.pkl`, `tham_so_chon.json`, SHAP `fig/shap.png` (lệnh `python src/buoc_07_leo_thang.py cuoi` chưa chạy).
+- Điều bất ngờ / lo ngại:
+  - Moran I phần dư nấc 3 vẫn 0,182 (spatial) → phần dư còn cụm theo không gian; kriging (P2) có thể giúp TP đã có máy, nhưng không giúp đề thi cuối.
+  - n_estimators chọn 200 ở mọi fold (mép dưới lưới). Không mở rộng lưới vì đã thấy điểm vòng ngoài (luật 2).
+  - Sd LOCO giữa TP lớn (0,057); TP 11 trong LOCO chỉ 3 máy (Lisbon, ít máy, không đáng tin), TP 16 có 40 máy.
+- Quyết định cần người dùng chọn:
+  1. Chạy tiếp `cuoi` (model_cuoi.pkl + SHAP) và nhánh phụ P1/P2 trước khi sang Bước 8?
+  2. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
