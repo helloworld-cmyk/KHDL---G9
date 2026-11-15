@@ -225,3 +225,4 @@
 
 ### Bước 05 — bổ sung — 2026-11-15
 - Người dùng chọn (b): "1 sd" = sd của hiệu số MAE theo cặp fold. Đã thêm vào PREREG "Sửa đổi" (**người dùng tự commit `PREREG.md`**) và hàm `cham_diem.giu_nac` + test. Chưa có điểm model nào.
+- `PREREG.md` sửa đổi Bước 5 (1 sd theo cặp) đã commit: **787d59c**.
