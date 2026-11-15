@@ -188,3 +188,4 @@
 - Quyết định cần người dùng chọn:
   1. **Người dùng tự commit `PREREG.md`** (Sửa đổi Bước 4).
   2. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
+- `PREREG.md` sửa đổi Bước 4 (ô nhà) đã commit: **1db98dd**.
