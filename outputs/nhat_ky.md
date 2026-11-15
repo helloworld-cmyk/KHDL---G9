@@ -258,3 +258,8 @@
   1. Bán kính r cho độ trễ không gian (ví dụ 2 km) — chọn bằng CV lồng nhau (luật 6) hay khóa trước?
   2. Có đưa đặc trưng hàng xóm vào model chính không, khi đề thi cuối luôn có 0 hàng xóm (có thể chỉ giữ cho phiên bản "TP đã có máy")?
   3. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
+
+### Bước 06 — bổ sung: người dùng chọn — 2026-11-15
+- Bán kính r của độ trễ không gian: chọn bằng **CV lồng nhau** (vòng trong chọn r, vòng ngoài chấm; luật 6). Không khóa trước một giá trị.
+- **Model chính KHÔNG có đặc trưng hàng xóm** (vì đề thi cuối là TP mới, 0% máy có hàng xóm train). Bản có hàng xóm chỉ là bản phụ cho "TP đã có máy".
+- Chọn TRƯỚC khi có bất kỳ điểm model nào.
