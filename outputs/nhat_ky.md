@@ -161,3 +161,4 @@
 
 ### Bước 03 — bổ sung — 2026-11-15
 - Người dùng đồng ý ghi cách (b) vào mục "Sửa đổi" của `PREREG.md` (đã thêm, chỉ thêm dòng, không sửa nội dung cũ). **Người dùng tự commit `PREREG.md`.** Chưa thấy điểm test nào.
+- `PREREG.md` sửa đổi (cách b) đã commit: **8e20b49**.
