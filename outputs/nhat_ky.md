@@ -263,3 +263,4 @@
 - Bán kính r của độ trễ không gian: chọn bằng **CV lồng nhau** (vòng trong chọn r, vòng ngoài chấm; luật 6). Không khóa trước một giá trị.
 - **Model chính KHÔNG có đặc trưng hàng xóm** (vì đề thi cuối là TP mới, 0% máy có hàng xóm train). Bản có hàng xóm chỉ là bản phụ cho "TP đã có máy".
 - Chọn TRƯỚC khi có bất kỳ điểm model nào.
+- `PREREG.md` sửa đổi Bước 6 (model chính không có hàng xóm) đã commit: **4a4d750** (thông điệp commit ghi nhầm "Buoc 05 ... 1 sd theo cap"; nội dung đúng là sửa đổi Bước 6).
