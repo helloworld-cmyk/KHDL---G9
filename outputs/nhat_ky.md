@@ -116,3 +116,8 @@
   1. Commit `PREREG.md` (lệnh gợi ý: `git add PREREG.md PREREG_MAU.md && git commit -m "Team6 Buoc 02: khoa PREREG"`), rồi báo hash.
   2. Với Oslo tắt chậm: giữ nguyên (theo luật đã khóa) — chỉ ghi chú khi báo kết quả theo thành phố?
   3. Câu 11 Bước 0 (SHA256SUMS lỗi thời) vẫn mở.
+
+### Bước 02 — bổ sung: người dùng chọn — 2026-11-15
+- Test: thêm `tests/` bằng `git add -f` (phương án 2a), không sửa `.gitignore`.
+- Oslo tắt chậm (r = 0,102 ở 5–10 km): giữ nguyên ô 5 km theo luật đã khóa; ghi chú khi báo kết quả theo thành phố.
+- `PREREG.md`: chưa commit lúc ghi mục này — chờ người dùng tự commit và báo hash.
