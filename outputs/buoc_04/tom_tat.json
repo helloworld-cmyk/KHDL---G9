@@ -1,0 +1,53 @@
+{
+  "n_may": 19800,
+  "n_thanh_pho": 24,
+  "n_o": 602,
+  "n_nhom": 602,
+  "n_osmid": 17029,
+  "n_osmid_vat_nhieu_o": 88,
+  "n_osmid_nhieu_fold": 0,
+  "n_may_doi_sang_o_nha": 97,
+  "n_o_nha": 602,
+  "n_may_thieu_osmid": 226,
+  "may_moi_fold": {
+    "0": 3960,
+    "1": 3960,
+    "2": 3960,
+    "3": 3960,
+    "4": 3960
+  },
+  "pct_moi_fold": {
+    "0": 20.0,
+    "1": 20.0,
+    "2": 20.0,
+    "3": 20.0,
+    "4": 20.0
+  },
+  "nhom_lon_nhat": {
+    "n_may": 1026,
+    "thanh_pho": {
+      "Madrid": 1026
+    },
+    "n_o": 3
+  },
+  "o_dong_nhat": {
+    "o": "632_406",
+    "n_may": 1026,
+    "thanh_pho": "Madrid"
+  },
+  "so_nhom_moi_fold": {
+    "0": 119,
+    "1": 120,
+    "2": 121,
+    "3": 121,
+    "4": 121
+  },
+  "loai_chinh_thieu_theo_fold": {
+    "0": [],
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": []
+  },
+  "thoi_gian_s": 0.6
+}

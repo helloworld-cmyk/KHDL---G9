@@ -162,3 +162,29 @@
 ### Bước 03 — bổ sung — 2026-11-15
 - Người dùng đồng ý ghi cách (b) vào mục "Sửa đổi" của `PREREG.md` (đã thêm, chỉ thêm dòng, không sửa nội dung cũ). **Người dùng tự commit `PREREG.md`.** Chưa thấy điểm test nào.
 - `PREREG.md` sửa đổi (cách b) đã commit: **8e20b49**.
+
+## Bước 04 — Chia đề theo không gian — 2026-11-15 — commit: xem `git log --grep "Buoc 04"`
+- Vì sao làm: máy test không được "nằm sát" máy train (luật 4), nếu không điểm CV đẹp giả.
+- Đã làm (từng bước, file nào):
+  - Prompt nói UTM theo vùng; PREREG khóa EPSG:3035 → người dùng đồng ý dùng EPSG:3035 (một lưới chung cho 24 TP).
+  - `src/team6/chia_de.py` (`doi_toa_do`, `gan_o`, `gan_o_nha`, `gom_nhom` union-find, `gan_fold` cân bằng, `chia`); `src/buoc_04_chia_de.py`; `tests/test_chia_de.py` (9 test). Toàn bộ `tests/`: 28 qua. Chạy 0,6 s.
+  - Đọc `outputs/buoc_03/nhan.parquet` → `loai_thanh_pho_de_thi()` ngay sau khi đọc.
+  - Lần chạy đầu (gom "cùng ô hoặc cùng osmid"): 37 osmid vắt ô ở Madrid nối 13 ô → 1 nhóm 4.541 máy; fold 0 = 1 nhóm toàn Madrid (4.541 / 3.815 / 3.815 / 3.815 / 3.814). Người dùng chọn (b) "ô nhà cho mỗi osmid" và ghi vào PREREG "Sửa đổi". Chưa có điểm model nào.
+- Đoán trước: ~550 ô; 520–550 nhóm; osmid vắt ô < 1%; mỗi fold ~3.960 máy lệch < 1%; ô đông nhất 300–500 máy (Madrid/Paris); mỗi fold đủ loại đường chính, lệch ±5 điểm %; LOCO Madrid 24%.
+- Kết quả thật (`outputs/buoc_04/folds.csv`, `co_cau_fold.csv`, `loco.csv`, `tom_tat.json`, `fig/folds.png`):
+  - 19.800 máy, 24 TP, 602 ô, 602 nhóm (ô nhà), 17.029 osmid, 88 vắt > 1 ô (0,5%), 97 máy đổi sang ô nhà, 226 máy thiếu osmid. **osmid ở > 1 fold = 0.**
+  - Máy mỗi fold: **3.960 × 5 (20,0%)**; 119–121 nhóm mỗi fold.
+  - Ô đông nhất: 1.026 máy (Madrid, 5,2% tổng) — gấp đôi đoán.
+  - Cơ cấu (%, fold 0–4): residential 22,7 / 19,6 / **31,8** / 21,7 / 21,5; tertiary 22,6 / 19,1 / 18,9 / 20,5 / 21,0; primary 22,6 / 22,5 / 15,8 / 20,2 / 20,3; secondary 16,5 / 20,5 / 15,4 / 19,4 / 18,5; trunk 6,4 / 6,7 / 4,6 / 4,5 / 4,7; motorway 1,9 / 3,1 / 1,2 / 2,9 / 3,0. Không fold nào thiếu loại chính.
+  - Fold 2 nghiêng về đường nhỏ vì chứa Montpellier 1.090 / 1.746 máy và Rouen 816 / 1.747 (TP Pháp nhiều residential). Lệch residential +10 điểm % > ±5 đoán.
+  - TP theo số fold có mặt: 16 TP ở cả 5 fold, 4 TP ở 4 fold, 3 TP ở 3 fold, 1 TP ở 2 fold. Madrid: 1.146 / 1.366 / 112 / 1.355 / 808.
+  - LOCO: 24 fold; nhỏ nhất Lisbon 3 (ít máy, không đáng tin), Milan 40, Vienna 71, Grenoble 113.
+- So với sandbox: sandbox không có osmid vắt ô kiểu chuỗi; thật, osmid nối ô làm hỏng cân bằng fold nếu gom ngây thơ.
+- Tiêu chí xong: [x] Số osmid ở > 1 fold = 0 (test). [x] Mỗi fold ≥ 10% số máy (20,0%, test). [x] Bảng cơ cấu loại đường theo fold, không fold nào thiếu hẳn loại chính.
+- Điều bất ngờ / lo ngại:
+  - Ô nhà dời 97 máy sang ô kề: một máy bị dời có thể cách máy fold khác < 5 km (như mọi máy sát ranh giới ô) — chấp nhận được.
+  - Fold 2 nhiều đường nhỏ → MAE fold 2 có thể khác hẳn; khi báo kết quả nên báo cả theo fold.
+  - Ô 1.026 máy Madrid trung tâm: 26% số máy fold chứa nó đến từ 1 ô.
+- Quyết định cần người dùng chọn:
+  1. **Người dùng tự commit `PREREG.md`** (Sửa đổi Bước 4).
+  2. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
