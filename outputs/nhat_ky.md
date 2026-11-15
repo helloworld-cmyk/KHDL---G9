@@ -88,3 +88,31 @@
   1. Bước 2: lấy ngưỡng "tắt" nào cho correlogram (ví dụ < 0,05 → ô ≥ 2 km; hay ≈ 0 → ô 5 km)? Cần chọn ngưỡng TRƯỚC khi xem thêm điểm.
   2. Có chạy thêm correlogram + cơ cấu loại đường cho mọi thành phố không (Bước 1 vẫn được nhìn mọi TP), để Bước 2 không chỉ dựa vào Madrid / 5 TP?
   3. Câu 11 Bước 0 (báo nhóm SHA256SUMS lỗi thời) vẫn còn mở.
+
+## Bước 02 — Khóa đề thi (PREREG) — 2026-11-15 — commit: xem `git log --grep "Buoc 02"`
+- Vì sao làm: viết ra cách chấm điểm TRƯỚC khi xây model, để không chọn cách chấm theo điểm đẹp.
+- Đã làm (từng bước, file nào):
+  - Đếm cơ cấu loại đường / một chiều / số năm của 25 thành phố có nhãn (chỉ đếm, không chạy model): `outputs/buoc_02/co_cau_theo_thanh_pho.csv`, `so_may_theo_nam.csv`. KHÔNG mở `tn6_8_loco_theo_tp.csv` khi chọn đề thi.
+  - Người dùng chọn "mặc định hết" cho 7 mục, và đo correlogram nhiều thành phố trước khi khóa cỡ ô.
+  - `src/team6/de_thi.py`: `ten_thanh_pho_de_thi`, `loai_thanh_pho_de_thi(df)`, `sql_loai_thanh_pho_de_thi()` (đọc tên từ `PREREG.md`, không ghi cứng). `tests/test_de_thi.py`: 9 test, 9 qua.
+  - `PREREG.md` viết theo mẫu `PREREG_MAU.md`. **Người dùng tự commit.**
+  - `src/buoc_02_correlogram.py`: lọc thành phố đề thi ngay khi đọc (SQL + hàm pandas), correlogram phần dư (log10 − median theo `osm_type` trong thành phố) cho 21 thành phố train ≥ 100 máy. Chạy 4 giây.
+- Luật cỡ ô khóa TRƯỚC khi chạy (người dùng đồng ý "ok"): trung vị r qua thành phố; cỡ ô = mép dưới khoảng đầu tiên có trung vị ≤ 0,02; cỡ ô cuối = max(5 km, giá trị đó).
+- Đoán trước: phần lớn thành phố ≈ 0 từ 2–5 km; trung vị 2–5 km cỡ 0,02–0,04; cỡ ô vẫn 5 km (25% khả năng phải 10 km).
+- Kết quả thật (`outputs/buoc_02/correlogram_trung_vi.csv`, `correlogram_theo_tp.csv`, `ket_qua_o.json`, `fig/correlogram.png`):
+  | Khoảng (km) | 0–0,3 | 0,3–1 | 1–2 | 2–5 | 5–10 | 10–20 |
+  |---|---|---|---|---|---|---|
+  | Trung vị r (21 TP) | 0,234 | 0,043 | 0,010 | 0,005 | −0,004 | −0,008 |
+  → khoảng đầu tiên ≤ 0,02 là 1–2 km → max(5, 1) = **ô 5 km**. Tắt NHANH hơn đoán (trung vị 2–5 km = 0,005 < 0,02–0,04 đoán).
+  - Kiểm tra lại Madrid: 0,211 / 0,092 / 0,061 / 0,022 / −0,029 (Bước 1: 0,208 / 0,087 / 0,058 / 0,021 / −0,030). Lệch nhỏ vì Bước 2 gom theo (city, location_id, direction), Bước 1 gom theo nhiều cột hơn.
+- PREREG đã khóa: đề thi **Barcelona**; ô 5 km EPSG:3035, 5 fold, cùng `osmid` chung fold, seed 42, phụ LOCO; MAE log10 (phụ MAPE, MAE theo loại đường, độ phủ/độ rộng khoảng 80%); baseline median log10 theo `osm_type` × TP, fallback `osm_type` khi < 10 máy train; năm gốc 2023; bỏ AAWT; giữ máy một chiều + `flow_scope`; thắng nếu giảm MAE ≥ 5% so baseline, mỗi nấc ≥ 1 sd giữa fold, hòa → đơn giản hơn.
+- So với sandbox: sandbox tắt ~5 km; thật trung vị tắt ~1–2 km, nhưng giữ 5 km theo luật tối thiểu.
+- Tiêu chí xong: [x] Đủ 7 mục, mỗi mục một lựa chọn duy nhất, có lý do. [ ] Đã commit `PREREG.md` — **chờ người dùng tự commit**, rồi ghi hash vào nhật ký.
+- Điều bất ngờ / lo ngại:
+  - **Oslo** tắt rất chậm: r = 0,138 ở 2–5 km, 0,102 ở 5–10 km, 0,043 ở 10–20 km. Có thể do 36% máy trên cao tốc / trunk dài. Ô 5 km có thể vẫn hơi lỏng với Oslo.
+  - Grenoble khoảng 10–20 km: ít máy, không đáng tin (thành phố nhỏ).
+  - Bước 1 Madrid-only gợi ý "2 km", thật nhiều TP còn ngắn hơn → mức 5 km là bảo thủ, chấp nhận được.
+- Quyết định cần người dùng chọn:
+  1. Commit `PREREG.md` (lệnh gợi ý: `git add PREREG.md PREREG_MAU.md && git commit -m "Team6 Buoc 02: khoa PREREG"`), rồi báo hash.
+  2. Với Oslo tắt chậm: giữ nguyên (theo luật đã khóa) — chỉ ghi chú khi báo kết quả theo thành phố?
+  3. Câu 11 Bước 0 (SHA256SUMS lỗi thời) vẫn mở.
