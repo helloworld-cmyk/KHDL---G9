@@ -121,3 +121,4 @@
 - Test: thêm `tests/` bằng `git add -f` (phương án 2a), không sửa `.gitignore`.
 - Oslo tắt chậm (r = 0,102 ở 5–10 km): giữ nguyên ô 5 km theo luật đã khóa; ghi chú khi báo kết quả theo thành phố.
 - `PREREG.md`: chưa commit lúc ghi mục này — chờ người dùng tự commit và báo hash.
+- `PREREG.md` + `PREREG_MAU.md` đã commit: **cbfdf8a** ("Team6 Buoc 02: khoa PREREG", theo lệnh người dùng). Tiêu chí xong Bước 2: [x] Đủ 7 mục. [x] Đã commit, hash ghi ở đây. Từ đây mọi thay đổi PREREG chỉ được THÊM vào mục "Sửa đổi".
