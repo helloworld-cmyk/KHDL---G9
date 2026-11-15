@@ -1,0 +1,53 @@
+# PREREG — Đăng ký trước cách chấm điểm (Team 6)
+
+> Viết ở Bước 2, TRƯỚC khi xây model. Người dùng tự commit. Không sửa nội dung cũ;
+> nếu buộc phải đổi, thêm vào mục "Sửa đổi" ở cuối (ngày + lý do + đã thấy kết quả nào chưa).
+
+- Ngày khóa: 2026-11-15
+- Người quyết định: tranducthai11a
+- Commit dữ liệu/code lúc khóa: 6848fda
+
+## 1. Thành phố đề thi cuối
+- Tên: `Barcelona`
+- Lý do: 509 máy có nhãn AADT (≥ 100). Cơ cấu gần toàn bộ dữ liệu nhãn nhất: đường nhỏ 39,5% (toàn bộ 48,8%), cao tốc 13,6% (10,6%), một chiều 24,6% (18,7%); 9 năm (2017–2025). Nhãn sạch: chỉ `metric_type = 'AADT'`, không có loại modelled. Madrid (cùng nước) vẫn ở train. Bỏ ra chỉ mất 2,5% số máy. Nguồn: `outputs/buoc_02/co_cau_theo_thanh_pho.csv`. Chọn KHÔNG dựa vào điểm model theo thành phố (không mở `tn6_8_loco_theo_tp.csv`).
+- Phương án đã cân nhắc: Birmingham (329 máy, cao tốc 24,6%, không có máy một chiều), Brno (589 máy, `flow_scope` toàn "unknown").
+- Không được đọc/thống kê/vẽ cho đến câu lệnh "Mở đề thi cuối – Bước 10".
+- Mọi code lọc bằng `src/team6/de_thi.py::loai_thanh_pho_de_thi` ngay sau khi đọc dữ liệu.
+
+## 2. Cách chia CV
+- Kiểu: ô vuông không gian, hệ tọa độ: EPSG:3035 (LAEA châu Âu)
+- Kích thước ô: 5 km
+  - Kết quả correlogram 21 thành phố train (`outputs/buoc_02/correlogram_trung_vi.csv`, `ket_qua_o.json`): trung vị r = 0,234 / 0,043 / 0,010 / 0,005 / −0,004 / −0,008 cho 6 khoảng → khoảng đầu tiên ≤ 0,02 là 1–2 km → max(5, 1) = 5 km.
+  - Mặc định 5 km (Bước 1, Madrid: r = 0,021 ở 2–5 km, −0,030 ở 5–10 km).
+  - Luật khóa trước khi chạy correlogram nhiều thành phố (Bước 2): với mỗi khoảng khoảng cách (0–0,3 / 0,3–1 / 1–2 / 2–5 / 5–10 / 10–20 km), lấy trung vị r qua các thành phố train có ≥ 100 máy; cỡ ô = mép dưới của khoảng đầu tiên có trung vị ≤ 0,02; cỡ ô cuối = max(5 km, giá trị đó).
+- Số fold: 5, nhóm theo ô; cùng `osmid` (và cùng máy (city, location_id)) chung fold; seed 42
+- Cách chia phụ để so: LOCO (bỏ từng thành phố)
+
+## 3. Thước đo
+- Chính: MAE trên log10(AADT)
+- Phụ: MAPE (%) trên xe/ngày; MAE theo loại đường; độ phủ và độ rộng khoảng 80%
+
+## 4. Baseline
+- Median log10 theo `osm_type` × thành phố, fallback theo `osm_type` khi nhóm < 10 máy train
+- Với LOCO và đề thi cuối (thành phố không có máy train) → tự động chỉ dùng `osm_type`.
+- Tính lại trong từng fold, chỉ từ máy train của fold.
+
+## 5. Nhãn
+- Năm gốc: 2023 (nhiều máy nhất: 10.720 máy, 24 thành phố; nguồn `outputs/buoc_02/so_may_theo_nam.csv`)
+- Chỉ số năm để quy đổi tính lại trong từng fold, chỉ từ máy train.
+- AAWT: bỏ (nhãn chỉ gồm `metric_type = 'AADT'`)
+- Máy một chiều không có chiều kia: giữ, gắn cờ qua `flow_scope` (dùng làm đặc trưng)
+- Ngưỡng tháng: `months_covered.isna() | months_covered >= 9`
+- Gộp năm: median các năm đã quy đổi
+
+## 6. Luật "thắng" và chọn model cuối
+- Một nấc được giữ nếu giảm MAE chính ≥ 1 sd giữa các fold so với nấc trước.
+- Model cuối có ích nếu giảm MAE chính ≥ 5% so baseline trên spatial CV.
+- Hòa → chọn model đơn giản hơn.
+- Giảm > 50% so baseline, hoặc R² > 0,95 trên log10 → coi là nghi rò rỉ, kiểm tra trước khi báo (luật 10).
+
+## 7. Những gì sẽ báo dù kết quả xấu
+- Điểm baseline, điểm model, theo loại đường, độ phủ khoảng, kết quả đề thi cuối.
+
+## Sửa đổi
+<!-- - YYYY-MM-DD: đổi ... vì ... ; đã/chưa thấy kết quả test -->
