@@ -1,0 +1,96 @@
+[Lisbon] đã có, bỏ qua
+{"city": "Milan", "fua": {"eFUA_name": "Milan", "so_manh": 1, "fua_km2": 3393.4, "fua_dem_km2": 4067.2, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 137.3, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_milan.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 84.6, "ngay_tai_utc": "2026-11-15 12:38", "n_nut": 11369, "n_canh": 22432}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 22345, "n_nut": 11369, "giay_betweenness": 6.1}, "gan_may": {"n_may": 40, "pct_khop_osmid": 100.0, "n_may_thieu_mang_duong": 0, "kc_canh_gan_nhat_m_p95_khi_khong_khop": null}, "giay_tong": 103.1}
+[Vienna] https://overpass-api.de/api lần 1 lỗi: ResponseStatusCodeError: 'overpass-api.de' responded: 502 Bad Gateway # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry y
+{"city": "Vienna", "fua": {"eFUA_name": "Vienna", "so_manh": 1, "fua_km2": 3106.2, "fua_dem_km2": 3709.1, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 717.7, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_vienna.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 115.3, "ngay_tai_utc": "2026-11-15 12:41", "n_nut": 22390, "n_canh": 51163}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 50861, "n_nut": 22390, "giay_betweenness": 14.6}, "gan_may": {"n_may": 71, "pct_khop_osmid": 94.37, "n_may_thieu_mang_duong": 0, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 30.3}, "giay_tong": 190.3}
+{"city": "Grenoble", "fua": {"eFUA_name": "Grenoble", "so_manh": 1, "fua_km2": 1279.2, "fua_dem_km2": 1673.0, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 173.3, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_grenoble.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 116.2, "ngay_tai_utc": "2026-11-15 12:44", "n_nut": 8204, "n_canh": 18041}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 17827, "n_nut": 8204, "giay_betweenness": 4.2}, "gan_may": {"n_may": 113, "pct_khop_osmid": 95.58, "n_may_thieu_mang_duong": 2, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 70.4}, "giay_tong": 131.4}
+{"city": "Edinburgh", "fua": {"eFUA_name": "Edinburgh", "so_manh": 1, "fua_km2": 1451.7, "fua_dem_km2": 1824.0, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 446.0, "pct_may_trong_fua": 91.53, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_edinburgh.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 95.9, "ngay_tai_utc": "2026-11-15 12:45", "n_nut": 17845, "n_canh": 40949}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 40211, "n_nut": 17845, "giay_betweenness": 10.2}, "gan_may": {"n_may": 118, "pct_khop_osmid": 91.53, "n_may_thieu_mang_duong": 3, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 184.5}, "giay_tong": 122.3}
+{"city": "Cardiff", "fua": {"eFUA_name": "Cardiff", "so_manh": 1, "fua_km2": 1539.3, "fua_dem_km2": 1929.9, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 364.3, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_cardiff.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 96.5, "ngay_tai_utc": "2026-11-15 12:47", "n_nut": 15665, "n_canh": 34027}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 33599, "n_nut": 15665, "giay_betweenness": 8.5}, "gan_may": {"n_may": 136, "pct_khop_osmid": 97.06, "n_may_thieu_mang_duong": 0, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 11.1}, "giay_tong": 121.2}
+{"city": "Berlin", "fua": {"eFUA_name": "Berlin", "so_manh": 1, "fua_km2": 3578.2, "fua_dem_km2": 4234.0, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 920.7, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_berlin.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 152.0, "ngay_tai_utc": "2026-11-15 12:50", "n_nut": 29808, "n_canh": 76677}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 75871, "n_nut": 29808, "giay_betweenness": 21.7}, "gan_may": {"n_may": 202, "pct_khop_osmid": 95.54, "n_may_thieu_mang_duong": 0, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 24.4}, "giay_tong": 203.1}
+{"city": "Glasgow", "fua": {"eFUA_name": "Glasgow", "so_manh": 1, "fua_km2": 2355.8, "fua_dem_km2": 3019.8, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 508.3, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_glasgow.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 122.0, "ngay_tai_utc": "2026-11-15 12:53", "n_nut": 38942, "n_canh": 88835}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 87062, "n_nut": 38942, "giay_betweenness": 28.5}, "gan_may": {"n_may": 206, "pct_khop_osmid": 95.15, "n_may_thieu_mang_duong": 1, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 45.3}, "giay_tong": 185.2}
+[Zurich] https://overpass-api.de/api lần 1 lỗi: ResponseStatusCodeError: 'overpass-api.de' responded: 502 Bad Gateway # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry y
+{"city": "Zurich", "fua": {"eFUA_name": "Zurich", "so_manh": 1, "fua_km2": 2589.4, "fua_dem_km2": 3270.4, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 304.8, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_zurich.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 98.1, "ngay_tai_utc": "2026-11-15 12:57", "n_nut": 10652, "n_canh": 24494}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 24288, "n_nut": 10652, "giay_betweenness": 5.9}, "gan_may": {"n_may": 214, "pct_khop_osmid": 98.13, "n_may_thieu_mang_duong": 0, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 6.3}, "giay_tong": 196.1}
+{"city": "Luxembourg", "fua": {"eFUA_name": "Luxembourg", "so_manh": 1, "fua_km2": 1056.1, "fua_dem_km2": 1403.1, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 1402.1, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_luxembourg.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 134.7, "ngay_tai_utc": "2026-11-15 13:00", "n_nut": 17907, "n_canh": 40850}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 40158, "n_nut": 17907, "giay_betweenness": 11.2}, "gan_may": {"n_may": 218, "pct_khop_osmid": 90.83, "n_may_thieu_mang_duong": 9, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 271.3}, "giay_tong": 161.5}
+[Manchester] https://overpass-api.de/api lần 1 lỗi: ResponseStatusCodeError: 'overpass-api.de' responded: 502 Bad Gateway # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry y
+{"city": "Manchester", "fua": {"eFUA_name": "Manchester", "so_manh": 1, "fua_km2": 2186.1, "fua_dem_km2": 2769.2, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 449.1, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_manchester.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 130.1, "ngay_tai_utc": "2026-11-15 13:03", "n_nut": 47949, "n_canh": 109299}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 108407, "n_nut": 47949, "giay_betweenness": 36.4}, "gan_may": {"n_may": 228, "pct_khop_osmid": 98.25, "n_may_thieu_mang_duong": 0, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 29.3}, "giay_tong": 269.4}
+{"city": "Birmingham", "fua": {"eFUA_name": "Birmingham", "so_manh": 1, "fua_km2": 1789.1, "fua_dem_km2": 2296.6, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 649.7, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_birmingham.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 121.2, "ngay_tai_utc": "2026-11-15 13:07", "n_nut": 46870, "n_canh": 103234}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 101882, "n_nut": 46870, "giay_betweenness": 35.7}, "gan_may": {"n_may": 329, "pct_khop_osmid": 95.14, "n_may_thieu_mang_duong": 3, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 60.0}, "giay_tong": 200.3}
+{"city": "Hamburg", "fua": {"eFUA_name": "Hamburg", "so_manh": 1, "fua_km2": 3212.3, "fua_dem_km2": 3763.7, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 1353.7, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_hamburg.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 142.7, "ngay_tai_utc": "2026-11-15 13:11", "n_nut": 32028, "n_canh": 76566}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 73904, "n_nut": 32028, "giay_betweenness": 23.1}, "gan_may": {"n_may": 364, "pct_khop_osmid": 97.25, "n_may_thieu_mang_duong": 1, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 100.5}, "giay_tong": 199.2}
+[Copenhagen] https://overpass-api.de/api lần 1 lỗi: ResponseStatusCodeError: 'overpass-api.de' responded: 502 Bad Gateway # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry y
+{"city": "Copenhagen", "fua": {"eFUA_name": "Copenhagen", "so_manh": 1, "fua_km2": 3414.3, "fua_dem_km2": 4085.2, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 347.9, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_copenhagen.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 123.2, "ngay_tai_utc": "2026-11-15 13:14", "n_nut": 17788, "n_canh": 42797}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 42402, "n_nut": 17788, "giay_betweenness": 10.9}, "gan_may": {"n_may": 482, "pct_khop_osmid": 94.61, "n_may_thieu_mang_duong": 9, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 78.6}, "giay_tong": 221.5}
+{"city": "Geneva", "fua": {"eFUA_name": "Geneva", "so_manh": 2, "fua_km2": 674.2, "fua_dem_km2": 1039.3, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 622.2, "pct_may_trong_fua": 96.95, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_geneva.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 110.3, "ngay_tai_utc": "2026-11-15 13:17", "n_nut": 16549, "n_canh": 35638}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 35317, "n_nut": 16549, "giay_betweenness": 9.4}, "gan_may": {"n_may": 525, "pct_khop_osmid": 95.62, "n_may_thieu_mang_duong": 2, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 80.5}, "giay_tong": 149.1}
+{"city": "Dublin", "fua": {"eFUA_name": "Dublin", "so_manh": 1, "fua_km2": 2249.3, "fua_dem_km2": 2997.2, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 425.2, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_dublin.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 120.0, "ngay_tai_utc": "2026-11-15 13:20", "n_nut": 29067, "n_canh": 63811}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 63050, "n_nut": 29067, "giay_betweenness": 19.6}, "gan_may": {"n_may": 545, "pct_khop_osmid": 95.96, "n_may_thieu_mang_duong": 0, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 25.3}, "giay_tong": 186.6}
+[Brno] https://overpass-api.de/api lần 1 lỗi: ResponseStatusCodeError: 'overpass-api.de' responded: 502 Bad Gateway # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry y
+{"city": "Brno", "fua": {"eFUA_name": "Brno", "so_manh": 1, "fua_km2": 1561.5, "fua_dem_km2": 1954.9, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 560.7, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_brno.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 115.7, "ngay_tai_utc": "2026-11-15 13:23", "n_nut": 8754, "n_canh": 19309}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 19141, "n_nut": 8754, "giay_betweenness": 4.4}, "gan_may": {"n_may": 589, "pct_khop_osmid": 96.1, "n_may_thieu_mang_duong": 2, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 110.6}, "giay_tong": 181.6}
+[Oslo] https://overpass-api.de/api lần 1 lỗi: ResponseStatusCodeError: 'overpass-api.de' responded: 502 Bad Gateway # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry y
+[Oslo] https://overpass-api.de/api lần 2 lỗi: ResponseStatusCodeError: 'overpass-api.de' responded: 502 Bad Gateway # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry y
+{"city": "Oslo", "fua": {"eFUA_name": "Oslo", "so_manh": 1, "fua_km2": 4286.3, "fua_dem_km2": 5023.8, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 5023.6, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_oslo.graphml", "nguon": "Overpass", "overpass_url": "https://lz4.overpass-api.de/api", "giay_tai": 462.9, "ngay_tai_utc": "2026-11-15 13:37", "n_nut": 47904, "n_canh": 104400}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 102380, "n_nut": 47904, "giay_betweenness": 39.7}, "gan_may": {"n_may": 861, "pct_khop_osmid": 99.42, "n_may_thieu_mang_duong": 0, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 39.7}, "giay_tong": 898.9}
+{"city": "Paris", "fua": {"eFUA_name": "Paris", "so_manh": 1, "fua_km2": 6784.0, "fua_dem_km2": 7715.0, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 352.3, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_paris.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 136.2, "ngay_tai_utc": "2026-11-15 13:41", "n_nut": 32003, "n_canh": 65461}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 65143, "n_nut": 32003, "giay_betweenness": 22.6}, "gan_may": {"n_may": 1556, "pct_khop_osmid": 97.94, "n_may_thieu_mang_duong": 1, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 8.4}, "giay_tong": 266.1}
+[Montpellier] https://overpass-api.de/api lần 1 lỗi: ResponseStatusCodeError: 'overpass-api.de' responded: 502 Bad Gateway # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry y
+{"city": "Montpellier", "fua": {"eFUA_name": "Montpellier", "so_manh": 1, "fua_km2": 1302.6, "fua_dem_km2": 1661.1, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 994.6, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_montpellier.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 594.1, "ngay_tai_utc": "2026-11-15 13:54", "n_nut": 26983, "n_canh": 59156}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 57450, "n_nut": 26983, "giay_betweenness": 17.6}, "gan_may": {"n_may": 1746, "pct_khop_osmid": 94.33, "n_may_thieu_mang_duong": 28, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 159.5}, "giay_tong": 790.5}
+{"city": "Rouen", "fua": {"eFUA_name": "Rouen", "so_manh": 1, "fua_km2": 1877.9, "fua_dem_km2": 2336.5, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 1189.3, "pct_may_trong_fua": 94.85, "pct_may_trong_fua_dem": 97.48}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_rouen.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 97.9, "ngay_tai_utc": "2026-11-15 13:58", "n_nut": 24935, "n_canh": 56956}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 55883, "n_nut": 24935, "giay_betweenness": 16.3}, "gan_may": {"n_may": 1747, "pct_khop_osmid": 96.34, "n_may_thieu_mang_duong": 50, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 3993.4}, "giay_tong": 198.9}
+{"city": "Rennes", "fua": {"eFUA_name": "Rennes", "so_manh": 1, "fua_km2": 1614.1, "fua_dem_km2": 2050.9, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 1545.8, "pct_may_trong_fua": 98.55, "pct_may_trong_fua_dem": 99.06}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_rennes.graphml", "nguon": "cắt từ do_thi_rennes.graphml", "giay_doc": 26.0, "n_nut": 35395, "n_canh": 76808}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 75489, "n_nut": 35380, "giay_betweenness": 24.0}, "gan_may": {"n_may": 2133, "pct_khop_osmid": 96.95, "n_may_thieu_mang_duong": 30, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 4708.0}, "giay_tong": 128.9}
+[London] https://overpass-api.de/api lần 1 lỗi: ResponseStatusCodeError: 'overpass-api.de' responded: 502 Bad Gateway # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry y
+{"city": "London", "fua": {"eFUA_name": "London", "so_manh": 1, "fua_km2": 6614.8, "fua_dem_km2": 8062.8, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 2687.9, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_london.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 573.3, "ngay_tai_utc": "2026-11-15 14:14", "n_nut": 167297, "n_canh": 384584}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 379299, "n_nut": 167297, "giay_betweenness": 146.3}, "gan_may": {"n_may": 2587, "pct_khop_osmid": 96.64, "n_may_thieu_mang_duong": 3, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 44.7}, "giay_tong": 1102.3}
+{"city": "Madrid", "fua": {"eFUA_name": "Madrid", "so_manh": 1, "fua_km2": 4265.3, "fua_dem_km2": 4917.3, "dem_m": 2000, "dem_bao_loi_m": 5000, "vung_km2": 753.9, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\vung_madrid.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 575.4, "ngay_tai_utc": "2026-11-15 14:30", "n_nut": 48346, "n_canh": 94109}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 93410, "n_nut": 48346, "giay_betweenness": 40.2}, "gan_may": {"n_may": 4787, "pct_khop_osmid": 98.64, "n_may_thieu_mang_duong": 1, "kc_canh_gan_nhat_m_p95_khi_khong_khop": 25.1}, "giay_tong": 980.6}

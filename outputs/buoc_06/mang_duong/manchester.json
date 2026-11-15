@@ -1,0 +1,38 @@
+{
+  "city": "Manchester",
+  "fua": {
+    "eFUA_name": "Manchester",
+    "so_manh": 1,
+    "fua_km2": 2186.1,
+    "fua_dem_km2": 2769.2,
+    "dem_m": 2000,
+    "dem_bao_loi_m": 5000,
+    "vung_km2": 449.1,
+    "pct_may_trong_fua": 100.0,
+    "pct_may_trong_fua_dem": 100.0
+  },
+  "do_thi": {
+    "file": "outputs\\buoc_06\\cache\\vung_manchester.graphml",
+    "nguon": "Overpass",
+    "overpass_url": "https://overpass-api.de/api",
+    "giay_tai": 130.1,
+    "ngay_tai_utc": "2026-11-15 13:03",
+    "n_nut": 47949,
+    "n_canh": 109299
+  },
+  "betweenness": {
+    "k": 50,
+    "seed": 42,
+    "weight": "travel_time",
+    "n_canh_digraph": 108407,
+    "n_nut": 47949,
+    "giay_betweenness": 36.4
+  },
+  "gan_may": {
+    "n_may": 228,
+    "pct_khop_osmid": 98.25,
+    "n_may_thieu_mang_duong": 0,
+    "kc_canh_gan_nhat_m_p95_khi_khong_khop": 29.3
+  },
+  "giay_tong": 269.4
+}

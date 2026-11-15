@@ -226,3 +226,35 @@
 ### Bước 05 — bổ sung — 2026-11-15
 - Người dùng chọn (b): "1 sd" = sd của hiệu số MAE theo cặp fold. Đã thêm vào PREREG "Sửa đổi" (**người dùng tự commit `PREREG.md`**) và hàm `cham_diem.giu_nac` + test. Chưa có điểm model nào.
 - `PREREG.md` sửa đổi Bước 5 (1 sd theo cặp) đã commit: **787d59c**.
+
+## Bước 06 — Đặc trưng không rò rỉ — 2026-11-15 — commit: xem `git log --grep "Buoc 06"`
+- Vì sao làm: cần bảng đặc trưng cho mọi máy (và về sau cho mọi đoạn đường); đặc trưng dùng nhãn phải tính trong fold (luật 5).
+- Đã làm (từng bước, file nào):
+  - `src/team6/dac_trung.py`: `dac_trung_co_ban` (osm_type, nhóm đường, số làn, tốc độ, một chiều, flow_scope, cờ thiếu, khoảng cách tới tâm TP theo `assets/cities_metadata.csv`), `ghep_mang_duong`, `tinh_do_tre_khong_gian(train, test, r)` (KHÔNG lưu giá trị). Cố ý không dùng s85/savg/tr_* và osm_distance/osm_n_candidates/osm_match_status (đường chưa có máy không có).
+  - `src/team6/mang_duong.py` + `src/buoc_06_mang_duong.py`: tải đồ thị OSM `drive` (osmnx 2.1.0, networkx 3.1), betweenness cạnh xấp xỉ **k = 50 nguồn, seed 42, trọng số travel_time** (không dùng lưu lượng), DiGraph gộp cạnh song song; hạng phần trăm trong TP (`betweenness_pct`); mật độ đường 1 km (km/km²). Gán máy theo `osmid`, không khớp → cạnh gần nhất; > 50 m → NaN + cờ `thieu_mang_duong`.
+  - **Vùng / vùng đệm chống mép (người dùng chốt phương án a, 2026-11-15):** (FUA GHSL 2015 + đệm 2 km) ∩ (bao lồi các máy của TP + đệm 5 km), EPSG:3035. Chỉ dùng tọa độ, không dùng nhãn. Lý do: cả FUA quá lớn (Paris 7.715 km² nhưng máy chỉ trong 352 km²; Milan hết bộ nhớ khi tải FUA). Rennes, Lisbon cắt lại từ đồ thị FUA đã tải (kết quả Lisbon kiểu FUA cũ để ở `outputs/buoc_06/_cu/`).
+  - Sửa lỗi khóa máy trong `tinh_do_tre_khong_gian`: ghép (city, location_id) không có dấu ngăn → ("X","11") trùng ("X1","1"). Thêm dấu ngăn `\x1f` + test `test_khoa_co_dau_ngan` (code cũ: FAILED, code mới: qua).
+  - `src/buoc_06_dac_trung.py`: ghép → `outputs/buoc_06/dac_trung.parquet` (19.800 × 21, không có cột nhãn — test), `thieu_theo_loai.csv`, `phu_hang_xom.csv` (chỉ dùng tọa độ, nhãn giả = 0), `mang_duong_theo_tp.csv`. Chạy 33 s.
+  - Thời gian mạng đường: 24 TP, chạy nền ~2 giờ 50 phút (lâu nhất London 1.102 s, Madrid 981 s, Oslo 899 s). Overpass 502 vài lần, tự thử lại được hết. `outputs/buoc_06/cache/` (~0,5 GB) thêm vào `.gitignore`.
+  - `tests/test_dac_trung.py`: 6 test. Toàn bộ `tests/`: 39 qua.
+- Đoán trước → kết quả thật:
+  | | Đoán | Thật |
+  |---|---|---|
+  | Thiếu `osm_lanes` residential / primary | 64% / 14% | 66,6% / 15,4% (đúng) |
+  | Thiếu `osm_maxspeed` đường nhỏ / lớn | 40–60% / 10–25% | residential 26,5%, tertiary 20,6%, unclassified 37,6%, service 71,4%; primary 8,1%, secondary 9,8%, trunk 0,6% (thấp hơn đoán) |
+  | Khớp `osmid` | ~95% | 90,8% (Luxembourg) – 100%; tổng 19.193 osmid / 462 cạnh gần nhất / 145 không khớp |
+  | Cờ thiếu mạng đường | < 2% | 0,7% (145 máy; Rouen 50, Rennes 30, Montpellier 28) |
+  | Máy test có hàng xóm train trong 1 km (spatial) | 60–75% | **37,3%** (sai, thấp hơn); 0,5 km 15,3%; 2 km 76,5%; 5 km 99,6% |
+  | Như trên, LOCO | 0% | 0% ở mọi r (đúng) |
+  - Thiếu theo loại: `osm_type` thiếu 224 máy (1,1%) → mọi đặc trưng đường thiếu, betweenness thiếu 13,4%. pedestrian 57,1% thiếu mạng đường (đồ thị `drive` không có đường đi bộ). Loại < 10 máy (cycleway, busway, tertiary_link, track, path, construction): ít máy, không đáng tin.
+  - Kiểm tra hợp lý (không dùng nhãn): median `betweenness_pct` đường lớn 0,916, đường nhỏ 0,574. Mật độ đường 1 km median 13,6 km/km² (1% 2,0; 99% 25,6). Khoảng cách tới tâm median 4,9 km, max 47,3 km (Oslo).
+- So với sandbox: TN 4.x sandbox gợi ý k = 25 (Spearman 0,93); thật dùng k = 50, betweenness 4–146 s mỗi TP.
+- Tiêu chí xong: [x] Test pytest: đặc trưng hàng xóm của máy test không đổi khi thay nhãn của chính nó hoặc máy test khác (`test_doi_nhan_may_test_khong_doi_dac_trung`, `test_vi_du_3_may_khong_lot_dap_an`). [x] Bảng tỷ lệ thiếu từng đặc trưng theo loại đường (`thieu_theo_loai.csv`).
+- Điều bất ngờ / lo ngại:
+  - Spatial CV ô 5 km: chỉ 37% máy test có hàng xóm train trong 1 km → độ trễ không gian r nhỏ sẽ thiếu nhiều; r = 2–5 km mới phủ rộng. Đề thi cuối (TP mới) giống LOCO: **0% có hàng xóm** → đặc trưng hàng xóm vô dụng cho đề thi cuối, chỉ giúp điểm spatial.
+  - `betweenness_pct` là hạng trong vùng của TP; vùng mỗi TP to nhỏ khác nhau (137 – 5.024 km²) nên ý nghĩa không hoàn toàn giống nhau giữa TP.
+  - Nhiều cạnh có betweenness = 0 với k = 50 (phân vị 1% của hạng = 0,117).
+- Quyết định cần người dùng chọn (TRƯỚC Bước 7, chưa có điểm model nào):
+  1. Bán kính r cho độ trễ không gian (ví dụ 2 km) — chọn bằng CV lồng nhau (luật 6) hay khóa trước?
+  2. Có đưa đặc trưng hàng xóm vào model chính không, khi đề thi cuối luôn có 0 hàng xóm (có thể chỉ giữ cho phiên bản "TP đã có máy")?
+  3. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.

@@ -1,0 +1,38 @@
+{
+  "city": "Montpellier",
+  "fua": {
+    "eFUA_name": "Montpellier",
+    "so_manh": 1,
+    "fua_km2": 1302.6,
+    "fua_dem_km2": 1661.1,
+    "dem_m": 2000,
+    "dem_bao_loi_m": 5000,
+    "vung_km2": 994.6,
+    "pct_may_trong_fua": 100.0,
+    "pct_may_trong_fua_dem": 100.0
+  },
+  "do_thi": {
+    "file": "outputs\\buoc_06\\cache\\vung_montpellier.graphml",
+    "nguon": "Overpass",
+    "overpass_url": "https://overpass-api.de/api",
+    "giay_tai": 594.1,
+    "ngay_tai_utc": "2026-11-15 13:54",
+    "n_nut": 26983,
+    "n_canh": 59156
+  },
+  "betweenness": {
+    "k": 50,
+    "seed": 42,
+    "weight": "travel_time",
+    "n_canh_digraph": 57450,
+    "n_nut": 26983,
+    "giay_betweenness": 17.6
+  },
+  "gan_may": {
+    "n_may": 1746,
+    "pct_khop_osmid": 94.33,
+    "n_may_thieu_mang_duong": 28,
+    "kc_canh_gan_nhat_m_p95_khi_khong_khop": 159.5
+  },
+  "giay_tong": 790.5
+}

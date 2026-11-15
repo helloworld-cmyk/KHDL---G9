@@ -1,0 +1,36 @@
+{
+  "city": "Rennes",
+  "fua": {
+    "eFUA_name": "Rennes",
+    "so_manh": 1,
+    "fua_km2": 1614.1,
+    "fua_dem_km2": 2050.9,
+    "dem_m": 2000,
+    "dem_bao_loi_m": 5000,
+    "vung_km2": 1545.8,
+    "pct_may_trong_fua": 98.55,
+    "pct_may_trong_fua_dem": 99.06
+  },
+  "do_thi": {
+    "file": "outputs\\buoc_06\\cache\\vung_rennes.graphml",
+    "nguon": "cắt từ do_thi_rennes.graphml",
+    "giay_doc": 26.0,
+    "n_nut": 35395,
+    "n_canh": 76808
+  },
+  "betweenness": {
+    "k": 50,
+    "seed": 42,
+    "weight": "travel_time",
+    "n_canh_digraph": 75489,
+    "n_nut": 35380,
+    "giay_betweenness": 24.0
+  },
+  "gan_may": {
+    "n_may": 2133,
+    "pct_khop_osmid": 96.95,
+    "n_may_thieu_mang_duong": 30,
+    "kc_canh_gan_nhat_m_p95_khi_khong_khop": 4708.0
+  },
+  "giay_tong": 128.9
+}
