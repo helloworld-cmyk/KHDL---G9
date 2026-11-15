@@ -1,0 +1,7 @@
+﻿so,tu_tn,gia_tri,ghi_chu
+Khoảng cách tương quan phần dư tắt,5.2,0-0.3 km: 0.208; 0.3-1 km: 0.087; 1-2 km: 0.058; 2-5 km: 0.021; 5-10 km: -0.030,chỉ Madrid
+Tỷ lệ thiếu osm_lanes theo loại đường,6.0,living_street: 78%; motorway: 1%; motorway_link: 8%; primary: 14%; residential: 64%; secondary: 17%; service: 89%; tertiary: 28%; trunk: 7%; trunk_link: 14%; unclassified: 75%,loại có ≥ 100 máy–chiều
+Cơ cấu loại đường theo thành phố (tỷ lệ đường nhỏ),2.3,Brno: 65%; Hamburg: 18%; London: 35%; Madrid: 45%; Oslo: 1%,chỉ 5 TP
+Tỷ số một chiều / cả đường,2.4,Oslo motorway_link: 0.04; Oslo primary: 0.41; Oslo secondary: 0.36; Oslo service: 855.81; Oslo trunk: 0.77; Oslo trunk_link: 0.92; Oslo unclassified: 0.11,"ít máy, không đáng tin"
+Chỉ số năm FE (2019=100),3.1,2015: 102.9; 2016: 104.5; 2017: 102.2; 2018: 99.5; 2019: 100.0; 2020: 86.8; 2021: 89.1; 2022: 93.2; 2023: 92.9; 2024: 93.5; 2025: 93.1,"gộp 4 TP London, Oslo, Hamburg, Madrid; chỉ số RIÊNG Madrid bị bỏ (không có 2019)"
+R² log theo cách chia,6.1,(1) ngẫu nhiên + năm trước: 0.975; (2) ngẫu nhiên theo dòng: 0.704; (3) GroupKFold(location): 0.633; (4) spatial block 500 m: 0.617; (5) LOCO: 0.458,
