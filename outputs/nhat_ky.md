@@ -298,3 +298,16 @@
 - Quyết định cần người dùng chọn:
   1. Chạy tiếp `cuoi` (model_cuoi.pkl + SHAP) và nhánh phụ P1/P2 trước khi sang Bước 8?
   2. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
+
+### Bước 07 — bổ sung: model cuối + SHAP — 2026-11-16
+- Lệnh: `python src/buoc_07_leo_thang.py cuoi` (log `outputs/buoc_07/chay_cuoi.txt`). Lần chạy đầu lỗi ở dòng `print` cuối (`UnicodeEncodeError: 'charmap' codec can't encode character '\u1ed1'` do `| tee` trên Windows dùng cp1252); chạy lại với `PYTHONIOENCODING=utf-8`, không đổi code/seed. Chạy 49 s.
+- Đoán trước (ghi trước khi chạy): 2–3 phút; tham số n_estimators 200, num_leaves 15/31; SHAP lớn nhất `osm_type`, rồi `betweenness_pct`, `osm_lanes`/`flow_scope`; model < 5 MB.
+- Kết quả thật:
+  - Tham số chọn (CV 5 fold spatial trên toàn bộ máy train, chỉ để chọn, KHÔNG phải điểm báo cáo): `min_child_samples=50; n_estimators=200; num_leaves=31` (MAE chọn 0,2586; bộ thứ 2 là 0,2587 → gần như hòa). `outputs/buoc_07/tham_so_chon.json`.
+  - `model_cuoi.pkl` 0,6 MB (huấn luyện trên 19.800 máy, nhãn chỉ số năm từ mọi máy train, không có Barcelona). Không commit vì `.gitignore` chặn `outputs/**/*.pkl`; tạo lại bằng lệnh `cuoi` (49 s).
+  - Trung bình |SHAP| (log10, `shap_trung_binh.csv`, `fig/shap.png`): osm_type 0,262; betweenness_pct 0,112; osm_lanes 0,068; mat_do_duong_1km 0,055; flow_scope 0,051; log_kc_trung_tam 0,025; osm_maxspeed 0,024; osm_oneway_implied 0,021; thieu_lan 0,019; các cờ thiếu khác ≤ 0,001.
+  - Đúng đoán: thứ tự 3 đặc trưng đầu, tham số, kích thước. Sai đoán: nhanh hơn (49 s), mật độ đường 1 km đứng trên `flow_scope`.
+  - **Quan trọng ≠ nhân quả**: SHAP chỉ nói model dựa vào đặc trưng nào, không nói đổi đặc trưng đó thì lưu lượng đổi.
+- Lo ngại: SHAP tính trên chính dữ liệu train (in-sample). `tham_so_chon.json` có giá trị `NaN` (cột r_km) — Python đọc được nhưng không phải JSON chuẩn.
+- Tiêu chí prompt Bước 7: [x] `model_cuoi.pkl`, `tham_so_chon.json`, `fig/shap.png`. [ ] Nhánh phụ P1/P2 vẫn chưa chạy.
+- Quyết định cần người dùng chọn: chạy P1/P2 (bản phụ "TP đã có máy") hay bỏ qua, sang Bước 8?
