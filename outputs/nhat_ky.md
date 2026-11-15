@@ -158,3 +158,6 @@
   1. (Đã chốt) cách b cho máy trộn kiểu đếm. File a/c giữ để tham khảo, KHÔNG dùng ở Bước 4.
   2. Có thêm vào PREREG mục "Sửa đổi" ghi quyết định (b) không (PREREG mục 5 chưa nói tới máy trộn kiểu đếm)? Chưa thấy điểm test nào.
   3. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
+
+### Bước 03 — bổ sung — 2026-11-15
+- Người dùng đồng ý ghi cách (b) vào mục "Sửa đổi" của `PREREG.md` (đã thêm, chỉ thêm dòng, không sửa nội dung cũ). **Người dùng tự commit `PREREG.md`.** Chưa thấy điểm test nào.
