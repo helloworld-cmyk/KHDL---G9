@@ -51,3 +51,6 @@
 
 ## Sửa đổi
 <!-- - YYYY-MM-DD: đổi ... vì ... ; đã/chưa thấy kết quả test -->
+- 2026-11-15 (Bước 3): **bổ sung mục 5 — máy trộn kiểu đếm qua các năm.** Máy (city, location_id) có ít nhất một năm đếm cả đường (`direction = 'both'` hoặc đã cộng hai hướng) → chỉ dùng các năm đó để gộp nhãn; bỏ các năm đếm một chiều của máy đó. `flow_scope` lấy theo năm được dùng. Máy chỉ có năm một chiều: giữ, gắn cờ như cũ. (Cách "b" trong `src/team6/nhan.py::chon_nam_theo_pham_vi`.)
+  - Vì sao: 144 máy (Montpellier 92, Rennes 52) trộn năm một chiều với năm cả đường; năm một chiều ≈ 0,56 × năm "both" (median, 82 máy). Chọn b vì độ lệch log10 giữa các năm trong máy giảm 0,140 → 0,065, không mất máy nào (cách c mất 12 máy, gồm cả 3 máy Lisbon). Nguồn: `outputs/buoc_03/so_sanh_cach_abc.json`.
+  - **Chưa thấy kết quả test / điểm model nào**; so sánh a/b/c chỉ bằng đặc điểm nhãn. Các mục khác không đổi.
