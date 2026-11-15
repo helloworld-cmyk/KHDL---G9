@@ -57,3 +57,6 @@
 - 2026-11-15 (Bước 4): **bổ sung mục 2 — cách gom nhóm khi `osmid` vắt qua nhiều ô.** Mỗi `osmid` gán về MỘT "ô nhà" = ô chứa nhiều máy của `osmid` đó nhất (hòa → tên ô nhỏ hơn); nhóm CV = ô nhà. Máy thiếu `osmid` dùng ô của chính nó. Ô vẫn 5 km EPSG:3035, 5 fold, seed 42; cùng `osmid` vẫn chung fold. (`src/team6/chia_de.py::gan_o_nha`.)
   - Vì sao: gom "cùng ô HOẶC cùng `osmid`" làm 37 `osmid` vắt ô ở Madrid nối 13 ô thành 1 nhóm 4.541 máy → fold 0 chỉ có 1 nhóm (toàn Madrid), số máy fold 4.541 / 3.815 ×4. Với ô nhà: 97 máy (0,5%) đổi ô, 602 nhóm, fold 3.960 ×5, `osmid` ở > 1 fold = 0.
   - **Chưa thấy kết quả test / điểm model nào**; chọn bằng số máy và cơ cấu fold. Các mục khác không đổi.
+- 2026-11-15 (Bước 5): **làm rõ mục 6 — "giảm ≥ 1 sd giữa các fold".** Với 5 fold spatial, tính hiệu số theo cặp d_k = MAE_mới,k − MAE_cũ,k (cùng fold k). Nấc mới được giữ nếu −mean(d) ≥ sd(d) (sd mẫu, ddof = 1), tức mức giảm trung bình ≥ 1 sd của hiệu số. (`src/team6/cham_diem.py::giu_nac`.)
+  - Vì sao: sd của chính MAE theo fold (baseline B: 0,024 = 8,4% của 0,286) lẫn cả độ khó khác nhau giữa các fold (fold 2 nhiều đường nhỏ), nên quá chặt và không so cùng fold.
+  - **Chưa thấy điểm model nào**; mới có điểm baseline (Bước 5). Các mục khác không đổi.
