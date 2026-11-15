@@ -60,3 +60,6 @@
 - 2026-11-15 (Bước 5): **làm rõ mục 6 — "giảm ≥ 1 sd giữa các fold".** Với 5 fold spatial, tính hiệu số theo cặp d_k = MAE_mới,k − MAE_cũ,k (cùng fold k). Nấc mới được giữ nếu −mean(d) ≥ sd(d) (sd mẫu, ddof = 1), tức mức giảm trung bình ≥ 1 sd của hiệu số. (`src/team6/cham_diem.py::giu_nac`.)
   - Vì sao: sd của chính MAE theo fold (baseline B: 0,024 = 8,4% của 0,286) lẫn cả độ khó khác nhau giữa các fold (fold 2 nhiều đường nhỏ), nên quá chặt và không so cùng fold.
   - **Chưa thấy điểm model nào**; mới có điểm baseline (Bước 5). Các mục khác không đổi.
+- 2026-11-15 (Bước 6): **bổ sung mục 6 — đặc trưng hàng xóm.** Model chính KHÔNG dùng đặc trưng độ trễ không gian (trung bình log10 nhãn của máy train trong bán kính r). Bản có hàng xóm chỉ là bản phụ cho "thành phố đã có máy"; bán kính r của bản phụ chọn bằng CV lồng nhau (vòng trong chọn, vòng ngoài chấm).
+  - Vì sao: đề thi cuối là thành phố mới → giống LOCO, 0% máy có hàng xóm train ở mọi r (`outputs/buoc_06/phu_hang_xom.csv`: LOCO 0% ở 0,5 / 1 / 2 / 5 km; spatial 15,3% / 37,3% / 76,5% / 99,6%). Đặc trưng này chỉ làm đẹp điểm spatial, không giúp đề thi cuối.
+  - **Chưa thấy điểm model nào**; chọn bằng độ phủ hàng xóm (chỉ dùng tọa độ). Các mục khác không đổi.
