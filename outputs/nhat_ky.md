@@ -122,3 +122,39 @@
 - Oslo tắt chậm (r = 0,102 ở 5–10 km): giữ nguyên ô 5 km theo luật đã khóa; ghi chú khi báo kết quả theo thành phố.
 - `PREREG.md`: chưa commit lúc ghi mục này — chờ người dùng tự commit và báo hash.
 - `PREREG.md` + `PREREG_MAU.md` đã commit: **cbfdf8a** ("Team6 Buoc 02: khoa PREREG", theo lệnh người dùng). Tiêu chí xong Bước 2: [x] Đủ 7 mục. [x] Đã commit, hash ghi ở đây. Từ đây mọi thay đổi PREREG chỉ được THÊM vào mục "Sửa đổi".
+
+## Bước 03 — Làm sạch nhãn: mỗi máy một đáp án — 2026-11-15 — commit: xem `git log --grep "Buoc 03"`
+- Vì sao làm: model chỉ tốt bằng nhãn; cần 1 dòng = 1 máy (city, location_id), nhãn AADT quy về năm gốc 2023.
+- Đã làm (từng bước, file nào):
+  - `src/team6/nhan.py` (đọc + loại đề thi ngay khi đọc, 6 bộ lọc, `chon_nam_theo_pham_vi`, `chi_so_nam(bang, may_train)`, `quy_ve_nam_goc`, `gop_theo_may`); `src/buoc_03_nhan.py`; `tests/test_nhan.py` (11 test). Toàn bộ `tests/`: 19 qua.
+  - Người dùng duyệt trước: (A) chỉ số năm tính lại trong fold — `nhan.parquet` chỉ để mô tả/vẽ/test, CV dùng `nhan_theo_nam.parquet` + `chi_so_nam(..., may_train)`; (B) 10 TP không có AADT được mất 100% không cần dừng.
+  - Phát hiện khi soi máy ví dụ: 144 máy (Montpellier 92, Rennes 52) trộn năm đếm một chiều với năm đếm cả đường; năm một chiều ≈ 0,56 × năm "both" (median, 82 máy Montpellier). Người dùng yêu cầu chạy thử cả 3 cách a/b/c, so bằng ĐẶC ĐIỂM NHÃN (không dùng điểm model) → **chốt (b)**: máy có năm cả đường (both / đã cộng) chỉ dùng các năm đó.
+- Đoán trước: còn ~19.800 máy (~41%); 10 TP không AADT mất 100%; Montpellier mất nhiều nhất ở bộ lọc AAWT (10–20%); `months_covered` làm mỗi TP mất < 10%; log10 min 0,3–1, median ~3,7, max ~5,2; < 1 phút.
+- Kết quả thật (`outputs/buoc_03/pheu_loc.csv`, `so_sanh_cach_abc.json`, `fig/phan_phoi_nhan.png`):
+  | Bộ lọc | Máy trước → sau | Dòng sau |
+  |---|---|---|
+  | 1 loại đề thi | 48.053 → 48.053 | 339.163 |
+  | 2 chép trùng | → 47.772 | 302.089 |
+  | 3 modelled | → 32.348 | 196.926 |
+  | 4 chỉ AADT | → 20.251 | 61.402 |
+  | 4b ml_label_ok còn lại | → 20.251 | 61.402 |
+  | 5 months_covered | → 19.800 | 59.764 |
+  | 6 cộng hai chiều (26 máy) | → 19.800 | 59.730 |
+  | 6b phạm vi đếm, cách b | → 19.800 | 59.426 |
+  - **19.800 máy, 24 TP**, mỗi máy 1 dòng. log10: min 0,300; 1% 1,999; 5% 2,509; 25% 3,301; median 3,746 (5.566 xe/ngày); 75% 4,092; 95% 4,545; 99% 4,938; max 5,270. Không nhãn ≤ 0.
+  - Mất > 50%: chỉ 10 TP miễn (Amsterdam, Marseille ở bộ lọc 3; 8 TP còn lại ở bộ lọc 4). Đúng đoán: 19.800 máy.
+  - Sai đoán: Montpellier không mất máy nào ở bộ lọc 4 (máy có AAWT đều có AADT). Paris mất 17,5% ở `months_covered` (> 10% đoán). Các TP Anh mất 9–24% ở bộ lọc modelled (không đoán trước).
+  - So sánh a/b/c (144 máy trộn): sd log10 giữa các năm trong máy 0,140 / 0,065 / 0,065; số máy 19.800 / 19.800 / 19.788; (b) đổi nhãn 123 máy > 0,01 log10, median +0,077 (≈ +19%). (c) làm Lisbon mất 3/3 máy (ít máy, không đáng tin).
+  - Chỉ số năm (mô tả, mọi máy train, cách b): 2015 104,7; 2019 104,7; 2020 93,9; 2021 97,6; 2022 100,2; 2023 100; 2024 99,6; 2025 99,7.
+  - Ví dụ Montpellier `134794491`: 77 dòng → chép trùng 11 → chỉ AADT 4 (2015 một chiều 2.712; 2022 both 3.302; 2023 hai hướng 2.745 + 2.487) → cộng 2023 = 5.232 → cách b bỏ năm 2015 một chiều → quy đổi 2022 = 3.296,7 → median **4.264**, log10 3,630 (cách a: 3.291).
+  - `flow_scope` sau lọc: whole_road 13.030, one_direction 3.640, both_on_oneway_way 2.446, unknown 684.
+- So với sandbox: sandbox lọc `months_covered` làm mất cả TP (Brenov); thật, nhờ giữ ô rỗng, không TP có nhãn nào mất > 17,5%.
+- Tiêu chí xong: [x] Không TP nào mất > 50% mà không có giải thích (10 TP miễn, đã duyệt B). [x] Không còn máy TP đề thi (test). [x] Mỗi máy đúng 1 dòng (test). [x] Phân phối log10 in min/phân vị/max; không ≤ 0.
+- Điều bất ngờ / lo ngại:
+  - Phép cộng hai hướng không luôn ra "cả đường": 4 máy có cả năm both và năm đã cộng, tỉ lệ đã cộng/both median 0,73 (0,18–1,58) — ít máy, không đáng tin. Có thể "hai hướng" ở Montpellier là hai điểm đếm khác nhau trên cùng `osmid` (cờ `multi_geometry_id`).
+  - Nhãn rất nhỏ: min ≈ 2 xe/ngày, 1% ≈ 100 xe/ngày — đúng luật README (2–200.000) nhưng có thể là lỗi máy; chưa lọc thêm (không có trong PREREG).
+  - 8.976 máy (45%) chỉ có 1 năm → không đóng góp vào chỉ số năm.
+- Quyết định cần người dùng chọn:
+  1. (Đã chốt) cách b cho máy trộn kiểu đếm. File a/c giữ để tham khảo, KHÔNG dùng ở Bước 4.
+  2. Có thêm vào PREREG mục "Sửa đổi" ghi quyết định (b) không (PREREG mục 5 chưa nói tới máy trộn kiểu đếm)? Chưa thấy điểm test nào.
+  3. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
