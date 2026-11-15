@@ -1,0 +1,10 @@
+baseline,cach_chia,nguon,pct_may
+A_osm_type,loco,A_osm_type,98.46
+A_osm_type,loco,chung,1.54
+A_osm_type,spatial_5km,A_osm_type,98.46
+A_osm_type,spatial_5km,chung,1.54
+B_osm_type_x_tp,loco,A_osm_type,98.46
+B_osm_type_x_tp,loco,chung,1.54
+B_osm_type_x_tp,spatial_5km,B_osm_type_x_tp,93.99
+B_osm_type_x_tp,spatial_5km,A_osm_type,4.47
+B_osm_type_x_tp,spatial_5km,chung,1.54

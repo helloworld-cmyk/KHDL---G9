@@ -189,3 +189,36 @@
   1. **Người dùng tự commit `PREREG.md`** (Sửa đổi Bước 4).
   2. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
 - `PREREG.md` sửa đổi Bước 4 (ô nhà) đã commit: **1db98dd**.
+
+## Bước 05 — Baseline — 2026-11-15 — commit: xem `git log --grep "Buoc 05"`
+- Vì sao làm: có con số "cách ngốc nhất" mà model phải vượt (PREREG mục 4, 6).
+- Đã làm (từng bước, file nào):
+  - `src/team6/cham_diem.py`: `nhan_trong_fold` (chỉ số năm chỉ từ máy train, luật 5), `BaselineMedian` (A / B), `thuoc_do` (MAE log10, MAPE, MdAPE, R² log10, độ phủ + độ rộng khoảng 80%, cờ < 10 máy), `theo_nhom`, `chay_cv`, `tong_hop`. Dùng lại từ Bước 6.
+  - `src/buoc_05_baseline.py`: đọc `nhan_theo_nam.parquet` (cách b) + `folds.csv` → `loai_thanh_pho_de_thi()` ngay khi đọc. Chạy 23 s.
+  - `tests/test_cham_diem.py` (4 test). Toàn bộ `tests/`: 32 qua.
+  - Luật fallback A chốt TRƯỚC khi chạy (người dùng đồng ý): loại đường < 10 máy train hoặc thiếu `osm_type` → median chung của train. Khoảng 80% = phân vị 10–90% của nhóm train được dùng.
+  - Lần chạy đầu lỗi khi ghi parquet (`ArrowInvalid: Could not convert 'Berlin' ... column fold`): cột fold lẫn số và tên TP → ép kiểu chuỗi, chạy lại. Không đổi gì về tính toán.
+- Đoán trước → kết quả thật (`outputs/buoc_05/diem.csv`, `diem_theo_loai_duong.csv`, `nguon_du_doan.csv`, `tom_tat.json`):
+  | | Đoán | Thật |
+  |---|---|---|
+  | A spatial MAE log10 | 0,31 (0,29–0,33) | **0,329** (sd fold 0,015) |
+  | B spatial MAE log10 | 0,28 (A − 8–10%) | **0,286** (sd fold 0,024), A − 13,1% |
+  | A LOCO (gộp) | 0,33 | **0,343** (TB 24 TP 0,342, sd 0,072) |
+  | B LOCO | = A | = A (đúng, 0 máy dùng nhóm TP) |
+  | MdAPE spatial A / B | ~45% | 51,8% / 44,6% |
+  | MAPE spatial A / B | 80–150% | 252,8% / 260,3% (bỏ 198 máy < 100 xe: A còn 132,2%) |
+  | Độ phủ 80% spatial A / B | ~78% | 79,3% / 77,4% |
+  | Độ phủ 80% LOCO | ~70% | 78,0% gộp; TB theo TP 74,9% |
+  - MAE theo fold (B): 0,287 / 0,264 / **0,324** / 0,267 / 0,288 → fold 2 (nhiều đường nhỏ) khó nhất, đúng đoán.
+  - MAE theo loại đường (spatial, A → B): primary 0,239 → 0,213; motorway 0,246 → 0,230; secondary 0,286 → 0,237; trunk 0,286 → 0,220; tertiary 0,298 → 0,257; residential 0,413 → 0,354; unclassified 0,502 → 0,468; service 0,639 → 0,565 (203 máy); thiếu `osm_type` 0,713 (224 máy); pedestrian 1,198 (42 máy).
+  - Nguồn dự đoán B spatial: 94,0% nhóm osm_type×TP, 4,5% lùi về A, 1,5% median chung.
+  - LOCO theo TP (A): tốt nhất Berlin 0,179, Zurich 0,217; kém nhất Dublin 0,501 (phủ 36,9%), Rennes 0,415, Oslo 0,413. Lisbon 3 máy (ít máy, không đáng tin).
+- So với sandbox / Bước 1: Bước 1 baseline osm_type (ô 2 km, ln) 0,722 ln ≈ 0,314 log10; nay ô 5 km + nhãn sạch hơn 0,329 → khó hơn một chút, đúng chiều.
+- Tiêu chí xong: [x] Có MAE cho cả spatial CV và LOCO. [x] Có MAE theo từng loại đường.
+- Điều bất ngờ / lo ngại:
+  - Thành phố quan trọng: B tốt hơn A 13,1% trên spatial — nhưng với LOCO và đề thi cuối (TP không có máy train) B = A. Đề thi cuối sẽ so với baseline ≈ A.
+  - MAPE rất lớn do nhãn nhỏ (2–100 xe/ngày) → MAPE không ổn định giữa fold (sd 97–202 điểm %). Nên đọc MAE log10 và MdAPE.
+  - Luật PREREG mục 6 "giảm ≥ 1 sd giữa các fold": sd MAE fold của B = 0,024 (8,4% của 0,286) — chặt hơn ngưỡng 5%. sd này lẫn cả độ khó khác nhau của fold. Cách hiểu khác: sd của hiệu số MAE theo từng fold (cặp, cùng fold) — thường nhỏ hơn nhiều.
+- Quyết định cần người dùng chọn (TRƯỚC Bước 6, chưa có điểm model nào):
+  1. "1 sd giữa các fold" ở PREREG mục 6 = (a) sd của MAE fold (0,024 với B), hay (b) sd của hiệu số MAE theo cặp fold (nấc mới − nấc cũ)? Ghi vào PREREG "Sửa đổi".
+  2. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
