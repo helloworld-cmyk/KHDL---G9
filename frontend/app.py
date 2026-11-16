@@ -2,7 +2,9 @@ import streamlit as st
 import api_client
 import config
 from api_client import ApiError
-from components import sidebar, kpi, charts, map as map_c, tables, prediction
+from components import sidebar, kpi, charts, map as map_c, tables, prediction, pipeline
+from formatters import data_fingerprint
+from timeutil import fmt_vn
 
 st.set_page_config(page_title="Traffic AADT – Web GIS", layout="wide")
 with open("assets/style.css", encoding="utf-8") as fh:
@@ -27,12 +29,12 @@ def show_error(e: ApiError):
 
 
 @st.cache_data(ttl=600, show_spinner="Đang nạp metadata...")
-def load_meta(api_url, mock):
+def load_meta(api_url, mock, fingerprint):  # fingerprint đổi (dữ liệu đổi) thì tự tải lại
     return api_client.cities()
 
 
 @st.cache_data(ttl=300, show_spinner="Đang tải dữ liệu...")
-def load_data(key, _f):  # key = toàn bộ filter -> cache key
+def load_data(key, fingerprint, _f):  # key = toàn bộ filter -> cache key
     rows, meta = api_client.traffic(_f.api(), limit=_f.limit)
     out, notes = {"rows": rows, "meta": meta}, {}
     for name, fn in (("eda", api_client.eda), ("temporal", api_client.temporal)):
@@ -49,22 +51,29 @@ if config.USE_MOCK:
     st.warning("⚠ Đang chạy MOCK DATA (USE_MOCK=1) – không dùng cho demo cuối.")
 try:
     h = api_client.health()
-    cities = load_meta(config.API_URL, config.USE_MOCK)
+    cities = load_meta(config.API_URL, config.USE_MOCK, data_fingerprint(h))
 except ApiError as e:
     show_error(e)
     st.stop()
 if h.get("status") != "ok":
     st.warning(
         f"Backend ở trạng thái **{h.get('status')}** – artifact thiếu: {h.get('missing_artifacts')}")
+if h.get("pipeline_status") == "failed":
+    st.warning(f"Lần chạy pipeline gần nhất **bị lỗi**. Dashboard đang hiển thị dữ liệu của lần chạy thành công gần nhất "
+               f"({fmt_vn(h.get('last_updated'))}). Chi tiết ở tab **Tình trạng pipeline**.")
 st.sidebar.caption(
     f"API {h.get('status')} · data_version {h.get('data_version')} · {h.get('rows_loaded')} rows")
 
 f = sidebar.render(cities, h)
+sidebar.render_freshness(h)
 cm = next(c for c in cities if c["city"] == f.city)
-tab1, tab2, tab3 = st.tabs(["Tổng quan & EDA", "Bản đồ", "Dự báo AADT"])
+tab1, tab2, tab3, tab4 = st.tabs(
+    ["Tổng quan & EDA", "Bản đồ", "Dự báo AADT", "Tình trạng pipeline"])
+with tab4:  # đặt trước bước tải dữ liệu để vẫn xem được khi bộ lọc hiện tại không có dữ liệu
+    pipeline.render(h)
 
 try:
-    d = load_data(f.key(), f)
+    d = load_data(f.key(), data_fingerprint(h), f)
 except ApiError as e:
     show_error(e)
     st.stop()
@@ -96,6 +105,20 @@ with tab1:
     charts.render(rows, d["eda"], d["temporal"], d["notes"], f)
     with st.expander("Bảng dữ liệu"):
         tables.data_table(rows)
+    with st.expander("Chẩn đoán dữ liệu (dùng khi biểu đồ trống)"):
+        import pandas as pd
+        dd = pd.DataFrame(rows)
+        st.write(
+            f"Số bản ghi nhận từ API: **{len(dd)}** · nguồn: {'MOCK' if config.USE_MOCK else config.API_URL}")
+        st.write("Tham số gửi lên:", f.api() | {"limit": f.limit})
+        st.write("Kiểu dữ liệu và số giá trị null mỗi cột:")
+        st.dataframe(pd.DataFrame({"dtype": dd.dtypes.astype(
+            str), "null": dd.isna().sum(), "mẫu": dd.iloc[0].astype(str)}))
+        v = pd.to_numeric(dd["value"], errors="coerce")
+        st.write(
+            f"`value`: null/không phải số = {int(v.isna().sum())}, ≤ 0 = {int((v <= 0).sum())}, > 0 = {int((v > 0).sum())}")
+        st.write("Bản ghi thô đầu tiên từ API:")
+        st.json(rows[0])
 with tab2:
     selected = map_c.render(rows, f, cm.get("center"))
     if selected:
