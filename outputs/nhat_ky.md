@@ -455,3 +455,12 @@
 - Quyết định cần người dùng chọn:
   1. Bước 11 (tổng hợp) và Bước 12 (phản biện ở phiên Claude MỚI).
   2. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
+
+## Bước 11 — Tổng hợp để người dùng đọc — 2026-11-16 — commit: xem `git log --grep "Buoc 11"`
+- Vì sao làm: gom kết quả 10 bước thành một báo cáo dễ đọc, mỗi con số có nguồn.
+- Đã làm: viết `outputs/BAO_CAO_TONG_HOP.md` đủ 8 mục theo `prompts/buoc_11.md` (kết luận; bảng bước; bảng bẫy; leo thang; Duan + độ phủ theo loại đường; chỗ yếu; đổi kế hoạch; quyết định còn mở + việc tương lai). Không chạy model, không đọc dữ liệu gốc. Soát 21 nhóm số chính bằng script đối chiếu với `ket_qua_cuoi.csv`, `theo_loai_duong.csv`, `du_doan_may.csv`, `bang_leo_thang.csv`, `duan.csv`, `do_phu.csv`, `diem_co_trong_so.csv` → khớp hết; sửa 1 chỗ chữ (MAPE 252,8% là baseline A, không phải B).
+- Đoán trước → thật: dài 250–350 dòng → **208 dòng** (ngắn hơn đoán, dùng nhiều bảng). Bảng bẫy 8–10 dòng → **15 dòng** (gộp nhóm "không áp dụng"); ~2/3 có thật → 11/14 TN áp dụng là "có" (gồm 1 "ngược sandbox", 1 "có nhưng Duan không sửa đúng"), 3 "không". Kết luận CV −9%, LOCO −12–13%, Barcelona −15,6% → CV −9,4%, **LOCO −15,9%** (đoán thấp), Barcelona −15,6%. "Chưa có" 1–3 chỗ → 1 chỗ (pedestrian ở Barcelona: 0 máy).
+- Quy ước số: 3 chữ số thập phân / 1 chữ số % như nhật ký; file gốc giữ đủ chữ số. Số tính thêm (phần dư TB +0,22, 80% máy đoán thiếu, tổng xe theo loại) ghi rõ "tính từ `du_doan_may.csv`".
+- Tiêu chí xong (prompt Bước 11): [x] đủ 8 mục; [x] mọi con số có file nguồn; [x] không có trong file → "chưa có".
+- Điều bất ngờ / lo ngại: phần tổng xe là điểm yếu lớn nhất, đã ghi thẳng ở mục 1, 5a, 6.
+- Quyết định cần người dùng chọn: (1) Bước 12 phản biện ở phiên Claude MỚI; (2) câu 11 Bước 0 (SHA256SUMS); (3) tự `git push`; (4) có ghi cảnh báo "không dùng tổng xe cho TP mới" khi giao model cho nhóm khác không.
