@@ -378,3 +378,36 @@
 - Báo cáo cuối báo **cả hai**: MAE log10 thường (thước đo chính, PREREG mục 3) và MAE log10 có trọng số theo cơ cấu mạng đường (`outputs/buoc_08/trong_so.csv`). Đề thi cuối dùng cùng bảng trọng số 24 TP train, không tính lại từ Barcelona.
 - Đã thêm vào `PREREG.md` mục "Sửa đổi" (chỉ thêm dòng). **Người dùng tự commit `PREREG.md`.**
 - Bước tiếp: Bước 9.
+
+## Bước 09 — Đổi về xe/ngày và khoảng 80% — 2026-11-16 — commit: xem `git log --grep "Buoc 09"`
+- Vì sao làm: model đoán log10; 10^x cho TRUNG VỊ chứ không phải trung bình → tổng thiếu. Ví dụ: phần dư −0,3 / 0 / +0,3 → 10^x = 0,50 / 1 / 2,00 → trung bình 1,17 (test `test_duan_vi_du_ke_hoach`). Cần thêm khoảng 80% đáng tin.
+- Luật chốt TRƯỚC khi chạy (người dùng đồng ý a–c): (a) Duan một hệ số chung từ OOF spatial nấc 3; (b) model phân vị dùng tham số cố định của model cuối (`num_leaves=31, min_child_samples=50, n_estimators=200`), không dò; (c) tiêu chí 75–85% chấm trên spatial, LOCO báo thêm. Chốt thêm trước khi chạy (Claude, ghi ở đây): q̂ của model chốt lấy từ LOCO (đề thi = TP mới), bản spatial lưu kèm.
+- Đã làm (từng bước, file nào):
+  - `src/team6/khoang.py`: `duan`, `q_hat` (bậc hữu hạn ceil((n+1)(1−α))/n), `diem_lech`, `fit_phan_vi` (LightGBM quantile 0,1 / 0,9), `cqr_long_nhau` (vòng trong tạo điểm lệch OOF trên máy train ngoài → q̂; vòng ngoài chấm; nhãn trong fold), `do_phu`. `tests/test_khoang.py` (4 test). Toàn bộ `tests/`: **52 qua**.
+  - `src/buoc_09_khoang.py` (duan; cqr spatial 30 s; cqr loco 151 s; tong; chot 5 s). Đọc → `loai_thanh_pho_de_thi()` ngay khi đọc. LOCO ước tính < 10 phút → không cần mẫu 10%.
+- Đoán trước → kết quả thật (`duan.csv`, `duan_tom_tat.json`, `do_phu.csv`, `cqr_q_hat_*.csv`):
+  | | Đoán | Thật |
+  |---|---|---|
+  | Hệ số Duan | ≈ 1,25 (1,15–1,35) | **1,408** (cao hơn đoán); LOCO tham khảo 1,628 |
+  | Tổng xe 10^x thô (spatial) | thiếu 15–20% | **thiếu 16,9%** (fold: −9,8 đến −21,0%) |
+  | Tổng xe có Duan | ≈ đúng hoặc dư 5–15% | **dư 17,1%** (fold: +11,2 đến +27,0%); LOCO: thô −22,4%, Duan +9,2% |
+  | Phủ 80% thô spatial / LOCO | 72–76% / 68–73% | **74,5% / 69,2%** (đúng) |
+  | Phủ CQR spatial / LOCO | 79–81% / 76–80% | **80,8% / 81,1%** |
+  | Đường lớn phủ dư 85–90% | | **sai**: primary 81,6, secondary 82,4, trunk 79,5, motorway 82,3 |
+  | Residential / unclassified phủ thiếu 70–75% | | **sai**: 80,1 / 77,8 (CQR tự nới theo loại) |
+  | Thiếu `osm_type`, pedestrian phủ thấp | | **đúng**: 71,9% (224 máy), 66,7% (42 máy) |
+  - Phần dư OOF spatial (log10): TB −0,006, sd 0,366, trung vị +0,026, 1% −1,10, 99% +0,87 (đuôi trái dày).
+  - Duan riêng theo loại (chỉ tham khảo, không dùng): primary 1,16; trunk 1,15; motorway 1,17; residential 1,78; unclassified 2,12; thiếu osm_type 3,13. → Duan chung 1,41 bị kéo lên bởi đường nhỏ, làm DƯ tổng xe (do đường lớn chiếm phần lớn tổng xe). Tỉ lệ TB xe thật / TB 10^pred = 1,203.
+  - q̂ CQR: spatial 0,047–0,052 theo fold; LOCO ~0,10 theo fold. Độ rộng khoảng CQR spatial: TB 0,827 log10, trung vị hi/lo = 5,8 lần, trung vị 9.608 xe/ngày; khoảng Bước 7 (phân vị phần dư) phủ 80,3% nhưng rộng hơn (6,5 lần).
+  - Theo loại (CQR spatial) lệch > 5 điểm %: thiếu osm_type 71,9; pedestrian 66,7; footway 70,0 (10 máy); living_street 74,4; trunk_link 73,8; secondary_link 74,1 (27 máy). Loại < 10 máy (track, path, construction, busway, cycleway, tertiary_link): ít máy, không đáng tin.
+  - LOCO theo TP (CQR): **59,8% (Dublin) → 95,3% (Zurich)**; Dublin 35% máy trên cận trên; Grenoble/Oslo 22–24% dưới cận dưới. Lisbon 3 máy: ít máy, không đáng tin. → Phủ của MỘT TP mới (như đề thi) có thể lệch ±15 điểm %.
+- Model chốt (`outputs/buoc_09/model_chot.json`): điểm = LightGBM nấc 3 (`outputs/buoc_07/model_cuoi.pkl`, sha256 trong json); xe/ngày = 10^pred × 1,408; khoảng 80% = [q10 − 0,0875; q90 + 0,0875] (q̂ LOCO; bản spatial 0,0427); 19.800 máy, 24 TP; gói `model_chot.pkl` (không commit, .gitignore; sha256 8ef47b94…). Commit code trước khi chốt: d240e19.
+- So với sandbox / Bước 1: sandbox thô thiếu 11%, Duan còn 2%. Thật: thô thiếu 17%, Duan DƯ 17% — giống Bước 1 (thật/Duan = 0,84). Sandbox thô phủ 65%, CQR 83%; thật 74,5% → 80,8%.
+- Tiêu chí xong: [x] Độ phủ tổng (CQR spatial) 80,8% ∈ 75–85%; loại lệch nhiều đã ghi ở trên.
+- Điều bất ngờ / lo ngại:
+  - **Duan làm dư tổng xe 17%** (cũng lệch như không sửa, chỉ ngược chiều). Theo luật (a) đã khóa, KHÔNG đổi. MAE log10 (thước đo chính) không bị ảnh hưởng; chỉ ảnh hưởng con số xe/ngày và tổng xe.
+  - Đề thi chỉ 1 TP → độ phủ của nó có thể nằm bất kỳ đâu trong khoảng 60–95% như LOCO.
+- Quyết định cần người dùng chọn:
+  1. Duan dư 17% tổng xe: giữ nguyên luật (a) (đề xuất — đã khóa, đổi bây giờ là chọn sau khi thấy kết quả), hay ghi PREREG "Sửa đổi" để báo THÊM con số "tổng xe thô" và "tổng xe Duan" cạnh nhau ở Bước 10 (không đổi model)?
+  2. Mở đề thi cuối: gõ đúng câu "Mở đề thi cuối – Bước 10".
+  3. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.

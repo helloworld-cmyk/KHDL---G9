@@ -1,0 +1,7 @@
+== CQR spatial, tham số min_child_samples=50;n_estimators=200;num_leaves=31
+  fold 0: q̂ = +0.0515 (n hiệu chỉnh 15840, 6.2s)
+  fold 1: q̂ = +0.0520 (n hiệu chỉnh 15840, 5.5s)
+  fold 2: q̂ = +0.0491 (n hiệu chỉnh 15840, 5.4s)
+  fold 3: q̂ = +0.0519 (n hiệu chỉnh 15840, 5.4s)
+  fold 4: q̂ = +0.0472 (n hiệu chỉnh 15840, 4.7s)
+[CQR spatial] thô 74.5%, CQR 80.8%, 27s
