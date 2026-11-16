@@ -16,6 +16,7 @@
 
 ## Việc tương lai
 <!-- Ý tưởng cải tiến nảy ra sau Bước 10 ghi ở đây, KHÔNG chạy lại trên đề thi cuối. -->
+- (Bước 7) Lưới r của độ trễ không gian dừng ở 5 km và cả 5 fold đều chọn 5 km (mép lưới). Có thể thử r lớn hơn — chỉ sau Bước 10.
 
 ## Bước 00 — Khám phá (chỉ đọc) — 2026-11-15 — commit: xem `git log --grep "Buoc 00"`
 - Vì sao làm: biết dữ liệu thật có gì, tên/nghĩa cột có khớp notebook sandbox không, trước khi chạy bất cứ thí nghiệm nào.
@@ -311,3 +312,29 @@
 - Lo ngại: SHAP tính trên chính dữ liệu train (in-sample). `tham_so_chon.json` có giá trị `NaN` (cột r_km) — Python đọc được nhưng không phải JSON chuẩn.
 - Tiêu chí prompt Bước 7: [x] `model_cuoi.pkl`, `tham_so_chon.json`, `fig/shap.png`. [ ] Nhánh phụ P1/P2 vẫn chưa chạy.
 - Quyết định cần người dùng chọn: chạy P1/P2 (bản phụ "TP đã có máy") hay bỏ qua, sang Bước 8?
+
+### Bước 07 — bổ sung: nhánh phụ P1/P2 ("TP đã có máy") — 2026-11-16
+- Vì sao làm: prompt Bước 7 + sửa đổi PREREG Bước 6 — bản có hàng xóm chỉ là bản phụ; r chọn bằng CV lồng nhau.
+- Đã làm:
+  - Đọc lại code trước khi chạy (luật 5): độ trễ của máy train bỏ chính nó + cùng ô (`cot_nhom="nhom"`); máy test chỉ lấy nhãn train; kriging (GP Matern ν=0,5 + nhiễu trắng, theo fold × TP, ≤ 2.000 điểm, seed 42) chỉ học từ phần dư VÒNG TRONG của máy train ngoài.
+  - **Chỉ chạy spatial, không LOCO**: LOCO 0% máy có hàng xóm (Bước 6) và kriging không có phần dư cùng TP → P1/P2 LOCO ≈ nấc 3, tốn ~40 phút vô ích.
+  - Ước tính > 10 phút (1 lần fit GP 2.000 điểm đo được 45,5 s trên dữ liệu giả) → thêm tùy chọn `mau10` vào `src/buoc_07_leo_thang.py` (10% máy, chọn theo máy, seed 42, ghi ra `nac_P1_mau10/`, `nac_P2_mau10/`). Mẫu chạy 4 phút 12 s, không lỗi (`chay_P_mau10.txt`). Không dùng điểm mẫu để chọn gì.
+  - Chạy toàn bộ: **17 phút 3 s** (P1 626 s, kriging 393 s) (`chay_P_spatial.txt`); `tong` cập nhật `bang_leo_thang.csv`. `chon_model_cuoi.json` không đổi (P1/P2 không tham gia chọn model chính).
+- Đoán trước (ghi trước khi chạy): P1 ~0,245 (−5% so nấc 3), r chủ yếu 2 km, Moran 0,18 → ~0,10; P2 ~0,242, Moran ~0,05; P1 có thể giữ, P2 chưa chắc.
+- Kết quả thật (spatial, MAE log10):
+  | Nấc | MAE (sd fold) | So baseline | So nấc trước | Giảm TB / sd hiệu cặp | Vượt 1 sd? | Moran I |
+  |---|---|---|---|---|---|---|
+  | 3 LightGBM (model chính) | 0,259 (0,016) | −9,4% | — | — | — | 0,182 |
+  | P1 = nấc 3 + độ trễ | **0,249** (0,015) | −12,9% | −3,8% | 0,0098 / 0,0038 | **Có → giữ cho bản phụ** | 0,154 |
+  | P2 = P1 + kriging | 0,250 (0,014) | −12,4% | +0,5% (tệ hơn) | −0,0013 / 0,0021 | **Không → không đáng thêm** | 0,147 |
+  - MAE theo fold P1: 0,248 / 0,237 / 0,272 / 0,236 / 0,252 (nấc 3: 0,255 / 0,243 / 0,286 / 0,250 / 0,259) → P1 tốt hơn ở cả 5 fold.
+  - R² log10 P1 0,675, P2 0,672; độ phủ 80%: P1 80,8%, P2 80,5%. Không nghi rò rỉ (luật 10).
+  - r chọn: **5 km ở cả 5 fold** (mép trên lưới 0,5/1/2/5 km). Tham số LightGBM: num_leaves 31, n_estimators 200, min_child_samples 20–50.
+  - Đúng đoán: P1 giữ, P2 không chắc. Sai đoán: P1 giảm ít hơn (−3,8% vs −5%), r = 5 km chứ không phải 2 km, Moran chỉ giảm 0,182 → 0,154 (đoán ~0,10), kriging KHÔNG giúp (Moran 0,147, MAE tệ hơn).
+- Bài học: hàng xóm giúp ít vì ô 5 km đẩy máy train ra xa (chỉ 37% máy test có hàng xóm trong 1 km) → r lớn mới có hàng xóm, nhưng ở 5 km tương quan đã gần 0 (correlogram Bước 2). Kriging cũng thiếu điểm gần.
+- Lo ngại:
+  - r = 5 km nằm ở mép lưới (cả trong mẫu 10%). Không mở rộng lưới vì đã thấy điểm vòng ngoài (luật 2). Ghi vào "Việc tương lai" nếu cần.
+  - Cảnh báo hội tụ GP (`noise_level` chạm cận dưới 1e-4) — đã lọc khỏi log; kriging không giúp nên không ảnh hưởng kết luận.
+  - P1/P2 chỉ áp dụng cho TP đã có máy; đề thi cuối (Barcelona, TP mới) dùng nấc 3.
+- Tiêu chí prompt Bước 7: [x] mỗi nấc có số; [x] model cuối theo PREREG (nấc 3); [x] model_cuoi.pkl + SHAP; [x] nhánh phụ P1/P2. **Bước 7 xong.**
+- Quyết định cần người dùng chọn: sang Bước 8 (sửa lệch cơ cấu mẫu)? Câu 11 Bước 0 (SHA256SUMS) vẫn mở.

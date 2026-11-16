@@ -62,9 +62,15 @@ def luu(nac: str, cach: str, oof: pd.DataFrame, chon: pd.DataFrame | None, giay:
           f"Moran {tt['moran_I_phan_du']:.3f}, {giay:.0f}s", flush=True)
 
 
-def main(nac: str, cachs: list[str]) -> None:
+def main(nac: str, cachs: list[str], mau10: bool = False) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     bn, folds, dac = doc()
+    hau = ""
+    if mau10:  # chạy thử: 10% máy, chọn theo máy, seed 42 (CLAUDE.md mục 6); ghi ra thư mục riêng
+        may = folds[cd.KHOA].drop_duplicates().sample(frac=0.1, random_state=42)
+        folds = folds.merge(may, on=cd.KHOA)
+        hau = "_mau10"
+        print(f"MẪU 10%: {len(folds)} máy", flush=True)
     cache = {}
     for cach in cachs:
         t0 = time.time()
@@ -83,12 +89,13 @@ def main(nac: str, cachs: list[str]) -> None:
             ho, bo = cuoi["ho_nhanh_phu"], cuoi["bo_nhanh_phu"]
             cs, cl = lt.BO_DAC_TRUNG[bo]
             o, chon, du = lt.chay_long_nhau(bn, folds, dac, CACH[cach], ho, cs, cl, True, cache)
-            luu("P1", cach, o, chon, time.time() - t0, {"ho": ho, "bo": bo})
+            luu("P1" + hau, cach, o, chon, time.time() - t0, {"ho": ho, "bo": bo})
             t1 = time.time()
             o2 = o.copy()
             them = lt.kriging_phan_du(o2, du)
             o2["pred"], o2["lo"], o2["hi"] = o2.pred + them, o2.lo + them, o2.hi + them
-            luu("P2", cach, o2, chon, time.time() - t0, {"ho": ho, "bo": bo, "giay_kriging": round(time.time() - t1, 1)})
+            luu("P2" + hau, cach, o2, chon, time.time() - t0,
+                {"ho": ho, "bo": bo, "giay_kriging": round(time.time() - t1, 1)})
         else:
             raise SystemExit(f"nấc lạ: {nac}")
 
@@ -224,4 +231,4 @@ if __name__ == "__main__":
         {"tong": tong, "cuoi": cuoi}[a[0]]()
         raise SystemExit
     cach = {"spatial": ["spatial"], "loco": ["loco"], "ca_hai": ["spatial", "loco"]}[a[1] if len(a) > 1 else "ca_hai"]
-    main(a[0], cach)
+    main(a[0], cach, mau10="mau10" in a[2:])
