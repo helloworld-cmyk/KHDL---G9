@@ -14,6 +14,7 @@ import hashlib
 import json
 import logging
 import math
+import numbers
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -170,12 +171,92 @@ def read_eda_summary(path: Path, context: ReaderContext) -> dict[str, list[EdaSt
     return by_city
 
 
+# Properties of the Team 4 graph_features.parquet, as written by gd2.ipynb (format read from
+# the artifact delivered on feature/team4-graph-features). The artifact also carries osm_type,
+# flow_scope, direction, n_edges_matched, matched_osmids and data_version; only the columns
+# below plus data_version are validated and served by contract v1. The artifact has no year:
+# one row per (city, location_id) describes the road segment of the location, so it serves
+# every year of the API.
+GRAPH_PROPERTIES = ("city", "location_id", "betweenness_length", "betweenness_time",
+                    "betweenness_local_2km", "betweenness_local_5km", "degree_avg", "closeness_avg",
+                    "intersection_density_300m", "graph_match_status", "direction_mode")
+GRAPH_FEATURE_COLUMNS = GRAPH_PROPERTIES[2:9]
+GRAPH_MATCH_STATUSES = ("matched", "no_osmid", "osmid_not_in_graph")
+
+
+def _text(value: Any, column: str, index: int) -> str:
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"row {index}: {column} must be a non-empty string")
+    return value
+
+
+def _number(value: Any, column: str, index: int) -> float:
+    if pd.isna(value) or isinstance(value, bool) or not isinstance(value, numbers.Real):
+        raise ValueError(f"row {index}: {column} must be a number")
+    return float(value)
+
+
+def _optional_float(value: Any, column: str, index: int) -> float | None:
+    """NaN/NA -> None (null in responses); a real number keeps its value, 0 stays 0."""
+    return None if pd.isna(value) else _number(value, column, index)
+
+
+def read_graph_features(path: Path, context: ReaderContext) -> dict[str, list[dict]]:
+    """Team 4 outputs/graph/graph_features.parquet -> graph feature rows by city.
+
+    One row per (city, location_id), never multiplied: the features come from the road network,
+    not from a year. Unmatched locations keep their row with null features and their sensor
+    coordinates. Raises ValueError for any schema problem and DataVersionMismatch when the file
+    was computed from another traffic_clean.parquet.
+    """
+    frame = pd.read_parquet(path)
+    required = GRAPH_PROPERTIES + ("lon", "lat", "data_version")
+    missing = [c for c in required if c not in frame.columns]
+    if missing:
+        raise ValueError(f"missing columns {missing}")
+    if frame.empty:
+        raise ValueError("no rows")
+    versions = sorted({str(v) for v in frame["data_version"].dropna().unique()})
+    if len(versions) != 1:
+        raise ValueError(f"data_version must be one value, found {versions or 'none'}")
+    if versions[0] != context.data_fingerprint:
+        raise DataVersionMismatch(f"data_version {versions[0]!r} differs from traffic_clean.parquet "
+                                  f"{context.data_fingerprint!r}")
+    by_city: dict[str, list[dict]] = {}
+    seen: set[tuple[str, str]] = set()
+    for index, row in enumerate(frame.itertuples(index=False)):
+        city = _text(row.city, "city", index)
+        location_id = _text(row.location_id, "location_id", index)
+        if (city, location_id) in seen:
+            raise ValueError(f"duplicated (city, location_id) {(city, location_id)}")
+        seen.add((city, location_id))
+        status = _text(row.graph_match_status, "graph_match_status", index)
+        if status not in GRAPH_MATCH_STATUSES:
+            raise ValueError(f"row {index}: unknown graph_match_status {status!r}")
+        lon, lat = _number(row.lon, "lon", index), _number(row.lat, "lat", index)
+        if not (math.isfinite(lon) and -180 <= lon <= 180):
+            raise ValueError(f"row {index}: lon {lon} outside EPSG:4326 degrees")
+        if not (math.isfinite(lat) and -90 <= lat <= 90):
+            raise ValueError(f"row {index}: lat {lat} outside EPSG:4326 degrees")
+        direction_mode = None if pd.isna(row.direction_mode) else _text(row.direction_mode, "direction_mode", index)
+        features = {column: _optional_float(getattr(row, column), column, index)
+                    for column in GRAPH_FEATURE_COLUMNS}
+        by_city.setdefault(city, []).append({**features, "city": city, "location_id": location_id,
+                                             "graph_match_status": status, "direction_mode": direction_mode,
+                                             "lon": lon, "lat": lat})
+    if not by_city:
+        raise ValueError("no rows")
+    return by_city
+
+
 # Readers of optional artifacts, by artifact name: reader(path, context) returns the parsed
 # artifact or raises ValueError for a schema problem (DataVersionMismatch for another data
 # version). An artifact that exists but has no reader yet is reported as "not_integrated".
-# The other readers are added in stage 5, one artifact at a time.
+# The remaining readers (temporal_panel, temporal_summary, model_*) are added one artifact at
+# a time.
 OPTIONAL_READERS: dict[str, Callable[[Path, ReaderContext], Any]] = {
     "eda_summary": read_eda_summary,
+    "graph_features": read_graph_features,
     "spatial_layers": lambda path, context: read_spatial_layers(path),
 }
 

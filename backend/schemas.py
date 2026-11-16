@@ -285,7 +285,12 @@ class LisaProperties(ApiModel):
 
 
 class GraphProperties(ApiModel):
-    """PROVISIONAL: from graph_features.parquet on the Team 4 branch (not merged)."""
+    """Team 4 graph features, matching the delivered graph_features.parquet (Team 4 branch).
+
+    The artifact has no year: one row per (city, location_id) serves every valid year. Unmatched
+    locations keep their row with null features. osm_type, flow_scope, direction, n_edges_matched
+    and matched_osmids stay in the artifact and are not served by contract v1.
+    """
 
     city: str
     location_id: str

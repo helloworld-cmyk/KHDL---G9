@@ -477,8 +477,8 @@
         "tags": [
           "layers"
         ],
-        "summary": "PROVISIONAL: clusters / LISA (Team 5) or graph centrality (Team 4) as GeoJSON",
-        "description": "clusters and lisa: Team 5 points (EPSG:4326), one feature per location, sorted by location_id; geometry_mode=full returns the same Point. 404 not_found with the available city/year pairs when the layer has no data for the requested city and year.",
+        "summary": "clusters / LISA (Team 5) or graph centrality (Team 4) as GeoJSON",
+        "description": "clusters and lisa: Team 5 points (EPSG:4326), one feature per location and year, sorted by location_id. graph: Team 4 road-segment features, one feature per location for every valid year (the artifact has no year). geometry_mode=full returns the same Point. 404 not_found with the available city/year pairs (graph: cities) when the layer has no data for the request.",
         "operationId": "layer_api_v1_layers__layer_type__get",
         "parameters": [
           {
@@ -1685,7 +1685,7 @@
           "lat"
         ],
         "title": "GraphProperties",
-        "description": "PROVISIONAL: from graph_features.parquet on the Team 4 branch (not merged)."
+        "description": "Team 4 graph features, matching the delivered graph_features.parquet (Team 4 branch).\n\nThe artifact has no year: one row per (city, location_id) serves every valid year. Unmatched\nlocations keep their row with null features. osm_type, flow_scope, direction, n_edges_matched\nand matched_osmids stay in the artifact and are not served by contract v1."
       },
       "HealthResponse": {
         "properties": {

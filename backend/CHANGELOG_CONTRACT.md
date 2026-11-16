@@ -2,6 +2,18 @@
 
 Mọi thay đổi trường, mã lỗi hay hành vi của API đều ghi ở đây kèm phiên bản. Không đổi response mà không ghi changelog. Phiên bản contract nằm ở `CONTRACT_VERSION` trong `backend/config.py` và ở `info.version` của `backend/openapi.json`.
 
+## Chưa phát hành: tích hợp Team 4 (`/layers/graph`)
+
+Phần đọc và ánh xạ của `/layers/graph` đã tích hợp, kiểm thử trên fixture giả và trên artifact thật của nhánh `feature/team4-graph-features`. Số phiên bản contract mới để Team 7 chốt khi merge (hiện vẫn 1.3.0).
+
+- **`/layers/graph` trả 200** khi `outputs/graph/graph_features.parquet` có ở đúng đường dẫn và hợp lệ; trước đó trả 503 kèm lý do lấy từ `/health` (`not_found`, `invalid_schema`, `unreadable`, `data_version_mismatch`).
+- **Nguồn:** một dòng mỗi `(city, location_id)`. Artifact **không có năm** — đặc trưng đồ thị mô tả đoạn đường quanh trạm, không đổi theo năm, nên cùng một feature được trả cho mọi `year` hợp lệ (2015–2025). Không có phép nối nên không nhân bản dòng.
+- **Trường của feature** đúng như `GraphProperties` đã định nghĩa từ bản 1.0.0: `city`, `location_id`, `betweenness_length`, `betweenness_time`, `betweenness_local_2km`, `betweenness_local_5km`, `degree_avg`, `closeness_avg`, `intersection_density_300m`, `graph_match_status` (`matched`/`no_osmid`/`osmid_not_in_graph`), `direction_mode`, `lon`, `lat`. Các cột `osm_type`, `flow_scope`, `direction`, `n_edges_matched`, `matched_osmids` của artifact không được phục vụ ở v1.
+- **Kiểm tra lúc khởi động:** đủ cột; `data_version` của file bằng `data_fingerprint` của `traffic_clean.parquet` (lệch → capability `graph` tắt với `reason: data_version_mismatch`); `graph_match_status` đúng từ vựng; `lon`/`lat` là số trong EPSG:4326; không trùng `(city, location_id)`; file không rỗng. Lỗi nào cũng ghi `reason` và `message` cụ thể vào `/health`.
+- **Sắp xếp, giới hạn và missing:** feature sắp xếp theo `location_id`, có `total`/`returned`/`truncated` như `/traffic`; `bbox` so với tọa độ trạm; `geometry_mode=full` trả cùng Point. `NaN` trong artifact (trạm không nối được đồ thị) trả `null`, không bao giờ 0.
+- **404 `not_found`** khi thành phố được hỏi không có dòng nào trong artifact, kèm `details.available` liệt kê các thành phố có dữ liệu đồ thị. `city` không có trong dữ liệu Team 1 vẫn trả `city_not_found`.
+- **Cache:** dùng chung bộ cache với layer khác; khóa của graph bỏ `year` vì kết quả không phụ thuộc năm.
+
 ## 1.3.0 (2026-11-08): Giai đoạn 5, tích hợp Team 2 (`/stats/eda`)
 
 - **`/stats/eda` trả 200** từ `outputs/eda/eda_summary.json` (Team 2, có trên master từ commit `4f50819`).

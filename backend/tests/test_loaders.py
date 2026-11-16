@@ -7,10 +7,11 @@ from fastapi.testclient import TestClient
 from shapely.geometry import Point
 
 from backend.config import OPTIONAL_ARTIFACTS, Settings
-from backend.loaders import RequiredDataError, load_store
+from backend.loaders import RequiredDataError, file_fingerprint, load_store
 from backend.main import create_app
 from backend.tests.fake_data import (FAKE_CITY, default_rows, fake_metadata, fake_quality, fake_row, fake_traffic,
                                      write_fake_root)
+from backend.tests.fixtures.build_fake_fixtures import fake_graph_frame
 
 API = "/api/v1"
 SETTINGS = dict(cors_origins=("http://localhost:8501",))
@@ -115,3 +116,100 @@ def test_quality_cities_must_match(tmp_path):
 def test_metadata_must_cover_every_city(tmp_path):
     write_fake_root(tmp_path / "m", metadata=fake_metadata().iloc[:1])
     assert "cities_metadata: cities missing FakeCityB" in _problems(tmp_path / "m")
+
+
+# ---------------------------------------------------------------- Team 4 graph_features
+
+
+def _install_graph(root, change=None, match_version=True):
+    """Write the FAKE Team 4 artifact into root; `change` mutates the frame before it is written."""
+    frame = fake_graph_frame()
+    if match_version:
+        frame["data_version"] = file_fingerprint(root / "harmonized_traffic_data" / "traffic_clean.parquet")
+    if change is not None:
+        frame = change(frame)
+    target = root / "outputs" / "graph" / "graph_features.parquet"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    frame.to_parquet(target)
+    return root
+
+
+def _graph_entry(root):
+    store = load_store(Settings(root=root))
+    return store, next(m for m in store.missing_artifacts if m.name == "graph_features")
+
+
+def test_valid_graph_artifact_turns_the_capability_on(fake_root):
+    store = load_store(Settings(root=_install_graph(fake_root)))
+    assert store.capabilities["graph"] is True
+    assert "graph_features" not in {m.name for m in store.missing_artifacts}
+    cities = store.artifacts["graph_features"]
+    assert sorted(cities) == ["FakeCityA"] and len(cities["FakeCityA"]) == 5
+    unmatched = next(r for r in cities["FakeCityA"] if r["location_id"] == "L5")
+    assert unmatched["betweenness_length"] is None and unmatched["direction_mode"] == "no_match"
+    assert (unmatched["lon"], unmatched["lat"]) == (10.2, 50.1)
+
+
+def test_graph_artifact_with_other_data_version_switches_off(fake_root):
+    _, entry = _graph_entry(_install_graph(fake_root, match_version=False))
+    assert entry.reason == "data_version_mismatch" and "FAKEVERSION0" in entry.message
+
+
+def _drop_column(frame):
+    return frame.drop(columns="betweenness_time")
+
+
+def _duplicate_key(frame):
+    frame.loc[1, "location_id"] = "L1"
+    return frame
+
+
+def _empty(frame):
+    return frame.iloc[:0]
+
+
+def _unknown_status(frame):
+    frame.loc[0, "graph_match_status"] = "connected"
+    return frame
+
+
+def _mixed_versions(frame):
+    frame.loc[1, "data_version"] = "deadbeef1234"
+    return frame
+
+
+def _bad_lon(frame):
+    frame.loc[0, "lon"] = 500.0
+    return frame
+
+
+def _null_city(frame):
+    frame.loc[0, "city"] = None
+    return frame
+
+
+def _text_feature(frame):
+    frame["betweenness_length"] = "high"  # a whole string column still writes a valid parquet
+    return frame
+
+
+@pytest.mark.parametrize("change,expected", [
+    (_drop_column, "missing columns ['betweenness_time']"),
+    (_duplicate_key, "duplicated (city, location_id)"),
+    (_empty, "no rows"),
+    (_unknown_status, "unknown graph_match_status"),
+    (_mixed_versions, "data_version must be one value"),
+    (_bad_lon, "lon 500.0 outside EPSG:4326 degrees"),
+    (_null_city, "city must be a non-empty string"),
+    (_text_feature, "betweenness_length must be a number"),
+])
+def test_invalid_graph_file_switches_graph_off(fake_root, change, expected):
+    _, entry = _graph_entry(_install_graph(fake_root, change))
+    assert entry.reason == "invalid_schema" and expected in entry.message
+
+
+def test_unreadable_graph_parquet_is_invalid_schema(fake_root):
+    _install_graph(fake_root)
+    (fake_root / "outputs" / "graph" / "graph_features.parquet").write_bytes(b"not a parquet file")
+    _, entry = _graph_entry(fake_root)
+    assert entry.reason == "invalid_schema"

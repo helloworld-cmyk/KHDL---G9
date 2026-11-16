@@ -18,10 +18,10 @@ Contract **1.3.0**, ngày 2026-11-08.
 | `GET /api/v1/stats/eda` | Chạy, dữ liệu thật; 749/749 dòng khớp file | Team 2: `outputs/eda/eda_summary.json` |
 | `GET /api/v1/stats/temporal` | 503, chờ Team 3 | `outputs/temporal/temporal_panel.parquet`, `temporal_summary.json` |
 | `GET /api/v1/layers/clusters`, `/layers/lisa` | 503, chờ Team 5. Phần đọc file đã có, kiểm thử trên fixture giả | `outputs/2025/spatial_layers.geojson` |
-| `GET /api/v1/layers/graph` | 503, chờ Team 4 merge vào master | `outputs/graph/graph_features.parquet` |
+| `GET /api/v1/layers/graph` | Phần đọc đã tích hợp, kiểm thử trên fixture giả; trả 200 khi `outputs/graph/graph_features.parquet` hợp lệ và `data_version` khớp parquet. Hiện 503 vì artifact chưa nằm ở đường dẫn này (mới ở nhánh Team 4) | `outputs/graph/graph_features.parquet` |
 | `POST /api/v1/predict` | 503 `model_not_loaded`, chờ Team 6 | `outputs/ml/model_pipeline.joblib`, `model_schema.json` |
 
-Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần khởi động lại server: endpoint tương ứng tự chuyển từ 503 sang 200 nếu file hợp lệ. Ngoại lệ: Team 3, Team 4 và Team 6 cần Team 7 viết thêm phần đọc (xem mục "Tích hợp artifact mới").
+Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần khởi động lại server: endpoint tương ứng tự chuyển từ 503 sang 200 nếu file hợp lệ. Ngoại lệ: Team 3 và Team 6 cần Team 7 viết thêm phần đọc (xem mục "Tích hợp artifact mới").
 
 ## Cài đặt
 
@@ -90,7 +90,7 @@ Backend không ghi vào `harmonized_traffic_data/`, `assets/` hay `outputs/`. Ch
 
 - **`data_version`: `v2`**, là phiên bản của các lớp dữ liệu hài hòa (`traffic_paper_v2`, `traffic_clean`).
 - **`data_fingerprint`** (trong `/health`) là 12 ký tự đầu SHA-256 của `traffic_clean.parquet`, hiện là **`6c4f0875dc6d`** (khớp `harmonized_traffic_data/SHA256SUMS`).
-- **Team 2 và Team 4 ghi giá trị này vào file của mình** dưới tên `data_version`. Backend so sánh hai giá trị: nếu output của một team được tính từ parquet cũ, capability đó tắt với `reason: data_version_mismatch`. Hiện mới kiểm tra với Team 2; Team 4 sẽ được kiểm tra khi tích hợp.
+- **Team 2 và Team 4 ghi giá trị này vào file của mình** dưới tên `data_version`. Backend so sánh hai giá trị: nếu output của một team được tính từ parquet cũ, capability đó tắt với `reason: data_version_mismatch`. Đã kiểm tra với cả Team 2 (`/stats/eda`) và Team 4 (`/layers/graph`).
 - **Contract** có phiên bản riêng (`info.version` trong OpenAPI, hiện là 1.3.0). Mọi thay đổi trường hay hành vi đều ghi trong `CHANGELOG_CONTRACT.md`.
 
 ## Cách xử lý missing
