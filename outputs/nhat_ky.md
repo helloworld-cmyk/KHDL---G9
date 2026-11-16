@@ -373,3 +373,8 @@
   1. Báo cáo cuối có dùng MAE có trọng số làm số "thật" cho đường chưa có máy không (0,304 thay vì 0,259)? Đề xuất: báo cả hai.
   2. Sang Bước 9 (đổi về số xe + khoảng tin cậy)?
   3. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
+
+### Bước 08 — bổ sung: người dùng chọn — 2026-11-16
+- Báo cáo cuối báo **cả hai**: MAE log10 thường (thước đo chính, PREREG mục 3) và MAE log10 có trọng số theo cơ cấu mạng đường (`outputs/buoc_08/trong_so.csv`). Đề thi cuối dùng cùng bảng trọng số 24 TP train, không tính lại từ Barcelona.
+- Đã thêm vào `PREREG.md` mục "Sửa đổi" (chỉ thêm dòng). **Người dùng tự commit `PREREG.md`.**
+- Bước tiếp: Bước 9.
