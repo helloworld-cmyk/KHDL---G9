@@ -411,3 +411,7 @@
   1. Duan dư 17% tổng xe: giữ nguyên luật (a) (đề xuất — đã khóa, đổi bây giờ là chọn sau khi thấy kết quả), hay ghi PREREG "Sửa đổi" để báo THÊM con số "tổng xe thô" và "tổng xe Duan" cạnh nhau ở Bước 10 (không đổi model)?
   2. Mở đề thi cuối: gõ đúng câu "Mở đề thi cuối – Bước 10".
   3. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
+
+### Bước 09 — bổ sung: người dùng chọn — 2026-11-16
+- Giữ luật (a): Duan chung 1,408, không đổi model chốt.
+- Bước 10 báo cả hai tổng xe (thô và có Duan) cạnh tổng thật. Đã thêm vào `PREREG.md` mục "Sửa đổi" (chỉ thêm dòng). **Người dùng tự commit `PREREG.md`** (gồm cả sửa đổi Bước 8 và Bước 9) trước khi mở đề thi.
