@@ -42,8 +42,11 @@ ISO3 = {"United Kingdom": "GBR", "France": "FRA", "Spain": "ESP", "Germany": "DE
         "Austria": "AUT", "Italy": "ITA", "Portugal": "PRT"}
 
 
+MO_DE_THI = False  # chỉ Bước 10 (sau câu "Mở đề thi cuối – Bước 10") được đặt True
+
+
 def _chan_de_thi(city: str) -> None:
-    if city.strip().casefold() == ten_thanh_pho_de_thi().casefold():
+    if not MO_DE_THI and city.strip().casefold() == ten_thanh_pho_de_thi().casefold():
         raise PermissionError("Thành phố đề thi: chỉ được tải ở Bước 10 sau câu 'Mở đề thi cuối – Bước 10'.")
 
 
