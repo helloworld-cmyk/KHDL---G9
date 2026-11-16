@@ -9,7 +9,7 @@ Mọi số liệu dưới đây là kết quả của các lệnh đã chạy th
 | Nhánh / commit gốc | `team7-backend`, tách từ `master` tại `4f50819` (2026-11-05). Code backend chưa được commit |
 | Python | 3.11.9 (`.venv-311`), Windows 11 |
 | Thư viện chính | fastapi 0.162.2, starlette 1.10.0, uvicorn 0.54.0, pydantic 2.14.3, pandas 2.3.3, pyarrow 23.0.1, geopandas 1.2.0, shapely 2.2.0 |
-| Dữ liệu | `traffic_clean.parquet`: 344.193 dòng, 35 thành phố, `data_fingerprint` `79956ef691d2` (khớp `SHA256SUMS`) |
+| Dữ liệu | `traffic_clean.parquet`: 344.193 dòng, 35 thành phố, `data_fingerprint` `6c4f0875dc6d` (khớp `SHA256SUMS`) |
 | Contract | 1.3.0 (`backend/openapi.json`, `backend/CHANGELOG_CONTRACT.md`) |
 
 ## Lệnh tái lập
@@ -36,7 +36,7 @@ Script chạy app thật, gồm cả bước nạp và kiểm định dữ liệ
 | rows_loaded khớp parquet | ĐẠT | 344193 vs 344193 |
 | GET /cities -> 200, 35 thành phố | ĐẠT | 35 thành phố, khớp tập `city` của parquet |
 | GET /traffic?city=London&year=2025 -> 200 | ĐẠT | total=6135 (parquet 6135), returned=5000, truncated=True, unit=vehicles_per_day |
-| GET /stats/eda?city=London -> 200, khớp `eda_summary.json` từng trường | ĐẠT | 21 dòng API = 21 dòng file; `data_version` file `79956ef691d2` = parquet |
+| GET /stats/eda?city=London -> 200, khớp `eda_summary.json` từng trường | ĐẠT | 21 dòng API = 21 dòng file; `data_version` file `6c4f0875dc6d` = parquet |
 | GET /stats/eda lọc metric_type + flow_scope | ĐẠT | Madrid AAWT whole_road: 14 dòng API = 14 dòng file |
 | GET /stats/eda?city=Amsterdam -> 404 not_found | ĐẠT | Team 2 không có thống kê cho Amsterdam; `details.available` = 30 thành phố |
 | Toàn bộ 749 dòng EDA của 30 thành phố khớp file (pytest `test_every_eda_row_matches_the_team2_file`) | ĐẠT | 30/30 thành phố trả 200, danh sách dòng bằng đúng `by_city_road_type` |

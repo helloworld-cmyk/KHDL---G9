@@ -1713,7 +1713,7 @@
             "title": "Data Fingerprint",
             "description": "First 12 hex characters of the SHA-256 of traffic_clean.parquet",
             "examples": [
-              "79956ef691d2"
+              "6c4f0875dc6d"
             ]
           },
           "generated_at": {

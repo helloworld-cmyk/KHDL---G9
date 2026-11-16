@@ -10,7 +10,7 @@ Mọi thay đổi trường, mã lỗi hay hành vi của API đều ghi ở đ�
 - **Kiểm tra lúc khởi động:**
   - mỗi dòng phải đủ 14 trường và hợp lệ theo `EdaStat` (`flow_scope` hợp lệ, tỷ lệ thiếu nằm trong [0, 1]);
   - không trùng `(city, metric_type, flow_scope, osm_type)`;
-  - `data_version` của file phải bằng `data_fingerprint` của `traffic_clean.parquet` (hiện cả hai là `79956ef691d2`). Nếu khác, capability `eda` tắt với **`reason: data_version_mismatch`**, vì thống kê tính trên dữ liệu khác sẽ gây hiểu lầm.
+  - `data_version` của file phải bằng `data_fingerprint` của `traffic_clean.parquet` (hiện cả hai là `6c4f0875dc6d`). Nếu khác, capability `eda` tắt với **`reason: data_version_mismatch`**, vì thống kê tính trên dữ liệu khác sẽ gây hiểu lầm.
 - **404 `not_found`** khi Team 2 không có thống kê cho thành phố được hỏi, kèm `details.available` liệt kê 30 thành phố có thống kê. Team 2 không đưa Amsterdam, Marseille, Helsinki, Malmo, Stockholm vào, vì metric của các thành phố này không phải AADT/AAWT thật.
 - **Lọc:**
   - `metric_type` phải có trong dữ liệu đã nạp (400 nếu không);
@@ -107,7 +107,7 @@ Các mục dưới đây là phần **thêm vào**, không đổi hay bỏ trư�
    - Thuộc tính OSM phản ánh ngày `osm_download_date`, không phải năm của số liệu.
 6. **`geometry_mode=full`** trả thêm `geometry` (GeoJSON) và các cột còn lại: `country`, `location_id_kind`, `flow_scope_source`, `osmid`, `osm_name`, `osm_oneway`, `n_valid_days`, `n_expected_days`, `s85`, `savg`, `tr_pct`, `tr_savg`, `tr_s85`.
 7. **`/cities` thêm trường `years`**: danh sách năm có thật trong parquet. Một số thành phố có năm bị khuyết, ví dụ Amsterdam chỉ có 2019 và 2025, Geneva có 8/11 năm.
-8. **`/health` thêm** `api_version`, `data_fingerprint` (12 ký tự đầu SHA-256 của `traffic_clean.parquet`, cùng giá trị `data_version` mà Team 2 và Team 4 ghi: `79956ef691d2`) và `generated_at`. `missing_artifacts` luôn có mặt (rỗng khi `status = ok`); mỗi phần tử gồm `name`, `team`, `path`, `capability`, `reason`, `message`.
+8. **`/health` thêm** `api_version`, `data_fingerprint` (12 ký tự đầu SHA-256 của `traffic_clean.parquet`, cùng giá trị `data_version` mà Team 2 và Team 4 ghi: `6c4f0875dc6d`) và `generated_at`. `missing_artifacts` luôn có mặt (rỗng khi `status = ok`); mỗi phần tử gồm `name`, `team`, `path`, `capability`, `reason`, `message`.
 9. **Mã lỗi thêm** `not_found` và `method_not_allowed`, xem bảng ở trên. `not_found` khớp với mock của Team 8.
 10. **CORS:** chỉ cho phép `http://localhost:8501` và `http://127.0.0.1:8501`. Có thể đổi bằng biến môi trường `TEAM7_CORS_ORIGINS`; wildcard `*` bị từ chối.
 

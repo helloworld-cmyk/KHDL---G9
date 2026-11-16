@@ -17,4 +17,4 @@ Các file trong thư mục này là response mẫu của contract API v1 (xem `b
 - Hai file minh họa đều có trường `_note` ghi rõ là dữ liệu bịa. Trường `_note` **không** có trong response thật của API.
 - Không dùng hai file minh họa để phân tích hay demo. Chúng sẽ được thay bằng output thật khi Team 5 và Team 6 bàn giao.
 - Hiện API thật trả 503 `artifact_unavailable` cho `/layers/*` và 503 `model_not_loaded` cho `/predict`.
-- Dữ liệu thật dùng cho `cities.json` và `traffic.json` có `data_fingerprint` `79956ef691d2` (SHA-256 của `traffic_clean.parquet`) và 344.193 dòng.
+- Dữ liệu thật dùng cho `cities.json` và `traffic.json` có `data_fingerprint` `6c4f0875dc6d` (SHA-256 của `traffic_clean.parquet`) và 344.193 dòng.

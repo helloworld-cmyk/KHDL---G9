@@ -88,7 +88,7 @@ class HealthResponse(ApiModel):
     data_version: str = Field(default=DATA_VERSION)
     data_fingerprint: str = Field(
         description="First 12 hex characters of the SHA-256 of traffic_clean.parquet",
-        examples=["79956ef691d2"])
+        examples=["6c4f0875dc6d"])
     generated_at: datetime
     rows_loaded: int = Field(ge=0)
     cities_loaded: int = Field(ge=0)

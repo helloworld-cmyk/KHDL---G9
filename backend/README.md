@@ -46,7 +46,7 @@ py -3.11 -m venv .venv-311
 - **Khởi động mất khoảng 2,5–3 giây,** vì server nạp và kiểm định toàn bộ dữ liệu một lần. Khi xong, log có dòng như sau:
 
   ```
-  INFO:     backend: loaded 344193 rows, 35 cities (data 79956ef691d2) in 2.46s; capabilities {...}; missing [...]
+  INFO:     backend: loaded 344193 rows, 35 cities (data 6c4f0875dc6d) in 2.46s; capabilities {...}; missing [...]
   INFO:     Application startup complete.
   ```
 
@@ -89,7 +89,7 @@ Backend không ghi vào `harmonized_traffic_data/`, `assets/` hay `outputs/`. Ch
 ## Phiên bản dữ liệu và contract
 
 - **`data_version`: `v2`**, là phiên bản của các lớp dữ liệu hài hòa (`traffic_paper_v2`, `traffic_clean`).
-- **`data_fingerprint`** (trong `/health`) là 12 ký tự đầu SHA-256 của `traffic_clean.parquet`, hiện là **`79956ef691d2`** (khớp `harmonized_traffic_data/SHA256SUMS`).
+- **`data_fingerprint`** (trong `/health`) là 12 ký tự đầu SHA-256 của `traffic_clean.parquet`, hiện là **`6c4f0875dc6d`** (khớp `harmonized_traffic_data/SHA256SUMS`).
 - **Team 2 và Team 4 ghi giá trị này vào file của mình** dưới tên `data_version`. Backend so sánh hai giá trị: nếu output của một team được tính từ parquet cũ, capability đó tắt với `reason: data_version_mismatch`. Hiện mới kiểm tra với Team 2; Team 4 sẽ được kiểm tra khi tích hợp.
 - **Contract** có phiên bản riêng (`info.version` trong OpenAPI, hiện là 1.3.0). Mọi thay đổi trường hay hành vi đều ghi trong `CHANGELOG_CONTRACT.md`.
 
