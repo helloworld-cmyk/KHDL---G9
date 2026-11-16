@@ -338,3 +338,38 @@
   - P1/P2 chỉ áp dụng cho TP đã có máy; đề thi cuối (Barcelona, TP mới) dùng nấc 3.
 - Tiêu chí prompt Bước 7: [x] mỗi nấc có số; [x] model cuối theo PREREG (nấc 3); [x] model_cuoi.pkl + SHAP; [x] nhánh phụ P1/P2. **Bước 7 xong.**
 - Quyết định cần người dùng chọn: sang Bước 8 (sửa lệch cơ cấu mẫu)? Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
+
+## Bước 08 — Sửa lệch cơ cấu mẫu — 2026-11-16 — commit: xem `git log --grep "Buoc 08"`
+- Vì sao làm: CV chấm trên đường CÓ máy (nhiều đường lớn), nhưng đường cần đoán phần lớn là đường nhỏ. Ví dụ: 50 lớn / 50 nhỏ, sai 10% / 30% → CV báo 20%; mạng thật 10/90 → sai thật 0,1×10 + 0,9×30 = 28%; trọng số nhỏ 0,9/0,5 = 1,8, lớn 0,1/0,5 = 0,2 (đúng ví dụ này có trong `tests/test_co_cau.py`).
+- Mạng đường: Bước 0 ghi "không có sẵn", nhưng Bước 6 đã tải mạng OSM `drive` cho 24 TP train (`outputs/buoc_06/cache/vung_*.graphml`, vùng = FUA+2 km ∩ bao lồi máy+5 km). Dùng lại → giải quyết câu 10 Bước 0. Không có Barcelona (assert trong code).
+- Luật chốt TRƯỚC khi chạy (người dùng đồng ý a–e, 2026-11-16): (a) tỷ lệ theo km (đường hai chiều 2 cạnh × 0,5); (b) gộp 24 TP; (c) loại không có trong mạng `drive` + thiếu `osm_type` → trọng số 0; (d) chặn trọng số ở 10; (e) thắng theo MAE có trọng số, luật 1 sd theo cặp fold.
+- Đã làm (từng bước, file nào):
+  - `src/team6/co_cau.py`: đọc cạnh graphml kiểu từng phần tử (không nạp cả đồ thị), `trong_so_theo_loai`, `gan_trong_so`, `mae_co_trong_so`, cỡ mẫu hiệu dụng Kish. `tests/test_co_cau.py` (5 test). Toàn bộ `tests/`: **48 qua**.
+  - `src/team6/leo_thang.py`: thêm tùy chọn `w` / `w_train` / `w_cham` (mặc định None → giống hệt Bước 7). Trọng số train tính lại từ máy train của đúng vòng (trong + ngoài); vòng trong chọn tham số theo MAE có trọng số.
+  - `src/buoc_08_co_cau.py` (co_cau 101 s; diem; train 107 s; tong). Đọc → `loai_thanh_pho_de_thi()` ngay khi đọc.
+- Đoán trước → kết quả thật:
+  | | Đoán | Thật |
+  |---|---|---|
+  | Đường nhỏ (residential + unclassified + living_street): % km / % máy | 55–65% / ~30% | **64,0% / 27,7%** |
+  | Đường lớn (primary + secondary + trunk + motorway): % km / % máy | ~20% / ~45% | **21,7% / 46,2%** |
+  | MAE có trọng số > MAE thường? | Có | **Có** |
+  | Baseline B: thường → có trọng số | 0,286 → 0,33–0,35 | 0,286 → **0,328** |
+  | Nấc 3: thường → có trọng số | 0,259 → 0,30–0,32 | 0,259 → **0,304** |
+  | Nấc 3 so baseline | −9,4% → −5 đến −7% | −9,4% → **−7,3%** |
+  | Train có trọng số (3w) | MAE có trọng số giảm 1–3%; 50/50 giữ | **tệ hơn**: 0,3054 vs 0,3041 (+0,4%); thường 0,2654 vs 0,2589 (+2,5%) → **không giữ** |
+  - `co_cau.csv`: residential 51,4% km / 23,4% máy; tertiary 11,6% / 20,4%; unclassified 11,1% / 3,2%; secondary 8,5% / 18,1%; primary 6,7% / 20,3%; motorway 3,4% / 2,4%; trunk 3,1% / 5,4%. Tổng 115.226 km.
+  - `trong_so.csv`: unclassified 3,41; residential 2,14; living_street 1,42; motorway 1,35; tertiary 0,55; secondary 0,46; primary 0,32. tertiary_link 3,07 (6 máy) và busway 2,54 (7 máy): ít máy, không đáng tin. **Không loại nào bị chặn ở 10.**
+  - Trọng số 0: 494 máy (thiếu `osm_type` 224, service 203, pedestrian 42, khác 25). Cỡ mẫu hiệu dụng Kish 11.288 / 19.800.
+  - `diem_co_trong_so.csv` (MAE có trọng số, spatial): baseline B 0,328; nấc 3 **0,304 (−7,3%)**; P1 0,291 (−11,4%); 3w 0,305 (−6,9%). Nấc 3 vẫn ≥ 5% so baseline cả khi có trọng số.
+  - `ket_luan.json`: 3w vs 3 theo MAE có trọng số: giảm TB −0,0013 (tức tệ hơn), sd hiệu 0,0018 → **không giữ**; model chính vẫn là **nấc 3**.
+- So với sandbox: sandbox không có thí nghiệm riêng (suy từ TN 2.3). Thật: lệch cơ cấu làm sai số thật tăng ~17% (0,259 → 0,304), nhưng thứ hạng model không đổi.
+- Tiêu chí xong (prompt Bước 8): [x] `co_cau.csv`. [x] `trong_so.csv`. [x] `diem_co_trong_so.csv` cho baseline và model cuối. [x] Thử train có trọng số, quyết định theo luật PREREG (không giữ).
+- Điều bất ngờ / lo ngại:
+  - Mạng `drive` của osmnx có **0 km service** nhưng có 203 máy service → các máy này bị trọng số 0. "Đường cần đoán" ở đây = mạng `drive`, không gồm đường service/đi bộ.
+  - Train có trọng số làm tệ hơn cả hai thước đo: có thể vì bỏ 494 máy (trọng số 0) và hạ trọng số đường lớn làm model học kém phần chung. Không thử biến thể khác (luật 2).
+  - Gộp 24 TP → London chiếm 18% số km; cơ cấu của TP đề thi có thể khác.
+  - Chỉ chạy spatial (PREREG mục 6 dùng spatial); không tính LOCO có trọng số.
+- Quyết định cần người dùng chọn:
+  1. Báo cáo cuối có dùng MAE có trọng số làm số "thật" cho đường chưa có máy không (0,304 thay vì 0,259)? Đề xuất: báo cả hai.
+  2. Sang Bước 9 (đổi về số xe + khoảng tin cậy)?
+  3. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.

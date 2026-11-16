@@ -81,20 +81,21 @@ class MaHoa:
 
 
 # ---------- dự đoán cho cả lưới tham số ----------
-def du_doan_luoi(ho: str, cot_so, cot_loai, dtr, ytr, dva_list):
-    """Fit trên dtr, trả {khóa tham số: [pred cho từng d trong dva_list]} cho mọi điểm lưới."""
+def du_doan_luoi(ho: str, cot_so, cot_loai, dtr, ytr, dva_list, w=None):
+    """Fit trên dtr, trả {khóa tham số: [pred cho từng d trong dva_list]} cho mọi điểm lưới.
+    w: trọng số mẫu cho train (Bước 8), None = không trọng số."""
     mh = MaHoa(cot_so, cot_loai, mot_nong=(ho == "ridge")).fit(dtr)
     Xtr = mh.transform(dtr)
     Xva = [mh.transform(d) for d in dva_list]
     out = {}
     if ho == "ridge":
         for p in LUOI_RIDGE:
-            m = Ridge(alpha=p["alpha"]).fit(Xtr, ytr)
+            m = Ridge(alpha=p["alpha"]).fit(Xtr, ytr, sample_weight=w)
             out[_khoa(p)] = [m.predict(x) for x in Xva]
     else:
         nes = sorted({p["n_estimators"] for p in LUOI_LGBM})
         for nl, mc in sorted({(p["num_leaves"], p["min_child_samples"]) for p in LUOI_LGBM}):
-            m = _lgbm(nl, mc, max(nes)).fit(Xtr, ytr)
+            m = _lgbm(nl, mc, max(nes)).fit(Xtr, ytr, sample_weight=w)
             for ne in nes:
                 out[_khoa({"num_leaves": nl, "min_child_samples": mc, "n_estimators": ne})] = \
                     [m.predict(x, num_iteration=ne) for x in Xva]
@@ -111,14 +112,15 @@ def _khoa(p: dict) -> str:
     return ";".join(f"{k}={v}" for k, v in sorted(p.items()))
 
 
-def tao_model_cuoi(ho: str, cot_so, cot_loai, tham_so: str, dtr, ytr):
+def tao_model_cuoi(ho: str, cot_so, cot_loai, tham_so: str, dtr, ytr, w=None):
     p = dict(kv.split("=") for kv in tham_so.split(";"))
     mh = MaHoa(cot_so, cot_loai, mot_nong=(ho == "ridge")).fit(dtr)
     X = mh.transform(dtr)
     if ho == "ridge":
-        m = Ridge(alpha=float(p["alpha"])).fit(X, ytr)
+        m = Ridge(alpha=float(p["alpha"])).fit(X, ytr, sample_weight=w)
     else:
-        m = _lgbm(int(p["num_leaves"]), int(p["min_child_samples"]), int(p["n_estimators"])).fit(X, ytr)
+        m = _lgbm(int(p["num_leaves"]), int(p["min_child_samples"]), int(p["n_estimators"])).fit(
+            X, ytr, sample_weight=w)
     return mh, m
 
 
@@ -155,8 +157,11 @@ def chia_trong(may_tr: pd.DataFrame, cot_fold: str) -> pd.Series:
 
 
 def chay_long_nhau(bn, folds, dac, cot_fold: str, ho: str, cot_so, cot_loai,
-                   dung_tre: bool = False, nhan_cache: dict | None = None, log=print):
-    """Trả (oof ngoài, bảng tham số chọn, phần dư vòng trong cho máy train ngoài)."""
+                   dung_tre: bool = False, nhan_cache: dict | None = None, log=print,
+                   w_train=None, w_cham=None):
+    """Trả (oof ngoài, bảng tham số chọn, phần dư vòng trong cho máy train ngoài).
+    Bước 8 (tùy chọn): w_train(d_train) → trọng số mẫu tính TỪ máy train của đúng vòng đó;
+    w_cham(d) → trọng số chấm điểm vòng trong (MAE có trọng số). None = như Bước 7."""
     nhan_cache = {} if nhan_cache is None else nhan_cache
 
     def nhan(may_tr):
@@ -181,9 +186,11 @@ def chay_long_nhau(bn, folds, dac, cot_fold: str, ho: str, cot_so, cot_loai,
             dtr, dva = ghep(lab, tr_i, dac), ghep(lab, va_i, dac)
             for r in r_luoi:
                 a, b = (them_tre(dtr, [dva], r) if r else (dtr, [dva]))
-                for kh, (p,) in du_doan_luoi(ho, cs, cot_loai, a, a.log10_aadt.to_numpy(), b).items():
+                wa = w_train(a) if w_train else None
+                wc = w_cham(b[0]) if w_cham else np.ones(len(b[0]))
+                for kh, (p,) in du_doan_luoi(ho, cs, cot_loai, a, a.log10_aadt.to_numpy(), b, w=wa).items():
                     e = b[0].log10_aadt.to_numpy() - p
-                    diem.setdefault((r, kh), []).append(np.mean(np.abs(e)))
+                    diem.setdefault((r, kh), []).append(float(np.sum(wc * np.abs(e)) / np.sum(wc)))
                     du.setdefault((r, kh), []).append(pd.DataFrame({**{c: b[0][c].to_numpy() for c in KHOA},
                                                                     "x": b[0].x.to_numpy(), "y": b[0].y.to_numpy(),
                                                                     "du": e}))
@@ -197,7 +204,8 @@ def chay_long_nhau(bn, folds, dac, cot_fold: str, ho: str, cot_so, cot_loai,
         dtr, dte = ghep(lab, may_tr, dac), ghep(lab, may_te, dac)
         if r_best:
             dtr, (dte,) = them_tre(dtr, [dte], r_best)
-        mh, m = tao_model_cuoi(ho, cs, cot_loai, kh_best, dtr, dtr.log10_aadt.to_numpy())
+        mh, m = tao_model_cuoi(ho, cs, cot_loai, kh_best, dtr, dtr.log10_aadt.to_numpy(),
+                               w=w_train(dtr) if w_train else None)
         p = m.predict(mh.transform(dte))
         oof.append(pd.DataFrame({**{c: dte[c].to_numpy() for c in KHOA}, "osm_type": dte.osm_type.to_numpy(),
                                  "x_m": dte.x.to_numpy(), "y_m": dte.y.to_numpy(), "fold": k,
