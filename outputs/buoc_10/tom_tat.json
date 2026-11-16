@@ -1,0 +1,14 @@
+{
+  "thanh_pho": "Barcelona",
+  "de_thi_that": true,
+  "commit_luc_chay": "d1ccd1ca5bf70c92f86d398be483b48bc4e43469",
+  "commit_model_chot": "8e664df",
+  "sha256_goi_chot": "8ef47b9451875decb0eb8e2c84426eb56e81bf994b6497b60cb4e453d628ed51",
+  "duan": 1.4082411113282824,
+  "q_hat": 0.08751431483302863,
+  "kiem_tra_trung_goi_chot": {
+    "lech_max_pred_so_goi_chot": 0.0,
+    "lech_max_q10_so_goi_chot": 0.0
+  },
+  "giay": 10337.6
+}

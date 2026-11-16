@@ -17,6 +17,9 @@
 ## Việc tương lai
 <!-- Ý tưởng cải tiến nảy ra sau Bước 10 ghi ở đây, KHÔNG chạy lại trên đề thi cuối. -->
 - (Bước 7) Lưới r của độ trễ không gian dừng ở 5 km và cả 5 fold đều chọn 5 km (mép lưới). Có thể thử r lớn hơn — chỉ sau Bước 10.
+- (Bước 10) Barcelona: 80% máy đoán THIẾU, phần dư TB +0,22 log10 (≈ thật gấp 1,66 lần) → lệch cả thành phố (mức xe chung của TP). Ý tưởng: đặc trưng cấp TP không lấy từ nhãn (dân số FUA, mật độ đường, quy mô TP) hoặc hiệu chỉnh mức TP bằng vài máy đầu tiên (nhánh P1). Chỉ thử trên CV/LOCO, KHÔNG chạy lại trên Barcelona.
+- (Bước 10) Đường lớn đoán thiếu nặng nhất (trunk −41%, primary −28% tổng xe sau Duan) → kiểm tra trên LOCO xem model có "nén" về giữa ở đường lớn của TP đông xe không (ví dụ thêm mật độ dân số quanh đường).
+- (Bước 10) Duan chung 1,408 làm dư 17% trên CV nhưng thiếu 28% trên Barcelona → hệ số một con số không chuyển được giữa TP; có thể thử Duan theo loại đường (đánh giá trên LOCO).
 
 ## Bước 00 — Khám phá (chỉ đọc) — 2026-11-15 — commit: xem `git log --grep "Buoc 00"`
 - Vì sao làm: biết dữ liệu thật có gì, tên/nghĩa cột có khớp notebook sandbox không, trước khi chạy bất cứ thí nghiệm nào.
@@ -416,3 +419,39 @@
 - Giữ luật (a): Duan chung 1,408, không đổi model chốt.
 - Bước 10 báo cả hai tổng xe (thô và có Duan) cạnh tổng thật. Đã thêm vào `PREREG.md` mục "Sửa đổi" (chỉ thêm dòng). **Người dùng tự commit `PREREG.md`** (gồm cả sửa đổi Bước 8 và Bước 9) trước khi mở đề thi.
 - `PREREG.md` sửa đổi Bước 8 (MAE có trọng số) + Bước 9 (hai tổng xe) đã commit: **8a592c6**. Model chốt cho đề thi: commit **8e664df** (`outputs/buoc_09/model_chot.json`). Sẵn sàng Bước 10 khi người dùng gõ đúng câu mở đề.
+
+## Bước 10 — Mở đề thi cuối (Barcelona, chạy đúng một lần) — 2026-11-16 — commit: xem `git log --grep "Buoc 10"`
+- Vì sao làm: chấm model đã chốt trên thành phố chưa từng nhìn — con số "thật" duy nhất để báo.
+- Đã làm (từng bước, file nào):
+  - Người dùng gõ "Mở đề thi cuối – Bước 10" và đồng ý kế hoạch. Code `src/buoc_10_de_thi.py` commit trước khi chạy (**d1ccd1c**); chạy thử khô trên Zurich (không xem điểm): đặc trưng trùng Bước 6, nhãn lệch ≤ 0,0006.
+  - Model chốt: commit **8e664df**, gói sha256 `8ef47b94…` (`outputs/buoc_09/model_chot.json`). Train lại trên 19.800 máy / 24 TP (không Barcelona); **lệch max so với gói chốt = 0,0** cho cả pred và q10 (`tom_tat.json`).
+  - `python src/buoc_10_de_thi.py that` chạy 1 lần, 172 phút (gần hết là chờ Overpass: 2 máy chủ quá thời gian, kumi lỗi 502, rồi tải được). Không có lần chạy nào khác trên Barcelona.
+  - Phễu lọc (`pheu_loc.csv`): 512 máy → 509 (mất 3 máy do months_covered < 9).
+  - `src/buoc_10_ban_do.py` vẽ `fig/phan_du_ban_do.png` (chỉ đọc `du_doan_may.csv`).
+- Đoán trước → kết quả thật (`ket_qua_cuoi.csv`, `theo_loai_duong.csv`):
+  | | Đoán | Thật |
+  |---|---|---|
+  | Số máy | ~500 | **509** |
+  | MAE log10 model | ≈ 0,29 (0,24–0,35) | **0,291** |
+  | MAE log10 baseline B (→ A) | ≈ 0,34 | **0,345** |
+  | Hơn baseline | ≈ −13% | **−15,6%** (≥ 5% → model "có ích") |
+  | R² log10 | ≈ 0,5 | **0,12** (baseline −0,11) — SAI |
+  | MdAPE / MAPE | ≈ 45% | **46,4% / 50,0%** |
+  | Phủ 80% CQR | ≈ 78% (65–90) | **78,6%** (thô chưa CQR 58,9%; baseline 69,9%) |
+  | Tổng xe thô | ≈ −20% | **−48,6%** — SAI |
+  | Tổng xe Duan | ≈ +10% | **−27,6%** — SAI |
+  | MAE có trọng số cao hơn MAE thường | +10–15% | **0,338 (+16%)**; baseline 0,424 |
+  - So điểm CV: spatial 0,259; LOCO gộp 0,300; LOCO từng TP 0,164–0,400 → Barcelona 0,291 nằm trong khoảng LOCO.
+  - Phần dư: TB **+0,22**, trung vị +0,23, **80% máy đoán thiếu**. 10% máy đông xe nhất chiếm 33% tổng xe, phần dư TB +0,50. Bản đồ: đỏ phủ khắp TP (không phải một khu) → lệch MỨC của cả TP.
+  - Theo loại (MAE model / baseline; phủ CQR): tertiary 154 máy 0,209/0,266, 88,3%; secondary 146: 0,208/0,299, 82,2%; primary 79: 0,298/0,346, 68,4%; **trunk 57: 0,404/0,326 (thua baseline)**, 82,5%; residential 38: 0,423/0,612, 71,1%; trunk_link 12: 0,610/0,623, 33,3%. Thiếu osm_type (9), living_street (5), primary_link (5), service (3), unclassified (1): ít máy, không đáng tin.
+  - Tổng xe theo loại (Duan vs thật): trunk −41%, primary −28%, secondary −3%, tertiary −7%.
+- Luật 10: R² 0,12 và hơn baseline 15,6% → KHÔNG đẹp bất thường, không nghi rò rỉ.
+- So với sandbox: sandbox LOCO R² 0,750; thật R² 0,12 vì (1) độ lệch mức TP +0,22 và (2) trong một TP, AADT ít biến động hơn trộn nhiều TP. MAE vẫn đúng như dự kiến LOCO.
+- Tiêu chí xong: [x] Ghi hash model chốt (8e664df). [x] Train trên toàn bộ dữ liệu không phải đề thi, dự đoán Barcelona. [x] Báo MAE, MAPE, theo loại đường, phủ 80%, so baseline, so điểm CV. [x] `ket_qua_cuoi.csv`, `fig/phan_du_ban_do.png`. [x] Không sửa gì sau khi thấy kết quả; ý tưởng ghi ở "Việc tương lai".
+- Điều bất ngờ / lo ngại:
+  - MAE khớp đoán gần như tuyệt đối, nhưng **tổng xe thiếu 28% kể cả có Duan** — con số xe/ngày cho Barcelona bị đoán thấp có hệ thống. Không dùng tổng xe của model cho TP mới mà không hiệu chỉnh.
+  - Trunk thua baseline (57 máy).
+  - Đề thi chỉ 1 TP → một mẫu; con số chung đáng tin hơn là LOCO 0,300.
+- Quyết định cần người dùng chọn:
+  1. Bước 11 (tổng hợp) và Bước 12 (phản biện ở phiên Claude MỚI).
+  2. Câu 11 Bước 0 (SHA256SUMS) vẫn mở.
