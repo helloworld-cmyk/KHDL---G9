@@ -1,0 +1,10 @@
+city,flow_scope,n_locations_4types,median_raw_4types,median_raw_all_scope,median_standardized,diff_std_minus_raw,pct_change (%)
+Barcelona,one_direction,126,8211.0,8720.0,9680.0,1469.0,17.9
+Paris,one_direction,640,6898.0,6838.0,5176.0,-1722.0,-25.0
+Madrid,one_direction,1753,3323.0,3250.0,4550.0,1227.0,36.9
+Berlin,one_direction,49,5516.0,5602.0,4389.0,-1127.0,-20.4
+Geneva,one_direction,258,5282.0,5180.0,4175.0,-1107.0,-21.0
+Zurich,one_direction,112,4414.0,4564.0,4106.0,-308.0,-7.0
+Oslo,one_direction,496,4872.0,5332.0,3603.0,-1269.0,-26.0
+Montpellier,one_direction,70,2268.0,1949.0,3539.0,1271.0,56.0
+Rennes,one_direction,23,2698.0,1427.0,3191.0,493.0,18.3

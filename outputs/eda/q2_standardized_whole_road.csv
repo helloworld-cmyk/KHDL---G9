@@ -1,0 +1,20 @@
+city,flow_scope,n_locations_4types,median_raw_4types,median_raw_all_scope,median_standardized,diff_std_minus_raw,pct_change (%)
+Vienna,whole_road,39,14610.0,14452.0,14385.0,-225.0,-1.5
+Barcelona,whole_road,308,10986.0,12914.0,10622.0,-364.0,-3.3
+Hamburg,whole_road,164,13675.0,13775.0,9981.0,-3694.0,-27.0
+Zurich,whole_road,89,8122.0,9045.0,7909.0,-213.0,-2.6
+Paris,whole_road,730,8465.0,9963.0,6759.0,-1706.0,-20.2
+Copenhagen,whole_road,276,5000.0,4400.0,5940.0,940.0,18.8
+Madrid,whole_road,2372,5600.0,6696.0,5137.0,-463.0,-8.3
+Grenoble,whole_road,63,5923.0,5891.0,5115.0,-808.0,-13.6
+Edinburgh,whole_road,67,7602.0,7684.0,5071.0,-2531.0,-33.3
+London,whole_road,1599,10284.0,11321.0,5066.0,-5218.0,-50.7
+Glasgow,whole_road,62,6940.0,7008.0,4792.0,-2148.0,-31.0
+Birmingham,whole_road,178,3385.0,4188.0,4783.0,1398.0,41.3
+Cardiff,whole_road,88,4160.0,3837.0,4267.0,107.0,2.6
+Montpellier,whole_road,1419,2280.0,2112.0,4263.0,1983.0,87.0
+Manchester,whole_road,119,4394.0,6948.0,3709.0,-685.0,-15.6
+Geneva,whole_road,156,6668.0,6675.0,3115.0,-3553.0,-53.3
+Rouen,whole_road,1360,2213.0,1936.0,2805.0,592.0,26.8
+Rennes,whole_road,1383,1969.0,1568.0,2470.0,501.0,25.4
+Luxembourg,whole_road,163,6806.0,6601.0,2100.0,-4706.0,-69.1
