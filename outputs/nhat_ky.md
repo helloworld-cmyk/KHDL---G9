@@ -415,3 +415,4 @@
 ### Bước 09 — bổ sung: người dùng chọn — 2026-11-16
 - Giữ luật (a): Duan chung 1,408, không đổi model chốt.
 - Bước 10 báo cả hai tổng xe (thô và có Duan) cạnh tổng thật. Đã thêm vào `PREREG.md` mục "Sửa đổi" (chỉ thêm dòng). **Người dùng tự commit `PREREG.md`** (gồm cả sửa đổi Bước 8 và Bước 9) trước khi mở đề thi.
+- `PREREG.md` sửa đổi Bước 8 (MAE có trọng số) + Bước 9 (hai tổng xe) đã commit: **8a592c6**. Model chốt cho đề thi: commit **8e664df** (`outputs/buoc_09/model_chot.json`). Sẵn sàng Bước 10 khi người dùng gõ đúng câu mở đề.
