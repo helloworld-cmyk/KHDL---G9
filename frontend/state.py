@@ -22,5 +22,5 @@ class Filters:
     def label(self):
         return f"{self.city} | {self.year} | {self.metric} | {self.flow or 'all flow_scope'} | Unit: vehicles/day"
 
-    def api(self):  # tên tham số theo hợp đồng Team 7
+    def api(self):  # tên tham số theo hợp đồng API
         return {"city": self.city, "year": self.year, "metric_type": self.metric, "flow_scope": self.flow, "ml_only": self.ml_only}

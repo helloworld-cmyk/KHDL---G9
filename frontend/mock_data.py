@@ -1,4 +1,4 @@
-"""Mock mô phỏng HỢP ĐỒNG API Team 7 (envelope, mã lỗi, GeoJSON layer). Chỉ dùng khi USE_MOCK=1."""
+"""Mock mô phỏng HỢP ĐỒNG API (envelope, mã lỗi, GeoJSON layer). Chỉ dùng khi USE_MOCK=1."""
 import hashlib
 import os
 from datetime import datetime, timedelta, timezone
@@ -100,7 +100,7 @@ def _traffic(p):
 
 @lru_cache(maxsize=64)
 def _layer_tables(city, year):
-    """Tính cluster / LISA / graph từ các điểm traffic của (city, year). Đây là MOCK mô phỏng, không phải kết quả Team 4–5."""
+    """Tính cluster / LISA / graph từ các điểm traffic của (city, year). Đây là MOCK mô phỏng, không phải kết quả phân tích thật."""
     m = _C[city]
     geo = _geo(city, m)
     rows = _traffic({"city": city, "year": year,

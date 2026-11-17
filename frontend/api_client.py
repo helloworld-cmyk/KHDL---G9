@@ -1,4 +1,4 @@
-"""API client Team 7 (/api/v1). Tách khỏi UI. Lỗi luôn raise ApiError(code=...) theo hợp đồng, không trả [] giả."""
+"""API client (/api/v1). Tách khỏi UI. Lỗi luôn raise ApiError(code=...) theo hợp đồng, không trả [] giả."""
 import json
 import requests
 import config
@@ -6,7 +6,7 @@ import mock_data
 
 
 class ApiError(Exception):
-    """code: mã lỗi Team 7 (invalid_filter, city_not_found, limit_too_large, invalid_prediction_input,
+    """code: mã lỗi API (invalid_filter, city_not_found, limit_too_large, invalid_prediction_input,
     artifact_unavailable, model_not_loaded, internal_error) hoặc 'connection' / 'http_<status>'."""
 
     def __init__(self, code, message, status=None, details=None):
@@ -64,7 +64,7 @@ def _data(payload):
 def _flags(v):  # quality_flags: chuỗi (có thể phân tách bằng dấu phẩy) hoặc null
     if v is None:
         return []
-    return [x.strip() for x in v.split(",") if x.strip()] if isinstance(v, str) else list(v)
+    return [x.strip() for x in v.replace(";", ",").split(",") if x.strip()] if isinstance(v, str) else list(v)
 
 
 def health():
