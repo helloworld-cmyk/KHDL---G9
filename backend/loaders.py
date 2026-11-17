@@ -30,6 +30,7 @@ from .config import (CAPABILITIES, DATA_KINDS, FLOW_SCOPES, LOGICAL_KEY, OSM_MAT
 from .errors import ApiError, ErrorCode
 from .filters import add_logical_order
 from .schemas import EdaStat, MissingArtifact
+from .storage import ReleaseError, ReleasePointer, resolve_release
 
 logger = logging.getLogger("backend")
 
@@ -475,6 +476,7 @@ class ModelSchema:
     data_version: str  # fingerprint of the traffic_clean.parquet the model was trained on
     trained_at: str
     fields: dict[str, ModelField]
+    document: dict[str, Any] = field(default_factory=dict, compare=False, repr=False)  # served by /model/schema
 
 
 @dataclass(frozen=True)
@@ -548,7 +550,8 @@ def read_model_schema(path: Path, context: ReaderContext) -> ModelSchema:
                        document["data_version"], context.data_fingerprint)
     return ModelSchema(model_version=document["model_version"], data_version=document["data_version"],
                        trained_at=document["trained_at"],
-                       fields={name: _model_field(name, fields[name]) for name in MODEL_FIELD_TYPES})
+                       fields={name: _model_field(name, fields[name]) for name in MODEL_FIELD_TYPES},
+                       document=document)
 
 
 def read_model_pipeline(path: Path, context: ReaderContext) -> ModelBundle:
@@ -642,13 +645,17 @@ class RequiredDataError(RuntimeError):
 # ---------------------------------------------------------------- reading
 
 
-def file_fingerprint(path: Path) -> str:
-    """First 12 hex characters of the file SHA-256 (the data_version used by Teams 2 and 4)."""
+def file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
-    return digest.hexdigest()[:12]
+    return digest.hexdigest()
+
+
+def file_fingerprint(path: Path) -> str:
+    """First 12 hex characters of the file SHA-256 (the data_version used by Teams 2 and 4)."""
+    return file_sha256(path)[:12]
 
 
 def cast_traffic(frame: pd.DataFrame) -> pd.DataFrame:
@@ -898,6 +905,7 @@ class DataStore:
     artifacts: dict[str, Any] = field(default_factory=dict)
     # Layer responses by (layer_type, city, year, bbox, limit, geometry_mode); see services/layers.py
     layer_cache: dict[tuple, Any] = field(default_factory=dict)
+    release: ReleasePointer | None = None  # plan v3.2: the bucket release being served; None on disk
 
     @property
     def model_loaded(self) -> bool:
@@ -930,14 +938,30 @@ def build_store(traffic: gpd.GeoDataFrame, quality: pd.DataFrame, metadata: pd.D
 
 
 def load_store(settings: Settings) -> DataStore:
-    """Load and validate everything at startup. Raises RequiredDataError when not ready."""
+    """Load and validate everything at startup. Raises RequiredDataError when not ready.
+
+    Under plan v3.2 (settings.s3) the release that current.json points to is downloaded first, and
+    its traffic_clean.parquet must have the dataset_version (full SHA-256) of the pointer.
+    """
     started = time.perf_counter()
-    traffic, quality, metadata, fingerprint = load_required(settings)
+    try:
+        local, release = resolve_release(settings)
+    except ReleaseError as exc:
+        raise RequiredDataError([str(exc)]) from None
+    traffic, quality, metadata, fingerprint = load_required(local)
+    if release is not None:
+        parquet = local.path(local.artifact("traffic_clean"))
+        if file_sha256(parquet) != release.dataset_version:
+            raise RequiredDataError([
+                f"traffic_clean: {parquet} (data {fingerprint}) is not the file current.json names "
+                f"(data {release.data_version}); delete {local.root} so that it is downloaded again"])
     store = build_store(traffic, quality, metadata, fingerprint)
+    store.release = release
     store.artifacts, store.missing_artifacts, store.capabilities = load_optional(
-        settings, ReaderContext(data_fingerprint=fingerprint))
-    logger.info("loaded %d rows, %d cities (data %s) in %.2fs; capabilities %s; missing %s",
-                store.rows_loaded, len(store.traffic_by_city), fingerprint, time.perf_counter() - started,
+        local, ReaderContext(data_fingerprint=fingerprint))
+    logger.info("loaded %d rows, %d cities (data %s%s) in %.2fs; capabilities %s; missing %s",
+                store.rows_loaded, len(store.traffic_by_city), fingerprint,
+                f", release {release.release_id}" if release else "", time.perf_counter() - started,
                 store.capabilities, [f"{m.name}:{m.reason}" for m in store.missing_artifacts] or "none")
     return store
 
@@ -945,6 +969,11 @@ def load_store(settings: Settings) -> DataStore:
 def get_settings(request: Request) -> Settings:
     """FastAPI dependency: the settings the app was created with."""
     return request.app.state.settings
+
+
+def get_pipeline_status(request: Request) -> Any:
+    """FastAPI dependency: the PipelineStatusReader created with the app (services/pipeline.py)."""
+    return request.app.state.pipeline
 
 
 def get_store(request: Request) -> DataStore:

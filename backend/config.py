@@ -6,6 +6,7 @@ its output (for example Team 5 from outputs/2025/ to outputs/spatial/), only thi
 from __future__ import annotations
 
 import os
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from assets.config import YEAR_END, YEAR_START
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # Contract and envelope metadata
-CONTRACT_VERSION = "1.3.0"
+CONTRACT_VERSION = "1.4.0"
 API_PREFIX = "/api/v1"
 API_VERSION = "v1"
 DATA_VERSION = "v2"  # version of the harmonized data layers (traffic_paper_v2 / traffic_clean)
@@ -27,6 +28,13 @@ DEFAULT_LIMIT = 5000
 MAX_LIMIT = 5000  # hard cap, applies to every geometry_mode
 COVERAGE_MIN_MONTHS = 9  # coverage_ok keeps months_covered is null or >= 9
 REQUEST_TIMEOUT_SECONDS = 10.0
+PIPELINE_RUNS_DEFAULT_LIMIT = 20
+PIPELINE_RUNS_MAX_LIMIT = 200  # plan 3B.6: limit 1-200
+
+# Pipeline status files (plan 3B.4): at the bucket root under v3.2, at the data root on disk.
+PIPELINE_RUN_FILE = "pipeline_run.json"
+PIPELINE_HISTORY_FILE = "pipeline_history.jsonl"
+CURRENT_POINTER_FILE = "current.json"  # v3.2 pointer to the release being served
 
 # Vocabulary of layer 2 (harmonized_traffic_data/DATA_DICTIONARY.md)
 LOGICAL_KEY = ("city", "location_id", "year", "direction", "metric_type")
@@ -83,14 +91,60 @@ def _cors_origins_from_env() -> tuple[str, ...]:
     return tuple(origin.strip() for origin in raw.split(",") if origin.strip())
 
 
+S3_ENV = ("S3_ENDPOINT", "S3_ACCESS_KEY", "S3_SECRET_KEY")
+
+
+@dataclass(frozen=True)
+class S3Settings:
+    """Plan v3.2 (3B.1): the backend serves the release that object `current.json` of bucket
+    `serve` points to. Artifacts are downloaded once into cache_dir/<release_id>/ (releases are
+    immutable) and read from there; pipeline status files are read from the bucket root."""
+
+    endpoint: str
+    access_key: str = field(repr=False)
+    secret_key: str = field(repr=False)
+    bucket: str = "serve"
+    region: str = "us-east-1"  # MinIO ignores it; botocore needs one
+    cache_dir: Path = Path(tempfile.gettempdir()) / "team7-serve-cache"
+
+    @classmethod
+    def from_env(cls) -> S3Settings | None:
+        """None when S3_ENDPOINT is unset; ValueError when only part of S3_* is set."""
+        values = {name: os.environ.get(name, "").strip() for name in S3_ENV}
+        if not any(values.values()):
+            return None
+        missing = [name for name, value in values.items() if not value]
+        if missing:
+            raise ValueError(f"set all of {', '.join(S3_ENV)} to read bucket serve; missing {', '.join(missing)}")
+        cache = os.environ.get("TEAM7_CACHE_DIR", "").strip()
+        return cls(endpoint=values["S3_ENDPOINT"], access_key=values["S3_ACCESS_KEY"],
+                   secret_key=values["S3_SECRET_KEY"], bucket=os.environ.get("S3_BUCKET_SERVE", "").strip() or "serve",
+                   **({"cache_dir": Path(cache)} if cache else {}))
+
+
 @dataclass(frozen=True)
 class Settings:
-    """Runtime settings. Tests pass another root to point at fixtures or at a missing folder."""
+    """Runtime settings. Tests pass another root to point at fixtures or at a missing folder.
+
+    s3 None: data and pipeline status files are read from `root` on disk (repo root by default).
+    s3 set: they come from MinIO (plan v3.2) and `root` is not used.
+    """
 
     root: Path = REPO_ROOT
     required: tuple[Artifact, ...] = REQUIRED_ARTIFACTS
     optional: tuple[Artifact, ...] = OPTIONAL_ARTIFACTS
     cors_origins: tuple[str, ...] = field(default_factory=_cors_origins_from_env)
+    s3: S3Settings | None = None
+    pipeline_status_ttl: float = 10.0  # seconds a read of the pipeline status files is reused
+
+    @classmethod
+    def from_env(cls) -> Settings:
+        """Settings of the running server: S3_* (plan v3.2) or TEAM7_DATA_ROOT, else the repo root."""
+        s3 = S3Settings.from_env()
+        data_root = os.environ.get("TEAM7_DATA_ROOT", "").strip()
+        if s3 is not None and data_root:
+            raise ValueError("set either S3_* (bucket serve) or TEAM7_DATA_ROOT (folder on disk), not both")
+        return cls(root=Path(data_root) if data_root else REPO_ROOT, s3=s3)
 
     def path(self, artifact: Artifact) -> Path:
         return self.root / artifact.path

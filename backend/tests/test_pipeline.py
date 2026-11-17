@@ -1,0 +1,130 @@
+"""/pipeline/runs and the pipeline fields of /health, with FAKE status files on disk (pytest tmp_path)."""
+import pytest
+from fastapi.testclient import TestClient
+
+from backend import storage
+from backend.config import Settings
+from backend.main import create_app
+from backend.services.pipeline import PipelineStatusReader
+from backend.storage import DiskSource, SourceError
+from backend.tests.fake_pipeline import fake_run, history_runs, write_status
+
+API = "/api/v1"
+FIELDS = ("last_updated", "pipeline_status", "pipeline_run_id", "new_data")
+
+
+@pytest.fixture
+def data_root(tmp_path):
+    return tmp_path / "data"
+
+
+def _client(root, store, ttl=0.0):
+    app = create_app(Settings(root=root, cors_origins=("http://localhost:8501",), pipeline_status_ttl=ttl),
+                     load_data=False)
+    app.state.store = store
+    return TestClient(app, raise_server_exceptions=False)
+
+
+def _health_fields(client):
+    health = client.get(f"{API}/health").json()
+    return {name: health[name] for name in FIELDS}
+
+
+def test_before_any_run_fields_are_null_and_runs_empty(fake_store, data_root):
+    with _client(data_root, fake_store) as client:
+        assert _health_fields(client) == dict.fromkeys(FIELDS)
+        body = client.get(f"{API}/pipeline/runs").json()
+    assert (body["data"], body["total"], body["returned"], body["truncated"]) == ([], 0, 0, False)
+
+
+def test_health_shows_latest_run_and_last_success(fake_store, data_root):
+    runs = history_runs()
+    write_status(data_root, runs[-1], runs)
+    with _client(data_root, fake_store) as client:
+        fields = _health_fields(client)
+    assert fields["pipeline_status"] == "failed" and fields["pipeline_run_id"] == runs[-1]["run_id"]
+    # the failed run changes nothing served: last_updated and new_data stay those of the last success
+    assert fields["last_updated"] == runs[2]["finished_at"] and fields["new_data"] == runs[2]["new_data"]
+
+
+def test_success_not_yet_in_history_is_the_last_success(fake_store, data_root):
+    runs = history_runs()
+    latest = fake_run("20261118T031500Z", "success", new_data=[("FakeCityA", 2025, 5)])
+    write_status(data_root, latest, runs)
+    with _client(data_root, fake_store) as client:
+        fields = _health_fields(client)
+    assert fields["pipeline_status"] == "success" and fields["last_updated"] == latest["finished_at"]
+    assert fields["new_data"] == latest["new_data"]
+
+
+def test_no_success_yet_keeps_last_updated_null(fake_store, data_root):
+    run = fake_run("20261116T031500Z", "no_new_data")
+    write_status(data_root, run, [run])
+    with _client(data_root, fake_store) as client:
+        fields = _health_fields(client)
+    assert fields == {"last_updated": None, "pipeline_status": "no_new_data",
+                      "pipeline_run_id": run["run_id"], "new_data": None}
+
+
+def test_history_without_pipeline_run_json_keeps_health_null(fake_store, data_root):
+    write_status(data_root, None, history_runs())
+    with _client(data_root, fake_store) as client:
+        assert _health_fields(client) == dict.fromkeys(FIELDS)
+        assert client.get(f"{API}/pipeline/runs").json()["total"] == 4
+
+
+def test_runs_are_newest_first_and_served_as_written(fake_store, data_root):
+    runs = history_runs()
+    write_status(data_root, runs[-1], runs)
+    with _client(data_root, fake_store) as client:
+        body = client.get(f"{API}/pipeline/runs", params={"limit": 2}).json()
+    assert {"api_version", "data_version", "generated_at", "unit", "data", "total", "returned", "truncated"} == set(body)
+    assert [r["run_id"] for r in body["data"]] == [runs[3]["run_id"], runs[2]["run_id"]]
+    assert (body["total"], body["returned"], body["truncated"]) == (4, 2, True)
+    assert body["data"][1] == runs[2]  # every field as written, model.reason (not in 3B.4) included
+
+
+@pytest.mark.parametrize("limit,status", [(0, 400), (201, 400), (200, 200), (1, 200)])
+def test_runs_limit_is_1_to_200(fake_store, data_root, limit, status):
+    with _client(data_root, fake_store) as client:
+        response = client.get(f"{API}/pipeline/runs", params={"limit": limit})
+    assert response.status_code == status
+    if status == 400:
+        assert response.json()["error"]["code"] == "invalid_filter"
+
+
+@pytest.mark.parametrize("bad_line", ["{not json", '{"run_id": "x", "started_at": "2026-11-16T03:15:00Z", "status": "done"}',
+                                      '{"run_id": "x", "status": "success"}'])
+def test_invalid_history_is_503_and_health_still_answers(fake_store, data_root, bad_line):
+    runs = history_runs()
+    write_status(data_root, runs[-1], runs[:1])
+    with (data_root / "pipeline_history.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write(bad_line + "\n")
+    with _client(data_root, fake_store) as client:
+        response = client.get(f"{API}/pipeline/runs")
+        health = client.get(f"{API}/health")
+    error = response.json()["error"]
+    assert response.status_code == 503 and error["code"] == "artifact_unavailable"
+    assert (error["details"]["file"], error["details"]["reason"]) == ("pipeline_history.jsonl", "invalid_schema")
+    assert error["details"]["message"].startswith("line 2")
+    assert health.status_code == 200 and {k: health.json()[k] for k in FIELDS} == dict.fromkeys(FIELDS)
+
+
+def test_unreadable_status_file_is_503(fake_store, data_root, monkeypatch):
+    def broken(self, key):
+        raise SourceError(f"{key}: disk error")
+
+    monkeypatch.setattr(DiskSource, "read", broken)
+    with _client(data_root, fake_store) as client:
+        response = client.get(f"{API}/pipeline/runs")
+    assert response.status_code == 503 and response.json()["error"]["details"]["reason"] == "unreadable"
+
+
+def test_status_reads_are_reused_for_ttl_seconds(data_root):
+    first, second = fake_run("20261116T031500Z", "success"), fake_run("20261117T031500Z", "failed",
+                                                                      failed_step="build")
+    write_status(data_root, first, [first])
+    cached, fresh = (PipelineStatusReader(storage.DiskSource(data_root), ttl) for ttl in (3600.0, 0.0))
+    assert cached.latest().run_id == fresh.latest().run_id == first["run_id"]
+    write_status(data_root, second, [first, second])
+    assert cached.latest().run_id == first["run_id"] and fresh.latest().run_id == second["run_id"]

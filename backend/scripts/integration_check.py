@@ -105,6 +105,20 @@ def main() -> int:
               f"status={h['status']}, rows_loaded={h['rows_loaded']}, cities_loaded={h['cities_loaded']}, "
               f"model_loaded={h['model_loaded']}, missing={[m['name'] + ':' + m['reason'] for m in h['missing_artifacts']]}")
         check("rows_loaded khớp parquet", h["rows_loaded"] == len(frame), f"{h['rows_loaded']} vs {len(frame)}")
+        fields = {k: h.get(k, "THIẾU") for k in ("last_updated", "pipeline_status", "pipeline_run_id", "new_data")}
+        check("GET /health có 4 trường pipeline (plan 3B.6)", "THIẾU" not in fields.values(), str(fields))
+        runs = get("/pipeline/runs", limit=5)
+        body = runs.json()
+        check("GET /pipeline/runs -> 200 (rỗng khi chưa chạy) hoặc 503 có lý do",
+              (runs.status_code == 200 and 0 <= body["returned"] <= min(5, body["total"]))
+              or (runs.status_code == 503 and body["error"]["code"] == "artifact_unavailable"),
+              f"HTTP 200, total={body['total']}, returned={body['returned']}" if runs.status_code == 200
+              else f"HTTP {runs.status_code} {body['error']['details']}")
+        schema = get("/model/schema")
+        check("GET /model/schema -> 200 khi có model, 503 model_not_loaded khi chưa",
+              schema.status_code == 200 if h["capabilities"]["predict"]
+              else schema.status_code == 503 and schema.json()["error"]["code"] == "model_not_loaded",
+              f"HTTP {schema.status_code}")
 
         cities = get("/cities")
         names = [c["city"] for c in cities.json()["data"]]

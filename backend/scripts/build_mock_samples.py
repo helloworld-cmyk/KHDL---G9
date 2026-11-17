@@ -2,8 +2,9 @@
 
 cities.json, traffic.json (Team 1), stats_eda.json (Team 2) and stats_temporal.json (Team 3) are
 built from the real files with the same startup loading and services as the API.
-layers_clusters.geojson and prediction.json are ILLUSTRATIVE ONLY: no Team 5 or Team 6 output
-exists yet, so their values are invented and each file says so in "_note".
+layers_clusters.geojson, prediction.json and pipeline_runs.json are ILLUSTRATIVE ONLY: there is no
+Team 5 layer for every city, no model in outputs/ml/ and no pipeline run yet, so their values are
+invented and each file says so in "_note".
 """
 from __future__ import annotations
 
@@ -13,11 +14,15 @@ from pathlib import Path
 from backend.config import Settings
 from backend.filters import build_traffic_filters
 from backend.loaders import load_store
-from backend.schemas import ClusterFeatureCollection, PredictResponse
+from backend.schemas import ClusterFeatureCollection, PipelineRunsResponse, PredictResponse
 from backend.services import envelope_fields
 from backend.services.metadata import list_cities
+from backend.services.prediction import DISCLAIMER
 from backend.services.statistics import get_eda, get_temporal
 from backend.services.traffic import get_traffic
+
+PIPELINE_STEPS = ("fetch", "lake_push", "parse", "quality_gate", "build", "eda", "temporal", "graph", "spatial",
+                  "train", "reload")
 
 OUTPUT = Path(__file__).resolve().parents[1] / "mock_samples"
 
@@ -58,11 +63,36 @@ def _illustrative_clusters() -> dict:
 def _illustrative_prediction() -> dict:
     response = PredictResponse(**envelope_fields(), data={
         "predicted_aadt": 12345.0, "model_version": "MAU-MINH-HOA", "reference_interval": None,
-        "out_of_domain": False, "warnings": ["Mẫu minh họa: chưa có model Team 6."],
-        "disclaimer": "Dự báo thể hiện quan hệ thống kê, không phải quan hệ nhân quả.",
+        "out_of_domain": False,
+        "warnings": ["missing: osm_maxspeed not given, the model imputes its training median"],
+        "disclaimer": DISCLAIMER,
     })
     return {"_note": ILLUSTRATIVE_NOTE.format(team="Team 6 (outputs/ml/model_pipeline.joblib)"),
             **_json(response)}
+
+
+def _illustrative_pipeline_runs() -> dict:
+    """GET /pipeline/runs?limit=20 after a successful round 1 and a run that found nothing new."""
+    def run(run_id, started, finished, status, new_data):
+        steps = [{"name": name, "status": "success" if status == "success" or name == "fetch" else "not_run",
+                  "seconds": 12.5 if status == "success" or name == "fetch" else 0.0, "message": None}
+                 for name in PIPELINE_STEPS]
+        if status == "success":
+            steps[PIPELINE_STEPS.index("spatial")].update(status="skipped", seconds=0.8,
+                                                          message="no 2025 data for London, Madrid")
+        return {"run_id": run_id, "started_at": started, "finished_at": finished, "status": status, "release": 1,
+                "failed_step": None, "error": None, "steps": steps, "new_data": new_data,
+                "quality": {"files_checked": len(new_data), "files_rejected": 0, "problems": []},
+                "data": {"fingerprint": "MAU000000000", "rows_clean": 0, "cities": 35, "year_max": 2025}
+                if status == "success" else None,
+                "model": {"trained": True, "promoted": True, "model_version": "hgb-MAU-MINH-HOA",
+                          "mae_new": 0.0, "mae_current": None} if status == "success" else None}
+
+    runs = [run("20261116T034000Z", "2026-11-16T03:40:00Z", "2026-11-16T03:40:15Z", "no_new_data", []),
+            run("20261116T031500Z", "2026-11-16T03:15:00Z", "2026-11-16T03:21:42Z", "success",
+                [{"city": "Vienna", "year": 2025, "layer1_rows": 70}])]
+    response = PipelineRunsResponse(**envelope_fields(), data=runs, total=2, returned=2, truncated=False)
+    return {"_note": ILLUSTRATIVE_NOTE.format(team="pipeline (pipeline_history.jsonl)"), **_json(response)}
 
 
 def main() -> int:
@@ -81,6 +111,7 @@ def main() -> int:
         print("temporal artifacts are not loaded: stats_temporal.json stays unchanged")
     _write("layers_clusters.geojson", _illustrative_clusters())
     _write("prediction.json", _illustrative_prediction())
+    _write("pipeline_runs.json", _illustrative_pipeline_runs())
     print(f"data_fingerprint {store.data_fingerprint}, rows {store.rows_loaded}")
     return 0
 

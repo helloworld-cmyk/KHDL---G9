@@ -93,6 +93,12 @@ def check_domain(values: Mapping[str, Any], schema: ModelSchema) -> tuple[bool, 
     return out_of_domain, warnings
 
 
+def model_schema_document(store: DataStore) -> dict[str, Any]:
+    """model_schema.json of the model being served, as delivered (plan v3.2, 3B.6)."""
+    require_capability(store, "predict")
+    return store.artifacts["model_schema"].document
+
+
 def predict(store: DataStore, settings: Settings, body: PredictRequest) -> PredictResponse:
     require_capability(store, "predict")
     bundle: ModelBundle = store.artifacts["model_pipeline"]

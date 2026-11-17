@@ -2,14 +2,55 @@
 
 Mọi thay đổi trường, mã lỗi hay hành vi của API đều ghi ở đây kèm phiên bản. Không đổi response mà không ghi changelog. Phiên bản contract nằm ở `CONTRACT_VERSION` trong `backend/config.py` và ở `info.version` của `backend/openapi.json`.
 
-## Chưa phát hành: tích hợp Team 6 (`/predict`)
+## 1.4.0 (2026-11-18): plan v3.2, trạng thái pipeline, tích hợp Team 3, 4, 6
+
+Bản này gộp bốn phần: phần mới của plan v3.2 (ngay dưới đây) và ba phần trước đó ghi là "chưa phát hành" (Team 6, Team 3, Team 4).
+
+### Plan v3.2: dữ liệu từ bucket `serve`, `/pipeline/runs`, các trường pipeline của `/health`, `/model/schema`
+
+Team 7 đồng ý với mục 3B.1 của v3.2 ngày 2026-11-18. Dòng ghi nhận vào `contracts/CHANGELOG.md` do nhóm chốt plan thêm; theo plan, việc này còn chờ Lâm và Khanh đồng ý.
+
+- **Nguồn dữ liệu,** chọn bằng biến môi trường:
+  - **Có `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`** (plan v3.2, cấu hình trong Docker):
+    - backend đọc object `current.json` ở gốc bucket `S3_BUCKET_SERVE` (mặc định `serve`);
+    - kiểm tra đủ năm trường của con trỏ: `release_id` phải là tên an toàn, `release_path` = `releases/<release_id>`, `data_version` gồm 12 ký tự hex, `dataset_version` là SHA-256 đầy đủ;
+    - nạp release đó.
+  - **Có `TEAM7_DATA_ROOT`:** đọc thư mục trên đĩa này, cấu trúc giống gốc repo. Dùng khi chạy local hoặc trỏ vào `data/releases/<id>/`.
+  - **Không đặt biến nào:** gốc repo, như trước.
+  - Đặt cả hai cách, hoặc chỉ đặt một phần `S3_*`: server từ chối khởi động.
+- **Cache cục bộ** (mục 3B.1 cho phép):
+  - Artifact của release được tải một lần vào `TEAM7_CACHE_DIR/<release_id>/` (mặc định `<thư mục tạm>/team7-serve-cache`), rồi đọc bằng đúng các bộ đọc như khi đọc từ đĩa.
+  - Release là bất biến, nên file đã có trong cache thì không tải lại.
+  - Mỗi file được ghi nguyên vẹn hoặc không ghi gì (ghi ra `.part` rồi mới đổi tên).
+  - Backend không ghi gì lên bucket.
+- **Kiểm tra lúc khởi động:**
+  - SHA-256 của `traffic_clean.parquet` tải về phải bằng `dataset_version` của con trỏ.
+  - Thiếu `current.json`, thiếu bucket, không kết nối được MinIO, con trỏ sai hoặc parquet lệch: server **không khởi động** (`RequiredDataError`, giống khi thiếu file Team 1) và log nêu rõ lý do.
+  - Artifact tùy chọn không có trong release: `/health` báo `not_found` như khi đọc từ đĩa.
+  - **Rollback** = đổi `current.json` sang release khác rồi khởi động lại backend. Backend không có endpoint nạp lại (Q3).
+- **`GET /api/v1/pipeline/runs?limit=20`** (`limit` từ 1 tới 200, sai trả 400 `invalid_filter`):
+  - `data` là các lần chạy trong `pipeline_history.jsonl`, mới nhất trước, kèm `total`, `returned`, `truncated`.
+  - Chưa có file: `data: []`, `total: 0`.
+  - File có nhưng không đọc được hoặc sai 3B.4: **503 `artifact_unavailable`**, `details` gồm `file`, `reason` (`unreadable`/`invalid_schema`) và `message` (có số dòng).
+  - Các trường của 3B.4 được kiểm tra kiểu: `status` ∈ `success`/`failed`/`no_new_data`, `steps[].status` ∈ `success`/`failed`/`skipped`/`not_run`, thời điểm là ISO 8601. Trường ngoài 3B.4 (ví dụ `model.reason`) được giữ và trả nguyên.
+- **`/health` thêm bốn trường** (3B.6):
+  - `last_updated` và `new_data`: `finished_at` và `new_data` của lần chạy `success` gần nhất trong `pipeline_history.jsonl`;
+  - `pipeline_status` và `pipeline_run_id`: lấy từ `pipeline_run.json`;
+  - cả bốn là `null` khi chưa có `pipeline_run.json`, và khi file trạng thái hỏng (lỗi được ghi log, còn `/pipeline/runs` báo chi tiết). `/health` không bao giờ trả 503 vì file pipeline.
+  - Hai file trạng thái được đọc **khi có request**, cache 10 giây, chứ không đọc lúc khởi động. Lý do: lần chạy `failed`/`no_new_data` không khởi động lại backend mà vẫn phải hiện đúng trạng thái. Theo v3.2, hai file nằm ở gốc bucket; khi đọc từ đĩa, chúng nằm ở thư mục dữ liệu.
+- **`GET /api/v1/model/schema`** (3B.6, thay biến `MODEL_SCHEMA_PATH` của dashboard):
+  - Trả **nguyên văn** `model_schema.json` của model đang phục vụ, không bọc envelope.
+  - Chưa có model hợp lệ: 503 `model_not_loaded`.
+- `mock_samples/pipeline_runs.json`: mẫu minh họa của `/pipeline/runs`, có `_note`.
+
+### Tích hợp Team 6 (`/predict`)
 
 Đã có phần đọc `model_pipeline.joblib` và `model_schema.json`, cùng service của `/predict`. Phần này đã được kiểm thử theo ba cách:
 - trên model giả train ngay lúc chạy test;
 - trên model thật của Team 6 (`outputs/model/aadt_model.joblib`), đối chiếu với `test_predictions.csv` của chính Team 6;
 - chạy thử đầu-cuối với model thật, đặt trong một thư mục tạm.
 
-Trên repo, endpoint vẫn trả 503 cho tới khi Team 6 ghi hai file vào `outputs/ml/`. Số phiên bản contract mới để Team 7 chốt khi merge (hiện vẫn 1.3.0).
+Trên repo, endpoint vẫn trả 503 cho tới khi Team 6 ghi hai file vào `outputs/ml/`.
 
 - **Body `POST /predict` (thay đổi không tương thích ngược):**
   - Gồm đúng 10 đầu vào của model theo mục 3B.5 của plan v3.2, tức các `FEATURES` của `assets/train_traffic_model.py`.
@@ -42,9 +83,9 @@ Trên repo, endpoint vẫn trả 503 cho tới khi Team 6 ghi hai file vào `out
   - hai file phải chạy được cùng nhau trên một dự đoán thử.
 - **Bảo mật:** `joblib.load` là unpickle, tức là chạy code nằm trong file. Backend chỉ nạp đúng đường dẫn trong `config.py`.
 
-## Chưa phát hành: tích hợp Team 3 (`/stats/temporal`)
+### Tích hợp Team 3 (`/stats/temporal`)
 
-Phần đọc và ánh xạ của `/stats/temporal` đã tích hợp trên ba artifact thật của Team 3: `temporal_panel.parquet`, `temporal_summary.json` và `station_mann_kendall_theil_sen.parquet`. Số phiên bản contract mới để Team 7 chốt khi merge (hiện vẫn 1.3.0).
+Phần đọc và ánh xạ của `/stats/temporal` đã tích hợp trên ba artifact thật của Team 3: `temporal_panel.parquet`, `temporal_summary.json` và `station_mann_kendall_theil_sen.parquet`.
 
 - **`/stats/temporal` trả 200** với hai chế độ:
   - **không có `location_id`:** chuỗi cấp thành phố từ `by_city_year` của `temporal_summary.json`, mỗi chuỗi là một cặp `(metric_type, dominant_flow_scope)`;
@@ -64,9 +105,9 @@ Phần đọc và ánh xạ của `/stats/temporal` đã tích hợp trên ba ar
 - **Lọc:** `metric_type` phải có trong dữ liệu Team 1 (400 nếu không); bộ lọc hợp lệ không khớp chuỗi nào trả 200 với `data: []`.
 - **Dòng panel bị loại khỏi tập cân bằng vẫn được phục vụ:** API trả toàn bộ `temporal_panel.parquet`; các cột `selection_status`/`panel_tier`/`reason` không được phục vụ ở v1.
 
-## Chưa phát hành: tích hợp Team 4 (`/layers/graph`)
+### Tích hợp Team 4 (`/layers/graph`)
 
-Phần đọc và ánh xạ của `/layers/graph` đã tích hợp, kiểm thử trên fixture giả và trên artifact thật của nhánh `feature/team4-graph-features`. Số phiên bản contract mới để Team 7 chốt khi merge (hiện vẫn 1.3.0).
+Phần đọc và ánh xạ của `/layers/graph` đã tích hợp, kiểm thử trên fixture giả và trên artifact thật của nhánh `feature/team4-graph-features`.
 
 - **`/layers/graph` trả 200** khi `outputs/graph/graph_features.parquet` có ở đúng đường dẫn và hợp lệ; trước đó trả 503 kèm lý do lấy từ `/health` (`not_found`, `invalid_schema`, `unreadable`, `data_version_mismatch`).
 - **Nguồn:** một dòng mỗi `(city, location_id)`. Artifact **không có năm** — đặc trưng đồ thị mô tả đoạn đường quanh trạm, không đổi theo năm, nên cùng một feature được trả cho mọi `year` hợp lệ (2015–2025). Không có phép nối nên không nhân bản dòng.

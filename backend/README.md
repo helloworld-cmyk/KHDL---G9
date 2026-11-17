@@ -8,11 +8,13 @@ API FastAPI **chỉ đọc**, phục vụ dữ liệu giao thông đã hài hòa
 
 ## Trạng thái hiện tại
 
-Contract **1.3.0**, ngày 2026-11-08.
+Contract **1.4.0**, ngày 2026-11-18. Dữ liệu đọc từ bucket `serve` trên MinIO theo plan v3.2 khi đặt `S3_*`, hoặc từ thư mục trên đĩa (xem mục "Nguồn dữ liệu").
 
 | Endpoint | Trạng thái | Nguồn |
 |---|---|---|
-| `GET /api/v1/health` | Chạy | Trạng thái server, capability, artifact còn thiếu |
+| `GET /api/v1/health` | Chạy | Trạng thái server, capability, artifact còn thiếu, và lần chạy pipeline gần nhất (`last_updated`, `pipeline_status`, `pipeline_run_id`, `new_data`) |
+| `GET /api/v1/pipeline/runs` | Chạy; trả danh sách rỗng khi pipeline chưa chạy lần nào | Pipeline: `pipeline_history.jsonl` |
+| `GET /api/v1/model/schema` | Chạy khi có model; 503 `model_not_loaded` khi chưa | Team 6: `outputs/ml/model_schema.json` |
 | `GET /api/v1/cities` | Chạy, dữ liệu thật | Team 1: `quality_by_city.csv`, `cities_metadata.csv`, parquet |
 | `GET /api/v1/traffic` | Chạy, dữ liệu thật; đã đối chiếu 7 bản ghi với parquet | Team 1: `traffic_clean.parquet` |
 | `GET /api/v1/stats/eda` | Chạy, dữ liệu thật; 749/749 dòng khớp file | Team 2: `outputs/eda/eda_summary.json` |
@@ -33,7 +35,38 @@ py -3.11 -m venv .venv-311
 .\.venv-311\Scripts\python.exe -m pip install -r backend/requirements.txt
 ```
 
-`backend/requirements.txt` chỉ chứa những thư viện mà `requirements.txt` ở gốc repo chưa có: fastapi 0.162.2, starlette 1.10.0, uvicorn 0.54.0, pydantic 2.14.3, pytest 9.2.0, httpx 0.28.1. Các phiên bản này đã được kiểm tra cài được trên Python 3.11.9. Dự án ghim `pandas<3`, nên không dùng Python 3.14 hay pandas 3.
+`backend/requirements.txt` chỉ chứa những thư viện mà `requirements.txt` ở gốc repo chưa có: fastapi 0.162.2, starlette 1.10.0, uvicorn 0.54.0, pydantic 2.14.3, pytest 9.2.0, httpx 0.28.1, boto3 1.44.5 (đọc MinIO) và moto 5.2.5 (chỉ dùng cho test). Các phiên bản này đã được kiểm tra cài được trên Python 3.11.9. Dự án ghim `pandas<3`, nên không dùng Python 3.14 hay pandas 3.
+
+## Nguồn dữ liệu
+
+Backend chọn nơi đọc dữ liệu theo biến môi trường:
+
+| Biến | Nơi đọc | Dùng khi |
+|---|---|---|
+| `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` (và `S3_BUCKET_SERVE`, mặc định `serve`) | Release mà object `current.json` của bucket trỏ tới (plan v3.2, mục 3B.1) | Docker Compose, demo |
+| `TEAM7_DATA_ROOT` | Thư mục trên đĩa có cấu trúc giống gốc repo, ví dụ `data/releases/<id>` | Chạy thử một release mà không cần MinIO |
+| (không đặt biến nào) | Gốc repo | Phát triển, test |
+
+**Khi đọc từ MinIO:**
+1. Backend đọc `current.json` và kiểm tra năm trường của nó.
+2. Tải các artifact của release vào `TEAM7_CACHE_DIR/<release_id>/` (mặc định `<thư mục tạm>/team7-serve-cache`). Release là bất biến, nên file đã có thì không tải lại.
+3. Nạp các file đó bằng đúng các bộ đọc như khi đọc từ đĩa.
+4. Kiểm tra SHA-256 của `traffic_clean.parquet` phải bằng `dataset_version` trong con trỏ.
+
+Thiếu bucket hay `current.json`, không kết nối được MinIO, hoặc con trỏ sai: server không khởi động, và log nêu rõ lý do.
+
+**Đổi release (publish mới hoặc rollback):** pipeline đổi `current.json` rồi khởi động lại backend. Backend không có endpoint để nạp lại dữ liệu.
+
+**`pipeline_run.json` và `pipeline_history.jsonl`:** nằm ở gốc bucket (hoặc gốc thư mục dữ liệu khi đọc từ đĩa). Hai file này được đọc khi có request, cache 10 giây, nên `/health` và `/pipeline/runs` cập nhật được cả những lần chạy lỗi, vốn không khởi động lại backend.
+
+Ví dụ chạy với MinIO ở máy local (PowerShell):
+
+```powershell
+$env:S3_ENDPOINT = "http://127.0.0.1:9000"; $env:S3_ACCESS_KEY = "<key>"; $env:S3_SECRET_KEY = "<secret>"
+.\.venv-311\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Khi khởi động, log có thêm một dòng `release <release_id> (run ..., data ...) from <endpoint>: N file(s) downloaded ...`.
 
 ## Chạy server
 
@@ -66,8 +99,14 @@ Chi tiết đầy đủ ở `/docs` và `openapi.json`.
 | `GET /stats/temporal` | `city` (bắt buộc), `location_id`, `metric_type` |
 | `GET /layers/{clusters,lisa,graph}` | `city`, `year` (bắt buộc), `bbox`, `limit`, `geometry_mode` |
 | `POST /predict` | Body JSON gồm 10 đầu vào của model: `city`, `year` (2015–2025), `flow_scope`, `osm_type`, `lon`, `lat` (bắt buộc); `direction`, `osm_lanes`, `osm_maxspeed`, `osm_oneway_implied` (có thể bỏ trống). Xem mục "Dự báo" |
+| `GET /model/schema` | (không có). Trả nguyên văn `model_schema.json`, không bọc envelope |
+| `GET /pipeline/runs` | `limit` (1–200, mặc định 20). Kết quả sắp từ mới nhất tới cũ nhất |
 
-Mọi response thành công (trừ `/health`) có `api_version`, `data_version`, `generated_at` (UTC), `unit` (`vehicles_per_day`) và `data`. `/traffic` và `/layers/*` có thêm `total`, `returned`, `truncated`.
+Mọi response thành công (trừ `/health` và `/model/schema`) có `api_version`, `data_version`, `generated_at` (UTC), `unit` (`vehicles_per_day`) và `data`. `/traffic`, `/layers/*` và `/pipeline/runs` có thêm `total`, `returned`, `truncated`.
+
+**Các trường pipeline của `/health`** (mục 3B.6 của plan). Cả bốn trường là `null` khi pipeline chưa chạy lần nào:
+- `pipeline_status`, `pipeline_run_id`: lấy từ `pipeline_run.json`, tức lần chạy gần nhất, kể cả khi lần đó lỗi;
+- `last_updated`, `new_data`: `finished_at` và `new_data` của lần chạy thành công gần nhất trong `pipeline_history.jsonl`. Nếu lần gần nhất lỗi, hai trường này vẫn là của lần thành công trước đó.
 
 ## Đường dẫn input
 
@@ -84,7 +123,7 @@ Mọi đường dẫn **chỉ được khai báo trong `backend/config.py`** và
 | 5 | `outputs/2025/spatial_layers.geojson` | Không | Có |
 | 6 | `outputs/ml/model_pipeline.joblib`, `outputs/ml/model_schema.json` | Không | Không |
 
-Backend không ghi vào `harmonized_traffic_data/`, `assets/` hay `outputs/`. Chạy server hay chạy test cũng không ghi file nào ra ngoài `backend/`, vì bytecode cache và cache của pytest đã được tắt.
+Backend không ghi vào `harmonized_traffic_data/`, `assets/` hay `outputs/`, và không ghi gì lên bucket. Thứ duy nhất nó ghi là cache release vào `TEAM7_CACHE_DIR` khi đọc từ MinIO. Test ghi file giả vào thư mục tạm của pytest. Bytecode cache và cache của pytest đã được tắt.
 
 ## Phiên bản dữ liệu và contract
 
@@ -131,7 +170,7 @@ Mọi lỗi có dạng `{"error": {"code", "message", "details"}}`. Bảng đầ
 | 404 | `not_found` | Route hoặc `layer_type` không tồn tại; layer hay EDA không có dữ liệu cho city/year được hỏi (`details.available` liệt kê những gì có) |
 | 413 | `limit_too_large` | `limit` > 5000 |
 | 422 | `invalid_prediction_input` | Body `/predict` sai schema |
-| 503 | `artifact_unavailable` | Thiếu hoặc hỏng output của team khác (`details.artifacts[].reason`) |
+| 503 | `artifact_unavailable` | Thiếu hoặc hỏng output của team khác (`details.artifacts[].reason`); hoặc `/pipeline/runs` không đọc được `pipeline_history.jsonl`, hay file đó sai mục 3B.4 (`details.file`, `reason`, `message`) |
 | 503 | `model_not_loaded` | Chưa có model Team 6 |
 | 500 | `internal_error` | Lỗi ngoài dự kiến; server ghi log phương thức và đường dẫn |
 
@@ -187,6 +226,14 @@ ERROR:    Application startup failed. Exiting.
 
 **12. `/predict` trả 200 nhưng `out_of_domain: true`.** Đầu vào nằm ngoài miền dữ liệu train mà `model_schema.json` khai báo. Ví dụ: thành phố không có trong tập train (Amsterdam), hoặc tọa độ nằm ngoài khoảng min–max. Kết quả vẫn được trả nhưng kém tin cậy; `warnings` nêu từng trường.
 
+**13. Server không khởi động khi đọc từ MinIO.** Log có `RequiredDataError` kèm một trong các lý do sau:
+- `current.json not found`: pipeline chưa publish release nào. Chạy `pipeline init` rồi publish.
+- `cannot read bucket 'serve'`: MinIO chưa chạy, sai `S3_ENDPOINT` hoặc sai khóa truy cập, hoặc chưa tạo bucket.
+- `release_path ...` hoặc `data_version ...`: `current.json` sai khung mục 3B.1. Báo lại người viết bước publish.
+- `... is not the file current.json names`: file `traffic_clean.parquet` trong cache hoặc trên bucket không khớp con trỏ. Xóa thư mục cache mà log nêu tên để backend tải lại; nếu vẫn lỗi thì release trên bucket bị hỏng.
+
+**14. `/pipeline/runs` trả 503 `artifact_unavailable`.** `pipeline_history.jsonl` có một dòng sai mục 3B.4 (`details.message` ghi số dòng), hoặc không đọc được file. Trong lúc đó `/health` vẫn trả 200, với bốn trường pipeline là `null`.
+
 ## Kiểm thử và kiểm tra tích hợp
 
 ```powershell
@@ -195,7 +242,7 @@ ERROR:    Application startup failed. Exiting.
 .\.venv-311\Scripts\python.exe -m backend.scripts.benchmark --spawn       # đo hiệu năng qua HTTP thật (tự khởi động uvicorn ở cổng 8765)
 ```
 
-- Unit test dùng **dữ liệu giả**: `backend/tests/fake_data.py` và `backend/tests/fixtures/FAKE_*`, với thành phố `FakeCityA`/`FakeCityB`. Model giả của `/predict` (`backend/tests/fake_model.py`) được train ngay lúc chạy test, không commit file pickle. Dữ liệu giả không bao giờ được dùng khi chạy server thật hay khi sinh mock sample.
+- Unit test dùng **dữ liệu giả**: `backend/tests/fake_data.py` và `backend/tests/fixtures/FAKE_*`, với thành phố `FakeCityA`/`FakeCityB`. Model giả của `/predict` (`backend/tests/fake_model.py`) được train ngay lúc chạy test, không commit file pickle. Các lần chạy pipeline giả nằm trong `backend/tests/fake_pipeline.py`. Phần đọc MinIO được test trên bucket giả lập của `moto` (`backend/tests/test_storage.py`), không cần MinIO thật. Dữ liệu giả không bao giờ được dùng khi chạy server thật hay khi sinh mock sample.
 - `backend/tests/test_real_data.py` đọc dữ liệu thật (chỉ đọc) và tự bỏ qua nếu không có parquet.
 - Một số test bảo đảm `openapi.json` và các mock sample khớp với code. Nếu báo lệch, hãy sinh lại theo mục dưới.
 
@@ -248,6 +295,7 @@ Dành cho Team 7. Mỗi lần chỉ tích hợp một artifact:
 ```
 backend/
 ├── main.py, config.py, schemas.py, errors.py, loaders.py, filters.py
+├── storage.py      # nguồn dữ liệu: thư mục trên đĩa hoặc bucket serve (plan v3.2)
 ├── routers/        # chỉ khai báo tham số và gọi service
 ├── services/       # map dữ liệu sang response
 ├── scripts/        # export_openapi, build_mock_samples, integration_check, benchmark

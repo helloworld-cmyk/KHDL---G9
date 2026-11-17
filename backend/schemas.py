@@ -59,6 +59,85 @@ class PagedEnvelope(Envelope[T], Generic[T]):
     truncated: bool = Field(description="True when total > returned")
 
 
+# ---------------------------------------------------------------- pipeline (plan 3B.4)
+
+PipelineStatus = Literal["success", "failed", "no_new_data"]
+StepStatus = Literal["success", "failed", "skipped", "not_run"]
+
+
+class PipelineFileModel(BaseModel):
+    """Objects of pipeline_run.json / pipeline_history.jsonl (plan 3B.4), written by the Data group.
+
+    The 3B.4 fields are type-checked; any other field is kept and served as written.
+    """
+
+    model_config = ConfigDict(extra="allow", ser_json_inf_nan="null")
+
+
+class PipelineStep(PipelineFileModel):
+    name: str = Field(examples=["fetch"])
+    status: StepStatus
+    seconds: NullableFloat = None
+    message: str | None = None
+
+
+class NewData(PipelineFileModel):
+    """One city x year added by a run."""
+
+    city: str = Field(examples=["Vienna"])
+    year: int = Field(examples=[2025])
+    layer1_rows: int | None = Field(default=None, ge=0, examples=[70])
+
+
+class QualityProblem(PipelineFileModel):
+    file: str
+    problems: list[str]
+
+
+class PipelineQuality(PipelineFileModel):
+    files_checked: int = Field(ge=0)
+    files_rejected: int = Field(ge=0)
+    problems: list[QualityProblem] = Field(default_factory=list)
+
+
+class PipelineDataSummary(PipelineFileModel):
+    fingerprint: str = Field(description="data_version of the traffic_clean.parquet the run built")
+    rows_clean: int | None = None
+    cities: int | None = None
+    year_max: int | None = None
+
+
+class PipelineModelSummary(PipelineFileModel):
+    """Copied from train_summary.json (plan 3B.5)."""
+
+    trained: bool | None = None
+    promoted: bool | None = None
+    model_version: str | None = None
+    mae_new: NullableFloat = None
+    mae_current: NullableFloat = None
+
+
+class PipelineRun(PipelineFileModel):
+    """One pipeline run (plan 3B.4): the content of pipeline_run.json, or one pipeline_history.jsonl line."""
+
+    run_id: str = Field(examples=["20261116T031500Z"])
+    started_at: datetime
+    finished_at: datetime | None = None
+    status: PipelineStatus
+    release: int | None = Field(default=None, description="Mock web publication round")
+    failed_step: str | None = None
+    error: str | None = None
+    steps: list[PipelineStep] = Field(default_factory=list)
+    new_data: list[NewData] = Field(default_factory=list)
+    quality: PipelineQuality | None = None
+    data: PipelineDataSummary | None = None
+    model: PipelineModelSummary | None = None
+
+
+class PipelineRunsResponse(PagedEnvelope[list[PipelineRun]]):
+    """/pipeline/runs: runs of pipeline_history.jsonl, newest first."""
+
+
 # ---------------------------------------------------------------- health
 
 
@@ -95,6 +174,14 @@ class HealthResponse(ApiModel):
     model_loaded: bool
     capabilities: Capabilities
     missing_artifacts: list[MissingArtifact]
+    # Plan 3B.6: null until the pipeline has written pipeline_run.json
+    last_updated: datetime | None = Field(
+        default=None, description="finished_at of the latest successful run in pipeline_history.jsonl")
+    pipeline_status: PipelineStatus | None = Field(
+        default=None, description="status of pipeline_run.json, the latest run (a failed run included)")
+    pipeline_run_id: str | None = Field(default=None, description="run_id of pipeline_run.json")
+    new_data: list[NewData] | None = Field(
+        default=None, description="new_data of the latest successful run in pipeline_history.jsonl")
 
 
 # ---------------------------------------------------------------- cities

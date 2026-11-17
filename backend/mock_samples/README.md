@@ -13,9 +13,12 @@ Các file trong thư mục này là response mẫu của contract API v1 (xem `b
 | `stats_eda.json` | `GET /api/v1/stats/eda?city=London` | **Dữ liệu thật** của Team 2 (`outputs/eda/eda_summary.json`). Lưu ý: không có `min`, `missing_rate`, `data_kind_breakdown` (xem `CHANGELOG_CONTRACT.md` 1.3.0) |
 | `stats_temporal.json` | `GET /api/v1/stats/temporal?city=London` | **Dữ liệu thật** của Team 3 (`outputs/temporal/temporal_summary.json`). Chuỗi cấp trạm lấy từ `temporal_panel.parquet` + `station_mann_kendall_theil_sen.parquet` |
 | `layers_clusters.geojson` | phần `data` của `GET /api/v1/layers/clusters?city=London&year=2025` | **MẪU MINH HỌA, CHƯA TỪ OUTPUT THẬT.** File Team 5 hiện chỉ có một số thành phố/năm; mẫu dùng `location_id` (`MAU-xxxx`) và giá trị bịa |
-| `prediction.json` | `POST /api/v1/predict` | **MẪU MINH HỌA, CHƯA TỪ OUTPUT THẬT.** Team 6 chưa bàn giao model; `predicted_aadt` là bịa |
+| `prediction.json` | `POST /api/v1/predict` | **MẪU MINH HỌA, CHƯA TỪ OUTPUT THẬT.** Chưa có model ở `outputs/ml/`; `predicted_aadt` là bịa. Dạng response đúng như API thật |
+| `pipeline_runs.json` | `GET /api/v1/pipeline/runs?limit=20` | **MẪU MINH HỌA, CHƯA TỪ OUTPUT THẬT.** Pipeline chưa chạy lần nào; hai lần chạy (một `no_new_data`, một `success` của đợt 1) theo khung mục 3B.4 |
 
-- Hai file minh họa đều có trường `_note` ghi rõ là dữ liệu bịa. Trường `_note` **không** có trong response thật của API.
-- Không dùng hai file minh họa để phân tích hay demo. Chúng sẽ được thay bằng output thật khi Team 5 và Team 6 bàn giao.
-- API thật đã trả 200 cho `/cities`, `/traffic`, `/stats/eda`, `/stats/temporal` và `/layers/*` (với thành phố/năm có trong artifact); `/predict` vẫn 503 `model_not_loaded` tới khi Team 6 bàn giao.
+- Ba file minh họa đều có trường `_note` ghi rõ là dữ liệu bịa. Trường `_note` **không** có trong response thật của API.
+- Không dùng các file minh họa để phân tích hay demo. Chúng sẽ được thay bằng output thật khi có.
+- API thật đã trả 200 cho `/cities`, `/traffic`, `/stats/eda`, `/stats/temporal` và `/layers/*` (với thành phố/năm có trong artifact).
+- `/pipeline/runs` trả danh sách rỗng khi pipeline chưa chạy lần nào.
+- `/predict` và `/model/schema` vẫn trả 503 `model_not_loaded` tới khi Team 6 ghi model vào `outputs/ml/`.
 - Dữ liệu thật dùng cho các mẫu có `data_fingerprint` `6c4f0875dc6d` (SHA-256 của `traffic_clean.parquet`) và 344.193 dòng.

@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "KHDL Team 7 Traffic API",
-    "description": "Read-only API over the harmonized traffic data (Team 1) and the outputs of Teams 2-6. Every traffic value is in vehicles_per_day; missing values are null, never 0. Endpoints marked PROVISIONAL follow the Team 7 spec until the owning team delivers its format.",
-    "version": "1.3.0"
+    "description": "Read-only API over the harmonized traffic data (Team 1) and the outputs of Teams 2-6, served from the release that current.json of MinIO bucket `serve` points to (plan v3.2) or from a folder on disk. Every traffic value is in vehicles_per_day; missing values are null, never 0. Endpoints marked PROVISIONAL follow the Team 7 spec until the owning team delivers its format.",
+    "version": "1.4.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -11,7 +11,7 @@
         "tags": [
           "health"
         ],
-        "summary": "Service status, loaded data and capabilities",
+        "summary": "Service status, loaded data, capabilities and latest pipeline run",
         "operationId": "health_api_v1_health_get",
         "responses": {
           "200": {
@@ -670,6 +670,98 @@
           },
           "503": {
             "description": "`model_not_loaded`: The Team 6 model is not loaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/model/schema": {
+      "get": {
+        "tags": [
+          "predict"
+        ],
+        "summary": "model_schema.json of the model being served",
+        "description": "The file as Team 6 delivered it (plan 3B.5), not wrapped in the envelope. Replaces MODEL_SCHEMA_PATH of the dashboard (plan v3.2).",
+        "operationId": "model_schema_api_v1_model_schema_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Model Schema Api V1 Model Schema Get"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`model_not_loaded`: The Team 6 model is not loaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pipeline/runs": {
+      "get": {
+        "tags": [
+          "pipeline"
+        ],
+        "summary": "Pipeline runs from pipeline_history.jsonl, newest first",
+        "description": "Empty list with total=0 before the first run. 503 when the history file exists but cannot be read or does not match plan 3B.4.",
+        "operationId": "pipeline_runs_api_v1_pipeline_runs_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "description": "1..200",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "1..200"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineRunsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_filter`: Query parameters are malformed or out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`artifact_unavailable`: A required output of another team is missing or invalid",
             "content": {
               "application/json": {
                 "schema": {
@@ -1745,6 +1837,63 @@
             },
             "type": "array",
             "title": "Missing Artifacts"
+          },
+          "last_updated": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Updated",
+            "description": "finished_at of the latest successful run in pipeline_history.jsonl"
+          },
+          "pipeline_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "success",
+                  "failed",
+                  "no_new_data"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipeline Status",
+            "description": "status of pipeline_run.json, the latest run (a failed run included)"
+          },
+          "pipeline_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipeline Run Id",
+            "description": "run_id of pipeline_run.json"
+          },
+          "new_data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/NewData"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Data",
+            "description": "new_data of the latest successful run in pipeline_history.jsonl"
           }
         },
         "additionalProperties": false,
@@ -2092,6 +2241,429 @@
         ],
         "title": "MissingArtifact"
       },
+      "NewData": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City",
+            "examples": [
+              "Vienna"
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year",
+            "examples": [
+              2025
+            ]
+          },
+          "layer1_rows": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layer1 Rows",
+            "examples": [
+              70
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "city",
+          "year"
+        ],
+        "title": "NewData",
+        "description": "One city x year added by a run."
+      },
+      "PipelineDataSummary": {
+        "properties": {
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint",
+            "description": "data_version of the traffic_clean.parquet the run built"
+          },
+          "rows_clean": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rows Clean"
+          },
+          "cities": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cities"
+          },
+          "year_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Max"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "fingerprint"
+        ],
+        "title": "PipelineDataSummary"
+      },
+      "PipelineModelSummary": {
+        "properties": {
+          "trained": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trained"
+          },
+          "promoted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promoted"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "mae_new": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mae New"
+          },
+          "mae_current": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mae Current"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "title": "PipelineModelSummary",
+        "description": "Copied from train_summary.json (plan 3B.5)."
+      },
+      "PipelineQuality": {
+        "properties": {
+          "files_checked": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Files Checked"
+          },
+          "files_rejected": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Files Rejected"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/QualityProblem"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "files_checked",
+          "files_rejected"
+        ],
+        "title": "PipelineQuality"
+      },
+      "PipelineRun": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id",
+            "examples": [
+              "20261116T031500Z"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "failed",
+              "no_new_data"
+            ],
+            "title": "Status"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release",
+            "description": "Mock web publication round"
+          },
+          "failed_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed Step"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "new_data": {
+            "items": {
+              "$ref": "#/components/schemas/NewData"
+            },
+            "type": "array",
+            "title": "New Data"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PipelineQuality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PipelineDataSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PipelineModelSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "run_id",
+          "started_at",
+          "status"
+        ],
+        "title": "PipelineRun",
+        "description": "One pipeline run (plan 3B.4): the content of pipeline_run.json, or one pipeline_history.jsonl line."
+      },
+      "PipelineRunsResponse": {
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "title": "Api Version",
+            "default": "v1",
+            "examples": [
+              "v1"
+            ]
+          },
+          "data_version": {
+            "type": "string",
+            "title": "Data Version",
+            "description": "Version of the harmonized data layers",
+            "default": "v2",
+            "examples": [
+              "v2"
+            ]
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At",
+            "description": "UTC time the response was generated"
+          },
+          "unit": {
+            "type": "string",
+            "const": "vehicles_per_day",
+            "title": "Unit",
+            "description": "Unit of every traffic value in the response",
+            "default": "vehicles_per_day"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineRun"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total",
+            "description": "Records matching the filters before `limit` was applied"
+          },
+          "returned": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Returned",
+            "description": "Records in `data`"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "True when total > returned"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "data",
+          "total",
+          "returned",
+          "truncated"
+        ],
+        "title": "PipelineRunsResponse",
+        "description": "/pipeline/runs: runs of pipeline_history.jsonl, newest first."
+      },
+      "PipelineStep": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "fetch"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "failed",
+              "skipped",
+              "not_run"
+            ],
+            "title": "Status"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "PipelineStep"
+      },
       "PredictRequest": {
         "properties": {
           "city": {
@@ -2326,6 +2898,28 @@
         ],
         "title": "PredictionResult",
         "description": "One prediction of the Team 6 model, in vehicles/day."
+      },
+      "QualityProblem": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "title": "File"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "file",
+          "problems"
+        ],
+        "title": "QualityProblem"
       },
       "TemporalPoint": {
         "properties": {

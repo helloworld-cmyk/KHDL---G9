@@ -22,7 +22,15 @@ Chạy từ gốc repo:
 .\.venv-311\Scripts\python.exe -m backend.scripts.benchmark --spawn       # bảng 3 (tự khởi động uvicorn ở cổng 8765)
 ```
 
-Kết quả `pytest` lần chạy cuối (2026-11-18, sau khi viết phần đọc model của Team 6): **205 passed** (cảnh báo duy nhất là StarletteDeprecationWarning gợi ý dùng `httpx2`). Con số này gồm test đối chiếu model thật của Team 6 với `test_predictions.csv` của chính Team 6. `integration_check` cho 15/15 mục chạy được đều đạt (bảng 1).
+Kết quả `pytest` lần chạy cuối (2026-11-18, contract 1.4.0, plan v3.2): **240 passed** (cảnh báo duy nhất là StarletteDeprecationWarning gợi ý dùng `httpx2`). Con số này gồm:
+- test đối chiếu model thật của Team 6 với `test_predictions.csv` của chính Team 6;
+- 20 test đọc bucket `serve` giả lập bằng `moto`.
+
+`integration_check` cho 18/18 mục chạy được đều đạt (bảng 1).
+
+**Plan v3.2, chạy thật ngày 2026-11-18** (ghi lại để tái lập: script tạm, không nằm trong repo):
+- **Đẩy dữ liệu thật lên bucket.** 9 artifact thật của repo (28,8 MB) được đẩy lên bucket `serve` giả lập bằng `moto` thành một release, cùng `current.json`. App chạy ở chế độ S3 và nạp được đủ 344.193 dòng, `data_fingerprint` `6c4f0875dc6d`. Capability giống hệt khi đọc từ đĩa (traffic, eda, temporal, spatial, graph). Khởi động mất 4,9 s ở lần đầu (có tải file) và 6,8 s ở lần sau (dùng cache), dao động như khi đọc từ đĩa.
+- **Bước 5 của mục 6.8 (dữ liệu chỉ tới 2024).** Dựng thư mục dữ liệu bằng chính `assets.build_dataset` trên `traffic_paper_v2` lọc `year <= 2024`, được 306.103 dòng, 35 thành phố. Backend khởi động bình thường. Các file của Team 2, 3, 4 lấy từ dữ liệu đầy đủ bị tắt đúng với `data_version_mismatch`. Riêng `spatial_layers.geojson` (Team 5) **vẫn được phục vụ**, vì file này không có `data_version` để so.
 
 Các layer của Team 4 và Team 5 được kiểm thử trên cả fixture giả (`backend/tests/fixtures/`) và file thật hiện có trong repo (`outputs/graph/graph_features.parquet`, `outputs/2025/spatial_layers.geojson`).
 
@@ -34,6 +42,9 @@ Script chạy app thật, gồm cả bước nạp và kiểm định dữ liệ
 |---|---|---|
 | GET /health -> 200 | ĐẠT | status=degraded, rows_loaded=344193, cities_loaded=35, model_loaded=False, capabilities.eda/temporal/spatial/graph=true, missing=model_pipeline:not_found, model_schema:not_found |
 | rows_loaded khớp parquet | ĐẠT | 344193 vs 344193 |
+| GET /health có 4 trường pipeline (plan 3B.6) | ĐẠT | cả bốn là `null`: gốc repo chưa có `pipeline_run.json` |
+| GET /pipeline/runs -> 200 (rỗng khi chưa chạy) hoặc 503 có lý do | ĐẠT | HTTP 200, total=0, returned=0 |
+| GET /model/schema -> 200 khi có model, 503 model_not_loaded khi chưa | ĐẠT | HTTP 503 (chưa có `outputs/ml/`) |
 | GET /cities -> 200, 35 thành phố | ĐẠT | 35 thành phố, khớp tập `city` của parquet |
 | GET /traffic?city=London&year=2025 -> 200 | ĐẠT | total=6135 (parquet 6135), returned=5000, truncated=True, unit=vehicles_per_day |
 | GET /stats/eda?city=London -> 200, khớp `eda_summary.json` từng trường | ĐẠT | 21 dòng API = 21 dòng file; `data_version` file `6c4f0875dc6d` = parquet |
@@ -129,4 +140,6 @@ Pydantic vẫn là lớp kiểm tra contract duy nhất của mọi response.
 | Mục | Đang chờ |
 |---|---|
 | `/predict` trả 200 trên repo, sample chuẩn | Team 6 ghi `outputs/ml/model_pipeline.joblib` và `model_schema.json`. Phần đọc đã chạy thử đầu-cuối với model thật đặt trong một thư mục tạm: London, đường primary 2 làn, năm 2024 → 19.282 xe/ngày; khoảng 18 ms/request qua TestClient |
-| Frontend Team 8 gọi API thật | Team 8 chạy dashboard với `TEAM7_API_URL` trỏ tới server này |
+| Frontend Team 8 gọi API thật | Team 8 chạy dashboard với `TEAM7_API_URL` trỏ tới server này. Màn "Tình trạng pipeline" giờ đã có `/pipeline/runs` và các trường `/health` để gọi |
+| Đọc từ MinIO thật | Docker Compose có dịch vụ `minio` (Lâm) và bước publish của pipeline (nhóm Dữ liệu). Phần đọc mới chỉ được kiểm tra trên `moto`; riêng endpoint và kiểu địa chỉ path-style của client đã được test |
+| `/pipeline/runs` trên lịch sử chạy thật | `pipeline_history.jsonl` do lệnh `pipeline run` ghi. Hiện mới test trên các lần chạy giả theo mục 3B.4 |
