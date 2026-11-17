@@ -493,12 +493,15 @@ def read_traffic_clean(path: Path) -> gpd.GeoDataFrame:
     return cast_traffic(gpd.read_parquet(path))
 
 
+# pandas' default C float parser can be off by one ULP on 17-digit values
+# (e.g. Manchester lat 53.479477115125746 -> 53.47947711512575), so API output
+# would depend on the machine/pandas build. "round_trip" matches Python float().
 def read_quality_by_city(path: Path) -> pd.DataFrame:
-    return pd.read_csv(path, encoding="utf-8")
+    return pd.read_csv(path, encoding="utf-8", float_precision="round_trip")
 
 
 def read_cities_metadata(path: Path) -> pd.DataFrame:
-    return pd.read_csv(path, encoding="utf-8")
+    return pd.read_csv(path, encoding="utf-8", float_precision="round_trip")
 
 
 # ---------------------------------------------------------------- validation
