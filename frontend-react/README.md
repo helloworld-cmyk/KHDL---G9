@@ -74,8 +74,7 @@ src/
 
 ## Ghi chú chuyển đổi
 
-- Ứng dụng React nằm ở `frontend-react/`; dashboard Streamlit cũ vẫn giữ ở `frontend/` để tham chiếu,
-  chưa bị xoá.
+- Dashboard Streamlit cũ đã được xoá; `frontend-react/` là giao diện duy nhất.
 - Backend hiện thiếu artifact `eda_summary`, `temporal_*`, `graph_*` và model dự báo, nên các phần tương ứng
   chưa hiển thị; giao diện đọc capability và tự ẩn/disable thay vì hiện tab trống. Khi backend bổ sung,
   dữ liệu sẽ xuất hiện mà không cần sửa UI (trừ tab dự báo chưa được port).

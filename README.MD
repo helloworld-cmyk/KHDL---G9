@@ -53,7 +53,6 @@ bảng kết quả và lớp nền OpenStreetMap trong bản đồ tương tác.
 - `datasets/<country>/<city>/`: notebook, tài liệu thành phố `{City}.md`, `raw/`, `treated/`.
 - `assets/`: hàm dùng chung, metadata thành phố và cách cài thư viện ([assets/README.md](assets/README.md)).
 - `harmonized_traffic_data/`: dữ liệu ghép (lớp 1, lớp 2, chất lượng từng thành phố) và [từ điển dữ liệu](harmonized_traffic_data/DATA_DICTIONARY.md).
-- `frontend-react/`: dashboard React + TypeScript (Vite, Tailwind) gọi API `/api/v1`.
-- `frontend/`: dashboard Streamlit cũ, giữ để tham chiếu trong thời gian chuyển đổi.
+- `frontend-react/`: dashboard React + TypeScript (Vite, Tailwind, Recharts, Leaflet) gọi API `/api/v1` — giao diện duy nhất.
 
 Amsterdam và Marseille là lưu lượng mô hình; Helsinki và Malmö là đếm ngày đại diện; Stockholm là AAWT dùng làm AADT. Cột `metric_type`, `data_kind` và `quality_flags` ghi rõ cho từng dòng.
