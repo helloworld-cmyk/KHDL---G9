@@ -1,4 +1,4 @@
-"""HTTP-only fetch. It never normalizes data or writes treated files."""
+"""Fetch raw records over HTTP."""
 import json
 import logging
 import random
@@ -258,15 +258,14 @@ def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, m
             except (OSError, ValueError, KeyError) as exc:
                 source_errors.append(str(exc))
                 report['failures'].append(dict(path=source['path'], error=str(exc)))
-                # Preserve whatever was downloaded so failed runs remain inspectable.
+                # keep partial downloads
                 shutil.copytree(cache, raw, dirs_exist_ok=True, copy_function=snapshot_file)
             report['sources'].append(dict(path=source['path'], complete=source['complete'], errors=source_errors))
             write_json(output / 'sources.json', manifest)
         report.update(finished_at=now(), metrics=client.metrics, passed=not report['failures'],
                       no_new_data=not selected and not report['failures'])
         write_json(output / 'crawl_report.json', report)
-        # A failed multi-source run must not hide its successful sources on retry.
-        # They may not yet have been parsed/published by the downstream pipeline.
+        # checkpoint only if every source succeeded
         if report['passed']:
             db.commit()
         else:

@@ -1,4 +1,4 @@
-"""Offline reconstruction of treated GeoJSON. Never imports the HTTP client."""
+"""Rebuild treated GeoJSON from a raw crawl archive."""
 import json
 import shutil
 import sqlite3
@@ -9,7 +9,6 @@ from .common import canonical, fingerprint, now, safe_path, write_json
 
 
 def acknowledge_parse(manifest, raw, output, state_dir=None):
-    """Local receipt only; a portable archive remains parsable without any state DB."""
     candidates = ([Path(state_dir).resolve() / 'checkpoint.sqlite'] if state_dir else
                   [raw.parent / '.crawl-state' / 'checkpoint.sqlite',
                    output.parent / 'raw' / '.crawl-state' / 'checkpoint.sqlite'])
@@ -31,10 +30,6 @@ def acknowledge_parse(manifest, raw, output, state_dir=None):
 
 
 def publish_files(ready, output):
-    """Stage writes first; restore old files on a publication exception.
-
-    This is exception recovery, not a multi-file transaction against power loss.
-    """
     output.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.parse-',dir=output.parent) as temporary:
         staging=Path(temporary)
@@ -72,7 +67,7 @@ def parse_raw(input_dir, output_dir, state_dir=None):
     if manifest.get('format_version') != 2:
         raise ValueError('Unsupported raw archive format')
     report = dict(started_at=now(), input=str(raw), output=str(output), files=[], failures=[], rows=0)
-    # Validate every source before replacing any output file. A corrupt archive publishes nothing.
+    # validate all sources before writing
     ready = []
     for source in manifest['sources']:
         try:
@@ -104,7 +99,6 @@ def parse_raw(input_dir, output_dir, state_dir=None):
         except OSError as exc:
             report['failures'].append(dict(path=str(output),error=f'Publication failed (rollback attempted); check storage and retry parse: {exc}'))
     report.update(finished_at=now(), passed=not report['failures'], no_new_data=not manifest['sources'])
-    # Report beside datasets, never modify the immutable raw archive.
     report_dir = output.parent / 'parse_reports'
     name = raw.name + '-' + fingerprint(str(raw))[:10] + '.json'
     write_json(report_dir / name, report)
