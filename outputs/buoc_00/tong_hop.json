@@ -1,0 +1,25 @@
+{
+  "tong": {
+    "n_dong": 344193.0,
+    "n_thanh_pho": 35.0,
+    "n_may": 48565.0,
+    "n_may_chieu": 58868.0,
+    "n_osmid": 35769.0,
+    "nam_min": 2015.0,
+    "nam_max": 2025.0,
+    "n_ml_label_ok": 186373.0,
+    "n_dong_nhan_aadt": 61882.0,
+    "n_may_nhan_aadt": 20309.0
+  },
+  "thieu_tap_nhan": {
+    "n": 61882.0,
+    "thieu_osm_lanes": 0.25787789664199606,
+    "thieu_osm_maxspeed": 0.18231472803076823,
+    "thieu_osm_type": 0.013638861058142918,
+    "thieu_osm_oneway_implied": 0.014010536181765296,
+    "thieu_osmid": 0.01367118063411008,
+    "thieu_lonlat": 0.0,
+    "thieu_months_covered": 0.5859377524966872
+  },
+  "so_may_nhan_co_nhieu_osmid": 98
+}

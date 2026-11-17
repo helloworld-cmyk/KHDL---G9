@@ -1,0 +1,9 @@
+file,dinh_dang,dung_luong_MB,sha256_khop
+DATA_DICTIONARY.md,.md,0.008,
+quality_by_city.csv,.csv,0.007,
+README.md,.md,0.012,
+SHA256SUMS,(không đuôi),0.0,
+traffic_clean.parquet,.parquet,20.626,False
+traffic_paper_v2.geojson.gz,.geojson.gz,12.548,False
+traffic_paper_v2_counts.csv,.csv,0.005,
+traffic_paper_v2_dropped.csv,.csv,0.001,

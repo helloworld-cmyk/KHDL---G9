@@ -1,0 +1,9 @@
+buoc_loc,thanh_pho,so_may_truoc,so_may_sau,so_dong_truoc,so_dong_sau,pct_mat
+1_doc_thanh_pho,Barcelona,512,512,5030,5030,0.0
+2_chep_trung,Barcelona,512,512,5030,5030,0.0
+3_bo_modelled,Barcelona,512,512,5030,5030,0.0
+4_bo_aawt_chi_aadt,Barcelona,512,512,5030,2515,0.0
+4b_ml_label_ok_con_lai,Barcelona,512,512,2515,2515,0.0
+5_months_covered_ge9,Barcelona,512,509,2515,2118,0.5859375
+6_cong_hai_chieu,Barcelona,509,509,2118,2118,0.0
+6b_pham_vi_cach_b,Barcelona,509,509,2118,2118,0.0

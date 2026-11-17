@@ -1,0 +1,38 @@
+{
+  "city": "Edinburgh",
+  "fua": {
+    "eFUA_name": "Edinburgh",
+    "so_manh": 1,
+    "fua_km2": 1451.7,
+    "fua_dem_km2": 1824.0,
+    "dem_m": 2000,
+    "dem_bao_loi_m": 5000,
+    "vung_km2": 446.0,
+    "pct_may_trong_fua": 91.53,
+    "pct_may_trong_fua_dem": 100.0
+  },
+  "do_thi": {
+    "file": "outputs\\buoc_06\\cache\\vung_edinburgh.graphml",
+    "nguon": "Overpass",
+    "overpass_url": "https://overpass-api.de/api",
+    "giay_tai": 95.9,
+    "ngay_tai_utc": "2026-11-15 12:45",
+    "n_nut": 17845,
+    "n_canh": 40949
+  },
+  "betweenness": {
+    "k": 50,
+    "seed": 42,
+    "weight": "travel_time",
+    "n_canh_digraph": 40211,
+    "n_nut": 17845,
+    "giay_betweenness": 10.2
+  },
+  "gan_may": {
+    "n_may": 118,
+    "pct_khop_osmid": 91.53,
+    "n_may_thieu_mang_duong": 3,
+    "kc_canh_gan_nhat_m_p95_khi_khong_khop": 184.5
+  },
+  "giay_tong": 122.3
+}

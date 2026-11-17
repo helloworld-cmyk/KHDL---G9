@@ -1,0 +1,146 @@
+{
+  "a": {
+    "mo_ta": "giữ mọi năm (trộn một chiều với cả đường)",
+    "n_may": 19800,
+    "n_thanh_pho": 24,
+    "n_may_nam": 59730,
+    "n_may_co_cong_hai_chieu": 26,
+    "log10_phan_vi": {
+      "0.0": 0.2996,
+      "0.01": 1.9963,
+      "0.05": 2.5074,
+      "0.25": 3.3005,
+      "0.5": 3.7448,
+      "0.75": 4.0913,
+      "0.95": 4.5444,
+      "0.99": 4.9369,
+      "1.0": 5.269
+    },
+    "aadt_min": 1.9933094774485842,
+    "aadt_median": 5555.863880529181,
+    "aadt_max": 185770.19837848656,
+    "so_nhan_le_0": 0,
+    "chi_so_nam": {
+      "2015": 104.94,
+      "2016": 105.56,
+      "2017": 105.26,
+      "2018": 104.02,
+      "2019": 104.92,
+      "2020": 94.05,
+      "2021": 97.82,
+      "2022": 100.34,
+      "2023": 100.0,
+      "2024": 99.64,
+      "2025": 99.75
+    },
+    "sd_log10_trong_may_median_moi_may": 0.0266,
+    "sd_log10_trong_may_median_may_tron": 0.1397,
+    "n_may_tron_con_lai": 144,
+    "log10_median_may_tron": 3.593,
+    "flow_scope_may_tron": {
+      "whole_road": 80,
+      "one_direction": 37,
+      "both_on_oneway_way": 27
+    }
+  },
+  "b": {
+    "mo_ta": "máy có năm cả đường (both/đã cộng) → chỉ dùng các năm đó",
+    "n_may": 19800,
+    "n_thanh_pho": 24,
+    "n_may_nam": 59426,
+    "n_may_co_cong_hai_chieu": 26,
+    "log10_phan_vi": {
+      "0.0": 0.3004,
+      "0.01": 1.9987,
+      "0.05": 2.5085,
+      "0.25": 3.3014,
+      "0.5": 3.7455,
+      "0.75": 4.0921,
+      "0.95": 4.5448,
+      "0.99": 4.9376,
+      "1.0": 5.2698
+    },
+    "aadt_min": 1.9968999215372816,
+    "aadt_median": 5566.083484014509,
+    "aadt_max": 186133.56274619553,
+    "so_nhan_le_0": 0,
+    "chi_so_nam": {
+      "2015": 104.67,
+      "2016": 105.32,
+      "2017": 105.09,
+      "2018": 103.86,
+      "2019": 104.68,
+      "2020": 93.94,
+      "2021": 97.55,
+      "2022": 100.16,
+      "2023": 100.0,
+      "2024": 99.63,
+      "2025": 99.72
+    },
+    "sd_log10_trong_may_median_moi_may": 0.0263,
+    "sd_log10_trong_may_median_may_tron": 0.0649,
+    "n_may_tron_con_lai": 144,
+    "log10_median_may_tron": 3.6942,
+    "flow_scope_may_tron": {
+      "whole_road": 75,
+      "both_on_oneway_way": 69
+    }
+  },
+  "c": {
+    "mo_ta": "như b nhưng KHÔNG cộng hai hướng (bỏ máy–năm đã cộng)",
+    "n_may": 19788,
+    "n_thanh_pho": 23,
+    "n_may_nam": 59409,
+    "n_may_co_cong_hai_chieu": 0,
+    "log10_phan_vi": {
+      "0.0": 0.3004,
+      "0.01": 1.9986,
+      "0.05": 2.5088,
+      "0.25": 3.3018,
+      "0.5": 3.7456,
+      "0.75": 4.0921,
+      "0.95": 4.5447,
+      "0.99": 4.9376,
+      "1.0": 5.2699
+    },
+    "aadt_min": 1.9969250333804789,
+    "aadt_median": 5566.255123680447,
+    "aadt_max": 186151.58873766867,
+    "so_nhan_le_0": 0,
+    "chi_so_nam": {
+      "2015": 104.65,
+      "2016": 105.31,
+      "2017": 105.1,
+      "2018": 103.83,
+      "2019": 104.65,
+      "2020": 93.93,
+      "2021": 97.54,
+      "2022": 100.15,
+      "2023": 100.0,
+      "2024": 99.63,
+      "2025": 99.71
+    },
+    "sd_log10_trong_may_median_moi_may": 0.0262,
+    "sd_log10_trong_may_median_may_tron": 0.0646,
+    "n_may_tron_con_lai": 144,
+    "log10_median_may_tron": 3.625,
+    "flow_scope_may_tron": {
+      "whole_road": 73,
+      "both_on_oneway_way": 71
+    }
+  },
+  "so_sanh": {
+    "n_may_tron_ban_dau": 144,
+    "b_vs_a": {
+      "n_may_doi_nhan": 16545,
+      "chenh_log10_median_may_doi": 0.0005,
+      "n_may_mat": 0
+    },
+    "c_vs_a": {
+      "n_may_doi_nhan": 16534,
+      "chenh_log10_median_may_doi": 0.0006,
+      "n_may_mat": 12
+    }
+  },
+  "thoi_gian_s": 9.1
+}

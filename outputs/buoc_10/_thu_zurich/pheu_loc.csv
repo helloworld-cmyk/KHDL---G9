@@ -1,0 +1,9 @@
+buoc_loc,thanh_pho,so_may_truoc,so_may_sau,so_dong_truoc,so_dong_sau,pct_mat
+1_doc_thanh_pho,Zurich,221,221,4044,4044,0.0
+2_chep_trung,Zurich,221,221,4044,4044,0.0
+3_bo_modelled,Zurich,221,221,4044,4044,0.0
+4_bo_aawt_chi_aadt,Zurich,221,221,4044,2022,0.0
+4b_ml_label_ok_con_lai,Zurich,221,221,2022,2022,0.0
+5_months_covered_ge9,Zurich,221,214,2022,1888,3.167420814479638
+6_cong_hai_chieu,Zurich,214,214,1888,1888,0.0
+6b_pham_vi_cach_b,Zurich,214,214,1888,1888,0.0
