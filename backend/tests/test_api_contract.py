@@ -78,7 +78,8 @@ def test_stats_are_503_with_the_reason_of_health(client):
     assert {"name": "eda_summary", "reason": "not_found"}.items() <= next(
         m for m in health["missing_artifacts"] if m["name"] == "eda_summary").items()
     temporal = _error(client.get(f"{API}/stats/temporal", params={"city": FAKE_CITY}), 503, "artifact_unavailable")
-    assert {a["name"] for a in temporal["details"]["artifacts"]} == {"temporal_panel", "temporal_summary"}
+    assert {a["name"] for a in temporal["details"]["artifacts"]} == {
+        "temporal_panel", "temporal_summary", "temporal_station_trends"}
     _error(client.get(f"{API}/stats/eda", params={"city": "Atlantis"}), 404, "city_not_found")
 
 

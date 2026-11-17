@@ -1,0 +1,24 @@
+{
+  "nac": "P2",
+  "cach": "spatial",
+  "giay": 1018.9,
+  "moran_I_phan_du": 0.14662241187556352,
+  "gop_moi_may": {
+    "MAE_log10": 0.2503936927950567,
+    "MdAPE_pct": 38.79631530324701,
+    "phu_80_pct": 80.4949494949495
+  },
+  "tb_cac_fold": {
+    "MAE_log10": 0.25039369279505663,
+    "MdAPE_pct": 38.88324462092116,
+    "phu_80_pct": 80.4949494949495
+  },
+  "sd_cac_fold": {
+    "MAE_log10": 0.01402352833362345,
+    "MdAPE_pct": 2.293488984401794,
+    "phu_80_pct": 3.3126847444790855
+  },
+  "ho": "lgbm",
+  "bo": "duong_vitri_mang",
+  "giay_kriging": 392.9
+}

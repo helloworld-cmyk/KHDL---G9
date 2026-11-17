@@ -1,0 +1,14 @@
+co,n
+carried_forward,59556
+duplicate_key,46196
+same_value_copies,43859
+multi_geometry_id,40454
+single_day_count_expanded,28092
+station_moved,8481
+source_total_of_directions,8402
+derived_from_neighbour,5820
+id_not_stable_across_years,1050
+network_change,632
+not_for_trend,482
+partial_year_jan_nov,80
+coordinate_corrected,12

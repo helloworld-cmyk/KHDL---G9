@@ -16,10 +16,11 @@ router = APIRouter(tags=["layers"])
 
 @router.get(
     "/layers/{layer_type}", response_model=LayerResponse,
-    summary="PROVISIONAL: clusters / LISA (Team 5) or graph centrality (Team 4) as GeoJSON",
-    description="clusters and lisa: Team 5 points (EPSG:4326), one feature per location, sorted by "
-                "location_id; geometry_mode=full returns the same Point. 404 not_found with the available "
-                "city/year pairs when the layer has no data for the requested city and year.",
+    summary="clusters / LISA (Team 5) or graph centrality (Team 4) as GeoJSON",
+    description="clusters and lisa: Team 5 points (EPSG:4326), one feature per location and year, sorted by "
+                "location_id. graph: Team 4 road-segment features, one feature per location for every valid "
+                "year (the artifact has no year). geometry_mode=full returns the same Point. 404 not_found "
+                "with the available city/year pairs (graph: cities) when the layer has no data for the request.",
     responses=error_responses(ErrorCode.INVALID_FILTER, ErrorCode.CITY_NOT_FOUND, ErrorCode.NOT_FOUND,
                               ErrorCode.LIMIT_TOO_LARGE, ErrorCode.ARTIFACT_UNAVAILABLE),
 )

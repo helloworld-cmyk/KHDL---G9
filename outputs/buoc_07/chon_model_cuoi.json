@@ -1,0 +1,13 @@
+{
+  "nac_cuoi": "3",
+  "mo_ta": "LightGBM: cùng đặc trưng nấc 2",
+  "co_ich_giam_5pct": true,
+  "quyet_dinh": [
+    "nấc 1 vs nấc 0: giảm TB -0.0186, sd hiệu 0.0109 → không đáng thêm",
+    "nấc 2 vs nấc 0: giảm TB -0.0048, sd hiệu 0.0148 → không đáng thêm",
+    "nấc 3 vs nấc 0: giảm TB 0.0270, sd hiệu 0.0086 → GIỮ"
+  ],
+  "nac_goc_nhanh_phu": "3",
+  "ho_nhanh_phu": "lgbm",
+  "bo_nhanh_phu": "duong_vitri_mang"
+}

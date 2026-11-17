@@ -1,0 +1,38 @@
+A_osm_type       spatial_5km    2.0s
+A_osm_type       loco          11.8s
+B_osm_type_x_tp  spatial_5km   13.6s
+B_osm_type_x_tp  loco          23.4s
+           baseline    cach_chia         fold  n_may  MAE_log10  MAPE_pct  MdAPE_pct  R2_log10  phu_80_pct  rong_80_log10
+0        A_osm_type  spatial_5km            0   3960     0.3240  157.1751    49.7052    0.4719     79.4444         1.0000
+1        A_osm_type  spatial_5km            1   3960     0.3124  353.6973    50.9813    0.4497     80.0758         0.9868
+2        A_osm_type  spatial_5km            2   3960     0.3537  336.9835    54.3966    0.4692     79.3182         1.0755
+3        A_osm_type  spatial_5km            3   3960     0.3230  147.4262    49.7638    0.5006     78.7374         1.0098
+4        A_osm_type  spatial_5km            4   3960     0.3313  268.4893    54.5688    0.4622     78.7374         0.9995
+5        A_osm_type  spatial_5km  gop_moi_may  19800     0.3289  252.7543    51.7562    0.4828     79.2626         1.0143
+6        A_osm_type  spatial_5km  tb_cac_fold  19800     0.3289  252.7543    51.8832    0.4707     79.2626         1.0143
+7        A_osm_type  spatial_5km  sd_cac_fold  19800     0.0154   97.1610     2.4279    0.0188      0.5588         0.0352
+35  B_osm_type_x_tp  spatial_5km            0   3960     0.2869  130.1893    44.8625    0.5645     77.4242         0.8511
+36  B_osm_type_x_tp  spatial_5km            1   3960     0.2636  605.5016    41.3983    0.5594     79.7727         0.8165
+37  B_osm_type_x_tp  spatial_5km            2   3960     0.3240  264.9342    50.5647    0.5514     76.1869         0.9456
+38  B_osm_type_x_tp  spatial_5km            3   3960     0.2669  114.1892    40.8000    0.6273     79.5707         0.8579
+39  B_osm_type_x_tp  spatial_5km            4   3960     0.2879  186.5728    45.5760    0.5741     74.2172         0.8404
+40  B_osm_type_x_tp  spatial_5km  gop_moi_may  19800     0.2859  260.2774    44.6420    0.5842     77.4343         0.8623
+41  B_osm_type_x_tp  spatial_5km  tb_cac_fold  19800     0.2859  260.2774    44.6403    0.5753     77.4343         0.8623
+42  B_osm_type_x_tp  spatial_5km  sd_cac_fold  19800     0.0241  201.8034     3.9141    0.0302      2.3419         0.0492
+           baseline cach_chia         fold  n_may  MAE_log10  MAPE_pct  MdAPE_pct  R2_log10  phu_80_pct  rong_80_log10
+32       A_osm_type      loco  gop_moi_may  19800     0.3429  256.9709    54.2534    0.4487     78.0152         1.0286
+33       A_osm_type      loco  tb_cac_fold  19800     0.3418  270.4744    55.5145    0.0108     74.9079         0.9893
+34       A_osm_type      loco  sd_cac_fold  19800     0.0718  333.6346    13.4046    0.7948     13.2385         0.1046
+67  B_osm_type_x_tp      loco  gop_moi_may  19800     0.3429  256.9709    54.2534    0.4487     78.0152         1.0286
+68  B_osm_type_x_tp      loco  tb_cac_fold  19800     0.3418  270.4744    55.5145    0.0108     74.9079         0.9893
+69  B_osm_type_x_tp      loco  sd_cac_fold  19800     0.0718  333.6346    13.4046    0.7948     13.2385         0.1046
+baseline         cach_chia    nguon          
+A_osm_type       loco         A_osm_type         98.46
+                              chung               1.54
+                 spatial_5km  A_osm_type         98.46
+                              chung               1.54
+B_osm_type_x_tp  loco         A_osm_type         98.46
+                              chung               1.54
+                 spatial_5km  B_osm_type_x_tp    93.99
+                              A_osm_type          4.47
+                              chung               1.54

@@ -1,0 +1,59 @@
+{
+  "ngay_chot": "2026-11-16",
+  "commit_truoc_khi_chot": "d240e19d0c2fd2d6034b34f31955edacf1916b47",
+  "thanh_pho_de_thi_chua_mo": "Barcelona",
+  "nhan": "log10 AADT quy về năm gốc 2023 (PREREG mục 5); chỉ số năm từ mọi máy train",
+  "so_may_train": 19800,
+  "so_thanh_pho_train": 24,
+  "model_diem": {
+    "ho": "lightgbm",
+    "nac": "3",
+    "tham_so": "min_child_samples=50;n_estimators=200;num_leaves=31",
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "seed": 42,
+    "file": "outputs/buoc_07/model_cuoi.pkl",
+    "sha256": "924c5f739eddd0f017465064b7fac124f42563e978bd872480fa801c5082470f"
+  },
+  "dac_trung_so": [
+    "osm_lanes",
+    "osm_maxspeed",
+    "osm_oneway_implied",
+    "thieu_lan",
+    "thieu_toc_do",
+    "thieu_oneway",
+    "thieu_osm_type",
+    "log_kc_trung_tam",
+    "mat_do_duong_1km",
+    "betweenness_pct",
+    "thieu_mang_duong"
+  ],
+  "dac_trung_loai": [
+    "osm_type",
+    "flow_scope"
+  ],
+  "khong_dung": "city, country, đặc trưng hàng xóm (PREREG Sửa đổi Bước 6)",
+  "doi_ve_xe": {
+    "cong_thuc": "xe/ngày = 10^pred × duan",
+    "duan": 1.4082411113282824,
+    "nguon": "phần dư OOF spatial nấc 3 (luật a)"
+  },
+  "khoang_80": {
+    "cach": "CQR, LightGBM phân vị 0,1 / 0,9 cùng tham số model điểm (luật b)",
+    "cong_thuc": "[q10 − q_hat, q90 + q_hat] trên log10; xe/ngày = 10^cận (không nhân Duan)",
+    "q_hat": 0.08751431483302863,
+    "nguon_q_hat": "điểm lệch OOF LOCO (đề thi = TP mới; chốt trước khi chạy)",
+    "q_hat_spatial_tp_da_co_may": 0.04269785358421041
+  },
+  "file_goi": "outputs/buoc_09/model_chot.pkl (không commit, .gitignore)",
+  "sha256_goi": "8ef47b9451875decb0eb8e2c84426eb56e81bf994b6497b60cb4e453d628ed51",
+  "phien_ban": {
+    "lightgbm": "4.7.0",
+    "scikit-learn": "1.7.0",
+    "pandas": "2.2.3",
+    "numpy": "1.26.4"
+  },
+  "python": "3.11.9"
+}
+2s

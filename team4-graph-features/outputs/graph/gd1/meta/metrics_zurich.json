@@ -1,7 +1,7 @@
 {
   "city": "Zurich",
-  "data_version": "79956ef691d2",
-  "updated_at_utc": "2026-11-05T11:40:01+00:00",
+  "data_version": "6c4f0875dc6d",
+  "updated_at_utc": "2026-11-16T03:37:12+00:00",
   "fua": {
     "source": "assets/GHS_FUA_UCDB2015_GLOBE_R2019A_54009_1K_V1_0/GHS_FUA_UCDB2015_GLOBE_R2019A_54009_1K_V1_0.gpkg",
     "eFUA_name": "Zurich",
@@ -31,7 +31,7 @@
     "strong_components": 154,
     "strong_largest_share": 0.9968,
     "download_seconds": 413.6,
-    "load_seconds": 8.5,
+    "load_seconds": 7.0,
     "graphml_before_mib": 84.7,
     "graphml_after_mib": 96.1
   },

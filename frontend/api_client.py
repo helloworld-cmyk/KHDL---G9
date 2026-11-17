@@ -95,7 +95,6 @@ def layer(name, f, limit=config.DEFAULT_POINT_LIMIT):
     """name: clusters | lisa | graph. Trả list thuộc tính (lon/lat lấy từ geometry Point nếu có)."""
     data, _ = _data(_send("GET", f"/layers/{name}", {
                     "city": f["city"], "year": f["year"], "limit": min(limit, config.HARD_LIMIT)}))
-
     feats = data.get("features", []) if isinstance(data, dict) else data
     out = []
     for it in feats:
@@ -125,3 +124,10 @@ def model_schema():
 def predict(body):
     data, meta = _data(_send("POST", "/predict", body=body))
     return {**meta, **data} if isinstance(data, dict) else {"data": data, **meta}
+
+
+def pipeline_runs(limit=20):
+    """GET /pipeline/runs: trả {'runs': [...mới nhất trước], 'total': tổng số lần chạy}."""
+    payload = _send("GET", "/pipeline/runs", {"limit": limit})
+    data, _ = _data(payload)
+    return {"runs": data, "total": payload.get("total", len(data))}

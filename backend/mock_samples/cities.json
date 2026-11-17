@@ -1,7 +1,7 @@
 {
   "api_version": "v1",
   "data_version": "v2",
-  "generated_at": "2026-11-08T06:38:03Z",
+  "generated_at": "2026-11-17T07:29:58Z",
   "unit": "vehicles_per_day",
   "data": [
     {
@@ -701,7 +701,7 @@
       "ml_label_ok_rate": 0.3152,
       "center": [
         -2.243100705855477,
-        53.47947711512575
+        53.479477115125746
       ],
       "warning": "Một phần dữ liệu là provider_estimated (ước tính của nhà cung cấp)."
     },

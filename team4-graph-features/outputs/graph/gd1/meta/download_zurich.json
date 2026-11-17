@@ -10,8 +10,8 @@
   "nodes": 58083,
   "edges": 137358,
   "download_seconds": 413.6,
-  "load_seconds": 8.5,
+  "load_seconds": 7.0,
   "graphml_before_mib": 84.7,
   "osmnx_version": "2.1.1",
-  "data_version": "79956ef691d2"
+  "data_version": "6c4f0875dc6d"
 }

@@ -1,0 +1,27 @@
+[Lisbon] https://overpass-api.de/api lần 1 lỗi: ResponseStatusCodeError: 'overpass-api.de' responded: 502 Bad Gateway # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry y
+{"city": "Lisbon", "fua": {"eFUA_name": "Lisbon", "so_manh": 1, "fua_km2": 1572.7, "fua_dem_km2": 2091.0, "dem_m": 2000, "pct_may_trong_fua": 100.0, "pct_may_trong_fua_dem": 100.0}, "do_thi": {"file": "outputs\\buoc_06\\cache\\do_thi_lisbon.graphml", "nguon": "Overpass", "overpass_url": "https://overpass-api.de/api", "giay_tai": 231.7, "ngay_tai_utc": "2026-11-15 12:05", "n_nut": 90430, "n_canh": 202335}, "betweenness": {"k": 50, "seed": 42, "weight": "travel_time", "n_canh_digraph": 199036, "n_nut": 90430, "giay_betweenness": 78.5}, "gan_may": {"n_may": 3, "pct_khop_osmid": 100.0, "n_may_thieu_mang_duong": 0, "kc_canh_gan_nhat_m_p95_khi_khong_khop": null}, "giay_tong": 439.8}
+[Milan] https://overpass-api.de/api lần 1 lỗi: ResponseStatusCodeError: 'overpass-api.de' responded: 502 Bad Gateway # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry y
+[Milan] https://overpass-api.de/api lần 2 lỗi: ResponseStatusCodeError: 'overpass-api.de' responded: 502 Bad Gateway # 502 Gateway Timeout
+
+This Overpass API server is currently at capacity. All query workers are busy
+and the request queue is full.
+
+## What to do
+
+Retry y
+[Milan] https://lz4.overpass-api.de/api lần 1 lỗi: MemoryError: 
+[Milan] https://lz4.overpass-api.de/api lần 2 lỗi: MemoryError: 

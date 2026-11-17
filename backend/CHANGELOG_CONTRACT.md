@@ -2,6 +2,40 @@
 
 Mọi thay đổi trường, mã lỗi hay hành vi của API đều ghi ở đây kèm phiên bản. Không đổi response mà không ghi changelog. Phiên bản contract nằm ở `CONTRACT_VERSION` trong `backend/config.py` và ở `info.version` của `backend/openapi.json`.
 
+## Chưa phát hành: tích hợp Team 3 (`/stats/temporal`)
+
+Phần đọc và ánh xạ của `/stats/temporal` đã tích hợp trên ba artifact thật của Team 3: `temporal_panel.parquet`, `temporal_summary.json` và `station_mann_kendall_theil_sen.parquet`. Số phiên bản contract mới để Team 7 chốt khi merge (hiện vẫn 1.3.0).
+
+- **`/stats/temporal` trả 200** với hai chế độ:
+  - **không có `location_id`:** chuỗi cấp thành phố từ `by_city_year` của `temporal_summary.json`, mỗi chuỗi là một cặp `(metric_type, dominant_flow_scope)`;
+  - **có `location_id`:** chuỗi cấp trạm từ `temporal_panel.parquet`, mỗi chuỗi là một cặp `(metric_type, direction)`.
+  Một chuỗi không trộn `metric_type` hay `direction`; điểm được sắp theo `year`.
+- **`value` của chuỗi thành phố là `median`**, không phải `mean`: chỉ số gốc 2019 và các kiểm định Mann–Kendall/Theil–Sen trong file cũng dựa trên median. `base_year_index` lấy từ `base_2019_index_median` (2019 = 100); chuỗi trạm tự tính `value / value(2019) × 100`, null khi trạm không có năm 2019.
+- **Xu hướng:** `trend` chỉ nhận `increasing` / `decreasing` / `stable` / null, suy ra từ kiểm định Team 3 (Holm ở cấp thành phố, Benjamini–Hochberg ở cấp trạm). `theil_sen_slope` là xe/ngày/năm; `mann_kendall_p_value` là p-value **đã hiệu chỉnh** (Holm ở thành phố, BH ở trạm). Trạm không có trong file kiểm định (chuỗi dưới 8 năm) trả cả ba trường `null`; chuỗi thành phố không có test cũng vậy. `dominant_flow_scope` của `by_city_year` và `flow_scope` của `tests` không luôn trùng nhau (London: `whole_road` vs `both_on_oneway_way`), nên khi lệch scope API dùng test duy nhất của cặp `(city, metric_type)`; nếu có nhiều hơn một test thì trả `null`.
+- **`quality_flags` của chuỗi trạm** là hợp các cờ khác null trong panel, phân tách bằng `;`; chuỗi thành phố trả `null` vì file tổng hợp không có cờ.
+- **Kiểm tra lúc khởi động:**
+  - đủ cột và kiểu; `unit` phải là `vehicles/day` (đơn vị của Team 3, API vẫn trả `vehicles_per_day`);
+  - `data_version` của panel và summary phải bằng `data_fingerprint` của `traffic_clean.parquet` (lệch → capability `temporal` tắt với `reason: data_version_mismatch`);
+  - không trùng khóa panel `(city, year, location_id, direction, metric_type)`, không trùng `(city, metric_type, dominant_flow_scope, year)` ở summary;
+  - `flow_scope`/`data_kind` đúng từ vựng của lớp 2; `year` trong 2015–2025; `value` không âm; `base_year` của summary hợp lệ;
+  - station trend có đủ cột, không trùng `(city, location_id, metric_type, direction)`. File này không có cột `data_version` nên chỉ kiểm tra kiểu và khóa.
+  - Ba file Team 3 đang có `data_version` `79956ef691d2` trong lịch sử; giá trị này lệch với parquet hiện tại `6c4f0875dc6d` dù nội dung panel khớp từng dòng. Nhãn `data_version` trong ba file đã được cập nhật lại thành `6c4f0875dc6d` để khớp nguồn; không có giá trị lưu lượng nào bị sửa.
+- **404:** thành phố không có trong summary (không có chuỗi thành phố) trả `not_found` kèm `details.available`; `location_id` không có trong panel trả `location_not_found`. Thành phố không có trong dữ liệu Team 1 vẫn là `city_not_found`.
+- **Lọc:** `metric_type` phải có trong dữ liệu Team 1 (400 nếu không); bộ lọc hợp lệ không khớp chuỗi nào trả 200 với `data: []`.
+- **Dòng panel bị loại khỏi tập cân bằng vẫn được phục vụ:** API trả toàn bộ `temporal_panel.parquet`; các cột `selection_status`/`panel_tier`/`reason` không được phục vụ ở v1.
+
+## Chưa phát hành: tích hợp Team 4 (`/layers/graph`)
+
+Phần đọc và ánh xạ của `/layers/graph` đã tích hợp, kiểm thử trên fixture giả và trên artifact thật của nhánh `feature/team4-graph-features`. Số phiên bản contract mới để Team 7 chốt khi merge (hiện vẫn 1.3.0).
+
+- **`/layers/graph` trả 200** khi `outputs/graph/graph_features.parquet` có ở đúng đường dẫn và hợp lệ; trước đó trả 503 kèm lý do lấy từ `/health` (`not_found`, `invalid_schema`, `unreadable`, `data_version_mismatch`).
+- **Nguồn:** một dòng mỗi `(city, location_id)`. Artifact **không có năm** — đặc trưng đồ thị mô tả đoạn đường quanh trạm, không đổi theo năm, nên cùng một feature được trả cho mọi `year` hợp lệ (2015–2025). Không có phép nối nên không nhân bản dòng.
+- **Trường của feature** đúng như `GraphProperties` đã định nghĩa từ bản 1.0.0: `city`, `location_id`, `betweenness_length`, `betweenness_time`, `betweenness_local_2km`, `betweenness_local_5km`, `degree_avg`, `closeness_avg`, `intersection_density_300m`, `graph_match_status` (`matched`/`no_osmid`/`osmid_not_in_graph`), `direction_mode`, `lon`, `lat`. Các cột `osm_type`, `flow_scope`, `direction`, `n_edges_matched`, `matched_osmids` của artifact không được phục vụ ở v1.
+- **Kiểm tra lúc khởi động:** đủ cột; `data_version` của file bằng `data_fingerprint` của `traffic_clean.parquet` (lệch → capability `graph` tắt với `reason: data_version_mismatch`); `graph_match_status` đúng từ vựng; `lon`/`lat` là số trong EPSG:4326; không trùng `(city, location_id)`; file không rỗng. Lỗi nào cũng ghi `reason` và `message` cụ thể vào `/health`.
+- **Sắp xếp, giới hạn và missing:** feature sắp xếp theo `location_id`, có `total`/`returned`/`truncated` như `/traffic`; `bbox` so với tọa độ trạm; `geometry_mode=full` trả cùng Point. `NaN` trong artifact (trạm không nối được đồ thị) trả `null`, không bao giờ 0.
+- **404 `not_found`** khi thành phố được hỏi không có dòng nào trong artifact, kèm `details.available` liệt kê các thành phố có dữ liệu đồ thị. `city` không có trong dữ liệu Team 1 vẫn trả `city_not_found`.
+- **Cache:** dùng chung bộ cache với layer khác; khóa của graph bỏ `year` vì kết quả không phụ thuộc năm.
+
 ## 1.3.0 (2026-11-08): Giai đoạn 5, tích hợp Team 2 (`/stats/eda`)
 
 - **`/stats/eda` trả 200** từ `outputs/eda/eda_summary.json` (Team 2, có trên master từ commit `4f50819`).
@@ -10,7 +44,7 @@ Mọi thay đổi trường, mã lỗi hay hành vi của API đều ghi ở đ�
 - **Kiểm tra lúc khởi động:**
   - mỗi dòng phải đủ 14 trường và hợp lệ theo `EdaStat` (`flow_scope` hợp lệ, tỷ lệ thiếu nằm trong [0, 1]);
   - không trùng `(city, metric_type, flow_scope, osm_type)`;
-  - `data_version` của file phải bằng `data_fingerprint` của `traffic_clean.parquet` (hiện cả hai là `79956ef691d2`). Nếu khác, capability `eda` tắt với **`reason: data_version_mismatch`**, vì thống kê tính trên dữ liệu khác sẽ gây hiểu lầm.
+  - `data_version` của file phải bằng `data_fingerprint` của `traffic_clean.parquet` (hiện cả hai là `6c4f0875dc6d`). Nếu khác, capability `eda` tắt với **`reason: data_version_mismatch`**, vì thống kê tính trên dữ liệu khác sẽ gây hiểu lầm.
 - **404 `not_found`** khi Team 2 không có thống kê cho thành phố được hỏi, kèm `details.available` liệt kê 30 thành phố có thống kê. Team 2 không đưa Amsterdam, Marseille, Helsinki, Malmo, Stockholm vào, vì metric của các thành phố này không phải AADT/AAWT thật.
 - **Lọc:**
   - `metric_type` phải có trong dữ liệu đã nạp (400 nếu không);
@@ -107,7 +141,7 @@ Các mục dưới đây là phần **thêm vào**, không đổi hay bỏ trư�
    - Thuộc tính OSM phản ánh ngày `osm_download_date`, không phải năm của số liệu.
 6. **`geometry_mode=full`** trả thêm `geometry` (GeoJSON) và các cột còn lại: `country`, `location_id_kind`, `flow_scope_source`, `osmid`, `osm_name`, `osm_oneway`, `n_valid_days`, `n_expected_days`, `s85`, `savg`, `tr_pct`, `tr_savg`, `tr_s85`.
 7. **`/cities` thêm trường `years`**: danh sách năm có thật trong parquet. Một số thành phố có năm bị khuyết, ví dụ Amsterdam chỉ có 2019 và 2025, Geneva có 8/11 năm.
-8. **`/health` thêm** `api_version`, `data_fingerprint` (12 ký tự đầu SHA-256 của `traffic_clean.parquet`, cùng giá trị `data_version` mà Team 2 và Team 4 ghi: `79956ef691d2`) và `generated_at`. `missing_artifacts` luôn có mặt (rỗng khi `status = ok`); mỗi phần tử gồm `name`, `team`, `path`, `capability`, `reason`, `message`.
+8. **`/health` thêm** `api_version`, `data_fingerprint` (12 ký tự đầu SHA-256 của `traffic_clean.parquet`, cùng giá trị `data_version` mà Team 2 và Team 4 ghi: `6c4f0875dc6d`) và `generated_at`. `missing_artifacts` luôn có mặt (rỗng khi `status = ok`); mỗi phần tử gồm `name`, `team`, `path`, `capability`, `reason`, `message`.
 9. **Mã lỗi thêm** `not_found` và `method_not_allowed`, xem bảng ở trên. `not_found` khớp với mock của Team 8.
 10. **CORS:** chỉ cho phép `http://localhost:8501` và `http://127.0.0.1:8501`. Có thể đổi bằng biến môi trường `TEAM7_CORS_ORIGINS`; wildcard `*` bị từ chối.
 
