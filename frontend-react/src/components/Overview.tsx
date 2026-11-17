@@ -264,7 +264,7 @@ export default function Overview({ cityMeta, rows, year, metric, limit, filters 
 
       <Section
         title="Xu hướng theo năm"
-        sub={`Chuỗi lưu lượng trung vị theo năm của ${cityMeta.city} từ dữ liệu Team 3.`}
+        sub={`Chuỗi lưu lượng trung vị theo năm của ${cityMeta.city}.`}
       />
       {seriesLoading ? (
         <div className="text-sm text-muted">Đang tải chuỗi xu hướng…</div>
@@ -298,7 +298,7 @@ export default function Overview({ cityMeta, rows, year, metric, limit, filters 
 
       <Section
         title="Thống kê theo loại đường"
-        sub="Số liệu EDA theo loại đường và phạm vi đo (Team 2), dùng cùng bộ lọc thành phố/chỉ tiêu/phạm vi."
+        sub="Số liệu thống kê theo loại đường và phạm vi đo, dùng cùng bộ lọc thành phố/chỉ tiêu/phạm vi."
       />
       {edaLoading ? (
         <div className="text-sm text-muted">Đang tải thống kê EDA…</div>

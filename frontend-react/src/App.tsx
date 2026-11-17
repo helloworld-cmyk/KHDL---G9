@@ -322,9 +322,8 @@ export default function App() {
           </div>
 
           <footer className="mt-10 border-t border-line pt-4 text-xs leading-relaxed text-muted">
-            Nguồn dữ liệu: harmonized_traffic_data · Nền bản đồ © OpenStreetMap contributors. AADT là lưu
-            lượng trung bình ngày, không phải mức ùn tắc. {fmtInt(health?.rows_loaded)} bản ghi ·{' '}
-            {cityMeta?.country ?? ''}.
+            Nền bản đồ © OpenStreetMap contributors. AADT là lưu lượng trung bình ngày, không phải mức
+            ùn tắc. {fmtInt(health?.rows_loaded)} bản ghi · {cityMeta?.country ?? ''}.
           </footer>
         </main>
       </div>

@@ -14,8 +14,20 @@ export class ApiError extends Error {
   }
 }
 
-const sanitize = (message: string) =>
-  message.replace(/\bTeam\s+\d+\b/gi, 'mô-đun dữ liệu')
+const FRIENDLY_ERRORS: Record<string, string> = {
+  connection: 'Không kết nối được máy chủ dữ liệu.',
+  artifact_unavailable: 'Dữ liệu cho mục này chưa sẵn sàng.',
+  model_not_loaded: 'Dịch vụ dự báo chưa sẵn sàng.',
+  invalid_filter: 'Bộ lọc chưa hợp lệ.',
+  city_not_found: 'Không tìm thấy thành phố.',
+  location_not_found: 'Không tìm thấy điểm đo.',
+  limit_too_large: 'Số điểm vượt giới hạn cho phép.',
+  invalid_prediction_input: 'Thông tin dự báo chưa hợp lệ.',
+  not_found: 'Không tìm thấy dữ liệu cho lựa chọn này.',
+}
+
+const friendlyError = (code: string): string =>
+  FRIENDLY_ERRORS[code] ?? 'Không tải được dữ liệu.'
 
 type ParamValue = string | number | boolean | null | undefined
 
@@ -46,8 +58,7 @@ async function request<T>(
   if (!res.ok) {
     const detail = body as { error?: { code?: string; message?: string } } | null
     const code = detail?.error?.code ?? `http_${res.status}`
-    const message = sanitize(detail?.error?.message ?? `HTTP ${res.status}`)
-    throw new ApiError(code, message, res.status)
+    throw new ApiError(code, friendlyError(code), res.status)
   }
   return body as T
 }
