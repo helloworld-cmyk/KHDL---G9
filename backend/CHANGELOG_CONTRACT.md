@@ -2,6 +2,46 @@
 
 Mọi thay đổi trường, mã lỗi hay hành vi của API đều ghi ở đây kèm phiên bản. Không đổi response mà không ghi changelog. Phiên bản contract nằm ở `CONTRACT_VERSION` trong `backend/config.py` và ở `info.version` của `backend/openapi.json`.
 
+## Chưa phát hành: tích hợp Team 6 (`/predict`)
+
+Đã có phần đọc `model_pipeline.joblib` và `model_schema.json`, cùng service của `/predict`. Phần này đã được kiểm thử theo ba cách:
+- trên model giả train ngay lúc chạy test;
+- trên model thật của Team 6 (`outputs/model/aadt_model.joblib`), đối chiếu với `test_predictions.csv` của chính Team 6;
+- chạy thử đầu-cuối với model thật, đặt trong một thư mục tạm.
+
+Trên repo, endpoint vẫn trả 503 cho tới khi Team 6 ghi hai file vào `outputs/ml/`. Số phiên bản contract mới để Team 7 chốt khi merge (hiện vẫn 1.3.0).
+
+- **Body `POST /predict` (thay đổi không tương thích ngược):**
+  - Gồm đúng 10 đầu vào của model theo mục 3B.5 của plan v3.2, tức các `FEATURES` của `assets/train_traffic_model.py`.
+  - **Thêm `year`** (bắt buộc, 2015–2025) và **`direction`** (tùy chọn). Body cũ không có `year` giờ nhận 422.
+  - Ràng buộc mới, sai thì 422 `invalid_prediction_input`:
+    - `lon` trong [-180, 180], `lat` trong [-90, 90];
+    - `osm_lanes` và `osm_maxspeed` ≥ 0;
+    - `city`, `osm_type`, `direction` không được là chuỗi rỗng.
+  - `cluster_id` và `lisa_quadrant` vẫn bị từ chối.
+- **Response:** các trường giữ nguyên.
+  - `predicted_aadt` (xe/ngày, ≥ 0).
+  - `model_version` lấy từ `model_schema.json`.
+  - `reference_interval` là `null`, vì model hiện tại không có khoảng tin cậy.
+  - `out_of_domain` và `disclaimer`.
+  - `warnings` là danh sách chuỗi, mỗi chuỗi mở đầu bằng `out_of_domain:`, `missing:` hoặc `data_version:`.
+- **`model_schema.json` quyết định miền dữ liệu:**
+  - trường được đánh dấu `required` mà bị bỏ trống → 422, `details.errors[].loc` chỉ đúng trường;
+  - giá trị ngoài `allowed` hoặc ngoài [`min`, `max`] → vẫn dự báo, nhưng `out_of_domain: true` kèm cảnh báo;
+  - trường tùy chọn bỏ trống → cảnh báo `missing:`.
+- **Ánh xạ sang đầu vào model:** giống hệt cách `load_training_data` của Team 6 chuẩn bị dữ liệu train.
+  - Trường chữ bỏ trống thành `"Unknown"`.
+  - `osm_oneway_implied` thành `"yes"`/`"no"`/`"Unknown"`.
+  - Trường số bỏ trống thành NaN, để pipeline điền median của tập train.
+  - Kết quả = 10^(dự đoán log10) × `smearing_factor`.
+- **Ngoại lệ có chủ đích về `data_version`:** nếu `data_version` của `model_schema.json` khác `data_fingerprint`, capability `predict` **vẫn bật**, và response có cảnh báo `data_version:`. Khác với Team 2–4, capability không bị tắt. Lý do: theo 3B.5, Team 6 giữ model cũ khi lần train mới không tốt hơn, nên lệch phiên bản là chuyện bình thường. Frontend cũng đã tự cảnh báo trường hợp này.
+- **Kiểm tra lúc khởi động** (lỗi → `invalid_schema` kèm `message`):
+  - `model_pipeline.joblib` phải là dict có `pipeline` (có `predict()`), `features` (đúng 10 trường), `target_transform` = `log10` và `smearing_factor` > 0;
+  - file phải được lưu bằng cùng phiên bản scikit-learn với server;
+  - `model_schema.json` có `target` = `AADT`, `target_unit` = `vehicles_per_day`, đủ 10 trường với đúng `type`, `required` là bool, `allowed` chỉ có ở trường chữ, `min`/`max` chỉ có ở trường số và `min` ≤ `max`;
+  - hai file phải chạy được cùng nhau trên một dự đoán thử.
+- **Bảo mật:** `joblib.load` là unpickle, tức là chạy code nằm trong file. Backend chỉ nạp đúng đường dẫn trong `config.py`.
+
 ## Chưa phát hành: tích hợp Team 3 (`/stats/temporal`)
 
 Phần đọc và ánh xạ của `/stats/temporal` đã tích hợp trên ba artifact thật của Team 3: `temporal_panel.parquet`, `temporal_summary.json` và `station_mann_kendall_theil_sen.parquet`. Số phiên bản contract mới để Team 7 chốt khi merge (hiện vẫn 1.3.0).

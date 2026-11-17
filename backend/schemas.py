@@ -13,7 +13,7 @@ from typing import Annotated, Any, Generic, Literal, Optional, TypeVar, Union
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
-from .config import API_VERSION, DATA_VERSION, UNIT
+from .config import API_VERSION, DATA_VERSION, UNIT, YEAR_MAX, YEAR_MIN
 
 
 def _finite_or_none(value: Any) -> Any:
@@ -370,29 +370,37 @@ LayerResponse = Union[ClusterLayerResponse, LisaLayerResponse, GraphLayerRespons
 
 
 class PredictRequest(ApiModel):
-    """PROVISIONAL: example body of the spec (5.7). The final fields, allowed values and ranges
-    come from outputs/ml/model_schema.json. cluster_id and lisa_quadrant are never accepted."""
+    """The ten inputs of the Team 6 model (plan 3B.5; FEATURES of assets/train_traffic_model.py).
 
-    city: str
-    osm_type: str
-    osm_lanes: NullableFloat = None
-    osm_maxspeed: NullableFloat = None
-    osm_oneway_implied: bool | None = None
+    outputs/ml/model_schema.json may make an optional field required (422 when it is missing)
+    and declares the training domain: a value outside its `allowed` list or [min, max] is still
+    predicted, with out_of_domain=true and a warning. cluster_id and lisa_quadrant are never accepted.
+    """
+
+    city: str = Field(min_length=1, examples=["London"])
+    year: int = Field(ge=YEAR_MIN, le=YEAR_MAX, examples=[2024])
+    direction: str | None = Field(default=None, min_length=1,
+                                  description="Direction as in traffic_clean.parquet; null when unknown")
     flow_scope: FlowScope
-    lon: FiniteFloat
-    lat: FiniteFloat
+    osm_type: str = Field(min_length=1, examples=["primary"],
+                          description="OSM highway tag; 'Unknown' when the road is not matched")
+    osm_lanes: NullableFloat = Field(default=None, ge=0)
+    osm_maxspeed: NullableFloat = Field(default=None, ge=0, description="km/h")
+    osm_oneway_implied: bool | None = None
+    lon: FiniteFloat = Field(ge=-180, le=180, examples=[-0.12])
+    lat: FiniteFloat = Field(ge=-90, le=90, examples=[51.5])
 
 
 class PredictionResult(ApiModel):
-    """PROVISIONAL until model_schema.json is delivered."""
+    """One prediction of the Team 6 model, in vehicles/day."""
 
     predicted_aadt: FiniteFloat = Field(ge=0)
     unit: Unit = UNIT
-    model_version: str
+    model_version: str = Field(description="model_version of model_schema.json")
     reference_interval: tuple[FiniteFloat, FiniteFloat] | None = Field(
-        description="Interval provided by Team 6, null when the model has none")
+        description="Interval provided by Team 6; null, the current model has none")
     out_of_domain: bool = Field(description="Input outside the domain declared in model_schema.json")
-    warnings: list[str]
+    warnings: list[str] = Field(description="Prefixed 'out_of_domain:', 'missing:' or 'data_version:'")
     disclaimer: str = Field(description="A prediction is an association, not a causal effect")
 
 

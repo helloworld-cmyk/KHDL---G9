@@ -22,7 +22,7 @@ Chạy từ gốc repo:
 .\.venv-311\Scripts\python.exe -m backend.scripts.benchmark --spawn       # bảng 3 (tự khởi động uvicorn ở cổng 8765)
 ```
 
-Kết quả `pytest` lần chạy cuối (sau khi tích hợp Team 3 và Team 4): **172 passed** (cảnh báo duy nhất là StarletteDeprecationWarning gợi ý dùng `httpx2`). `integration_check` cho 15/15 mục chạy được đều đạt (bảng 1).
+Kết quả `pytest` lần chạy cuối (2026-11-18, sau khi viết phần đọc model của Team 6): **205 passed** (cảnh báo duy nhất là StarletteDeprecationWarning gợi ý dùng `httpx2`). Con số này gồm test đối chiếu model thật của Team 6 với `test_predictions.csv` của chính Team 6. `integration_check` cho 15/15 mục chạy được đều đạt (bảng 1).
 
 Các layer của Team 4 và Team 5 được kiểm thử trên cả fixture giả (`backend/tests/fixtures/`) và file thật hiện có trong repo (`outputs/graph/graph_features.parquet`, `outputs/2025/spatial_layers.geojson`).
 
@@ -44,7 +44,7 @@ Script chạy app thật, gồm cả bước nạp và kiểm định dữ liệ
 | GET /layers/clusters -> 200 | ĐẠT | 2 feature cho London 2025 từ `outputs/2025/spatial_layers.geojson` |
 | GET /layers/lisa -> 200 | ĐẠT | 2 feature cho London 2025 từ `outputs/2025/spatial_layers.geojson` |
 | GET /layers/graph | ĐẠT | 2 feature cho Zurich 2025 từ `outputs/graph/graph_features.parquet` |
-| POST /predict -> 200 hoặc 503 | ĐẠT (503) | model_not_loaded, thiếu `outputs/ml/model_pipeline.joblib` và `model_schema.json` (Team 6) |
+| POST /predict -> 200 hoặc 503 | ĐẠT (503) | model_not_loaded, `model_pipeline:not_found`, `model_schema:not_found`. Phần đọc đã có; model thật của Team 6 vẫn nằm ở `outputs/model/aadt_model.joblib` chứ chưa ở `outputs/ml/` |
 | Không trộn city/year/metric_type, unit luôn vehicles_per_day | ĐẠT | 6/6 truy vấn: London 2025 AADT, Madrid 2024 AAWT, Stockholm 2020 AAWT_as_AADT, Helsinki 2019 AADT_weekday_proxy, Amsterdam 2019 AADT_modelled, Vienna 2023 TR_AAWT |
 | Khóa trùng chỉ có khi nguồn gắn `duplicate_key`; `ml_only` không có khóa trùng | ĐẠT | 5.234 dòng trùng khóa trong các trang trả về (Montpellier 2024, Madrid 2025, Toulouse 2022, Marseille 2020, mọi metric) đều có `duplicate_key`; `ml_only` Montpellier: 0 khóa trùng |
 | Đối chiếu ≥ 5 bản ghi API với parquet | ĐẠT | 7 bản ghi (8 dòng), xem bảng 2 |
@@ -128,5 +128,5 @@ Pydantic vẫn là lớp kiểm tra contract duy nhất của mọi response.
 
 | Mục | Đang chờ |
 |---|---|
-| `/predict` trả 200, sample chuẩn | `outputs/ml/model_pipeline.joblib`, `model_schema.json` (Team 6) |
+| `/predict` trả 200 trên repo, sample chuẩn | Team 6 ghi `outputs/ml/model_pipeline.joblib` và `model_schema.json`. Phần đọc đã chạy thử đầu-cuối với model thật đặt trong một thư mục tạm: London, đường primary 2 làn, năm 2024 → 19.282 xe/ngày; khoảng 18 ms/request qua TestClient |
 | Frontend Team 8 gọi API thật | Team 8 chạy dashboard với `TEAM7_API_URL` trỏ tới server này |

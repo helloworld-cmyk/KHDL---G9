@@ -25,7 +25,7 @@ POINT_FIELDS = ("city", "year", "location_id", "direction", "metric_type", "valu
                 "osm_download_date", "months_covered", "coverage_known", "quality_flags", "ml_label_ok", "lon", "lat")
 FULL_FIELDS = ("country", "location_id_kind", "flow_scope_source", "osmid", "osm_name", "osm_oneway",
                "n_valid_days", "n_expected_days", "s85", "savg", "tr_pct", "tr_savg", "tr_s85")
-PREDICT_BODY = {"city": "London", "osm_type": "primary", "osm_lanes": 2, "osm_maxspeed": 50,
+PREDICT_BODY = {"city": "London", "year": 2024, "osm_type": "primary", "osm_lanes": 2, "osm_maxspeed": 50,
                 "osm_oneway_implied": False, "flow_scope": "whole_road", "lon": -0.12, "lat": 51.50}
 
 results: list[tuple[str, bool, str]] = []
@@ -153,8 +153,17 @@ def main() -> int:
                         else f"HTTP {r.status_code} {err.get('code')} {reasons}")
             check(f"GET {path} -> 200 hoặc 503 có lý do", integrated or unavailable, evidence)
         predict = client.post(f"{API_PREFIX}/predict", json=PREDICT_BODY)
-        check("POST /predict -> 503 model_not_loaded", predict.status_code == 503
-              and predict.json()["error"]["code"] == "model_not_loaded", f"HTTP {predict.status_code} {predict.json()['error']['code']}")
+        err = predict.json().get("error", {})
+        reasons = [f"{a['name']}:{a['reason']}" for a in err.get("details", {}).get("artifacts", [])]
+        if predict.status_code == 200:
+            data = predict.json()["data"]
+            evidence = (f"HTTP 200, predicted_aadt={data['predicted_aadt']:.0f}, model_version={data['model_version']}, "
+                        f"out_of_domain={data['out_of_domain']}, warnings={data['warnings']}")
+        else:
+            evidence = f"HTTP {predict.status_code} {err.get('code')} {reasons}"
+        check("POST /predict -> 200 hoặc 503 model_not_loaded có lý do",
+              predict.status_code == 200 or (predict.status_code == 503 and err.get("code") == "model_not_loaded"
+                                             and bool(reasons)), evidence)
 
         # No mixing of city / year / metric_type, unit everywhere
         mixed = []

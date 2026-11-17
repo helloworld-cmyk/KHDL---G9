@@ -12,7 +12,10 @@ router = APIRouter(tags=["predict"])
 
 
 @router.post("/predict", response_model=PredictResponse,
-             summary="PROVISIONAL: AADT prediction with the Team 6 pipeline",
+             summary="AADT prediction with the Team 6 model",
+             description="Body: the ten model inputs. model_schema.json may require an optional field (422) "
+                         "and declares the training domain; values outside it are predicted with "
+                         "out_of_domain=true and a warning.",
              responses=error_responses(ErrorCode.INVALID_PREDICTION_INPUT, ErrorCode.MODEL_NOT_LOADED))
 def predict(
     body: PredictRequest,

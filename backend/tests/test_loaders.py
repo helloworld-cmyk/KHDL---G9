@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from shapely.geometry import Point
 
+from backend import loaders
 from backend.config import OPTIONAL_ARTIFACTS, Settings
 from backend.loaders import RequiredDataError, file_fingerprint, load_store
 from backend.main import create_app
@@ -37,10 +38,11 @@ def test_valid_fake_root_loads_with_optional_artifacts_missing(fake_root):
     assert len(store.data_fingerprint) == 12
 
 
-def test_present_artifact_without_reader_is_not_integrated(fake_root):
-    schema = fake_root / "outputs" / "ml" / "model_schema.json"  # Team 6: no reader yet
+def test_present_artifact_without_reader_is_not_integrated(fake_root, monkeypatch):
+    schema = fake_root / "outputs" / "ml" / "model_schema.json"
     schema.parent.mkdir(parents=True)
     schema.write_text('{"fake": true}', encoding="utf-8")
+    monkeypatch.delitem(loaders.OPTIONAL_READERS, "model_schema")  # every artifact has a reader now
     store = load_store(Settings(root=fake_root))
     reasons = {m.name: m.reason for m in store.missing_artifacts}
     assert reasons["model_schema"] == "not_integrated" and store.capabilities["predict"] is False

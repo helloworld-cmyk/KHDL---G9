@@ -19,9 +19,9 @@ Contract **1.3.0**, ngày 2026-11-08.
 | `GET /api/v1/stats/temporal` | Chạy, dữ liệu thật: chuỗi theo thành phố/năm từ `temporal_summary.json`, chuỗi theo trạm từ `temporal_panel.parquet`, xu hướng Theil-Sen/Mann-Kendall từ `station_mann_kendall_theil_sen.parquet` | Team 3: `outputs/temporal/*` |
 | `GET /api/v1/layers/clusters`, `/layers/lisa` | Chạy, dữ liệu thật từ `spatial_layers.geojson` (các thành phố/năm có trong file) | Team 5: `outputs/2025/spatial_layers.geojson` |
 | `GET /api/v1/layers/graph` | Chạy, dữ liệu thật từ `graph_features.parquet` (hiện có Hamburg, Oslo, Zurich); kiểm tra `data_version` khớp parquet | Team 4: `outputs/graph/graph_features.parquet` |
-| `POST /api/v1/predict` | 503 `model_not_loaded`, chờ Team 6 | `outputs/ml/model_pipeline.joblib`, `model_schema.json` |
+| `POST /api/v1/predict` | Phần đọc và service đã có, đã chạy thử với model thật của Team 6 (xem mục "Dự báo"). Trả 503 `model_not_loaded` cho tới khi Team 6 ghi hai file vào `outputs/ml/` | Team 6: `outputs/ml/model_pipeline.joblib`, `model_schema.json` |
 
-Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần khởi động lại server: endpoint tương ứng tự chuyển từ 503 sang 200 nếu file hợp lệ. Ngoại lệ: Team 6 cần Team 7 viết thêm phần đọc (xem mục "Tích hợp artifact mới").
+Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần khởi động lại server: endpoint tương ứng tự chuyển từ 503 sang 200 nếu file hợp lệ. Điều này giờ đúng cho cả Team 6.
 
 ## Cài đặt
 
@@ -65,7 +65,7 @@ Chi tiết đầy đủ ở `/docs` và `openapi.json`.
 | `GET /stats/eda` | `city` (bắt buộc), `metric_type`, `flow_scope` |
 | `GET /stats/temporal` | `city` (bắt buộc), `location_id`, `metric_type` |
 | `GET /layers/{clusters,lisa,graph}` | `city`, `year` (bắt buộc), `bbox`, `limit`, `geometry_mode` |
-| `POST /predict` | Body JSON. Hiện là bản tạm theo spec 5.7; bản cuối sẽ theo `model_schema.json` của Team 6 |
+| `POST /predict` | Body JSON gồm 10 đầu vào của model: `city`, `year` (2015–2025), `flow_scope`, `osm_type`, `lon`, `lat` (bắt buộc); `direction`, `osm_lanes`, `osm_maxspeed`, `osm_oneway_implied` (có thể bỏ trống). Xem mục "Dự báo" |
 
 Mọi response thành công (trừ `/health`) có `api_version`, `data_version`, `generated_at` (UTC), `unit` (`vehicles_per_day`) và `data`. `/traffic` và `/layers/*` có thêm `total`, `returned`, `truncated`.
 
@@ -181,7 +181,11 @@ ERROR:    Application startup failed. Exiting.
 - `requests.get`, kết nối mới mỗi lần: 2,4 ms;
 - `requests.Session()`: 1,6 ms.
 
-**11. `/predict` trả 503 `model_not_loaded`.** Chưa có model Team 6. Khi Team 6 bàn giao cả `model_pipeline.joblib` lẫn `model_schema.json`, Team 7 tích hợp và mở endpoint.
+**11. `/predict` trả 503 `model_not_loaded`.** Thiếu hoặc hỏng một trong hai file của Team 6; `details.artifacts[].reason` và `message` nêu file nào và vì sao. Hai lý do hay gặp:
+- `model_pipeline: not_found`: model đang nằm ở `outputs/model/aadt_model.joblib` (tên cũ). Team 6 cần ghi vào `outputs/ml/model_pipeline.joblib`.
+- `model_pipeline: invalid_schema` với message `saved with another scikit-learn version`: model được lưu bằng phiên bản scikit-learn khác với `.venv-311`. Cần train lại, hoặc cài đúng phiên bản đã dùng để lưu.
+
+**12. `/predict` trả 200 nhưng `out_of_domain: true`.** Đầu vào nằm ngoài miền dữ liệu train mà `model_schema.json` khai báo. Ví dụ: thành phố không có trong tập train (Amsterdam), hoặc tọa độ nằm ngoài khoảng min–max. Kết quả vẫn được trả nhưng kém tin cậy; `warnings` nêu từng trường.
 
 ## Kiểm thử và kiểm tra tích hợp
 
@@ -191,7 +195,7 @@ ERROR:    Application startup failed. Exiting.
 .\.venv-311\Scripts\python.exe -m backend.scripts.benchmark --spawn       # đo hiệu năng qua HTTP thật (tự khởi động uvicorn ở cổng 8765)
 ```
 
-- Unit test dùng **dữ liệu giả**: `backend/tests/fake_data.py` và `backend/tests/fixtures/FAKE_*`, với thành phố `FakeCityA`/`FakeCityB`. Dữ liệu giả không bao giờ được dùng khi chạy server thật hay khi sinh mock sample.
+- Unit test dùng **dữ liệu giả**: `backend/tests/fake_data.py` và `backend/tests/fixtures/FAKE_*`, với thành phố `FakeCityA`/`FakeCityB`. Model giả của `/predict` (`backend/tests/fake_model.py`) được train ngay lúc chạy test, không commit file pickle. Dữ liệu giả không bao giờ được dùng khi chạy server thật hay khi sinh mock sample.
 - `backend/tests/test_real_data.py` đọc dữ liệu thật (chỉ đọc) và tự bỏ qua nếu không có parquet.
 - Một số test bảo đảm `openapi.json` và các mock sample khớp với code. Nếu báo lệch, hãy sinh lại theo mục dưới.
 
@@ -202,6 +206,33 @@ ERROR:    Application startup failed. Exiting.
 .\.venv-311\Scripts\python.exe -m backend.scripts.build_mock_samples        # backend/mock_samples/ (dữ liệu thật + mẫu minh họa có đánh dấu)
 .\.venv-311\Scripts\python.exe -m backend.tests.fixtures.build_fake_fixtures # backend/tests/fixtures/FAKE_*
 ```
+
+## Dự báo (`POST /predict`)
+
+**Team 6 bàn giao hai file:**
+- `outputs/ml/model_pipeline.joblib`: dict mà `assets/train_traffic_model.py` ghi ra, gồm `pipeline`, `features`, `target_transform` (`log10`) và `smearing_factor`. File được nạp bằng `joblib`, tức là unpickle, và việc này chạy code nằm trong file. Vì vậy backend chỉ nạp đúng đường dẫn khai báo trong `config.py`.
+- `outputs/ml/model_schema.json`: theo mục 3B.5 của `contracts/plan_v3.2.md`, gồm `model_version`, `target` (`AADT`), `target_unit` (`vehicles_per_day`), `data_version`, `trained_at` và `fields`. `fields` phải có đúng 10 trường, mỗi trường có `type` và `required`, có thể thêm `allowed`, `min`, `max`.
+
+**Kiểm tra lúc khởi động.** Capability `predict` chỉ bật khi:
+- cả hai file hợp lệ;
+- file model được lưu bằng cùng phiên bản scikit-learn với server;
+- model chạy được một dự đoán thử trên đầu vào dựng từ `model_schema.json`.
+
+Nếu một điều kiện không đạt, `/health` ghi `invalid_schema` kèm lý do.
+
+**Đầu vào được đưa vào model y như lúc Team 6 train** (`load_training_data`):
+- Trường chữ: giữ nguyên giá trị; trường bỏ trống thành `"Unknown"`.
+- `osm_oneway_implied`: thành `"yes"`, `"no"` hoặc `"Unknown"`.
+- Trường số: bỏ trống thì model tự điền median của tập train.
+
+Kết quả = 10^(dự đoán log10) × `smearing_factor`. Test `test_real_team6_model_reproduces_its_own_test_predictions` kiểm tra lại điều này: dùng đúng file model thật, backend cho ra đúng các giá trị trong `outputs/model/test_predictions.csv`.
+
+**Miền dữ liệu và cảnh báo:**
+- Trường mà `model_schema.json` đánh dấu `required` nhưng bị bỏ trống: trả **422 `invalid_prediction_input`**.
+- Giá trị nằm ngoài `allowed` hoặc ngoài [`min`, `max`]: vẫn dự báo, nhưng `out_of_domain: true` và `warnings` có dòng `out_of_domain: ...`.
+- Trường tùy chọn bị bỏ trống: `warnings` có dòng `missing: ...`.
+- `data_version` của model khác `data_fingerprint` đang phục vụ: vẫn dự báo, `warnings` có dòng `data_version: ...`. Đây là ngoại lệ có chủ đích so với các team khác (xem `CHANGELOG_CONTRACT.md`).
+- `reference_interval` luôn là `null`, vì model hiện tại không có khoảng tin cậy.
 
 ## Tích hợp artifact mới
 

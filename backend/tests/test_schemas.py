@@ -43,8 +43,8 @@ def test_nan_and_inf_serialize_to_null():
 @pytest.mark.parametrize("lat", [math.nan, math.inf])
 def test_required_floats_reject_nan_and_inf(lat):
     with pytest.raises(ValidationError):
-        PredictRequest.model_validate({"city": "London", "osm_type": "primary", "flow_scope": "whole_road",
-                                       "lon": -0.12, "lat": lat})
+        PredictRequest.model_validate({"city": "London", "year": 2024, "osm_type": "primary",
+                                       "flow_scope": "whole_road", "lon": -0.12, "lat": lat})
 
 
 def test_unknown_fields_are_rejected():
@@ -54,7 +54,8 @@ def test_unknown_fields_are_rejected():
 
 @pytest.mark.parametrize("extra", [{"cluster_id": 1}, {"lisa_quadrant": "HH"}])
 def test_predict_request_never_accepts_cluster_or_lisa(extra):
-    body = {"city": "London", "osm_type": "primary", "flow_scope": "whole_road", "lon": -0.12, "lat": 51.5}
+    body = {"city": "London", "year": 2024, "osm_type": "primary", "flow_scope": "whole_road",
+            "lon": -0.12, "lat": 51.5}
     PredictRequest.model_validate(body)
     with pytest.raises(ValidationError):
         PredictRequest.model_validate({**body, **extra})

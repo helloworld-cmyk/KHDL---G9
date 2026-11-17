@@ -63,12 +63,12 @@ def test_partial_team6_delivery_keeps_predict_503(fake_root):
     _touch(fake_root, "outputs/ml/model_schema.json")
     with TestClient(create_app(Settings(root=fake_root, **SETTINGS))) as client:
         health = client.get(f"{API}/health").json()
-        response = client.post(f"{API}/predict", json={"city": "FakeCityA", "osm_type": "primary",
+        response = client.post(f"{API}/predict", json={"city": "FakeCityA", "year": 2024, "osm_type": "primary",
                                                         "flow_scope": "whole_road", "lon": 10.0, "lat": 50.0})
     assert health["model_loaded"] is False and health["capabilities"]["predict"] is False
     assert response.status_code == 503 and response.json()["error"]["code"] == "model_not_loaded"
     reasons = {a["name"]: a["reason"] for a in response.json()["error"]["details"]["artifacts"]}
-    assert reasons == {"model_pipeline": "not_found", "model_schema": "not_integrated"}
+    assert reasons == {"model_pipeline": "not_found", "model_schema": "invalid_schema"}
 
 
 def test_stats_503_reasons_follow_health(fake_root):
