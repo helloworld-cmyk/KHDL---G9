@@ -1,0 +1,39 @@
+{
+  "target": "observed AADT (vehicles/day)",
+  "data_file": "harmonized_traffic_data\\traffic_clean.parquet",
+  "filter": "ml_label_ok; metric_type=AADT; data_kind=observed; >=9 covered months when known",
+  "split": "GroupShuffleSplit by city + location_id; all years for a location stay in one split",
+  "seed": 42,
+  "n_rows": 61882,
+  "n_train_rows": 49633,
+  "n_test_rows": 12249,
+  "n_train_locations": 16247,
+  "n_test_locations": 4062,
+  "features": [
+    "city",
+    "year",
+    "direction",
+    "flow_scope",
+    "osm_type",
+    "osm_lanes",
+    "osm_maxspeed",
+    "lon",
+    "lat",
+    "osm_oneway_implied"
+  ],
+  "model": "HistGradientBoostingRegressor, trained on log10(AADT)",
+  "retransformation_smearing_factor": 1.2979017503531594,
+  "model_metrics": {
+    "mae_vehicles_per_day": 5948.7629452953925,
+    "rmse_vehicles_per_day": 11475.8855758834,
+    "r2_original_scale": 0.6929880251362797,
+    "r2_log10_scale": 0.6812211704279411
+  },
+  "median_baseline_metrics": {
+    "mae_vehicles_per_day": 11200.472575779435,
+    "rmse_vehicles_per_day": 21917.0620365048,
+    "r2_original_scale": -0.11981832583138896,
+    "r2_log10_scale": -0.004512767458312972
+  },
+  "model_file": "aadt_model.joblib"
+}
