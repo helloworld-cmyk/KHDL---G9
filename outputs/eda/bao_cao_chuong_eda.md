@@ -8,7 +8,7 @@ Tài liệu này hoàn thiện **Giai đoạn 4 (Tích hợp và Viết báo cá
 
 ## A. Bước 4.1 — Bảng đối chiếu tích hợp với Dashboard của Team 7 (3 thành phố đại diện)
 
-Khi mở màn hình **Tổng quan (Overview)** trên Dashboard của Team 7 và chọn 3 thành phố **Zurich**, **Vienna**, **London** (chỉ tiêu `AADT`, `data_version = 79956ef691d2`), các con số hiển thị trên giao diện phải khớp chính xác với dữ liệu từ `outputs/eda/eda_summary.json` và bảng chuẩn hóa Q2 như sau:
+Khi mở màn hình **Tổng quan (Overview)** trên Dashboard của Team 7 và chọn 3 thành phố **Zurich**, **Vienna**, **London** (chỉ tiêu `AADT`, `data_version = 6c4f0875dc6d`), các con số hiển thị trên giao diện phải khớp chính xác với dữ liệu từ `outputs/eda/eda_summary.json` và bảng chuẩn hóa Q2 như sau:
 
 ### 1. Bảng đối chiếu chỉ số cấp Thành phố (Màn hình Tổng quan)
 
@@ -36,7 +36,7 @@ Khi mở màn hình **Tổng quan (Overview)** trên Dashboard của Team 7 và 
 
 ### 1. Dữ liệu và Cách lọc (Data & Filtering Protocol)
 
-Phân tích khám phá và kiểm định thống kê được thực hiện trên bộ dữ liệu giao thông hài hòa Lớp 2 (`harmonized_traffic_data/traffic_clean.parquet`, `data_version = 79956ef691d2`), gồm **344.193 dòng** tại **35 thành phố châu Âu** trong giai đoạn **2015–2025**. Mỗi dòng trong bảng dữ liệu gốc biểu diễn một bộ khóa `(city, location_id, year, direction, metric_type)`.
+Phân tích khám phá và kiểm định thống kê được thực hiện trên bộ dữ liệu giao thông hài hòa Lớp 2 (`harmonized_traffic_data/traffic_clean.parquet`, `data_version = 6c4f0875dc6d`), gồm **344.193 dòng** tại **35 thành phố châu Âu** trong giai đoạn **2015–2025**. Mỗi dòng trong bảng dữ liệu gốc biểu diễn một bộ khóa `(city, location_id, year, direction, metric_type)`.
 
 Để đảm bảo tính độc lập thống kê và tránh sai lệch hệ thống khi so sánh liên đô thị, quy trình tiền xử lý tập phân tích tuân thủ nghiêm ngặt 4 quy tắc:
 1. **Lọc nhãn chất lượng (`ml_label_ok == True`):** Loại bỏ các giá trị ngoại lai ngoài khoảng $[2; 200.000]$ xe/ngày, loại bỏ dữ liệu mô phỏng (`modelled` tại Amsterdam, Marseille) và số liệu ngoại suy từ năm trước của nhà cung cấp (`provider_estimated` tại 6 thành phố Vương quốc Anh), đồng thời chỉ giữ lại dòng đầu tiên đối với các bản sao cùng giá trị trên nhiều đoạn đường con (`same_value_copies` tại Madrid và Montpellier).

@@ -1,6 +1,6 @@
 # Báo cáo Kết quả Khám phá Dữ liệu và Thống kê (EDA Findings — Team 2)
 
-- **Phiên bản dữ liệu (`data_version`):** `79956ef691d2`
+- **Phiên bản dữ liệu (`data_version`):** `6c4f0875dc6d`
 - **Hạt nhân ngẫu nhiên (`seed`):** `42` (Bootstrap 2.000 lần)
 - **Tập phân tích chuẩn:** Mỗi vị trí `(city, location_id, direction, metric_type)` đóng góp đúng **1 quan sát** (lấy `median` qua các năm hợp lệ có `ml_label_ok == True` và độ phủ `months_covered.isna() | months_covered >= 9`).
   - Tập **`AADT`:** $N = 20.687$ quan sát ($20.608$ vị trí theo nhóm) tại **25 thành phố** (2015–2025).
