@@ -75,6 +75,6 @@ src/
 ## Ghi chú chuyển đổi
 
 - Dashboard Streamlit cũ đã được xoá; `frontend-react/` là giao diện duy nhất.
-- Backend hiện thiếu artifact `eda_summary`, `temporal_*`, `graph_*` và model dự báo, nên các phần tương ứng
-  chưa hiển thị; giao diện đọc capability và tự ẩn/disable thay vì hiện tab trống. Khi backend bổ sung,
-  dữ liệu sẽ xuất hiện mà không cần sửa UI (trừ tab dự báo chưa được port).
+- Sau khi merge master, API đã có `eda`, `temporal` và `graph`; ứng dụng React dùng `traffic`, `cities` và
+  `layers`. Model dự báo vẫn chưa có nên không có tab dự báo. Giao diện đọc capability để bật/tắt lớp thay vì
+  hiện tab trống.
