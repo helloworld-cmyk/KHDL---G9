@@ -134,3 +134,8 @@ details > summary::-webkit-details-marker {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* Light OSM basemap (matches the previous dashboard's pale map style). */
+.leaflet-tile-pane {
+  filter: grayscale(0.9) brightness(1.07) contrast(0.9);
+}

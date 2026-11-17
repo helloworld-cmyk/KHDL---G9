@@ -288,6 +288,7 @@ export default function App() {
                     year={year}
                     metric={metric}
                     limit={limit}
+                    filters={filters}
                   />
                 </>
               ) : null)}

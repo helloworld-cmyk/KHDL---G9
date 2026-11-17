@@ -416,7 +416,7 @@ export default function MapView({ rows, cityMeta, city, year, limit, caps }: Map
         {mode === 'graph' && <span>Xanh lục = chỉ số thấp → đỏ = cao. Xám = thiếu giá trị.</span>}
       </div>
       <p className="mt-2 text-xs text-muted">
-        Nền: © OpenStreetMap contributors. Nhấn vào một điểm để xem chi tiết.
+        Nền: © OpenStreetMap contributors · nền được làm nhạt để điểm đo dễ đọc. Nhấn vào một điểm để xem chi tiết.
       </p>
     </div>
   )

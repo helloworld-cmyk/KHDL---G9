@@ -1,16 +1,19 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts'
-import type { City, TrafficRow } from '../lib/types'
+import type { City, EdaRow, TemporalSeries, TrafficFilters, TrafficRow } from '../lib/types'
 import { computeStats, countBy, flagCounts, histogram, roadRanges } from '../lib/stats'
+import { getEda, getTemporal } from '../lib/api'
 import { dataKindLabel, flagLabel, flowLabel, metricLabel, osmTypeLabel } from '../lib/labels'
 import { fmtCompact, fmtInt, fmtPct } from '../lib/format'
 import {
@@ -33,18 +36,62 @@ interface OverviewProps {
   year: number
   metric: string
   limit: number
+  filters: TrafficFilters
 }
 
 const axisTick = { fontSize: 11, fill: MUTED }
 const axisLine = { stroke: LINE }
 
-export default function Overview({ cityMeta, rows, year, metric, limit }: OverviewProps) {
+export default function Overview({ cityMeta, rows, year, metric, limit, filters }: OverviewProps) {
   const stats = useMemo(() => computeStats(rows), [rows])
   const bins = useMemo(() => histogram(rows), [rows])
   const ranges = useMemo(() => roadRanges(rows), [rows])
   const kinds = useMemo(() => countBy(rows, 'data_kind'), [rows])
   const flows = useMemo(() => countBy(rows, 'flow_scope'), [rows])
   const flags = useMemo(() => flagCounts(rows), [rows])
+  const [eda, setEda] = useState<EdaRow[] | null>(null)
+  const [edaLoading, setEdaLoading] = useState(true)
+  const [edaNote, setEdaNote] = useState<string | null>(null)
+  const [series, setSeries] = useState<TemporalSeries | null>(null)
+  const [seriesLoading, setSeriesLoading] = useState(true)
+  const [seriesNote, setSeriesNote] = useState<string | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setEdaLoading(true)
+    setSeriesLoading(true)
+    setEda(null)
+    setSeries(null)
+    setEdaNote(null)
+    setSeriesNote(null)
+    getEda(filters, controller.signal)
+      .then((rows) => {
+        if (controller.signal.aborted) return
+        setEda(rows)
+        if (rows.length === 0) setEdaNote('Không có dòng thống kê EDA cho bộ lọc này.')
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setEdaNote('Thống kê EDA chưa có cho thành phố này.')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setEdaLoading(false)
+      })
+    getTemporal(filters, controller.signal)
+      .then((rows) => {
+        if (controller.signal.aborted) return
+        const item = rows[0] ?? null
+        setSeries(item)
+        if (!item || item.points.length === 0) setSeriesNote('Chuỗi xu hướng chưa có cho thành phố này.')
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setSeriesNote('Chuỗi xu hướng chưa có cho thành phố này.')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setSeriesLoading(false)
+      })
+    return () => controller.abort()
+  }, [filters.city, filters.metric, filters.flow])
+
   const missingLanes = useMemo(() => rows.filter((row) => row.osm_lanes === null).length, [rows])
   const missingSpeed = useMemo(() => rows.filter((row) => row.osm_maxspeed === null).length, [rows])
 
@@ -214,6 +261,85 @@ export default function Overview({ cityMeta, rows, year, metric, limit }: Overvi
           )}
         </ChartCard>
       </div>
+
+      <Section
+        title="Xu hướng theo năm"
+        sub={`Chuỗi lưu lượng trung vị theo năm của ${cityMeta.city} từ dữ liệu Team 3.`}
+      />
+      {seriesLoading ? (
+        <div className="text-sm text-muted">Đang tải chuỗi xu hướng…</div>
+      ) : seriesNote ? (
+        <Notice tone="info">{seriesNote}</Notice>
+      ) : series && series.points.length > 0 ? (
+        <ChartCard
+          title={`Lưu lượng theo năm · ${cityMeta.city}`}
+          hint={
+            Number.isFinite(series.theil_sen_slope)
+              ? `Theil–Sen ${Number(series.theil_sen_slope).toFixed(1)} xe/năm`
+              : undefined
+          }
+          height={280}
+        >
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={series.points} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke={LINE} vertical={false} />
+              <XAxis dataKey="year" tick={axisTick} axisLine={axisLine} tickLine={false} />
+              <YAxis tickFormatter={(value) => fmtCompact(Number(value))} tick={axisTick} axisLine={false} tickLine={false} />
+              <Tooltip
+                contentStyle={chartTooltip}
+                labelFormatter={(label) => `Năm ${label}`}
+                formatter={(value) => [fmtInt(Number(value)), 'Xe/ngày']}
+              />
+              <Line type="monotone" dataKey="value" stroke={PRIMARY} strokeWidth={2.4} dot={{ r: 3 }} activeDot={{ r: 5 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </ChartCard>
+      ) : null}
+
+      <Section
+        title="Thống kê theo loại đường"
+        sub="Số liệu EDA theo loại đường và phạm vi đo (Team 2), dùng cùng bộ lọc thành phố/chỉ tiêu/phạm vi."
+      />
+      {edaLoading ? (
+        <div className="text-sm text-muted">Đang tải thống kê EDA…</div>
+      ) : edaNote ? (
+        <Notice tone="info">{edaNote}</Notice>
+      ) : eda && eda.length > 0 ? (
+        <details className="rounded-xl border border-line bg-surface">
+          <summary className="flex items-center justify-between px-4 py-3 text-sm font-semibold text-ink">
+            Bảng thống kê EDA ({fmtInt(eda.length)} dòng)
+            <ChevronDown size={16} className="text-muted" aria-hidden="true" />
+          </summary>
+          <div className="max-h-[420px] overflow-auto border-t border-line">
+            <table className="w-full text-left text-xs">
+              <thead className="sticky top-0 bg-surface-2 text-[10px] uppercase tracking-[0.06em] text-muted">
+                <tr>
+                  <th className="px-3 py-2 font-semibold">Loại đường</th>
+                  <th className="px-3 py-2 font-semibold">Phạm vi</th>
+                  <th className="px-3 py-2 font-semibold">Năm</th>
+                  <th className="px-3 py-2 text-right font-semibold">Số điểm</th>
+                  <th className="px-3 py-2 text-right font-semibold">Trung vị</th>
+                  <th className="px-3 py-2 text-right font-semibold">P10</th>
+                  <th className="px-3 py-2 text-right font-semibold">P90</th>
+                </tr>
+              </thead>
+              <tbody>
+                {eda.map((item, index) => (
+                  <tr key={`${item.osm_type}-${item.flow_scope}-${item.year_window}-${index}`} className="border-t border-line text-ink-2">
+                    <td className="px-3 py-1.5">{osmTypeLabel(item.osm_type)}</td>
+                    <td className="px-3 py-1.5">{flowLabel(item.flow_scope)}</td>
+                    <td className="px-3 py-1.5 font-mono">{item.year_window}</td>
+                    <td className="px-3 py-1.5 text-right font-mono tabular">{fmtInt(item.n_locations)}</td>
+                    <td className="px-3 py-1.5 text-right font-mono tabular">{fmtInt(item.median)}</td>
+                    <td className="px-3 py-1.5 text-right font-mono tabular">{fmtInt(item.p10)}</td>
+                    <td className="px-3 py-1.5 text-right font-mono tabular">{fmtInt(item.p90)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      ) : null}
 
       <details className="mt-4 rounded-xl border border-line bg-surface">
         <summary className="flex items-center justify-between px-4 py-3 text-sm font-semibold text-ink">

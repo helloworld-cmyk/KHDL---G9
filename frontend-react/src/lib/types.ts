@@ -73,4 +73,40 @@ export interface TrafficFilters {
   clean: boolean
 }
 
+export interface EdaRow {
+  city: string
+  metric_type: string
+  flow_scope: string
+  osm_type: string | null
+  year_window: string
+  n_locations: number
+  n_observations: number
+  mean: number
+  median: number
+  iqr: number
+  p10: number
+  p90: number
+  missing_lanes_rate: number
+  missing_maxspeed_rate: number
+}
+
+export interface TemporalPoint {
+  year: number
+  value: number
+  base_year_index: number
+  n_locations: number
+}
+
+export interface TemporalSeries {
+  city: string
+  location_id: string | null
+  metric_type: string
+  direction: string | null
+  points: TemporalPoint[]
+  trend?: string
+  theil_sen_slope?: number
+  mann_kendall_p_value?: number
+  quality_flags?: string[]
+}
+
 export type TabKey = 'overview' | 'map' | 'compare' | 'health'

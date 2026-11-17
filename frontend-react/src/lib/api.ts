@@ -1,4 +1,4 @@
-import type { City, HealthInfo, LayerPoint, TrafficFilters, TrafficMeta, TrafficRow } from './types'
+import type { City, EdaRow, HealthInfo, LayerPoint, TemporalSeries, TrafficFilters, TrafficMeta, TrafficRow } from './types'
 
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? '/api/v1'
 
@@ -181,8 +181,8 @@ export async function getLayer(
 export async function getEda(
   filters: TrafficFilters,
   signal?: AbortSignal,
-): Promise<unknown> {
-  const body = await request<{ data: unknown }>(
+): Promise<EdaRow[]> {
+  const body = await request<{ data: EdaRow[] }>(
     '/stats/eda',
     { city: filters.city, metric_type: filters.metric, flow_scope: filters.flow || undefined },
     signal,
@@ -193,8 +193,8 @@ export async function getEda(
 export async function getTemporal(
   filters: TrafficFilters,
   signal?: AbortSignal,
-): Promise<Array<Record<string, unknown>>> {
-  const body = await request<{ data: Array<Record<string, unknown>> }>(
+): Promise<TemporalSeries[]> {
+  const body = await request<{ data: TemporalSeries[] }>(
     '/stats/temporal',
     { city: filters.city, metric_type: filters.metric },
     signal,

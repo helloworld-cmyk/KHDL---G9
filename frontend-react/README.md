@@ -32,7 +32,7 @@ npm test             # vitest cho các hàm thống kê
 
 | Tab | Nội dung |
 |---|---|
-| **Tổng quan** | KPI (mẫu, trung vị, trung bình, OSM, nhãn sạch), phân bố log10, dải P10–P90 theo loại đường, cơ cấu nguồn dữ liệu/phạm vi đo/cờ chất lượng, bảng dữ liệu |
+| **Tổng quan** | KPI (mẫu, trung vị, trung bình, OSM, nhãn sạch), phân bố log10, dải P10–P90 theo loại đường, cơ cấu nguồn dữ liệu/phạm vi đo/cờ chất lượng, xu hướng theo năm, bảng EDA, bảng dữ liệu |
 | **Bản đồ** | Leaflet + nền OpenStreetMap; điểm tô theo AADT (thang log); bật lớp **Phân cụm / LISA / Trung tâm mạng lưới** ngay trong tab; popup chi tiết |
 | **So sánh** | Chọn 2 thành phố, năm và chỉ tiêu; bảng so sánh (n, trung vị, trung bình, P10/P90, OSM, thiếu số làn), biểu đồ phân bố và trung vị theo loại đường |
 | **Sức khỏe trạm** | z-score của Δlog so với trung vị/MAD thành phố, ngưỡng chỉnh được, danh sách trạm cần kiểm tra, chọn dòng xem chi tiết, cờ chất lượng |
@@ -49,7 +49,8 @@ Bộ lọc ở sidebar: thành phố, năm, chỉ tiêu, phạm vi đo, nhãn s�
 - Cảnh báo nguồn dữ liệu (modelled / provider-estimated / proxy) và cờ chất lượng luôn hiển thị cạnh số liệu.
 - Tab Sức khỏe trạm dùng `z = (Δlog − median) / max(0,6745 × MAD, 0,03)`; sàn 0,03 tránh z bùng nổ khi
   phần lớn Δlog = 0 do `carried_forward`. Đây là danh sách **cần kiểm tra**, không phải kết luận trạm sai.
-- Bản đồ dùng nền `tile.openstreetmap.de` (OpenStreetMap); cần Internet để tải tile.
+- Bản đồ dùng nền `tile.openstreetmap.de` (OpenStreetMap); cần Internet để tải tile. Nền được lọc nhạt
+  (grayscale/brightness) để giữ phong cách light của dashboard cũ.
 
 ## Cấu trúc
 
@@ -75,6 +76,7 @@ src/
 ## Ghi chú chuyển đổi
 
 - Dashboard Streamlit cũ đã được xoá; `frontend-react/` là giao diện duy nhất.
-- Sau khi merge master, API đã có `eda`, `temporal` và `graph`; ứng dụng React dùng `traffic`, `cities` và
-  `layers`. Model dự báo vẫn chưa có nên không có tab dự báo. Giao diện đọc capability để bật/tắt lớp thay vì
-  hiện tab trống.
+- Sau khi merge master, API có đủ 7 nhóm endpoint; model dự báo vẫn chưa có nên không có tab dự báo.
+  Giao diện đọc capability để bật/tắt lớp thay vì hiện tab trống.
+- Độ phủ artifact: EDA 25/25 thành phố có AADT; temporal 12/25 thành phố AADT (các thành phố còn lại trả 404
+  và UI hiện ghi chú); clusters/LISA chỉ London–Madrid 2025; graph chỉ Hamburg–Oslo–Zurich.
