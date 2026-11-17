@@ -1,13 +1,15 @@
 import streamlit as st
 import api_client
 import config
-from formatters import fmt
+from formatters import capability_ok, data_fingerprint, fmt
 
 
 def _fallback(cities):
     """Dùng khi chưa đọc được model_schema.json: chỉ gồm trường theo tài liệu API; server vẫn validate (422)."""
     return {"model_version": None, "target_unit": config.EXPECTED_UNIT, "fields": {
         "city": {"type": "str", "required": True, "allowed": [c["city"] for c in cities]},
+        "year": {"type": "int", "required": True, "min": 2015, "max": 2025},
+        "direction": {"type": "str", "required": False},
         "osm_type": {"type": "str", "required": True},
         "osm_lanes": {"type": "float", "required": False, "unit": "lanes"},
         "osm_maxspeed": {"type": "float", "required": False, "unit": "km/h"},
@@ -33,7 +35,7 @@ def _validate(F, body):
 
 
 def render(cities, health):
-    if not health.get("capabilities", {}).get("predict", True) or not health.get("model_loaded", True):
+    if not capability_ok(health.get("capabilities"), "predict") or not health.get("model_loaded", True):
         st.error(
             "Model chưa sẵn sàng (capability predict / model_loaded = false). Không thể dự báo.")
         st.button("Dự báo AADT", disabled=True)
@@ -47,6 +49,10 @@ def render(cities, health):
             f"Chưa đọc được model_schema.json ({e}). Dùng schema tối thiểu theo tài liệu API; server vẫn kiểm tra đầu vào.")
         schema = _fallback(cities)
     F = schema["fields"]
+    fp, sv = data_fingerprint(health), schema.get("data_version")
+    if fp and sv and fp != sv:  # model huấn luyện trên bản dữ liệu khác bản đang hiển thị
+        st.warning(
+            f"Model được huấn luyện trên phiên bản dữ liệu `{sv}`, khác bản đang hiển thị `{fp}`.")
     st.info(f"Model: **{schema.get('model_version') or 'chưa rõ phiên bản'}** · đầu ra: {schema.get('target_unit', config.EXPECTED_UNIT)}. "
             "Chỉ áp dụng trong miền dữ liệu huấn luyện. Thay đổi input là thay đổi đầu vào mô hình, không phải tác động nhân quả của việc sửa đường.")
     center = {c["city"]: c.get("center") for c in cities}
@@ -55,7 +61,12 @@ def render(cities, health):
         col, key, label = cols[i % 2], f"pred_{k}_{body.get('city')}", f"{k} ({s['unit']})" if s.get(
             "unit") else k
         if "allowed" in s:
-            body[k] = col.selectbox(label, s["allowed"], key=key)
+            # trường không bắt buộc cho phép để trống
+            none_label = "(chưa rõ)"
+            opts = list(s["allowed"]) if s.get("required") else [
+                none_label] + list(s["allowed"])
+            v = col.selectbox(label, opts, key=key)
+            body[k] = None if v == none_label else v
         elif s.get("type") == "bool":
             body[k] = col.checkbox(label, key=key)
         elif s.get("type") in ("int", "float"):
@@ -65,7 +76,8 @@ def render(cities, health):
             d = (center.get(body.get("city")) or [None, None])
             dv = {"lon": d[0], "lat": d[1]}.get(k)
             kw = {"step": 1} if s["type"] == "int" else {"format": "%.4f"}
-            default = dv if dv is not None else s.get("min", 0)
+            default = s["max"] if k == "year" and "max" in s else (
+                dv if dv is not None else s.get("min", 0))  # năm mới nhất
             body[k] = col.number_input(label, value=int(
                 default) if s["type"] == "int" else float(default), key=key, **kw)
         else:
