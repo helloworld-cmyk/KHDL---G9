@@ -127,3 +127,10 @@ AGENTS.MD
 
 # Agent scratch space (temp files, logs).
 .agent/
+# Local publication web used to exercise traffic_crawl; not part of the repo.
+/fake_crawl/
+/handoff/
+/HANDOFF.md
+/MANIFEST.json
+/.dockerignore
+/runs/
