@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #f4f6fa;
+  --color-surface: #ffffff;
+  --color-surface-2: #f8fafc;
+  --color-ink: #0f172a;
+  --color-ink-2: #334155;
+  --color-muted: #5a6b80;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-primary: #1e40af;
+  --color-primary-600: #1d4ed8;
+  --color-primary-50: #eff6ff;
+  --color-accent: #d97706;
+  --color-accent-ink: #b45309;
+  --color-accent-50: #fffbeb;
+  --color-good: #0f766e;
+  --color-bad: #b91c1c;
+  --color-sidebar: #0b1220;
+  --color-sidebar-2: #111c33;
+  --color-sidebar-line: #24324a;
+  --font-sans: "Fira Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Fira Code", "SFMono-Regular", Consolas, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(30, 64, 175, 0.16);
+}
+
+:focus-visible {
+  outline: 3px solid rgba(30, 64, 175, 0.45);
+  outline-offset: 2px;
+}
+
+button,
+select,
+input {
+  font: inherit;
+}
+
+input[type="range"] {
+  accent-color: var(--color-primary);
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(900px 340px at 88% -10%, rgba(59, 130, 246, 0.3), transparent 62%),
+    radial-gradient(620px 280px at 12% 120%, rgba(217, 119, 6, 0.16), transparent 60%),
+    linear-gradient(135deg, #0b1220 0%, #0e1a30 55%, #12244a 100%);
+  color: #f8fafc;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.07) 0 1px, transparent 1px 88px),
+    repeating-linear-gradient(0deg, rgba(148, 163, 184, 0.07) 0 1px, transparent 1px 88px);
+  mask-image: linear-gradient(120deg, transparent 35%, #000 100%);
+  pointer-events: none;
+}
+
+/* Leaflet */
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  border-radius: 12px;
+  background: #dbe3ec;
+  font-family: var(--font-sans);
+  z-index: 0;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+}
+
+.leaflet-popup-content {
+  margin: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+
+.leaflet-popup-content b {
+  color: var(--color-ink);
+}
+
+/* Details / summary */
+details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Scrollbars */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

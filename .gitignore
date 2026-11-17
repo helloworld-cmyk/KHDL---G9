@@ -132,3 +132,7 @@ AGENTS.MD
 .agents/
 team7.md
 team8.md
+
+# React frontend local env
+frontend-react/.env
+frontend-react/.env.local
