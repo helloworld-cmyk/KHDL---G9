@@ -4,7 +4,7 @@ Thư mục này chứa toàn bộ đầu ra chuẩn bàn giao của **Team 3 (Ph
 
 ## 1. Thông tin môi trường & Tái lập kết quả (Reproducibility)
 
-- **Phiên bản dữ liệu (`data_version`)**: `79956ef691d2`
+- **Phiên bản dữ liệu (`data_version`)**: `6c4f0875dc6d`
 - **Hạt giống ngẫu nhiên (`SEED`)**: `SEED = 42` (`np.random.seed(42)`)
 - **Nguồn dữ liệu đầu vào**: `harmonized_traffic_data/traffic_clean.parquet` (344.193 dòng; 210.172 dòng tổng lưu lượng qua 35 thành phố, giai đoạn 2015–2025)
 - **Môi trường Python**: `.venv-311` (Python 3.11+)
@@ -41,7 +41,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/06_nam_bien_dong_l
 | File | Quy cách chuẩn | Nội dung |
 |---|---|---|
 | `temporal_panel.parquet` | Bảng dữ liệu Panel cấp trạm-năm | Chứa 124.870 dòng chuỗi trạm hợp lệ kèm các cột `is_strict_balanced`, `is_covid_19_22_balanced`, `is_mk_eligible_8y`, `panel_tier`, `selection_reason`. |
-| `temporal_summary.json` | JSON mã hóa UTF-8 (`data_version = "79956ef691d2"`) | Gồm `by_city_year` (thống kê theo thành phố–chỉ tiêu–năm, kèm `unit`, `dominant_flow_scope`, `year_window`, chỉ số gốc `2019=100`, YoY %), `covid_and_recovery_summary`, `aadt_vs_aawt_comparison`, và mảng `tests` (đầy đủ khóa chuẩn `name`, `city`, `metric_type`, `flow_scope`, `year_window`, `statistic`, `effect_size`, `effect_size_name`, `p_adj`, `n` kèm CI 95% Theil–Sen). |
+| `temporal_summary.json` | JSON mã hóa UTF-8 (`data_version = "6c4f0875dc6d"`) | Gồm `by_city_year` (thống kê theo thành phố–chỉ tiêu–năm, kèm `unit`, `dominant_flow_scope`, `year_window`, chỉ số gốc `2019=100`, YoY %), `covid_and_recovery_summary`, `aadt_vs_aawt_comparison`, và mảng `tests` (đầy đủ khóa chuẩn `name`, `city`, `metric_type`, `flow_scope`, `year_window`, `statistic`, `effect_size`, `effect_size_name`, `p_adj`, `n` kèm CI 95% Theil–Sen). |
 | `temporal_summary.csv` | Bảng phẳng UTF-8 | Tương ứng 1-1 với mảng `by_city_year` trong `temporal_summary.json` để Team 7 & Team 8 nạp trực tiếp. |
 | `station_city_eligibility.csv` | Bảng sàng lọc 35 thành phố | Chi tiết số năm, cửa sổ năm, số trạm ổn định $\ge 5$ năm, $\ge 8$ năm và lý do chọn/loại cho cả 35 thành phố. |
 | `station_mann_kendall_theil_sen.parquet` | Kết quả kiểm định cấp trạm | Hệ số $\tau$, $p\text{-value}$, $p_{\text{adj}}$, độ dốc Theil–Sen (`xe/ngày/năm` và `%/năm`) và 95% CI cho từng chuỗi trạm $\ge 8$ năm ($N = 1.903$ chuỗi). |

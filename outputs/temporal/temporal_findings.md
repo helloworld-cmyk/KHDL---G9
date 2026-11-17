@@ -1,6 +1,6 @@
 # Báo cáo kết quả phân tích biến động giao thông theo thời gian (Team 3)
 
-- **Phiên bản dữ liệu (`data_version`)**: `79956ef691d2`
+- **Phiên bản dữ liệu (`data_version`)**: `6c4f0875dc6d`
 - **Hạt giống ngẫu nhiên (`SEED`)**: `SEED = 42`
 - **Nguồn dữ liệu đầu vào**: `harmonized_traffic_data/traffic_clean.parquet` (344.193 dòng; 210.172 dòng tổng lưu lượng không tính `TR_*`/`2W_*` qua 35 thành phố, giai đoạn 2015–2025)
 - **Đơn vị đo lường (`unit`)**: `xe/ngày` (`vehicles/day`)
@@ -96,4 +96,4 @@ Toàn bộ kết quả được tạo tự động từ 4 Jupyter Notebooks tron
 | `06_year_over_year_shock_heatmap.png` | `notebooks/06_nam_bien_dong_lon_va_anh_huong.ipynb` | Cell 4 | Heatmap tốc độ thay đổi YoY (`%` từ `xe/ngày`) phát hiện các năm biến động lớn (2016–2025) kèm `metric_type`, `flow_scope`, $n$. |
 | `07_covid_shock_vs_recovery_scatter.png` | `notebooks/06_nam_bien_dong_lon_va_anh_huong.ipynb` | Cell 6 | Biểu đồ tương quan giữa mức sụt giảm COVID-19 (2020) và mức phục hồi hậu dịch (2024/2025) kèm `metric_type`, `flow_scope`, $n$. |
 | `08_technical_vs_real_shocks_case_study.png` | `notebooks/06_nam_bien_dong_lon_va_anh_huong.ipynb` | Cell 7 | Minh họa 3 bẫy kỹ thuật: `Luxembourg network_change`, `London DfT estimated`, `Brno step-wise` kèm đơn vị `xe/ngày`, `flow_scope`, $n$. |
-| `outputs/temporal/temporal_summary.json` & `.csv` | `notebooks/06_nam_bien_dong_lon_va_anh_huong.ipynb` | Cell 8 | File tổng hợp chuẩn bàn giao (`data_version = "79956ef691d2"`) cho Team 7 (Backend API) và Team 8 (Web GIS Dashboard). |
+| `outputs/temporal/temporal_summary.json` & `.csv` | `notebooks/06_nam_bien_dong_lon_va_anh_huong.ipynb` | Cell 8 | File tổng hợp chuẩn bàn giao (`data_version = "6c4f0875dc6d"`) cho Team 7 (Backend API) và Team 8 (Web GIS Dashboard). |

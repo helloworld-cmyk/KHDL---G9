@@ -48,12 +48,14 @@ def test_loaded_artifact_switches_the_capability_on(fake_root, monkeypatch):
 
 
 def test_capability_needs_every_artifact(fake_root, monkeypatch):
-    """Team 3 delivers two files; one alone keeps the capability off and names the other."""
+    """Team 3 delivers three files; one alone keeps the capability off and names the others."""
     _touch(fake_root, "outputs/temporal/temporal_summary.json")
     monkeypatch.setitem(loaders.OPTIONAL_READERS, "temporal_summary", lambda path, context: {})
     store = load_store(Settings(root=fake_root))
     assert store.capabilities["temporal"] is False
-    assert _reasons(store)["temporal_panel"] == "not_found" and "temporal_summary" not in _reasons(store)
+    reasons = _reasons(store)
+    assert reasons["temporal_panel"] == "not_found" and reasons["temporal_station_trends"] == "not_found"
+    assert "temporal_summary" not in reasons
 
 
 def test_partial_team6_delivery_keeps_predict_503(fake_root):
@@ -76,8 +78,9 @@ def test_stats_503_reasons_follow_health(fake_root):
         eda = client.get(f"{API}/stats/eda", params={"city": "FakeCityA"}).json()["error"]
         temporal = client.get(f"{API}/stats/temporal", params={"city": "FakeCityA"}).json()["error"]
     assert [(a["name"], a["reason"]) for a in eda["details"]["artifacts"]] == [("eda_summary", missing["eda_summary"])]
+    temporal_names = ("temporal_panel", "temporal_summary", "temporal_station_trends")
     assert {a["name"]: a["reason"] for a in temporal["details"]["artifacts"]} == {
-        "temporal_panel": missing["temporal_panel"], "temporal_summary": missing["temporal_summary"]}
+        name: missing[name] for name in temporal_names}
 
 
 def test_no_endpoint_returns_an_empty_success_when_artifacts_are_missing(fake_root):

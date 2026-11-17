@@ -11,6 +11,8 @@ FakeCityA has rows (as Team 4 leaves most cities out) and its data_version is a 
 that tests replace.
 FAKE_eda_summary.json mimics outputs/eda/eda_summary.json of Team 2 (keys, order and value
 types of the delivered file); its data_version is a placeholder that tests replace.
+fake_temporal_*() mimic the three Team 3 files (temporal_panel.parquet, temporal_summary.json,
+station_mann_kendall_theil_sen.parquet); their data_version placeholders are replaced by tests.
 Cities FakeCityA/FakeCityB and every value are invented.
 """
 from __future__ import annotations
@@ -36,6 +38,21 @@ GRAPH_COLUMNS = ["city", "location_id", "betweenness_length", "betweenness_time"
                  "betweenness_local_5km", "degree_avg", "closeness_avg", "intersection_density_300m",
                  "graph_match_status", "data_version", "lon", "lat", "osm_type", "flow_scope", "direction",
                  "n_edges_matched", "matched_osmids", "direction_mode"]
+
+# Column order of temporal_panel.parquet written by notebooks/04_tao_tap_tram_on_dinh.ipynb (Team 3)
+TEMPORAL_PANEL_COLUMNS = ["city", "country", "year", "location_id", "location_id_kind", "direction", "metric_type",
+                          "value", "data_kind", "flow_scope", "osm_type", "osm_lanes", "osm_maxspeed",
+                          "months_covered", "coverage_known", "quality_flags", "ml_label_ok", "lon", "lat",
+                          "city_n_years", "station_n_years", "station_min_year", "station_max_year", "year_window",
+                          "has_base_2019", "is_strict_balanced", "is_covid_19_22_balanced",
+                          "is_covid_19_24_balanced", "is_ge_5y", "is_mk_eligible_8y", "panel_tier",
+                          "selection_status", "selection_reason", "unit", "data_version"]
+
+# Column order of station_mann_kendall_theil_sen.parquet written by Team 3
+TEMPORAL_STATION_COLUMNS = ["city", "metric_type", "location_id", "direction", "flow_scope", "osm_type", "n_years",
+                            "year_window", "median_value", "theil_sen_slope_veh_yr", "theil_sen_slope_pct_yr",
+                            "theil_sen_ci95_lo_pct_yr", "theil_sen_ci95_hi_pct_yr", "mk_tau", "p_raw", "p_adj_bh",
+                            "trend_class_raw", "trend_class_fdr"]
 
 
 def _row(city, year, location_id, value, cluster_id, quadrant, p_value, lon, lat, **extra):
@@ -127,6 +144,99 @@ def fake_graph_frame() -> pd.DataFrame:
     return frame
 
 
+def _panel_row(city, year, location_id, metric_type, direction, value, **extra):
+    row = {
+        "city": city, "country": "Fakeland", "year": year, "location_id": location_id,
+        "location_id_kind": "source_id", "direction": direction, "metric_type": metric_type,
+        "value": float(value), "data_kind": "observed", "flow_scope": "whole_road", "osm_type": "primary",
+        "osm_lanes": 2.0, "osm_maxspeed": 50.0, "months_covered": None, "coverage_known": False,
+        "quality_flags": None, "ml_label_ok": True, "lon": 10.0, "lat": 50.0, "city_n_years": 3,
+        "station_n_years": 3, "station_min_year": 2019, "station_max_year": 2021, "year_window": "2019-2021",
+        "has_base_2019": True, "is_strict_balanced": True, "is_covid_19_22_balanced": True,
+        "is_covid_19_24_balanced": True, "is_ge_5y": False, "is_mk_eligible_8y": False,
+        "panel_tier": "Tier_1_Core", "selection_status": "selected",
+        "selection_reason": "selected: fake_balanced", "unit": "vehicles/day", "data_version": "FAKEVERSION0",
+    }
+    row.update(extra)
+    return row
+
+
+def fake_temporal_panel() -> pd.DataFrame:
+    """Same columns and dtypes as outputs/temporal/temporal_panel.parquet (Team 3).
+
+    FakeCityA has two stations: L1 (AADT and AAWT, both directions) and L2 (AADT, one flag).
+    FakeCityB has no panel rows, as several cities are absent from the real panel.
+    """
+    rows = [
+        _panel_row("FakeCityA", 2019, "L1", "AADT", "both", 1000.0),
+        _panel_row("FakeCityA", 2020, "L1", "AADT", "both", 1100.0),
+        _panel_row("FakeCityA", 2021, "L1", "AADT", "both", 1200.0, quality_flags="single_day_count_expanded"),
+        _panel_row("FakeCityA", 2019, "L1", "AAWT", "both", 1300.0),
+        _panel_row("FakeCityA", 2020, "L1", "AAWT", "both", 1350.0),
+        _panel_row("FakeCityA", 2019, "L2", "AADT", "aller", 500.0, flow_scope="one_direction"),
+        _panel_row("FakeCityA", 2020, "L2", "AADT", "aller", 400.0, flow_scope="one_direction",
+                   selection_status="excluded_unbalanced_short", panel_tier="Tier_3_Excluded_Short_Window"),
+    ]
+    frame = pd.DataFrame(rows)[TEMPORAL_PANEL_COLUMNS]
+    frame["months_covered"] = pd.array([None] * len(frame), dtype="Int64")
+    frame["coverage_known"] = frame["coverage_known"].astype("boolean")
+    frame["has_base_2019"] = frame["has_base_2019"].astype(bool)
+    return frame
+
+
+def _city_year(city, metric_type, flow_scope, year, n_locations, median, base_index, **extra):
+    row = {"data_version": "FAKEVERSION0", "city": city, "metric_type": metric_type,
+           "dominant_flow_scope": flow_scope, "panel_scope": "covid_19_22_balanced",
+           "year_window": "2019-2021", "year": year, "unit": "vehicles/day",
+           "n_locations": n_locations, "n_observations": n_locations, "mean": float(median),
+           "median": float(median), "iqr": 50.0, "p10": float(median) * 0.8, "p90": float(median) * 1.2,
+           "base_2019_index_median": base_index, "base_2019_index_iqr": 2.0,
+           "change_vs_2019_pct_median": base_index - 100.0, "covid_2020_drop_pct_median": -10.0,
+           "recovery_from_2020_pts": None, "yoy_pct_median": None, "yoy_pct_iqr": None}
+    row.update(extra)
+    return row
+
+
+def fake_temporal_summary() -> dict:
+    """Same keys and value types as outputs/temporal/temporal_summary.json (Team 3)."""
+    rows = [
+        _city_year("FakeCityA", "AADT", "whole_road", 2019, 2, 1000.0, 100.0),
+        _city_year("FakeCityA", "AADT", "whole_road", 2020, 2, 900.0, 90.0),
+        _city_year("FakeCityA", "AADT", "whole_road", 2021, 2, 1100.0, 110.0),
+        _city_year("FakeCityA", "AAWT", "whole_road", 2019, 1, 1300.0, 100.0),
+        _city_year("FakeCityA", "AAWT", "whole_road", 2020, 1, 1350.0, 103.85),
+    ]
+    tests = [{"name": "mann_kendall_theil_sen_station_panel", "city": "FakeCityA", "metric_type": "AADT",
+              "flow_scope": "whole_road", "year_window": "2019-2021", "statistic": 1.0,
+              "effect_size": 0.5, "effect_size_name": "median_kendall_tau", "p_raw": 0.01,
+              "n": 2, "median_theil_sen_veh_per_yr": 50.0, "median_theil_sen_pct_per_yr": 5.0,
+              "iqr_theil_sen_pct_per_yr": 1.0, "pct_decreasing_p05": 0.0, "pct_increasing_p05": 100.0,
+              "pct_decreasing_fdr05": 0.0, "pct_increasing_fdr05": 100.0, "p_adj": 0.02}]
+    return {"data_version": "FAKEVERSION0", "base_year": 2019, "unit": "vehicles/day",
+            "by_city_year": rows, "tests": tests}
+
+
+def _station_row(city, location_id, metric_type, direction, slope, p_adj, trend, **extra):
+    row = {"city": city, "metric_type": metric_type, "location_id": location_id, "direction": direction,
+           "flow_scope": "whole_road", "osm_type": "primary", "n_years": 3, "year_window": "2019-2021",
+           "median_value": 1100.0, "theil_sen_slope_veh_yr": slope, "theil_sen_slope_pct_yr": 5.0,
+           "theil_sen_ci95_lo_pct_yr": 1.0, "theil_sen_ci95_hi_pct_yr": 9.0, "mk_tau": 0.5,
+           "p_raw": 0.01, "p_adj_bh": p_adj, "trend_class_raw": trend, "trend_class_fdr": trend}
+    row.update(extra)
+    return row
+
+
+def fake_temporal_station_trends() -> pd.DataFrame:
+    """Same columns and dtypes as station_mann_kendall_theil_sen.parquet (Team 3)."""
+    rows = [
+        _station_row("FakeCityA", "L1", "AADT", "both", 50.0, 0.02, "Increasing (FDR<0.05)"),
+        _station_row("FakeCityA", "L1", "AAWT", "both", -20.0, 0.30, "Stable / Inconclusive"),
+        _station_row("FakeCityA", "L2", "AADT", "aller", -10.0, 0.90, "Stable / Inconclusive",
+                     flow_scope="one_direction"),
+    ]
+    return pd.DataFrame(rows)[TEMPORAL_STATION_COLUMNS]
+
+
 def main() -> int:
     path = HERE / "FAKE_spatial_layers.geojson"
     fake_layer_frame().to_file(path, driver="GeoJSON")
@@ -136,6 +246,15 @@ def main() -> int:
     print(f"wrote {path.name}")
     path = HERE / "FAKE_eda_summary.json"
     path.write_text(json.dumps(fake_eda_summary(), indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {path.name}")
+    path = HERE / "FAKE_temporal_panel.parquet"
+    fake_temporal_panel().to_parquet(path, index=False)
+    print(f"wrote {path.name}")
+    path = HERE / "FAKE_temporal_summary.json"
+    path.write_text(json.dumps(fake_temporal_summary(), indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {path.name}")
+    path = HERE / "FAKE_temporal_station_trends.parquet"
+    fake_temporal_station_trends().to_parquet(path, index=False)
     print(f"wrote {path.name}")
     return 0
 

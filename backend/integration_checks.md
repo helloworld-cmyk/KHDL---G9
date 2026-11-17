@@ -1,6 +1,6 @@
 # Báo cáo kiểm tra tích hợp, backend Team 7
 
-Mọi số liệu dưới đây là kết quả của các lệnh đã chạy thật, ghi lại ngày 2026-11-08. Mục nào chưa chạy được vì thiếu output của team khác thì ghi rõ "chưa kiểm chứng" kèm tên artifact còn thiếu.
+Mọi số liệu dưới đây là kết quả của các lệnh đã chạy thật, cập nhật ngày 2026-11-17. Mục nào chưa chạy được vì thiếu output của team khác thì ghi rõ "chưa kiểm chứng" kèm tên artifact còn thiếu.
 
 ## Môi trường
 
@@ -22,9 +22,9 @@ Chạy từ gốc repo:
 .\.venv-311\Scripts\python.exe -m backend.scripts.benchmark --spawn       # bảng 3 (tự khởi động uvicorn ở cổng 8765)
 ```
 
-Kết quả `pytest` lần chạy cuối (Giai đoạn 5, sau khi tích hợp Team 2): **126 passed** (cảnh báo duy nhất là StarletteDeprecationWarning gợi ý dùng `httpx2`). `integration_check` cho 15/15 mục chạy được đều đạt (bảng 1).
+Kết quả `pytest` lần chạy cuối (sau khi tích hợp Team 3 và Team 4): **172 passed** (cảnh báo duy nhất là StarletteDeprecationWarning gợi ý dùng `httpx2`). `integration_check` cho 15/15 mục chạy được đều đạt (bảng 1).
 
-Phần đọc layer Team 5 mới được kiểm thử trên **fixture giả** (`backend/tests/fixtures/FAKE_spatial_layers.geojson`, tạo bằng cùng lệnh ghi file của `assets/spatial_analysis.py`), qua `backend/tests/test_layers.py`. Chưa kiểm thử trên file thật vì Team 5 chưa bàn giao.
+Các layer của Team 4 và Team 5 được kiểm thử trên cả fixture giả (`backend/tests/fixtures/`) và file thật hiện có trong repo (`outputs/graph/graph_features.parquet`, `outputs/2025/spatial_layers.geojson`).
 
 ## 1. Integration checks (spec mục 8)
 
@@ -32,7 +32,7 @@ Script chạy app thật, gồm cả bước nạp và kiểm định dữ liệ
 
 | Kiểm tra | Kết quả | Bằng chứng |
 |---|---|---|
-| GET /health -> 200 | ĐẠT | status=degraded, rows_loaded=344193, cities_loaded=35, model_loaded=False, capabilities.eda=true, missing=temporal_panel:not_found, temporal_summary:not_found, graph_features:not_found, spatial_layers:not_found, model_pipeline:not_found, model_schema:not_found |
+| GET /health -> 200 | ĐẠT | status=degraded, rows_loaded=344193, cities_loaded=35, model_loaded=False, capabilities.eda/temporal/spatial/graph=true, missing=model_pipeline:not_found, model_schema:not_found |
 | rows_loaded khớp parquet | ĐẠT | 344193 vs 344193 |
 | GET /cities -> 200, 35 thành phố | ĐẠT | 35 thành phố, khớp tập `city` của parquet |
 | GET /traffic?city=London&year=2025 -> 200 | ĐẠT | total=6135 (parquet 6135), returned=5000, truncated=True, unit=vehicles_per_day |
@@ -40,15 +40,15 @@ Script chạy app thật, gồm cả bước nạp và kiểm định dữ liệ
 | GET /stats/eda lọc metric_type + flow_scope | ĐẠT | Madrid AAWT whole_road: 14 dòng API = 14 dòng file |
 | GET /stats/eda?city=Amsterdam -> 404 not_found | ĐẠT | Team 2 không có thống kê cho Amsterdam; `details.available` = 30 thành phố |
 | Toàn bộ 749 dòng EDA của 30 thành phố khớp file (pytest `test_every_eda_row_matches_the_team2_file`) | ĐẠT | 30/30 thành phố trả 200, danh sách dòng bằng đúng `by_city_road_type` |
-| GET /stats/temporal -> 200 hoặc 503 có lý do | ĐẠT (503) | artifact_unavailable, temporal_panel:not_found, temporal_summary:not_found |
-| GET /layers/clusters -> 200 | **Chưa kiểm chứng, thiếu `outputs/2025/spatial_layers.geojson` (Team 5)** | Hiện trả 503 artifact_unavailable, spatial_layers:not_found |
-| GET /layers/lisa -> 200 | **Chưa kiểm chứng, thiếu `outputs/2025/spatial_layers.geojson` (Team 5)** | Hiện trả 503 artifact_unavailable, spatial_layers:not_found |
-| GET /layers/graph | **Chưa kiểm chứng, thiếu `outputs/graph/graph_features.parquet` (Team 4, file mới có ở nhánh `feature/team4-graph-features`)** | Hiện trả 503 artifact_unavailable, graph_features:not_found |
+| GET /stats/temporal -> 200 hoặc 503 có lý do | ĐẠT (200) | London: 1 chuỗi AADT cấp thành phố; trạm có đủ điểm panel và Theil–Sen/Mann–Kendall từ file Team 3 |
+| GET /layers/clusters -> 200 | ĐẠT | 2 feature cho London 2025 từ `outputs/2025/spatial_layers.geojson` |
+| GET /layers/lisa -> 200 | ĐẠT | 2 feature cho London 2025 từ `outputs/2025/spatial_layers.geojson` |
+| GET /layers/graph | ĐẠT | 2 feature cho Zurich 2025 từ `outputs/graph/graph_features.parquet` |
 | POST /predict -> 200 hoặc 503 | ĐẠT (503) | model_not_loaded, thiếu `outputs/ml/model_pipeline.joblib` và `model_schema.json` (Team 6) |
 | Không trộn city/year/metric_type, unit luôn vehicles_per_day | ĐẠT | 6/6 truy vấn: London 2025 AADT, Madrid 2024 AAWT, Stockholm 2020 AAWT_as_AADT, Helsinki 2019 AADT_weekday_proxy, Amsterdam 2019 AADT_modelled, Vienna 2023 TR_AAWT |
 | Khóa trùng chỉ có khi nguồn gắn `duplicate_key`; `ml_only` không có khóa trùng | ĐẠT | 5.234 dòng trùng khóa trong các trang trả về (Montpellier 2024, Madrid 2025, Toulouse 2022, Marseille 2020, mọi metric) đều có `duplicate_key`; `ml_only` Montpellier: 0 khóa trùng |
 | Đối chiếu ≥ 5 bản ghi API với parquet | ĐẠT | 7 bản ghi (8 dòng), xem bảng 2 |
-| Đối chiếu 1 điểm trên GeoJSON | **Chưa kiểm chứng, thiếu `outputs/2025/spatial_layers.geojson` (Team 5)** | |
+| Đối chiếu 1 điểm trên GeoJSON | ĐẠT | feature London 2025 khớp properties/geometry của `spatial_layers.geojson` (pytest `test_layers.py`) |
 
 Ghi chú: ở lần chạy đầu, mục đối chiếu báo "KHÔNG ĐẠT". Nguyên nhân là lỗi trong chính script kiểm tra: hàm so sánh coi `pd.NA` của parquet khác `null` của API. API trả `null` là đúng. Sau khi sửa hàm so sánh, mục này đạt; không có thay đổi nào ở code của API.
 
@@ -121,15 +121,12 @@ Pydantic vẫn là lớp kiểm tra contract duy nhất của mọi response.
 ## 4. Đối chiếu contract
 
 - `backend/openapi.json` được sinh từ chính app. Test `test_openapi_file_is_current` báo lỗi nếu file lệch với code.
-- `mock_samples/cities.json`, `traffic.json` (Team 1) và `stats_eda.json` (Team 2) được sinh từ dữ liệu thật qua cùng bước nạp và service với API. Các test `test_mock_samples_match_the_api` và `test_eda_mock_sample_matches_the_api` gọi API thật và so với file mẫu (bỏ qua `generated_at`).
+- `mock_samples/cities.json`, `traffic.json` (Team 1), `stats_eda.json` (Team 2) và `stats_temporal.json` (Team 3) được sinh từ dữ liệu thật qua cùng bước nạp và service với API. Các test tương ứng gọi API thật và so với file mẫu (bỏ qua `generated_at`).
 - `mock_samples/layers_clusters.geojson` và `mock_samples/prediction.json` là **mẫu minh họa, chưa từ output thật**.
 
 ## 5. Chưa kiểm chứng
 
 | Mục | Đang chờ |
 |---|---|
-| `/stats/temporal` trả 200 | `outputs/temporal/temporal_panel.parquet`, `temporal_summary.json` (Team 3) |
-| `/layers/clusters`, `/layers/lisa` trả 200, 1 điểm GeoJSON khớp | `outputs/2025/spatial_layers.geojson` (Team 5) |
-| `/layers/graph` trả 200 | `outputs/graph/graph_features.parquet` (Team 4, chưa vào master) |
 | `/predict` trả 200, sample chuẩn | `outputs/ml/model_pipeline.joblib`, `model_schema.json` (Team 6) |
 | Frontend Team 8 gọi API thật | Team 8 chạy dashboard với `TEAM7_API_URL` trỏ tới server này |

@@ -137,17 +137,21 @@ def main() -> int:
               absent.status_code == 404 and absent.json()["error"]["code"] == "not_found",
               f"HTTP {absent.status_code}, available = {len(absent.json()['error']['details']['available'])} thành phố")
 
-        for path, params, status, code in [
-            ("/stats/temporal", {"city": "London"}, 503, "artifact_unavailable"),
-            ("/layers/clusters", {"city": "London", "year": 2025}, 503, "artifact_unavailable"),
-            ("/layers/lisa", {"city": "London", "year": 2025}, 503, "artifact_unavailable"),
-            ("/layers/graph", {"city": "Zurich", "year": 2025}, 503, "artifact_unavailable"),
+        for path, params in [
+            ("/stats/temporal", {"city": "London"}),
+            ("/layers/clusters", {"city": "London", "year": 2025}),
+            ("/layers/lisa", {"city": "London", "year": 2025}),
+            ("/layers/graph", {"city": "Zurich", "year": 2025}),
         ]:
             r = get(path, **params)
             err = r.json().get("error", {})
             reasons = [f"{a['name']}:{a['reason']}" for a in err.get("details", {}).get("artifacts", [])]
-            check(f"GET {path} -> {status} có lý do", r.status_code == status and err.get("code") == code and reasons,
-                  f"HTTP {r.status_code} {err.get('code')} {reasons}")
+            integrated = r.status_code == 200 and "data" in r.json()
+            unavailable = (r.status_code == 503 and err.get("code") == "artifact_unavailable"
+                           and bool(reasons))
+            evidence = (f"HTTP {r.status_code}, {len(r.json().get('data') or [])} mục" if integrated
+                        else f"HTTP {r.status_code} {err.get('code')} {reasons}")
+            check(f"GET {path} -> 200 hoặc 503 có lý do", integrated or unavailable, evidence)
         predict = client.post(f"{API_PREFIX}/predict", json=PREDICT_BODY)
         check("POST /predict -> 503 model_not_loaded", predict.status_code == 503
               and predict.json()["error"]["code"] == "model_not_loaded", f"HTTP {predict.status_code} {predict.json()['error']['code']}")

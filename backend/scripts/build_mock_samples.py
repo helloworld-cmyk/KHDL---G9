@@ -1,9 +1,9 @@
 """Write backend/mock_samples/ for Team 8.
 
-cities.json, traffic.json (Team 1) and stats_eda.json (Team 2) are built from the real files with
-the same startup loading and services as the API. layers_clusters.geojson and prediction.json
-are ILLUSTRATIVE ONLY: no Team 5 or Team 6 output exists yet, so their values are invented and
-each file says so in "_note".
+cities.json, traffic.json (Team 1), stats_eda.json (Team 2) and stats_temporal.json (Team 3) are
+built from the real files with the same startup loading and services as the API.
+layers_clusters.geojson and prediction.json are ILLUSTRATIVE ONLY: no Team 5 or Team 6 output
+exists yet, so their values are invented and each file says so in "_note".
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from backend.loaders import load_store
 from backend.schemas import ClusterFeatureCollection, PredictResponse
 from backend.services import envelope_fields
 from backend.services.metadata import list_cities
-from backend.services.statistics import get_eda
+from backend.services.statistics import get_eda, get_temporal
 from backend.services.traffic import get_traffic
 
 OUTPUT = Path(__file__).resolve().parents[1] / "mock_samples"
@@ -75,6 +75,10 @@ def main() -> int:
                                     limit=20, known_metric_types=store.metric_types)
     _write("traffic.json", _json(get_traffic(store, filters)))
     _write("stats_eda.json", _json(get_eda(store, settings, "London", None, None)))
+    if store.capabilities["temporal"]:
+        _write("stats_temporal.json", _json(get_temporal(store, settings, "London", None, None)))
+    else:
+        print("temporal artifacts are not loaded: stats_temporal.json stays unchanged")
     _write("layers_clusters.geojson", _illustrative_clusters())
     _write("prediction.json", _illustrative_prediction())
     print(f"data_fingerprint {store.data_fingerprint}, rows {store.rows_loaded}")

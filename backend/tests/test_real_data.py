@@ -88,3 +88,75 @@ def test_eda_mock_sample_matches_the_api(real_store):
         eda = client.get("/api/v1/stats/eda", params={"city": "London"}).json()
     sample = json.loads((REPO_ROOT / "backend" / "mock_samples" / "stats_eda.json").read_text(encoding="utf-8"))
     assert _without_timestamp(eda) == _without_timestamp(sample), "run: python -m backend.scripts.build_mock_samples"
+
+
+def test_temporal_city_series_matches_the_team3_summary(real_store):
+    import json
+
+    from fastapi.testclient import TestClient
+
+    from backend.main import create_app
+
+    document = json.loads((REPO_ROOT / "outputs" / "temporal" / "temporal_summary.json")
+                          .read_text(encoding="utf-8"))
+    assert real_store.capabilities["temporal"] is True
+    city = "London"
+    app = create_app(Settings(cors_origins=("http://localhost:8501",)), load_data=False)
+    app.state.store = real_store
+    with TestClient(app) as client:
+        response = client.get("/api/v1/stats/temporal", params={"city": city})
+    assert response.status_code == 200
+    served = response.json()["data"]
+    expected = [row for row in document["by_city_year"] if row["city"] == city]
+    assert sorted({(row["metric_type"]) for row in expected}) == sorted({s["metric_type"] for s in served})
+    for series in served:
+        rows = sorted((row for row in expected if row["metric_type"] == series["metric_type"]),
+                      key=lambda row: row["year"])
+        assert [point["year"] for point in series["points"]] == [row["year"] for row in rows]
+        assert [point["value"] for point in series["points"]] == [row["median"] for row in rows]
+        assert [point["base_year_index"] for point in series["points"]] == \
+               [row["base_2019_index_median"] for row in rows]
+        assert all(isinstance(row["n_locations"], int) for row in rows)
+
+
+def test_temporal_mock_sample_matches_the_api(real_store):
+    import json
+
+    from fastapi.testclient import TestClient
+
+    from backend.main import create_app
+
+    app = create_app(Settings(cors_origins=("http://localhost:8501",)), load_data=False)
+    app.state.store = real_store
+    with TestClient(app) as client:
+        temporal = client.get("/api/v1/stats/temporal", params={"city": "London"}).json()
+    sample = json.loads((REPO_ROOT / "backend" / "mock_samples" / "stats_temporal.json")
+                        .read_text(encoding="utf-8"))
+    assert _without_timestamp(temporal) == _without_timestamp(sample), \
+        "run: python -m backend.scripts.build_mock_samples"
+
+
+def test_temporal_station_series_matches_the_team3_panel(real_store):
+    import pandas as pd
+    from fastapi.testclient import TestClient
+
+    from backend.main import create_app
+
+    panel = pd.read_parquet(REPO_ROOT / "outputs" / "temporal" / "temporal_panel.parquet")
+    trends = pd.read_parquet(REPO_ROOT / "outputs" / "temporal" / "station_mann_kendall_theil_sen.parquet")
+    trend = trends[(trends["city"] == "London") & trends["theil_sen_slope_veh_yr"].notna()].iloc[0]
+    expected = panel[(panel["city"] == trend["city"]) & (panel["location_id"] == trend["location_id"])
+                     & (panel["metric_type"] == trend["metric_type"])
+                     & (panel["direction"] == trend["direction"])].sort_values("year")
+    app = create_app(Settings(cors_origins=("http://localhost:8501",)), load_data=False)
+    app.state.store = real_store
+    with TestClient(app) as client:
+        response = client.get("/api/v1/stats/temporal",
+                              params={"city": trend["city"], "location_id": trend["location_id"]})
+    assert response.status_code == 200
+    series = next(s for s in response.json()["data"] if s["metric_type"] == trend["metric_type"]
+                  and s["direction"] == trend["direction"])
+    assert [point["year"] for point in series["points"]] == expected["year"].tolist()
+    assert [point["value"] for point in series["points"]] == expected["value"].tolist()
+    assert series["theil_sen_slope"] == trend["theil_sen_slope_veh_yr"]
+    assert series["mann_kendall_p_value"] == trend["p_adj_bh"]

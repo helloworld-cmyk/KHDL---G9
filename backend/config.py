@@ -65,6 +65,8 @@ OPTIONAL_ARTIFACTS = (
     Artifact("eda_summary", 2, Path("outputs") / "eda" / "eda_summary.json", "eda"),
     Artifact("temporal_panel", 3, Path("outputs") / "temporal" / "temporal_panel.parquet", "temporal"),
     Artifact("temporal_summary", 3, Path("outputs") / "temporal" / "temporal_summary.json", "temporal"),
+    Artifact("temporal_station_trends", 3,
+             Path("outputs") / "temporal" / "station_mann_kendall_theil_sen.parquet", "temporal"),
     Artifact("graph_features", 4, Path("outputs") / "graph" / "graph_features.parquet", "graph"),
     Artifact("spatial_layers", 5, TEAM5_DIR / "spatial_layers.geojson", "spatial"),
     Artifact("model_pipeline", 6, Path("outputs") / "ml" / "model_pipeline.joblib", "predict"),

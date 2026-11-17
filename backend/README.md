@@ -16,12 +16,12 @@ Contract **1.3.0**, ngày 2026-11-08.
 | `GET /api/v1/cities` | Chạy, dữ liệu thật | Team 1: `quality_by_city.csv`, `cities_metadata.csv`, parquet |
 | `GET /api/v1/traffic` | Chạy, dữ liệu thật; đã đối chiếu 7 bản ghi với parquet | Team 1: `traffic_clean.parquet` |
 | `GET /api/v1/stats/eda` | Chạy, dữ liệu thật; 749/749 dòng khớp file | Team 2: `outputs/eda/eda_summary.json` |
-| `GET /api/v1/stats/temporal` | 503, chờ Team 3 | `outputs/temporal/temporal_panel.parquet`, `temporal_summary.json` |
-| `GET /api/v1/layers/clusters`, `/layers/lisa` | 503, chờ Team 5. Phần đọc file đã có, kiểm thử trên fixture giả | `outputs/2025/spatial_layers.geojson` |
-| `GET /api/v1/layers/graph` | Phần đọc đã tích hợp, kiểm thử trên fixture giả; trả 200 khi `outputs/graph/graph_features.parquet` hợp lệ và `data_version` khớp parquet. Hiện 503 vì artifact chưa nằm ở đường dẫn này (mới ở nhánh Team 4) | `outputs/graph/graph_features.parquet` |
+| `GET /api/v1/stats/temporal` | Chạy, dữ liệu thật: chuỗi theo thành phố/năm từ `temporal_summary.json`, chuỗi theo trạm từ `temporal_panel.parquet`, xu hướng Theil-Sen/Mann-Kendall từ `station_mann_kendall_theil_sen.parquet` | Team 3: `outputs/temporal/*` |
+| `GET /api/v1/layers/clusters`, `/layers/lisa` | Chạy, dữ liệu thật từ `spatial_layers.geojson` (các thành phố/năm có trong file) | Team 5: `outputs/2025/spatial_layers.geojson` |
+| `GET /api/v1/layers/graph` | Chạy, dữ liệu thật từ `graph_features.parquet` (hiện có Hamburg, Oslo, Zurich); kiểm tra `data_version` khớp parquet | Team 4: `outputs/graph/graph_features.parquet` |
 | `POST /api/v1/predict` | 503 `model_not_loaded`, chờ Team 6 | `outputs/ml/model_pipeline.joblib`, `model_schema.json` |
 
-Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần khởi động lại server: endpoint tương ứng tự chuyển từ 503 sang 200 nếu file hợp lệ. Ngoại lệ: Team 3 và Team 6 cần Team 7 viết thêm phần đọc (xem mục "Tích hợp artifact mới").
+Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần khởi động lại server: endpoint tương ứng tự chuyển từ 503 sang 200 nếu file hợp lệ. Ngoại lệ: Team 6 cần Team 7 viết thêm phần đọc (xem mục "Tích hợp artifact mới").
 
 ## Cài đặt
 
@@ -73,15 +73,15 @@ Mọi response thành công (trừ `/health`) có `api_version`, `data_version`,
 
 Mọi đường dẫn **chỉ được khai báo trong `backend/config.py`** và tương đối với gốc repo. Nếu một team đổi chỗ lưu file (ví dụ Team 5 chuyển sang `outputs/spatial/`), chỉ cần sửa file này.
 
-| Team | File | Bắt buộc | Có trong repo (2026-11-08) |
+| Team | File | Bắt buộc | Có trong repo (2026-11-17) |
 |---|---|---|---|
 | 1 | `harmonized_traffic_data/traffic_clean.parquet` | Có | Có |
 | 1 | `harmonized_traffic_data/quality_by_city.csv` | Có | Có |
 | 1 | `assets/cities_metadata.csv` | Có | Có |
 | 2 | `outputs/eda/eda_summary.json` | Không | Có |
-| 3 | `outputs/temporal/temporal_panel.parquet`, `outputs/temporal/temporal_summary.json` | Không | Không |
-| 4 | `outputs/graph/graph_features.parquet` | Không | Không (mới ở nhánh `feature/team4-graph-features`) |
-| 5 | `outputs/2025/spatial_layers.geojson` | Không | Không |
+| 3 | `outputs/temporal/temporal_panel.parquet`, `temporal_summary.json`, `station_mann_kendall_theil_sen.parquet` | Không | Có |
+| 4 | `outputs/graph/graph_features.parquet` | Không | Có |
+| 5 | `outputs/2025/spatial_layers.geojson` | Không | Có |
 | 6 | `outputs/ml/model_pipeline.joblib`, `outputs/ml/model_schema.json` | Không | Không |
 
 Backend không ghi vào `harmonized_traffic_data/`, `assets/` hay `outputs/`. Chạy server hay chạy test cũng không ghi file nào ra ngoài `backend/`, vì bytecode cache và cache của pytest đã được tắt.

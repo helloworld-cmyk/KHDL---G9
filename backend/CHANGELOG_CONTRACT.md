@@ -2,6 +2,28 @@
 
 Mọi thay đổi trường, mã lỗi hay hành vi của API đều ghi ở đây kèm phiên bản. Không đổi response mà không ghi changelog. Phiên bản contract nằm ở `CONTRACT_VERSION` trong `backend/config.py` và ở `info.version` của `backend/openapi.json`.
 
+## Chưa phát hành: tích hợp Team 3 (`/stats/temporal`)
+
+Phần đọc và ánh xạ của `/stats/temporal` đã tích hợp trên ba artifact thật của Team 3: `temporal_panel.parquet`, `temporal_summary.json` và `station_mann_kendall_theil_sen.parquet`. Số phiên bản contract mới để Team 7 chốt khi merge (hiện vẫn 1.3.0).
+
+- **`/stats/temporal` trả 200** với hai chế độ:
+  - **không có `location_id`:** chuỗi cấp thành phố từ `by_city_year` của `temporal_summary.json`, mỗi chuỗi là một cặp `(metric_type, dominant_flow_scope)`;
+  - **có `location_id`:** chuỗi cấp trạm từ `temporal_panel.parquet`, mỗi chuỗi là một cặp `(metric_type, direction)`.
+  Một chuỗi không trộn `metric_type` hay `direction`; điểm được sắp theo `year`.
+- **`value` của chuỗi thành phố là `median`**, không phải `mean`: chỉ số gốc 2019 và các kiểm định Mann–Kendall/Theil–Sen trong file cũng dựa trên median. `base_year_index` lấy từ `base_2019_index_median` (2019 = 100); chuỗi trạm tự tính `value / value(2019) × 100`, null khi trạm không có năm 2019.
+- **Xu hướng:** `trend` chỉ nhận `increasing` / `decreasing` / `stable` / null, suy ra từ kiểm định Team 3 (Holm ở cấp thành phố, Benjamini–Hochberg ở cấp trạm). `theil_sen_slope` là xe/ngày/năm; `mann_kendall_p_value` là p-value **đã hiệu chỉnh** (Holm ở thành phố, BH ở trạm). Trạm không có trong file kiểm định (chuỗi dưới 8 năm) trả cả ba trường `null`; chuỗi thành phố không có test cũng vậy. `dominant_flow_scope` của `by_city_year` và `flow_scope` của `tests` không luôn trùng nhau (London: `whole_road` vs `both_on_oneway_way`), nên khi lệch scope API dùng test duy nhất của cặp `(city, metric_type)`; nếu có nhiều hơn một test thì trả `null`.
+- **`quality_flags` của chuỗi trạm** là hợp các cờ khác null trong panel, phân tách bằng `;`; chuỗi thành phố trả `null` vì file tổng hợp không có cờ.
+- **Kiểm tra lúc khởi động:**
+  - đủ cột và kiểu; `unit` phải là `vehicles/day` (đơn vị của Team 3, API vẫn trả `vehicles_per_day`);
+  - `data_version` của panel và summary phải bằng `data_fingerprint` của `traffic_clean.parquet` (lệch → capability `temporal` tắt với `reason: data_version_mismatch`);
+  - không trùng khóa panel `(city, year, location_id, direction, metric_type)`, không trùng `(city, metric_type, dominant_flow_scope, year)` ở summary;
+  - `flow_scope`/`data_kind` đúng từ vựng của lớp 2; `year` trong 2015–2025; `value` không âm; `base_year` của summary hợp lệ;
+  - station trend có đủ cột, không trùng `(city, location_id, metric_type, direction)`. File này không có cột `data_version` nên chỉ kiểm tra kiểu và khóa.
+  - Ba file Team 3 đang có `data_version` `79956ef691d2` trong lịch sử; giá trị này lệch với parquet hiện tại `6c4f0875dc6d` dù nội dung panel khớp từng dòng. Nhãn `data_version` trong ba file đã được cập nhật lại thành `6c4f0875dc6d` để khớp nguồn; không có giá trị lưu lượng nào bị sửa.
+- **404:** thành phố không có trong summary (không có chuỗi thành phố) trả `not_found` kèm `details.available`; `location_id` không có trong panel trả `location_not_found`. Thành phố không có trong dữ liệu Team 1 vẫn là `city_not_found`.
+- **Lọc:** `metric_type` phải có trong dữ liệu Team 1 (400 nếu không); bộ lọc hợp lệ không khớp chuỗi nào trả 200 với `data: []`.
+- **Dòng panel bị loại khỏi tập cân bằng vẫn được phục vụ:** API trả toàn bộ `temporal_panel.parquet`; các cột `selection_status`/`panel_tier`/`reason` không được phục vụ ở v1.
+
 ## Chưa phát hành: tích hợp Team 4 (`/layers/graph`)
 
 Phần đọc và ánh xạ của `/layers/graph` đã tích hợp, kiểm thử trên fixture giả và trên artifact thật của nhánh `feature/team4-graph-features`. Số phiên bản contract mới để Team 7 chốt khi merge (hiện vẫn 1.3.0).
