@@ -88,7 +88,7 @@ class HealthResponse(ApiModel):
     data_version: str = Field(default=DATA_VERSION)
     data_fingerprint: str = Field(
         description="First 12 hex characters of the SHA-256 of traffic_clean.parquet",
-        examples=["79956ef691d2"])
+        examples=["6c4f0875dc6d"])
     generated_at: datetime
     rows_loaded: int = Field(ge=0)
     cities_loaded: int = Field(ge=0)
@@ -218,26 +218,30 @@ class EdaResponse(Envelope[list[EdaStat]]):
 
 
 class TemporalPoint(ApiModel):
-    """PROVISIONAL: waiting for the Team 3 format."""
+    """One year of a Team 3 series: temporal_summary.json city aggregate or temporal_panel station row."""
 
     year: int
-    value: NullableFloat
-    base_year_index: NullableFloat
-    n_locations: int | None = None
+    value: NullableFloat = Field(description="vehicles/day: city median (city series) or station value")
+    base_year_index: NullableFloat = Field(
+        description="Index with the Team 3 base year (2019) = 100; null when the base year is absent")
+    n_locations: int | None = Field(description="Stations behind the point (1 for a station series)")
 
 
 class TemporalSeries(ApiModel):
-    """PROVISIONAL: waiting for the Team 3 format. One series never mixes metric_type or direction."""
+    """One series never mixes metric_type or direction (Team 3 temporal panel/summary)."""
 
     city: str
-    location_id: str | None
+    location_id: str | None = Field(description="null for a city-level series (summary), else the station")
     metric_type: str
-    direction: str | None
+    direction: str | None = Field(description="null for a city-level series, else the panel direction")
     points: list[TemporalPoint]
-    trend: str | None
-    theil_sen_slope: NullableFloat
-    mann_kendall_p_value: NullableFloat
-    quality_flags: str | None
+    trend: Literal["increasing", "decreasing", "stable"] | None = Field(
+        description="Team 3 trend class mapped from the Mann-Kendall test; null when the series has no test")
+    theil_sen_slope: NullableFloat = Field(description="Theil-Sen slope in vehicles/day/year")
+    mann_kendall_p_value: NullableFloat = Field(
+        description="Adjusted Mann-Kendall p-value (Holm at city level, Benjamini-Hochberg at station level)")
+    quality_flags: str | None = Field(
+        description="Station-panel flags separated by ';' (city-level series has none)")
 
 
 class TemporalResponse(Envelope[list[TemporalSeries]]):
@@ -285,7 +289,12 @@ class LisaProperties(ApiModel):
 
 
 class GraphProperties(ApiModel):
-    """PROVISIONAL: from graph_features.parquet on the Team 4 branch (not merged)."""
+    """Team 4 graph features, matching the delivered graph_features.parquet (Team 4 branch).
+
+    The artifact has no year: one row per (city, location_id) serves every valid year. Unmatched
+    locations keep their row with null features. osm_type, flow_scope, direction, n_edges_matched
+    and matched_osmids stay in the artifact and are not served by contract v1.
+    """
 
     city: str
     location_id: str

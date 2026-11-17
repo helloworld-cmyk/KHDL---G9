@@ -477,8 +477,8 @@
         "tags": [
           "layers"
         ],
-        "summary": "PROVISIONAL: clusters / LISA (Team 5) or graph centrality (Team 4) as GeoJSON",
-        "description": "clusters and lisa: Team 5 points (EPSG:4326), one feature per location, sorted by location_id; geometry_mode=full returns the same Point. 404 not_found with the available city/year pairs when the layer has no data for the requested city and year.",
+        "summary": "clusters / LISA (Team 5) or graph centrality (Team 4) as GeoJSON",
+        "description": "clusters and lisa: Team 5 points (EPSG:4326), one feature per location and year, sorted by location_id. graph: Team 4 road-segment features, one feature per location for every valid year (the artifact has no year). geometry_mode=full returns the same Point. 404 not_found with the available city/year pairs (graph: cities) when the layer has no data for the request.",
         "operationId": "layer_api_v1_layers__layer_type__get",
         "parameters": [
           {
@@ -1685,7 +1685,7 @@
           "lat"
         ],
         "title": "GraphProperties",
-        "description": "PROVISIONAL: from graph_features.parquet on the Team 4 branch (not merged)."
+        "description": "Team 4 graph features, matching the delivered graph_features.parquet (Team 4 branch).\n\nThe artifact has no year: one row per (city, location_id) serves every valid year. Unmatched\nlocations keep their row with null features. osm_type, flow_scope, direction, n_edges_matched\nand matched_osmids stay in the artifact and are not served by contract v1."
       },
       "HealthResponse": {
         "properties": {
@@ -1713,7 +1713,7 @@
             "title": "Data Fingerprint",
             "description": "First 12 hex characters of the SHA-256 of traffic_clean.parquet",
             "examples": [
-              "79956ef691d2"
+              "6c4f0875dc6d"
             ]
           },
           "generated_at": {
@@ -2294,7 +2294,8 @@
                 "type": "null"
               }
             ],
-            "title": "Value"
+            "title": "Value",
+            "description": "vehicles/day: city median (city series) or station value"
           },
           "base_year_index": {
             "anyOf": [
@@ -2305,7 +2306,8 @@
                 "type": "null"
               }
             ],
-            "title": "Base Year Index"
+            "title": "Base Year Index",
+            "description": "Index with the Team 3 base year (2019) = 100; null when the base year is absent"
           },
           "n_locations": {
             "anyOf": [
@@ -2316,7 +2318,8 @@
                 "type": "null"
               }
             ],
-            "title": "N Locations"
+            "title": "N Locations",
+            "description": "Stations behind the point (1 for a station series)"
           }
         },
         "additionalProperties": false,
@@ -2324,10 +2327,11 @@
         "required": [
           "year",
           "value",
-          "base_year_index"
+          "base_year_index",
+          "n_locations"
         ],
         "title": "TemporalPoint",
-        "description": "PROVISIONAL: waiting for the Team 3 format."
+        "description": "One year of a Team 3 series: temporal_summary.json city aggregate or temporal_panel station row."
       },
       "TemporalResponse": {
         "properties": {
@@ -2392,7 +2396,8 @@
                 "type": "null"
               }
             ],
-            "title": "Location Id"
+            "title": "Location Id",
+            "description": "null for a city-level series (summary), else the station"
           },
           "metric_type": {
             "type": "string",
@@ -2407,7 +2412,8 @@
                 "type": "null"
               }
             ],
-            "title": "Direction"
+            "title": "Direction",
+            "description": "null for a city-level series, else the panel direction"
           },
           "points": {
             "items": {
@@ -2419,13 +2425,19 @@
           "trend": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "enum": [
+                  "increasing",
+                  "decreasing",
+                  "stable"
+                ]
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Trend"
+            "title": "Trend",
+            "description": "Team 3 trend class mapped from the Mann-Kendall test; null when the series has no test"
           },
           "theil_sen_slope": {
             "anyOf": [
@@ -2436,7 +2448,8 @@
                 "type": "null"
               }
             ],
-            "title": "Theil Sen Slope"
+            "title": "Theil Sen Slope",
+            "description": "Theil-Sen slope in vehicles/day/year"
           },
           "mann_kendall_p_value": {
             "anyOf": [
@@ -2447,7 +2460,8 @@
                 "type": "null"
               }
             ],
-            "title": "Mann Kendall P Value"
+            "title": "Mann Kendall P Value",
+            "description": "Adjusted Mann-Kendall p-value (Holm at city level, Benjamini-Hochberg at station level)"
           },
           "quality_flags": {
             "anyOf": [
@@ -2458,7 +2472,8 @@
                 "type": "null"
               }
             ],
-            "title": "Quality Flags"
+            "title": "Quality Flags",
+            "description": "Station-panel flags separated by ';' (city-level series has none)"
           }
         },
         "additionalProperties": false,
@@ -2475,7 +2490,7 @@
           "quality_flags"
         ],
         "title": "TemporalSeries",
-        "description": "PROVISIONAL: waiting for the Team 3 format. One series never mixes metric_type or direction."
+        "description": "One series never mixes metric_type or direction (Team 3 temporal panel/summary)."
       },
       "TrafficFullResponse": {
         "properties": {

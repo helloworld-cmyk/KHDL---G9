@@ -1,0 +1,57 @@
+train: 19800 máy, 24 TP (2s)
+[Barcelona] https://overpass-api.de/api lần 1 lỗi: ConnectTimeout: HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x0000019C600D8090>,
+[Barcelona] https://overpass-api.de/api lần 2 lỗi: ConnectTimeout: HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x0000019C600DAD10>,
+[Barcelona] https://lz4.overpass-api.de/api lần 1 lỗi: ConnectTimeout: HTTPSConnectionPool(host='lz4.overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x0000019C600E7B
+[Barcelona] https://lz4.overpass-api.de/api lần 2 lỗi: ConnectTimeout: HTTPSConnectionPool(host='lz4.overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x0000019C600DBF
+[Barcelona] https://overpass.kumi.systems/api lần 1 lỗi: ReadTimeout: HTTPSConnectionPool(host='overpass.kumi.systems', port=443): Read timed out. (read timeout=600)
+[Barcelona] https://overpass.kumi.systems/api lần 2 lỗi: ResponseStatusCodeError: 'overpass.kumi.systems' responded: 502 Bad Gateway <html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx/1.26.3</center>
+</body>
+<
+Barcelona: 509 máy (10337s)
+{'lech_max_pred_so_goi_chot': 0.0, 'lech_max_q10_so_goi_chot': 0.0}
+                                      0               1
+thanh_pho                     Barcelona       Barcelona
+model                        model_chot      baseline_B
+n_may                               509             509
+MAE_log10                      0.291428        0.345448
+MAPE_pct                      50.007369       57.788633
+MdAPE_pct                     46.397533       53.676608
+R2_log10                       0.123149       -0.114579
+phu_80_pct                    78.585462       69.941061
+rong_80_log10                  0.873937        0.957767
+it_may_khong_dang_tin             False           False
+MAE_log10_co_trong_so          0.337823        0.424109
+n_hieu_dung_trong_so         319.834463      319.834463
+tong_xe_that             9574271.779145  9574271.779145
+tong_xe_tho              4924997.673781  4487067.379701
+lech_tong_tho_pct            -48.560081      -53.134113
+tong_xe_duan             6935584.197415             NaN
+lech_tong_duan_pct           -27.560191             NaN
+phu_80_tho_chua_cqr_pct       58.939096             NaN
+rong_80_xe_trung_vi        15377.811636             NaN
+so_baseline_pct              -15.637812             0.0
+nghi_ro_ri_luat10                 False           False
+MAE_spatial_cv                 0.258911        0.285875
+MAE_loco_gop                   0.300075         0.34286
+MAE_loco_tp_min                0.163752        0.163752
+MAE_loco_tp_max                0.400045        0.400045
+         osm_type  n_may  MAE_log10  MAPE_pct  MdAPE_pct  R2_log10  phu_80_pct  rong_80_log10  it_may_khong_dang_tin  MAE_log10_baseline  phu_80_baseline_pct
+7        tertiary    154      0.209    40.661     37.105     0.024      88.312          0.829                  False               0.266               77.922
+5       secondary    146      0.208    44.182     38.708     0.138      82.192          0.777                  False               0.299               75.342
+2         primary     79      0.298    54.299     49.105    -0.403      68.354          0.766                  False               0.346               49.367
+8           trunk     57      0.404    63.537     62.579    -2.325      82.456          1.008                  False               0.326               92.982
+4     residential     38      0.423    54.731     59.118    -0.991      71.053          1.082                  False               0.612               42.105
+9      trunk_link     12      0.610    75.566     84.673    -1.933      33.333          1.030                  False               0.623               41.667
+0         (thiếu)      9      0.826    75.898     85.531    -5.145      44.444          1.712                   True               0.482               66.667
+1   living_street      5      0.835    82.966     86.571   -12.460      20.000          1.325                   True               1.082               20.000
+3    primary_link      5      0.311    48.090     56.368   -12.037      80.000          0.884                   True               0.476               60.000
+6         service      3      0.302   135.796     77.569    -6.324     100.000          1.538                   True               0.296              100.000
+10   unclassified      1      1.669    97.856     97.856       NaN       0.000          1.230                   True               1.702                0.000
+
+real	172m21.758s
+user	0m0.015s
+sys	0m0.016s

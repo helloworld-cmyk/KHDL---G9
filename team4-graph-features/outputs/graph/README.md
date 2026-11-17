@@ -5,7 +5,7 @@ File này ghi tham số, thời gian chạy và cách tái lập cho `team4-grap
 <!-- GD1:START -->
 ## GĐ 1 — Khởi động trên Zurich, Oslo, Hamburg
 
-Cập nhật: 2026-11-05T11:40:09+00:00 (UTC)
+Cập nhật: 2026-11-16T03:37:12+00:00 (UTC)
 
 Cùng một bộ bước chạy cho cả 3 thành phố trong `team4-graph-features/gd1.ipynb`:
 polygon FUA + buffer 2 km → tải đồ thị OSM `drive` (`simplify=True`) → thêm `speed_kph`/`travel_time`
@@ -42,7 +42,7 @@ polygon FUA + buffer 2 km → tải đồ thị OSM `drive` (`simplify=True`) �
 * Tốc độ / thời gian: `ox.add_edge_speeds(fallback=50)` + `ox.add_edge_travel_times`; chỉ cấp đường không có maxspeed hợp lệ nào mới dùng fallback.
 * Betweenness: `nx.edge_betweenness_centrality`, `normalized=True`, weight `length`, seed 42, trên đồ thị đơn (giữ cạnh song song ngắn nhất, bỏ self-loop).
 * Ước lượng k=1.000: ngoại suy tuyến tính theo k từ thời gian đo k=200 của chính thành phố đó.
-* data_version `79956ef691d2`.
+* data_version `6c4f0875dc6d`.
 
 ### Cách chạy lại
 
@@ -58,10 +58,18 @@ polygon FUA + buffer 2 km → tải đồ thị OSM `drive` (`simplify=True`) �
 
 
 
+
+
+
+
+
+
+
+
 <!-- GD2:START -->
 ## GĐ 2 — Đặc trưng đồ thị và nối cho 3 thành phố
 
-Cập nhật: 2026-11-05T12:28:10+00:00 (UTC)
+Cập nhật: 2026-11-16T03:48:26+00:00 (UTC)
 
 GĐ 2 đọc lại artifact đồ thị của GĐ 1 (`cache/graph_after/road_graph_<city>.graphml`), **không tải OSM**.
 
@@ -69,9 +77,9 @@ GĐ 2 đọc lại artifact đồ thị của GĐ 1 (`cache/graph_after/road_gra
 
 | Thành phố | FUA (km2) | Nút / cạnh đơn | k | Betweenness length | Betweenness time | Local 2 km | Local 5 km | Closeness (mẫu) | Matched | Tỷ lệ | Ổn định ρ |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Zurich | 2,589 | 58,083 / 136,070 | 1,000 | 6.0 phút | 6.3 phút | 0.6 giây | 3.4 giây | 1.1 phút | 217/221 | 98.2% | 0.9614 |
-| Oslo | 4,286 | 47,903 / 102,389 | 1,000 | 4.7 phút | 4.9 phút | 0.6 giây | 3.0 giây | 48.7 giây | 854/861 | 99.2% | — |
-| Hamburg | 3,212 | 55,248 / 127,243 | 1,000 | 4.6 phút | 4.4 phút | 0.5 giây | 2.7 giây | 43.9 giây | 355/364 | 97.5% | — |
+| Zurich | 2,589 | 58,083 / 136,070 | 1,000 | 5.2 phút | 4.7 phút | 0.5 giây | 2.0 giây | 47.6 giây | 217/221 | 98.2% | 0.9614 |
+| Oslo | 4,286 | 47,903 / 102,389 | 1,000 | 3.5 phút | 3.6 phút | 0.4 giây | 2.0 giây | 35.4 giây | 854/861 | 99.2% | — |
+| Hamburg | 3,212 | 55,248 / 127,243 | 1,000 | 4.1 phút | 5.0 phút | 0.5 giây | 2.6 giây | 43.1 giây | 355/364 | 97.5% | — |
 
 ### Nguồn đồ thị (lấy từ GĐ 1)
 
@@ -88,7 +96,7 @@ GĐ 2 đọc lại artifact đồ thị của GĐ 1 (`cache/graph_after/road_gra
 * `intersection_density_300m`: số nút bậc vô hướng ≥ 3 trong bán kính 300 m quanh trung điểm cạnh, tính trong EPSG:3035.
 * `degree_avg`: bậc vô hướng trung bình của hai đầu cạnh (số nhánh nối vào nút).
 * Kiểm tra ổn định: 1000 vs 2000 trên Zurich, ρ = 0.9614079194858473 (yêu cầu > 0,95).
-* `data_version` = `79956ef691d2`.
+* `data_version` = `6c4f0875dc6d`.
 
 ### Cách nối và xử lý hướng
 
@@ -100,7 +108,7 @@ GĐ 2 đọc lại artifact đồ thị của GĐ 1 (`cache/graph_after/road_gra
 
 ### Tệp đầu ra
 
-* `team4-graph-features/outputs/graph/shared/graph_features.parquet` — bảng đặc trưng cuối, mỗi `(city, location_id)` một dòng.
+* `outputs/graph/graph_features.parquet` (hợp đồng backend) và `team4-graph-features/outputs/graph/shared/graph_features.parquet` (vị trí cũ của team) — bảng đặc trưng cuối, mỗi `(city, location_id)` một dòng, hai bản giống hệt nhau.
 * `team4-graph-features/outputs/graph/cache/graph_after/road_graph_<city>.graphml` — đồ thị GĐ 1 (có `speed_kph`, `travel_time`), GĐ 2 chỉ đọc.
 * `team4-graph-features/outputs/graph/gd2/figures/gd2_*.png` — tỷ lệ khớp, phân bố đặc trưng, bản đồ centrality, kiểm tra ổn định.
 * Cache trung gian: `team4-graph-features/outputs/graph/cache/gd2/` (không commit).
@@ -116,7 +124,7 @@ GĐ 2 đọc lại artifact đồ thị của GĐ 1 (`cache/graph_after/road_gra
 <!-- GD3:START -->
 ## GĐ 3 — Q1: betweenness và lưu lượng
 
-Cập nhật: 2026-11-05T12:29:16+00:00 (UTC)
+Cập nhật: 2026-11-16T03:50:30+00:00 (UTC)
 
 ### Tập nhãn AADT
 
@@ -209,8 +217,8 @@ Diễn giải nhanh:
 
 ### Bàn giao cho Team 6 và Team 8
 
-* `team4-graph-features/outputs/graph/shared/graph_features.parquet` — mỗi `(city, location_id)` một dòng, đủ cột theo mục 6 kế hoạch.
+* `outputs/graph/graph_features.parquet` (hợp đồng backend) và `team4-graph-features/outputs/graph/shared/graph_features.parquet` (vị trí cũ) — mỗi `(city, location_id)` một dòng, đủ cột theo mục 6 kế hoạch, hai bản giống hệt nhau.
 * `team4-graph-features/outputs/graph/README.md` — tham số, nguồn, thời gian, Q1.
-* `team4-graph-features/outputs/graph/gd3/tables/gd3_q1_spearman.csv` — bảng Q1 đầy đủ.
+* `outputs/graph/gd3/tables/gd3_q1_spearman.csv` và `team4-graph-features/outputs/graph/gd3/tables/gd3_q1_spearman.csv` — bảng Q1 đầy đủ (hai bản giống hệt nhau).
 * Lưu ý khi dùng: betweenness là **xấp xỉ bằng mẫu k**; closeness là xấp xỉ bằng mẫu đích; đặc trưng cục bộ dùng cutoff 2 km / 5 km.
 <!-- GD3:END -->

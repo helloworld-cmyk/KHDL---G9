@@ -127,6 +127,21 @@ AGENTS.MD
 
 # Agent scratch space (temp files, logs).
 .agent/
+outputs/**/*.parquet
+outputs/**/*.pkl
+outputs/**/*.joblib
+.claude/settings.local.json
+
+# Team6: log hoi thoai Claude Code (hook)
+outputs/logs/
+
+# File rac khi PyCharm/Java bi loi
+replay_pid*.log
+hs_err_pid*.log
+
+# Team 6 Bước 6: đồ thị OSM tải về (~0,5 GB), không commit
+outputs/buoc_06/cache/
+
 # Local publication web used to exercise traffic_crawl; not part of the repo.
 /fake_crawl/
 /handoff/

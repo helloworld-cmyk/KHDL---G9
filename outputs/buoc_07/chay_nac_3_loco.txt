@@ -1,0 +1,30 @@
+== nấc 3 / loco
+  fold 0: min_child_samples=50;n_estimators=200;num_leaves=15 r=None MAE trong 0.3017 (22.6s)
+  fold 1: min_child_samples=50;n_estimators=200;num_leaves=15 r=None MAE trong 0.3018 (24.8s)
+  fold 2: min_child_samples=20;n_estimators=200;num_leaves=15 r=None MAE trong 0.3013 (24.3s)
+  fold 3: min_child_samples=20;n_estimators=200;num_leaves=15 r=None MAE trong 0.2995 (24.7s)
+  fold 4: min_child_samples=50;n_estimators=200;num_leaves=15 r=None MAE trong 0.3033 (24.6s)
+  fold 5: min_child_samples=20;n_estimators=200;num_leaves=15 r=None MAE trong 0.2985 (24.2s)
+  fold 6: min_child_samples=50;n_estimators=200;num_leaves=15 r=None MAE trong 0.2990 (24.3s)
+  fold 7: min_child_samples=50;n_estimators=200;num_leaves=15 r=None MAE trong 0.3044 (24.7s)
+  fold 8: min_child_samples=20;n_estimators=200;num_leaves=15 r=None MAE trong 0.2998 (24.5s)
+  fold 9: min_child_samples=50;n_estimators=200;num_leaves=15 r=None MAE trong 0.2974 (24.7s)
+  fold 10: min_child_samples=20;n_estimators=200;num_leaves=15 r=None MAE trong 0.3016 (24.5s)
+  fold 11: min_child_samples=20;n_estimators=200;num_leaves=15 r=None MAE trong 0.2989 (28.2s)
+  fold 12: min_child_samples=20;n_estimators=200;num_leaves=15 r=None MAE trong 0.2952 (29.8s)
+  fold 13: min_child_samples=20;n_estimators=200;num_leaves=15 r=None MAE trong 0.2986 (29.6s)
+  fold 14: min_child_samples=50;n_estimators=200;num_leaves=31 r=None MAE trong 0.3037 (26.3s)
+  fold 15: min_child_samples=20;n_estimators=200;num_leaves=15 r=None MAE trong 0.3009 (28.7s)
+  fold 16: min_child_samples=50;n_estimators=200;num_leaves=15 r=None MAE trong 0.2986 (29.0s)
+  fold 17: min_child_samples=20;n_estimators=200;num_leaves=31 r=None MAE trong 0.2909 (28.5s)
+  fold 18: min_child_samples=20;n_estimators=200;num_leaves=15 r=None MAE trong 0.3057 (28.3s)
+  fold 19: min_child_samples=20;n_estimators=200;num_leaves=15 r=None MAE trong 0.3071 (28.4s)
+  fold 20: min_child_samples=50;n_estimators=200;num_leaves=15 r=None MAE trong 0.2939 (28.8s)
+  fold 21: min_child_samples=20;n_estimators=200;num_leaves=15 r=None MAE trong 0.2963 (28.7s)
+  fold 22: min_child_samples=20;n_estimators=200;num_leaves=15 r=None MAE trong 0.2976 (31.1s)
+  fold 23: min_child_samples=50;n_estimators=200;num_leaves=15 r=None MAE trong 0.3010 (23.9s)
+[nấc 3 loco] MAE gộp 0.3001, TB fold 0.2874 ± 0.0572, Moran 0.266, 638s
+
+real	10m41.213s
+user	0m0.015s
+sys	0m0.000s

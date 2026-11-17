@@ -1,0 +1,23 @@
+{
+  "A_osm_type|loco": {
+    "gop_moi_may": 0.3429,
+    "tb_cac_fold": 0.3418,
+    "sd_cac_fold": 0.0718
+  },
+  "A_osm_type|spatial_5km": {
+    "gop_moi_may": 0.3289,
+    "tb_cac_fold": 0.3289,
+    "sd_cac_fold": 0.0154
+  },
+  "B_osm_type_x_tp|loco": {
+    "gop_moi_may": 0.3429,
+    "tb_cac_fold": 0.3418,
+    "sd_cac_fold": 0.0718
+  },
+  "B_osm_type_x_tp|spatial_5km": {
+    "gop_moi_may": 0.2859,
+    "tb_cac_fold": 0.2859,
+    "sd_cac_fold": 0.0241
+  },
+  "thoi_gian_s": 23.8
+}

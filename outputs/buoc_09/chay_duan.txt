@@ -1,0 +1,43 @@
+{
+  "duan_spatial_chot": 1.4082411113282824,
+  "duan_loco_tham_khao": 1.628278536369497,
+  "phan_du_spatial": {
+    "tb": -0.006186091984328936,
+    "sd": 0.3663303887158249,
+    "trung_vi": 0.026210441521195893,
+    "p01": -1.1008629998831114,
+    "p99": 0.8654284282787551
+  },
+  "ti_le_trung_binh_xe_that_tren_10_mu_pred": 1.2029804211759914
+}
+   cach_chia pham_vi    nhom  n_may  tong_that_xe   tong_tho_xe  tong_duan_xe  lech_tho_pct  lech_duan_pct  it_may_khong_dang_tin  duan_rieng_loai_tham_khao
+0    spatial   chung  tat_ca  19800  2.037092e+08  1.693371e+08  2.384675e+08       -16.873         17.063                  False                        NaN
+1    spatial    fold       0   3960  4.541760e+07  3.614009e+07  5.089396e+07       -20.427         12.058                  False                        NaN
+2    spatial    fold       1   3960  4.524734e+07  3.673032e+07  5.172515e+07       -18.823         14.316                  False                        NaN
+3    spatial    fold       2   3960  3.117610e+07  2.810976e+07  3.958531e+07        -9.836         26.973                  False                        NaN
+4    spatial    fold       3   3960  4.333437e+07  3.422210e+07  4.819297e+07       -21.028         11.212                  False                        NaN
+5    spatial    fold       4   3960  3.853379e+07  3.413482e+07  4.807006e+07       -11.416         24.748                  False                        NaN
+28      loco   chung  tat_ca  19800  2.042445e+08  1.584175e+08  2.230900e+08       -22.437          9.227                  False                        NaN
+   cach_chia     pham_vi            nhom  n_may  tong_that_xe   tong_tho_xe  tong_duan_xe  lech_tho_pct  lech_duan_pct  it_may_khong_dang_tin  duan_rieng_loai_tham_khao
+6    spatial  loai_duong         (thiếu)    224  2.648970e+06  1.227817e+06  1.729062e+06       -53.649        -34.727                  False                      3.131
+7    spatial  loai_duong          busway      7  5.015487e+04  2.066482e+04  2.910105e+04       -58.798        -41.978                   True                      1.773
+8    spatial  loai_duong    construction      1  4.931428e+03  8.386460e+02  1.181016e+03       -82.994        -76.051                   True                      5.880
+9    spatial  loai_duong        cycleway      9  4.981691e+04  2.404175e+04  3.385658e+04       -51.740        -32.038                   True                      2.280
+10   spatial  loai_duong         footway     10  5.310198e+04  2.235448e+04  3.148050e+04       -57.903        -40.717                  False                      3.433
+11   spatial  loai_duong   living_street    207  2.593951e+05  1.925564e+05  2.711658e+05       -25.767          4.538                  False                      1.471
+12   spatial  loai_duong        motorway    481  2.377643e+07  2.134698e+07  3.006169e+07       -10.218         26.435                  False                      1.174
+13   spatial  loai_duong   motorway_link    407  5.360189e+06  4.183784e+06  5.891776e+06       -21.947          9.917                  False                      1.337
+14   spatial  loai_duong            path      2  5.336970e+03  4.540211e+03  6.393712e+03       -14.929         19.800                   True                      1.087
+15   spatial  loai_duong      pedestrian     42  3.580167e+04  4.999792e+04  7.040912e+04        39.652         96.664                  False                      0.897
+16   spatial  loai_duong         primary   4012  5.476608e+07  4.743995e+07  6.680689e+07       -13.377         21.986                  False                      1.164
+17   spatial  loai_duong    primary_link     72  5.525913e+05  4.370189e+05  6.154280e+05       -20.915         11.371                  False                      1.498
+18   spatial  loai_duong     residential   4640  1.095998e+07  7.025271e+06  9.893275e+06       -35.901         -9.733                  False                      1.775
+19   spatial  loai_duong       secondary   3577  3.390603e+07  2.862960e+07  4.031737e+07       -15.562         18.909                  False                      1.205
+20   spatial  loai_duong  secondary_link     27  2.017949e+05  1.194103e+05  1.681584e+05       -40.826        -16.669                  False                      1.670
+21   spatial  loai_duong         service    203  2.580840e+06  1.487388e+06  2.094601e+06       -42.368        -18.840                  False                      2.126
+22   spatial  loai_duong        tertiary   4045  2.303904e+07  1.915202e+07  2.697066e+07       -16.871         17.065                  False                      1.236
+23   spatial  loai_duong   tertiary_link      6  6.228414e+04  2.448438e+04  3.447991e+04       -60.689        -44.641                   True                      2.635
+24   spatial  loai_duong           track      3  3.692489e+03  2.746869e+03  3.868254e+03       -25.609          4.760                   True                      3.513
+25   spatial  loai_duong           trunk   1068  4.231523e+07  3.626822e+07  5.107440e+07       -14.290         20.700                  False                      1.150
+26   spatial  loai_duong      trunk_link    130  1.693041e+06  8.780625e+05  1.236524e+06       -48.137        -26.964                  False                      2.124
+27   spatial  loai_duong    unclassified    627  1.384466e+06  7.993554e+05  1.125685e+06       -42.263        -18.692                  False                      2.115

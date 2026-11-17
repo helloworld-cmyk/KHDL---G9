@@ -1,0 +1,38 @@
+{
+  "city": "Glasgow",
+  "fua": {
+    "eFUA_name": "Glasgow",
+    "so_manh": 1,
+    "fua_km2": 2355.8,
+    "fua_dem_km2": 3019.8,
+    "dem_m": 2000,
+    "dem_bao_loi_m": 5000,
+    "vung_km2": 508.3,
+    "pct_may_trong_fua": 100.0,
+    "pct_may_trong_fua_dem": 100.0
+  },
+  "do_thi": {
+    "file": "outputs\\buoc_06\\cache\\vung_glasgow.graphml",
+    "nguon": "Overpass",
+    "overpass_url": "https://overpass-api.de/api",
+    "giay_tai": 122.0,
+    "ngay_tai_utc": "2026-11-15 12:53",
+    "n_nut": 38942,
+    "n_canh": 88835
+  },
+  "betweenness": {
+    "k": 50,
+    "seed": 42,
+    "weight": "travel_time",
+    "n_canh_digraph": 87062,
+    "n_nut": 38942,
+    "giay_betweenness": 28.5
+  },
+  "gan_may": {
+    "n_may": 206,
+    "pct_khop_osmid": 95.15,
+    "n_may_thieu_mang_duong": 1,
+    "kc_canh_gan_nhat_m_p95_khi_khong_khop": 45.3
+  },
+  "giay_tong": 185.2
+}

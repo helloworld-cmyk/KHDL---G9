@@ -1,0 +1,38 @@
+{
+  "city": "Oslo",
+  "k": 200,
+  "seed": 42,
+  "weight": "length",
+  "speed": {
+    "n_edges": 104409,
+    "n_missing_speed_before": 104409,
+    "n_missing_speed_after": 0,
+    "n_fallback_edges": 9,
+    "fallback_hwys": {
+      "F": 2,
+      "busway": 7
+    },
+    "speed_min": 5.0,
+    "speed_median": 32.441784438967964,
+    "speed_max": 110.0,
+    "time_min": 0.030751685406770927,
+    "time_median": 9.885712141597477,
+    "time_max": 887.0961985622704,
+    "n_times": 104409
+  },
+  "simple": {
+    "edges_multidigraph": 104409,
+    "edges_simple": 102389,
+    "parallel_edges_merged": 1508,
+    "selfloops_removed": 512
+  },
+  "betweenness": {
+    "seconds": 59.2,
+    "edges": 102389,
+    "nonzero_edges": 68699,
+    "max": 0.13064475387248967
+  },
+  "graphml_after_mib": 81.0,
+  "seconds_total": 77.1,
+  "data_version": "79956ef691d2"
+}

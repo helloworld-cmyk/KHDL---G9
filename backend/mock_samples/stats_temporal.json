@@ -1,0 +1,86 @@
+{
+  "api_version": "v1",
+  "data_version": "v2",
+  "generated_at": "2026-11-17T07:29:58Z",
+  "unit": "vehicles_per_day",
+  "data": [
+    {
+      "city": "London",
+      "location_id": null,
+      "metric_type": "AADT",
+      "direction": null,
+      "points": [
+        {
+          "year": 2015,
+          "value": 74974.0,
+          "base_year_index": 97.38,
+          "n_locations": 69
+        },
+        {
+          "year": 2016,
+          "value": 72907.0,
+          "base_year_index": 98.82,
+          "n_locations": 36
+        },
+        {
+          "year": 2017,
+          "value": 29726.0,
+          "base_year_index": 101.25,
+          "n_locations": 128
+        },
+        {
+          "year": 2018,
+          "value": 28404.0,
+          "base_year_index": 100.44,
+          "n_locations": 128
+        },
+        {
+          "year": 2019,
+          "value": 19930.5,
+          "base_year_index": 100.0,
+          "n_locations": 226
+        },
+        {
+          "year": 2020,
+          "value": 17574.0,
+          "base_year_index": 88.15,
+          "n_locations": 226
+        },
+        {
+          "year": 2021,
+          "value": 19139.0,
+          "base_year_index": 91.24,
+          "n_locations": 226
+        },
+        {
+          "year": 2022,
+          "value": 19393.5,
+          "base_year_index": 94.23,
+          "n_locations": 226
+        },
+        {
+          "year": 2023,
+          "value": 19580.0,
+          "base_year_index": 94.77,
+          "n_locations": 217
+        },
+        {
+          "year": 2024,
+          "value": 18908.0,
+          "base_year_index": 93.87,
+          "n_locations": 196
+        },
+        {
+          "year": 2025,
+          "value": 18514.5,
+          "base_year_index": 94.77,
+          "n_locations": 200
+        }
+      ],
+      "trend": "decreasing",
+      "theil_sen_slope": -290.64,
+      "mann_kendall_p_value": 2.9537e-19,
+      "quality_flags": null
+    }
+  ]
+}

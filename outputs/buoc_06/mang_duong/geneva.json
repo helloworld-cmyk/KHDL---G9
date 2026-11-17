@@ -1,0 +1,38 @@
+{
+  "city": "Geneva",
+  "fua": {
+    "eFUA_name": "Geneva",
+    "so_manh": 2,
+    "fua_km2": 674.2,
+    "fua_dem_km2": 1039.3,
+    "dem_m": 2000,
+    "dem_bao_loi_m": 5000,
+    "vung_km2": 622.2,
+    "pct_may_trong_fua": 96.95,
+    "pct_may_trong_fua_dem": 100.0
+  },
+  "do_thi": {
+    "file": "outputs\\buoc_06\\cache\\vung_geneva.graphml",
+    "nguon": "Overpass",
+    "overpass_url": "https://overpass-api.de/api",
+    "giay_tai": 110.3,
+    "ngay_tai_utc": "2026-11-15 13:17",
+    "n_nut": 16549,
+    "n_canh": 35638
+  },
+  "betweenness": {
+    "k": 50,
+    "seed": 42,
+    "weight": "travel_time",
+    "n_canh_digraph": 35317,
+    "n_nut": 16549,
+    "giay_betweenness": 9.4
+  },
+  "gan_may": {
+    "n_may": 525,
+    "pct_khop_osmid": 95.62,
+    "n_may_thieu_mang_duong": 2,
+    "kc_canh_gan_nhat_m_p95_khi_khong_khop": 80.5
+  },
+  "giay_tong": 149.1
+}

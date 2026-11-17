@@ -82,7 +82,7 @@ kia.
 **Tóm tắt output Team 2:**
 
 - Dựng tập phân tích chuẩn: 344.193 dòng → lọc còn 116.086 → gộp theo trạm thành **AADT 20.687 quan sát/25 TP** và **AAWT 26.099/19 TP** (một trạm = một phiếu).
-- Q1 — lưu lượng khác biệt rõ theo cấp đường: 85 kiểm định Kruskal–Wallis, 1.207 cặp Dunn (56,2% có ý nghĩa); Zurich ε² = 0,32; median giảm dần motorway 37.287 → residential 1.244 xe/ngày.
+- Q1 — Lưu lượng xe khác nhau rõ theo cấp đường: cứ đường càng lớn thì càng đông xe. Trung vị (median) giảm dần từ motorway (cao tốc) 37.287 xuống residential (đường dân cư) 1.244 xe/ngày, tức chênh nhau ~30 lần. Để chắc chắn đây là khác biệt thật, nhóm chạy 85 kiểm định Kruskal–Wallis (kiểm tra lưu lượng có khác nhau giữa các cấp đường không) và 1.207 cặp so sánh Dunn; 56,2% số cặp cho thấy khác biệt có ý nghĩa thống kê. Riêng Zurich, chỉ riêng cấp đường đã giải thích ~32% (ε² = 0,32) mức chênh lệch lưu lượng — cho thấy cấp đường là yếu tố chi phối rất mạnh.
 - Q3 — "nhiều làn thì nhiều xe" là quan hệ thật (ρ = 0,4353), còn "đường nhanh thì đông" chỉ là tương quan giả do khác biệt cấp đường.
 - Đầu ra: `eda_summary.json/.csv` (749 nhóm), `q1_dunn_posthoc.csv` (1.207 cặp), `analysis_dataset.parquet`, 4 hình mô tả, 2 notebook tái lập được.
 - Còn thiếu: Q2 (chuẩn hóa cơ cấu cấp đường) chưa thấy code trên `master`, số cũ không tái lập được.
@@ -132,16 +132,32 @@ Vai trò: Tạo ra loại đặc trưng mà Team 6 không thể có từ dữ li
 
 ## 6. Team 5 — Phân tích không gian & phân cụm
 
-Vai trò: Kiểm tra lưu lượng có tự tương quan không gian không (trạm gần nhau có giống nhau?), tìm các cụm pattern trên bản đồ — vừa cung cấp lớp hiển thị, vừa định hình cách chia train/test cho Team 6: **spatial CV thay vì random split**, để tránh đánh giá lạc quan khi các điểm gần nhau bị chia vào cả train lẫn test.
+Vai trò: Kiểm tra lưu lượng có tự tương quan không gian không (trạm gần nhau có giống nhau?), tìm các cụm pattern trên bản đồ — vừa cung cấp lớp hiển thị cho Team 7/8, vừa định hình cách chia train/test cho Team 6: **spatial CV thay vì random split**, để tránh đánh giá lạc quan khi các điểm gần nhau bị chia vào cả train lẫn test.
 
-**Tóm tắt output Team 5:**
+**Các câu hỏi chính và câu trả lời:**
 
-- Code `assets/spatial_analysis.py` (~785 dòng) đã merge vào `master`, đóng gói thành một lệnh CLI chạy được: `python -m assets.spatial_analysis --input ... --output outputs/2025 --cities London Madrid --year 2025`.
-- **Moran's I + LISA**: dựng spatial weights ("ai kề ai"), kiểm định hoán vị, phân loại cụm High-High / Low-Low / High-Low... để chỉ ra từng cụm cụ thể trên bản đồ.
-- **K-Means** trên 5 đặc trưng `log(value)`, `osm_lanes`, `osm_maxspeed`, `osm_oneway_implied`, `dist_to_center_km`; chuẩn hóa **RobustScaler**; chọn k bằng Silhouette / Calinski–Harabasz / Davies–Bouldin; loại cụm 1 điểm hoặc cụm tách rời lạc lõng.
-- Xuất kèm trang **HTML tương tác** (Folium + CartoDB) mở bằng trình duyệt là xem được các lớp.
-- Đầu ra mong đợi: `spatial_layers.geojson`, `cluster_labels`, `cluster_profiles.csv`, bundle `outputs/demo/2025/view/index.html`. **Artifact chưa commit** → backend `/layers/{clusters,lisa}` vẫn 503.
-- Lưu ý rò rỉ: nhãn cụm/LISA có dùng `value` nên chỉ phục vụ phân tích/hiển thị, **không được đưa vào đặc trưng mô hình Team 6**.
+**Q1 — Team 5 chạy cái gì, trên phạm vi nào?**
+Code `assets/spatial_analysis.py` (~3.100 dòng) đã merge vào `master`, đóng gói thành một lệnh CLI chạy được: `python -m assets.spatial_analysis --input harmonized_traffic_data/traffic_clean.parquet --output outputs/2025 --cities London Madrid --year 2025`. Mẫu chuẩn theo spec 0.3: chỉ **London + Madrid, năm 2025, metric AADT**, quy về **một trạm = một dòng** (khi trùng `location_id` ưu tiên `whole_road` → `observed` → không cờ chất lượng); loại dòng `station_moved`/`same_value_copies`, giá trị không dương, geometry hỏng; tọa độ phân tích EPSG:3035, xuất ra EPSG:4326. Mỗi bước lọc đều ghi vào `sample_audit.csv` để tái lập được.
+
+**Q2 — Lưu lượng có tự tương quan không gian không?**
+**Có, ở cả hai thành phố.** Dựng spatial weights KNN k=8 (chuẩn hóa theo hàng, mỗi thành phố một ma trận), chạy Moran's I toàn cục trên `log10(AADT)` với 999 hoán vị, seed cố định: **London I = 0,109 (z ≈ 10,7), Madrid I = 0,299 (z ≈ 41,8), đều p = 0,001** — trạm gần nhau có lưu lượng giống nhau ở mức có ý nghĩa thống kê, Madrid tự tương quan mạnh hơn London rõ rệt. Bảng sensitivity cho thấy kết luận ổn định khi đổi k = 5/8/12, giữ/bỏ dòng có cờ chất lượng, loại `provider_estimated`, loại điểm near-duplicate (≤ 10 m) và dùng giá trị gốc thay log10.
+
+**Q3 — Vùng đông/vắng nằm ở đâu trên bản đồ?**
+LISA (Local Moran) phân loại từng điểm thành **HH / LL / HL / LH / Không có ý nghĩa** (alpha = 0,05 trên p hoán vị; q-value Benjamini–Hochberg báo kèm nhưng không dùng làm nhãn chính, vì 999 hoán vị cho p nhỏ nhất 1/1000 trong khi có hàng nghìn kiểm định cục bộ). Kết quả: London 224 điểm có ý nghĩa (HH 87, LL 61, HL 49, LH 27); Madrid 986 điểm (HH 418, LL 410, HL 81, LH 77) — Madrid có các vùng "đông-đông" và "vắng-vắng" đậm đặc hơn hẳn.
+
+**Q4 — Phân cụm thế nào và vì sao chọn k đó?**
+K-Means trên đúng 5 đặc trưng cố định `log_value`, `osm_lanes`, `osm_maxspeed`, `osm_oneway_implied`, `dist_to_center_km`; thiếu OSM thì impute trung vị theo thành phố kèm cờ `imputed_*`; chuẩn hóa **RobustScaler**. Thử k ∈ {3, 4, 5, 6} (n_init = 20), chấm bằng Silhouette / Calinski–Harabasz / Davies–Bouldin, nhưng **không chọn k theo Silhouette một mình**: chỉ nhận k có cụm nhỏ nhất ≥ 5% số điểm và ổn định (ARI trung bình ≥ 0,85 qua 5 seed 42–46). Cả hai thành phố chọn **k = 3**; HDBSCAN chạy kèm chỉ để đối chiếu độ nhạy, K-Means vẫn là mô hình chính.
+
+**Q5 — Mỗi cụm nghĩa là gì?**
+`cluster_profiles.csv` mô tả từng cụm trên thang gốc và đặt tên theo tercile. Ví dụ London: C0 "AADT cao, xa tâm, một chiều" (256 điểm, trung vị 54.631 xe/ngày, ~2,6 làn, 72 km/h, 85% một chiều, đường trunk) đối lập C1 "AADT thấp, cách tâm trung bình, hai chiều" (165 điểm, trung vị 1.827, đường residential); cụm còn lại 1.518 điểm. Madrid: cụm lớn nhất 3.583/4.402 điểm. Mô tả ghi rõ đây là mô tả không gian/tương quan, **không phải kết luận về ùn tắc** (AADT ≠ congestion).
+
+**Q6 — Bàn giao cho Team 7/8 cái gì, bảo đảm chất lượng thế nào?**
+4 artifact hợp đồng tại `outputs/2025/` (đã commit): `spatial_layers.geojson` (EPSG:4326, đủ 15 property Team 7 yêu cầu, key duy nhất `city + year + location_id`), `cluster_labels.parquet`, `global_moran.csv`, `cluster_profiles.csv`. Pipeline **tự kiểm định trước khi xuất** (`validate_canonical` ~20 check: cột, tính duy nhất, CRS, geometry Point hợp lệ, giá trị LISA hợp lệ, contract Team 7...) và chỉ sinh bundle `view/` — bản đồ Folium tương tác 4 lớp (AADT / Cluster / LISA / Data quality) + bảng số liệu + manifest sha256, có banner fallback khi offline — sau khi toàn bộ check pass.
+
+**Q7 — Có rò rỉ dữ liệu vào mô hình Team 6 không?**
+Không, vì đã chặn chủ động: nhãn `cluster_id`/`lisa_*` được tính từ `value` nên bị **loại khỏi feature contract của Team 6** ngay trong `feature_schema.json`, và validation có check riêng `cluster_labels_not_in_team6_features` — vi phạm thì pipeline dừng thay vì cảnh báo. Ngược lại, kết quả tự tương quan không gian chính là căn cứ để Team 6 chia train/test theo không gian (spatial CV) như nêu ở phần vai trò.
+
+**Còn thiếu:** mới phủ **2/35 thành phố** (London, Madrid theo spec mẫu chuẩn) — cần mở rộng lên 35 TP; và cần xác nhận backend `/layers/{clusters,lisa}` đọc được 4 artifact hợp đồng đã commit (trước đây 503 chờ artifact).
 
 ---
 

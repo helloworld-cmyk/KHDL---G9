@@ -1,7 +1,7 @@
 {
   "city": "Oslo",
-  "data_version": "79956ef691d2",
-  "updated_at_utc": "2026-11-05T11:40:01+00:00",
+  "data_version": "6c4f0875dc6d",
+  "updated_at_utc": "2026-11-16T03:37:12+00:00",
   "fua": {
     "source": "assets/GHS_FUA_UCDB2015_GLOBE_R2019A_54009_1K_V1_0/GHS_FUA_UCDB2015_GLOBE_R2019A_54009_1K_V1_0.gpkg",
     "eFUA_name": "Oslo",
@@ -31,7 +31,7 @@
     "strong_components": 62,
     "strong_largest_share": 0.9984,
     "download_seconds": null,
-    "load_seconds": 6.9,
+    "load_seconds": 5.3,
     "graphml_before_mib": 72.1,
     "graphml_after_mib": 81.0
   },

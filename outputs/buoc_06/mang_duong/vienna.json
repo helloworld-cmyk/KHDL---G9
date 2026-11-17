@@ -1,0 +1,38 @@
+{
+  "city": "Vienna",
+  "fua": {
+    "eFUA_name": "Vienna",
+    "so_manh": 1,
+    "fua_km2": 3106.2,
+    "fua_dem_km2": 3709.1,
+    "dem_m": 2000,
+    "dem_bao_loi_m": 5000,
+    "vung_km2": 717.7,
+    "pct_may_trong_fua": 100.0,
+    "pct_may_trong_fua_dem": 100.0
+  },
+  "do_thi": {
+    "file": "outputs\\buoc_06\\cache\\vung_vienna.graphml",
+    "nguon": "Overpass",
+    "overpass_url": "https://overpass-api.de/api",
+    "giay_tai": 115.3,
+    "ngay_tai_utc": "2026-11-15 12:41",
+    "n_nut": 22390,
+    "n_canh": 51163
+  },
+  "betweenness": {
+    "k": 50,
+    "seed": 42,
+    "weight": "travel_time",
+    "n_canh_digraph": 50861,
+    "n_nut": 22390,
+    "giay_betweenness": 14.6
+  },
+  "gan_may": {
+    "n_may": 71,
+    "pct_khop_osmid": 94.37,
+    "n_may_thieu_mang_duong": 0,
+    "kc_canh_gan_nhat_m_p95_khi_khong_khop": 30.3
+  },
+  "giay_tong": 190.3
+}

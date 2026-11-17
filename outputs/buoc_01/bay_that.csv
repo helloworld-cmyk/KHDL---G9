@@ -1,0 +1,37 @@
+﻿thi_nghiem,bay,so_sandbox,so_that,co_that_khong,anh_huong_toi_model
+TN 0,một dòng ≠ một máy (trùng khóa),"35.900 dòng, 4.000 máy, 340 dòng trùng khóa","344,193 dòng; 48,565 máy; 58,868 máy–chiều; khóa KHÔNG duy nhất","có, lớn","đơn vị mẫu = máy (city, location_id); bỏ duplicate_key trước khi đếm"
+TN 1.1,khoảng trống giờ làm sai AADT,"lỗi 0,4% → 3,6% khi hỏng dài",không có dữ liệu giờ thật → không chạy,không áp dụng,không có dữ liệu giờ thật; tin vào AADT nhà cung cấp
+TN 1.2,lọc độ phủ làm mất cả thành phố,mất 1/7 TP,lọc sai (months_covered rỗng = thiếu) làm mất trọn 25/35 thành phố,"có, lớn",months_covered rỗng ≠ thiếu tháng; không lọc cứng theo cột này (Bước 3)
+TN 1.3,nhãn modelled/ước lượng lẫn với quan sát,"Esparra share_ml_ok 0,96","TP không có nhãn nào (toàn bộ share_ml_ok=0): Amsterdam, Marseille; TP có lẫn nhóm dòng không làm nhãn (modelled/provider_estimated): Birmingham, Cardiff, Edinburgh, Glasgow, London, Manchester","có, lớn","chỉ dùng ml_label_ok; Amsterdam, Marseille không có nhãn; dòng provider_estimated (Anh) không làm nhãn"
+TN 2.1,lệch phải → phải dùng log,"mean/median 1,44; skew 5,11",mean/median=1.84; skew=3.83 → log10 -0.61; top1% máy=10.1% tổng,có,mục tiêu log10; báo cả MAE log
+TN 2.2,giả lặp: kiểm định theo dòng,"49,3% vs 5,7%",dương tính giả theo dòng 31.7% vs theo máy 6.3% (Madrid),"có, lớn","kiểm định/khoảng tin cậy theo máy, không theo dòng"
+TN 2.3,cơ cấu loại đường khác nhau giữa TP,đường nhỏ 14–56%,"tỷ lệ đường nhỏ: Oslo 1%, Hamburg 18%, London 35%, Madrid 45%, Brno 65% (chỉ 5 TP trong notebook)","có, lớn",trung vị thô không so được giữa TP; cần đặc trưng loại đường + Bước 8 sửa cơ cấu
+TN 2.4,one_direction ≈ nửa whole_road,"tỷ số 0,36–0,68","chỉ Oslo có cả 2 loại: motorway_link 0.04, primary 0.41, secondary 0.36, service 855.81, trunk 0.77, trunk_link 0.92, unclassified 0.11; chỉ 7 máy–năm có đủ 2 chiều","chưa rõ (ít máy, không đáng tin)",không cộng chiều được; giữ flow_scope làm đặc trưng (Bước 3)
+TN 2.5,p nhỏ ≠ hiệu ứng lớn; thiếu lanes,"ε² 0,74; ρ 0,66; thiếu lanes tertiary 62%","Madrid ε²=0.45, p≈0; Spearman(lanes,value)=0.29 CI [0.26, 0.31]; thiếu lanes residential 25%",có,báo cỡ hiệu ứng + CI theo máy
+TN 3.0,tập máy đổi theo năm,đường nhỏ 17% → tăng dần,tỷ lệ máy đường nhỏ theo năm 19%–47%,"có, lớn",không so trung bình thô giữa năm
+TN 3.1,chỉ số năm thô bị cơ cấu làm sai,thô 2024 = 88 vs thật 99,"2020: thô 116.7, balanced 90.9, FE 86.8; 2024: thô 52.5, FE 93.5; balanced 482/8599 máy; Madrid bỏ qua: KeyError: 2019","có, rất lớn",dùng chỉ số FE để quy về năm chuẩn (Bước 3); Madrid không có 2019 → không vào chỉ số
+TN 3.2,cửa sổ dài ↔ ít máy,2019–22: 1.295 → 2015–25: 380,"máy đủ năm: 2019–2022 789, 2015–2025 234","có, lớn",không đòi máy đủ mọi năm; dùng FE
+TN 3.3,chuỗi ngắn thiếu công suất,8% vs 98%,"công suất 5 năm 8%, 11 năm 98% (mô phỏng)",có (cơ chế),không kết luận xu hướng từ 3–5 năm
+TN 4.1,tương quan gộp vs trong nhóm,"0,65 / 0,52 / 0,48","Spearman gộp 0.65 — đồ thị lưới mô phỏng, trùng sandbox",không áp dụng (đồ thị mô phỏng),chưa có mạng đường thật — quyết ở Bước 8
+TN 4.2,xấp xỉ k nút nguồn,"k=200 ×7 nhanh, ρ 0,94",đồ thị mô phỏng — chỉ khác thời gian,không áp dụng (đồ thị mô phỏng),—
+TN 4.3,hiệu ứng biên khi cắt vùng,"0,72 mép / 0,98 sâu",mép 0.72 / sâu 0.98 (mô phỏng),không áp dụng (đồ thị mô phỏng),nếu tải OSM ở Bước 8: đệm biên
+TN 4.4,chi phí ~ n²,"n^2,19",thời gian ~ n^2.10 (mô phỏng),không áp dụng (đồ thị mô phỏng),—
+TN 5.1,Moran's I đổi theo k,"I phần dư 0,44 (k=4)",Madrid n=5622 (bỏ 73 máy thiếu osm_type): k= 4: I(log10 value)=0.402 (p=0.001) | I(phần dư sau cấp đường)=0.283 (p=0.001) | k= 8: I(log10 value)=0.340 (p=0.001) | I(phần dư sau cấp đường)=0.246 (p=0.001) | k=12: I(log10 value)=0.307 (p=0.001) | I(phần dư sau cấp đường)=0.228 (p=0.001),có,có tự tương quan không gian → chia theo không gian
+TN 5.2,tương quan phần dư tắt ở thang nào,"0,52 → 0,20 (2–5 km) → ~0 (5–10 km)","tương quan phần dư: 0-0.3 km 0.208, 0.3-1 km 0.087, 1-2 km 0.058, 2-5 km 0.021, 5-10 km -0.030","có, ngắn hơn sandbox",kích thước ô spatial CV chọn ở Bước 2 từ số này (chỉ Madrid)
+TN 5.3,điểm trùng tọa độ thổi phồng I,"43% điểm trùng; I 0,34 → 0,28",điểm trùng tọa độ 4%; I 0.122 → 0.122,"không (4%, gộp không đổi)",nhỏ; vẫn giữ máy cùng tọa độ chung một phía
+TN 6.0,thiếu osm_lanes không ngẫu nhiên,"nhỏ ~60%, lớn 11–21%","thiếu osm_lanes: motorway 1% (n=519), trunk 7% (n=1179), primary 14% (n=4382), secondary 17% (n=4016), tertiary 28% (n=4623), residential 64% (n=5031), unclassified 75% (n=649)","có, lớn",thêm cờ osm_lanes_missing; không xóa dòng thiếu (Bước 6)
+TN 6.1,thang rò rỉ theo cách chia,"0,992 → 0,920 → 0,815 → 0,793 → 0,750",R² log: 0.975 → 0.704 → 0.633 → 0.617 → 0.458,"có, rất lớn","báo điểm theo máy/ô/LOCO; bậc (1) R² 0,975 là bậc CỐ Ý rò rỉ (luật 10: đúng kỳ vọng)"
+TN 6.2,kích thước ô ảnh hưởng điểm,"R² 0,80 (0,5 km) → 0,75 (10 km)",R² theo ô: 0.25 km 0.621 … 10 km 0.554 (giảm đều),có,"điểm giảm đều theo ô; chọn ô ở Bước 2, không chọn theo điểm"
+TN 6.3,model nào thắng,"ridge −17,5% > gbm −14,5%","giảm MAE vs baseline: ridge 3.5%, rf 7.2%, gbm 10.8%, gbm + tọa độ 10.8%","có, NGƯỢC sandbox",gbm thắng ridge; dữ liệu thật không tuyến tính (không dùng để chọn model — luật Bước 2)
+TN 6.4,đơn vị mẫu: mọi năm hay 1 nhãn/máy,"0,379 / 0,380 / 0,376",0.650 / 0.645 / 0.645 (MAE log),"không (chênh < 0,01)","một nhãn/máy là đủ, đơn giản hơn (Bước 3)"
+TN 6.5,log → xe/ngày thiếu tổng,"thiếu 11%, Duan còn 2%",thật/expm1 1.237; smear 1.472; thật/smear 0.841,"có, lớn hơn sandbox","expm1 dự đoán thiếu, Duan lại dự đoán thừa (thật/smear < 1) → cần cách khác ở Bước 9"
+TN 6.6,rò rỉ từ nhãn cụm/độ trễ tính từ value,"0,376 → 0,370 / 0,359","MAE log: không thêm gì 0.645, + cụm tính TỪ value 0.527, + cụm KHÔNG dùng value 0.645, + độ trễ không gian từ value 0.593","có, rất lớn",đặc trưng từ value phải tính trong fold (luật 5)
+TN 6.7,khoảng dự đoán thô phủ thiếu,65% → CQR 83%,"phủ 80%: thô 75.2%, CQR 80.5%","có, nhỏ hơn sandbox",dùng CQR ở Bước 9
+TN 6.8,AOA: DI báo khi nào đừng tin,lỗi không tăng theo DI,"LOCO MAE log theo TP 0.42–0.93; TP < 10 máy: Lisbon (ít máy, không đáng tin)",không (DI không báo được lỗi),không dựa vào DI để cảnh báo
+TN 6.9,phần dư còn cấu trúc không gian,"I 0,40 → 0,35","Moran's I phần dư OOF (gbm          , Madrid): 0.214 (p=0.005) | Moran's I phần dư OOF (gbm + tọa độ , Madrid): 0.206 (p=0.005)",có,tọa độ chỉ giúp ít; cân nhắc độ trễ không gian trong fold (Bước 6)
+TN 6.10,tầm quan trọng ≠ nhân quả,"osm_type 0,53, lanes 0,05","xếp hạng: osm_type 0.322, flow_scope 0.084, osm_lanes 0.048, osm_lanes_missing 0.033",có,flow_scope đứng thứ 2 → phạm vi đếm phải xử lý ở Bước 3
+TN 7.1,CSV vs Parquet,×26 nhanh,dữ liệu giờ mô phỏng — chỉ đo tốc độ máy này,không áp dụng (dữ liệu mô phỏng),dùng Parquet đọc theo cột
+TN 7.2,partition pruning,1/24 file,dữ liệu giờ mô phỏng,không áp dụng (dữ liệu mô phỏng),—
+TN 7.3,SQL khớp pandas,khớp,dữ liệu giờ mô phỏng,không áp dụng (dữ liệu mô phỏng),—
+TN 7.4,quantile xấp xỉ,"chênh 0,2%",dữ liệu giờ mô phỏng,không áp dụng (dữ liệu mô phỏng),—
+TN 7.5,lấy mẫu theo dòng vs theo trạm,SE tự báo thấp 10 lần,dữ liệu giờ mô phỏng,không áp dụng (dữ liệu mô phỏng),đã áp dụng: mẫu thử 10% chọn theo máy

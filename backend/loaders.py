@@ -14,6 +14,7 @@ import hashlib
 import json
 import logging
 import math
+import numbers
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -170,13 +171,289 @@ def read_eda_summary(path: Path, context: ReaderContext) -> dict[str, list[EdaSt
     return by_city
 
 
+# Properties of the Team 4 graph_features.parquet, as written by gd2.ipynb (format read from
+# the artifact delivered on feature/team4-graph-features). The artifact also carries osm_type,
+# flow_scope, direction, n_edges_matched, matched_osmids and data_version; only the columns
+# below plus data_version are validated and served by contract v1. The artifact has no year:
+# one row per (city, location_id) describes the road segment of the location, so it serves
+# every year of the API.
+GRAPH_PROPERTIES = ("city", "location_id", "betweenness_length", "betweenness_time",
+                    "betweenness_local_2km", "betweenness_local_5km", "degree_avg", "closeness_avg",
+                    "intersection_density_300m", "graph_match_status", "direction_mode")
+GRAPH_FEATURE_COLUMNS = GRAPH_PROPERTIES[2:9]
+GRAPH_MATCH_STATUSES = ("matched", "no_osmid", "osmid_not_in_graph")
+
+
+def _text(value: Any, column: str, index: int) -> str:
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"row {index}: {column} must be a non-empty string")
+    return value
+
+
+def _number(value: Any, column: str, index: int) -> float:
+    if pd.isna(value) or isinstance(value, bool) or not isinstance(value, numbers.Real):
+        raise ValueError(f"row {index}: {column} must be a number")
+    return float(value)
+
+
+def _optional_float(value: Any, column: str, index: int) -> float | None:
+    """NaN/NA -> None (null in responses); a real number keeps its value, 0 stays 0."""
+    return None if pd.isna(value) else _number(value, column, index)
+
+
+def read_graph_features(path: Path, context: ReaderContext) -> dict[str, list[dict]]:
+    """Team 4 outputs/graph/graph_features.parquet -> graph feature rows by city.
+
+    One row per (city, location_id), never multiplied: the features come from the road network,
+    not from a year. Unmatched locations keep their row with null features and their sensor
+    coordinates. Raises ValueError for any schema problem and DataVersionMismatch when the file
+    was computed from another traffic_clean.parquet.
+    """
+    frame = pd.read_parquet(path)
+    required = GRAPH_PROPERTIES + ("lon", "lat", "data_version")
+    missing = [c for c in required if c not in frame.columns]
+    if missing:
+        raise ValueError(f"missing columns {missing}")
+    if frame.empty:
+        raise ValueError("no rows")
+    versions = sorted({str(v) for v in frame["data_version"].dropna().unique()})
+    if len(versions) != 1:
+        raise ValueError(f"data_version must be one value, found {versions or 'none'}")
+    if versions[0] != context.data_fingerprint:
+        raise DataVersionMismatch(f"data_version {versions[0]!r} differs from traffic_clean.parquet "
+                                  f"{context.data_fingerprint!r}")
+    by_city: dict[str, list[dict]] = {}
+    seen: set[tuple[str, str]] = set()
+    for index, row in enumerate(frame.itertuples(index=False)):
+        city = _text(row.city, "city", index)
+        location_id = _text(row.location_id, "location_id", index)
+        if (city, location_id) in seen:
+            raise ValueError(f"duplicated (city, location_id) {(city, location_id)}")
+        seen.add((city, location_id))
+        status = _text(row.graph_match_status, "graph_match_status", index)
+        if status not in GRAPH_MATCH_STATUSES:
+            raise ValueError(f"row {index}: unknown graph_match_status {status!r}")
+        lon, lat = _number(row.lon, "lon", index), _number(row.lat, "lat", index)
+        if not (math.isfinite(lon) and -180 <= lon <= 180):
+            raise ValueError(f"row {index}: lon {lon} outside EPSG:4326 degrees")
+        if not (math.isfinite(lat) and -90 <= lat <= 90):
+            raise ValueError(f"row {index}: lat {lat} outside EPSG:4326 degrees")
+        direction_mode = None if pd.isna(row.direction_mode) else _text(row.direction_mode, "direction_mode", index)
+        features = {column: _optional_float(getattr(row, column), column, index)
+                    for column in GRAPH_FEATURE_COLUMNS}
+        by_city.setdefault(city, []).append({**features, "city": city, "location_id": location_id,
+                                             "graph_match_status": status, "direction_mode": direction_mode,
+                                             "lon": lon, "lat": lat})
+    if not by_city:
+        raise ValueError("no rows")
+    return by_city
+
+
+# ---------------------------------------------------------------- Team 3 temporal
+
+TEMPORAL_UNIT = "vehicles/day"
+# Columns of temporal_panel.parquet (Team 3) that the API validates and needs. The artifact also
+# carries the balanced-panel flags (is_strict_balanced, panel_tier, selection_reason, ...); only
+# the columns below plus data_version are used by contract v1.
+TEMPORAL_PANEL_PROPERTIES = ("city", "year", "location_id", "direction", "metric_type", "value",
+                             "data_kind", "flow_scope", "quality_flags", "unit", "selection_status",
+                             "data_version")
+TEMPORAL_PANEL_COLUMNS = ("city", "year", "location_id", "direction", "metric_type", "value",
+                          "data_kind", "flow_scope", "quality_flags")
+# One row of temporal_summary.json `by_city_year`. `median` (not `mean`) is served because the
+# file's base-2019 index and the Mann-Kendall/Theil-Sen tests are also median-based.
+TEMPORAL_SUMMARY_FIELDS = ("city", "metric_type", "dominant_flow_scope", "year", "n_locations",
+                           "median", "base_2019_index_median")
+# station_mann_kendall_theil_sen.parquet has no data_version column: it is checked against the
+# panel only by its (city, metric_type, location_id, direction) keys and value types.
+TEMPORAL_STATION_FIELDS = ("city", "metric_type", "location_id", "direction",
+                           "theil_sen_slope_veh_yr", "p_adj_bh", "trend_class_fdr")
+
+
+def _integer(value: Any, column: str, index: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, numbers.Integral):
+        raise ValueError(f"row {index}: {column} must be an integer")
+    return int(value)
+
+
+def read_temporal_panel(path: Path, context: ReaderContext) -> dict[str, pd.DataFrame]:
+    """Team 3 temporal_panel.parquet -> panel rows by city, one row per (station, year, series).
+
+    The panel is a station-year table: one row per (city, year, location_id, direction, metric_type).
+    Raises ValueError for any schema problem and DataVersionMismatch when the file was computed from
+    another traffic_clean.parquet.
+    """
+    frame = pd.read_parquet(path)
+    missing = [c for c in TEMPORAL_PANEL_PROPERTIES if c not in frame.columns]
+    if missing:
+        raise ValueError(f"missing columns {missing}")
+    if frame.empty:
+        raise ValueError("no rows")
+    versions = sorted({str(v) for v in frame["data_version"].dropna().unique()})
+    if len(versions) != 1:
+        raise ValueError(f"data_version must be one value, found {versions or 'none'}")
+    if versions[0] != context.data_fingerprint:
+        raise DataVersionMismatch(f"data_version {versions[0]!r} differs from traffic_clean.parquet "
+                                  f"{context.data_fingerprint!r}")
+    seen: set[tuple] = set()
+    for index, row in enumerate(frame.itertuples(index=False)):
+        city = _text(row.city, "city", index)
+        location_id = _text(row.location_id, "location_id", index)
+        direction = _text(row.direction, "direction", index)
+        metric_type = _text(row.metric_type, "metric_type", index)
+        _text(row.data_kind, "data_kind", index)
+        _text(row.selection_status, "selection_status", index)
+        if row.data_kind not in DATA_KINDS:
+            raise ValueError(f"row {index}: unknown data_kind {row.data_kind!r}")
+        if row.flow_scope not in FLOW_SCOPES:
+            raise ValueError(f"row {index}: unknown flow_scope {row.flow_scope!r}")
+        if row.unit != TEMPORAL_UNIT:
+            raise ValueError(f"row {index}: unit must be {TEMPORAL_UNIT!r}, found {row.unit!r}")
+        year = _integer(row.year, "year", index)
+        if not YEAR_MIN <= year <= YEAR_MAX:
+            raise ValueError(f"row {index}: year {year} outside {YEAR_MIN}-{YEAR_MAX}")
+        value = _number(row.value, "value", index)
+        if value < 0:
+            raise ValueError(f"row {index}: negative value {value}")
+        key = (city, year, location_id, direction, metric_type)
+        if key in seen:
+            raise ValueError(f"duplicated (city, year, location_id, direction, metric_type) {key}")
+        seen.add(key)
+    out = frame.loc[:, list(TEMPORAL_PANEL_COLUMNS)].copy()
+    return {city: group.reset_index(drop=True) for city, group in out.groupby("city", sort=True)}
+
+
+def read_temporal_summary(path: Path, context: ReaderContext) -> dict[str, Any]:
+    """Team 3 temporal_summary.json -> base_year, by_city_year rows by city and city-level tests.
+
+    Each `by_city_year` row is a city-level yearly aggregate; `tests` holds the
+    mann_kendall_theil_sen_station_panel result per (city, metric_type, flow_scope). Raises
+    ValueError for a schema problem and DataVersionMismatch for another traffic_clean.parquet.
+    """
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"not valid JSON ({exc})") from None
+    if not isinstance(document, dict):
+        raise ValueError("expected a JSON object")
+    version = document.get("data_version")
+    if version != context.data_fingerprint:
+        raise DataVersionMismatch(f"data_version {version!r} differs from traffic_clean.parquet "
+                                  f"{context.data_fingerprint!r}")
+    if document.get("unit") != TEMPORAL_UNIT:
+        raise ValueError(f"unit must be {TEMPORAL_UNIT!r}, found {document.get('unit')!r}")
+    base_year = _integer(document.get("base_year"), "base_year", -1)
+    if not YEAR_MIN <= base_year <= YEAR_MAX:
+        raise ValueError(f"base_year {base_year} outside {YEAR_MIN}-{YEAR_MAX}")
+    rows = document.get("by_city_year")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("expected a non-empty 'by_city_year' list")
+    by_city: dict[str, list[dict]] = {}
+    seen: set[tuple] = set()
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            raise ValueError(f"by_city_year[{index}]: must be an object")
+        missing = [f for f in TEMPORAL_SUMMARY_FIELDS if f not in row]
+        if missing:
+            raise ValueError(f"by_city_year[{index}]: missing fields {missing}")
+        city = _text(row["city"], "city", index)
+        metric_type = _text(row["metric_type"], "metric_type", index)
+        flow_scope = row["dominant_flow_scope"]
+        if flow_scope not in FLOW_SCOPES:
+            raise ValueError(f"by_city_year[{index}]: unknown dominant_flow_scope {flow_scope!r}")
+        year = _integer(row["year"], "year", index)
+        if not YEAR_MIN <= year <= YEAR_MAX:
+            raise ValueError(f"by_city_year[{index}]: year {year} outside {YEAR_MIN}-{YEAR_MAX}")
+        n_locations = _integer(row["n_locations"], "n_locations", index)
+        if n_locations < 0:
+            raise ValueError(f"by_city_year[{index}]: negative n_locations")
+        median = _optional_float(row["median"], "median", index)
+        base_index = _optional_float(row["base_2019_index_median"], "base_2019_index_median", index)
+        if row.get("data_version", version) != version:
+            raise ValueError(f"by_city_year[{index}]: data_version {row.get('data_version')!r} differs "
+                             f"from the document version {version!r}")
+        key = (city, metric_type, flow_scope, year)
+        if key in seen:
+            raise ValueError(f"duplicated (city, metric_type, dominant_flow_scope, year) {key}")
+        seen.add(key)
+        by_city.setdefault(city, []).append({"city": city, "metric_type": metric_type,
+                                            "flow_scope": flow_scope, "year": year,
+                                            "n_locations": n_locations, "median": median,
+                                            "base_year_index": base_index})
+    if not by_city:
+        raise ValueError("by_city_year is empty")
+    tests: dict[tuple[str, str, str], dict] = {}
+    raw_tests = document.get("tests") or []
+    if not isinstance(raw_tests, list):
+        raise ValueError("'tests' must be a list")
+    for index, row in enumerate(raw_tests):
+        if not isinstance(row, dict):
+            raise ValueError(f"tests[{index}]: must be an object")
+        missing = [f for f in ("city", "metric_type", "flow_scope") if f not in row]
+        if missing:
+            raise ValueError(f"tests[{index}]: missing fields {missing}")
+        city = _text(row["city"], "city", index)
+        metric_type = _text(row["metric_type"], "metric_type", index)
+        flow_scope = row["flow_scope"]
+        if flow_scope not in FLOW_SCOPES:
+            raise ValueError(f"tests[{index}]: unknown flow_scope {flow_scope!r}")
+        key = (city, metric_type, flow_scope)
+        if key in tests:
+            raise ValueError(f"duplicated (city, metric_type, flow_scope) {key}")
+        tests[key] = {
+            "theil_sen_slope": _optional_float(row.get("median_theil_sen_veh_per_yr"),
+                                               "median_theil_sen_veh_per_yr", index),
+            "p_value": _optional_float(row.get("p_adj"), "p_adj", index),
+        }
+    return {"base_year": base_year, "by_city": by_city, "tests": tests}
+
+
+def read_temporal_station_trends(path: Path, context: ReaderContext) -> dict[str, dict[tuple, dict]]:
+    """Team 3 station_mann_kendall_theil_sen.parquet -> station trend rows by city.
+
+    One row per station series (city, metric_type, location_id, direction). The file has no
+    data_version column, so the caller can only check its keys and types. Raises ValueError for
+    any schema problem.
+    """
+    frame = pd.read_parquet(path)
+    missing = [c for c in TEMPORAL_STATION_FIELDS if c not in frame.columns]
+    if missing:
+        raise ValueError(f"missing columns {missing}")
+    if frame.empty:
+        raise ValueError("no rows")
+    by_city: dict[str, dict[tuple, dict]] = {}
+    seen: set[tuple] = set()
+    for index, row in enumerate(frame.itertuples(index=False)):
+        city = _text(row.city, "city", index)
+        location_id = _text(row.location_id, "location_id", index)
+        direction = _text(row.direction, "direction", index)
+        metric_type = _text(row.metric_type, "metric_type", index)
+        trend = None if pd.isna(row.trend_class_fdr) else _text(row.trend_class_fdr, "trend_class_fdr", index)
+        key = (city, location_id, metric_type, direction)
+        if key in seen:
+            raise ValueError(f"duplicated (city, location_id, metric_type, direction) {key}")
+        seen.add(key)
+        by_city.setdefault(city, {})[(metric_type, location_id, direction)] = {
+            "theil_sen_slope": _optional_float(row.theil_sen_slope_veh_yr, "theil_sen_slope_veh_yr", index),
+            "p_value": _optional_float(row.p_adj_bh, "p_adj_bh", index),
+            "trend": trend,
+        }
+    if not by_city:
+        raise ValueError("no rows")
+    return by_city
+
+
 # Readers of optional artifacts, by artifact name: reader(path, context) returns the parsed
 # artifact or raises ValueError for a schema problem (DataVersionMismatch for another data
 # version). An artifact that exists but has no reader yet is reported as "not_integrated".
-# The other readers are added in stage 5, one artifact at a time.
+# The remaining readers (model_*) are added one artifact at a time.
 OPTIONAL_READERS: dict[str, Callable[[Path, ReaderContext], Any]] = {
     "eda_summary": read_eda_summary,
+    "graph_features": read_graph_features,
     "spatial_layers": lambda path, context: read_spatial_layers(path),
+    "temporal_panel": read_temporal_panel,
+    "temporal_summary": read_temporal_summary,
+    "temporal_station_trends": read_temporal_station_trends,
 }
 
 
