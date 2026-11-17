@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">Mức phục hồi lưu lượng so với năm 2019</title>
+  <desc id="desc">Biểu đồ thanh phân kỳ: Oslo cộng 4,2 phần trăm, Luxembourg cộng 1,6, Montpellier trừ 0,5, London trừ 5,2, Zurich trừ 5,5 và Hamburg trừ 13,8.</desc>
+  <rect width="1280" height="720" fill="#f7f8fa"/>
+  <text x="84" y="82" fill="#12233f" font-family="Arial, Helvetica, sans-serif" font-size="35" font-weight="700">Phục hồi lưu lượng đến 2024–2025</text>
+  <text x="84" y="122" fill="#536278" font-family="Arial, Helvetica, sans-serif" font-size="19">Chênh lệch so với mốc 2019 · % · cùng tập trạm theo phương pháp Team 3</text>
+  <rect x="84" y="158" width="1112" height="2" fill="#dce2e9"/>
+  <text x="84" y="207" fill="#536278" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="1">THÀNH PHỐ</text>
+  <text x="830" y="207" fill="#536278" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="1">CHÊNH LỆCH SO VỚI 2019</text>
+  <line x1="350" y1="235" x2="350" y2="534" stroke="#e1e6ed" stroke-width="1"/>
+  <line x1="500" y1="235" x2="500" y2="534" stroke="#e1e6ed" stroke-width="1"/>
+  <line x1="650" y1="235" x2="650" y2="534" stroke="#e1e6ed" stroke-width="1"/>
+  <line x1="830" y1="228" x2="830" y2="540" stroke="#253a57" stroke-width="2.5"/>
+  <line x1="950" y1="235" x2="950" y2="534" stroke="#e1e6ed" stroke-width="1"/>
+  <text x="350" y="560" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="middle">−16%</text>
+  <text x="500" y="560" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="middle">−11%</text>
+  <text x="650" y="560" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="middle">−6%</text>
+  <text x="830" y="560" fill="#253a57" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle">0%</text>
+  <text x="950" y="560" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="middle">+4%</text>
+  <text x="84" y="268" fill="#12233f" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700">Oslo</text>
+  <text x="84" y="315" fill="#12233f" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700">Luxembourg</text>
+  <text x="84" y="362" fill="#12233f" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700">Montpellier</text>
+  <text x="84" y="409" fill="#12233f" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700">London</text>
+  <text x="84" y="456" fill="#12233f" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700">Zurich</text>
+  <text x="84" y="503" fill="#12233f" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700">Hamburg</text>
+  <rect x="830" y="247" width="126" height="24" rx="6" fill="#17856b"/>
+  <text x="966" y="266" fill="#126b57" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700">+4,2%</text>
+  <rect x="830" y="294" width="48" height="24" rx="6" fill="#17856b"/>
+  <text x="889" y="313" fill="#126b57" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700">+1,6%</text>
+  <rect x="815" y="341" width="15" height="24" rx="5" fill="#94a3b8"/>
+  <text x="803" y="360" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="end">−0,5%</text>
+  <rect x="674" y="388" width="156" height="24" rx="6" fill="#e5a03b"/>
+  <text x="662" y="407" fill="#9a5a08" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="end">−5,2%</text>
+  <rect x="665" y="435" width="165" height="24" rx="6" fill="#e5a03b"/>
+  <text x="653" y="454" fill="#9a5a08" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="end">−5,5%</text>
+  <rect x="416" y="482" width="414" height="24" rx="6" fill="#c85b4b"/>
+  <text x="404" y="501" fill="#a13f34" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="end">−13,8%</text>
+  <rect x="84" y="598" width="1112" height="76" rx="12" fill="#eaf0f7"/>
+  <text x="110" y="630" fill="#12233f" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700">Điểm nhấn</text>
+  <text x="245" y="630" fill="#34465f" font-family="Arial, Helvetica, sans-serif" font-size="18">Oslo đã vượt mốc 2019; Hamburg còn hụt 13,8% — mức giảm sâu nhất trong nhóm so sánh.</text>
+  <text x="110" y="657" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="14">Nguồn: báo cáo Team 3, thuyet-trinh/ndungttrinh.md · số liệu theo chuỗi trạm ổn định, không đại diện mọi thành phố.</text>
+</svg>
