@@ -1,4 +1,4 @@
-"""Mock mô phỏng HỢP ĐỒNG API Team 7 (envelope, mã lỗi, GeoJSON layer). Chỉ dùng khi USE_MOCK=1."""
+"""Mock mô phỏng HỢP ĐỒNG API (envelope, mã lỗi, GeoJSON layer). Chỉ dùng khi USE_MOCK=1."""
 import hashlib
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -98,7 +98,7 @@ def _traffic(p):
 
 @lru_cache(maxsize=64)
 def _layer_tables(city, year):
-    """Tính cluster / LISA / graph từ các điểm traffic của (city, year). Đây là MOCK mô phỏng, không phải kết quả Team 4–5."""
+    """Tính cluster / LISA / graph từ các điểm traffic của (city, year). Đây là MOCK mô phỏng, không phải kết quả phân tích thật."""
     m = _C[city]
     geo = _geo(city, m)
     rows = _traffic({"city": city, "year": year,
@@ -217,7 +217,7 @@ def _predict(b):
 
 
 def model_schema():
-    """Giả lập file model_schema.json (cấu trúc thật do Team 6 quyết định)."""
+    """Giả lập file model_schema.json (cấu trúc thật của mô hình)."""
     return {"model_version": "mock-rf-0.1", "target_unit": "vehicles_per_day", "fields": {
         "city": {"type": "str", "required": True, "allowed": list(_C)},
         "osm_type": {"type": "str", "required": True, "allowed": _OSM},

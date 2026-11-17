@@ -1,11 +1,13 @@
 import streamlit as st
+
 import api_client
 import config
+import labels
 from formatters import fmt
 
 
 def _fallback(cities):
-    """Dùng khi chưa đọc được model_schema.json: chỉ gồm trường theo tài liệu API; server vẫn validate (422)."""
+    """Dùng khi chưa đọc được cấu hình mô hình: chỉ gồm trường theo tài liệu API; server vẫn validate (422)."""
     return {"model_version": None, "target_unit": config.EXPECTED_UNIT, "fields": {
         "city": {"type": "str", "required": True, "allowed": [c["city"] for c in cities]},
         "osm_type": {"type": "str", "required": True},
@@ -26,17 +28,22 @@ def _validate(F, body):
                 errs[k] = "Bắt buộc"
             continue
         if "allowed" in s and v not in s["allowed"]:
-            errs[k] = f"Giá trị không thuộc {s['allowed']}"
+            errs[k] = "Giá trị không hợp lệ"
         elif ("min" in s and v < s["min"]) or ("max" in s and v > s["max"]):
-            errs[k] = f"Ngoài khoảng [{s.get('min')}, {s.get('max')}] {s.get('unit', '')}"
+            errs[k] = f"Ngoài khoảng [{s.get('min')}, {s.get('max')}] {labels.unit_label(s.get('unit', ''))}"
     return errs
+
+
+def _label(k, spec):
+    text = labels.field_label(k)
+    unit = labels.unit_label(spec.get("unit")) if spec.get("unit") else ""
+    return f"{text} ({unit})" if unit else text
 
 
 def render(cities, health):
     if not health.get("capabilities", {}).get("predict", True) or not health.get("model_loaded", True):
-        st.error(
-            "Model chưa sẵn sàng (capability predict / model_loaded = false). Không thể dự báo.")
-        st.button("Dự báo AADT", disabled=True)
+        st.error("Mô hình dự báo chưa sẵn sàng. Vui lòng quay lại sau.")
+        st.button("Dự báo", disabled=True)
         return
     try:
         schema = api_client.model_schema()
@@ -44,22 +51,29 @@ def render(cities, health):
             raise ValueError("cấu trúc không có 'fields'")
     except (api_client.ApiError, ValueError) as e:
         st.warning(
-            f"Chưa đọc được model_schema.json ({e}). Dùng schema tối thiểu theo tài liệu API; server vẫn kiểm tra đầu vào.")
+            f"Chưa tải được cấu hình mô hình ({e}). Dùng biểu mẫu tối thiểu; "
+            "máy chủ vẫn kiểm tra giá trị nhập.")
         schema = _fallback(cities)
     F = schema["fields"]
-    st.info(f"Model: **{schema.get('model_version') or 'chưa rõ phiên bản'}** · đầu ra: {schema.get('target_unit', config.EXPECTED_UNIT)}. "
-            "Chỉ áp dụng trong miền dữ liệu huấn luyện. Thay đổi input là thay đổi đầu vào mô hình, không phải tác động nhân quả của việc sửa đường.")
+    st.info(f"Mô hình: **{schema.get('model_version') or 'chưa rõ phiên bản'}** · đầu ra: "
+            f"{schema.get('target_unit', config.EXPECTED_UNIT)}. Chỉ áp dụng trong miền dữ liệu "
+            "đã học; thay đổi giá trị nhập không phải tác động nhân quả của việc sửa đường.")
     center = {c["city"]: c.get("center") for c in cities}
     body, cols = {}, st.columns(2)
     for i, (k, s) in enumerate(F.items()):
-        col, key, label = cols[i % 2], f"pred_{k}_{body.get('city')}", f"{k} ({s['unit']})" if s.get(
-            "unit") else k
+        col = cols[i % 2]
+        key = f"pred_{k}_{body.get('city')}"
+        label = _label(k, s)
         if "allowed" in s:
-            body[k] = col.selectbox(label, s["allowed"], key=key)
+            if k == "flow_scope":
+                body[k] = col.selectbox(label, s["allowed"],
+                                        format_func=labels.flow_label, key=key)
+            else:
+                body[k] = col.selectbox(label, s["allowed"], key=key)
         elif s.get("type") == "bool":
             body[k] = col.checkbox(label, key=key)
         elif s.get("type") in ("int", "float"):
-            if not s.get("required") and col.checkbox(f"{k} chưa rõ (missing)", key=f"miss_{key}"):
+            if not s.get("required") and col.checkbox(f"{label} chưa rõ", key=f"miss_{key}"):
                 body[k] = None
                 continue
             d = (center.get(body.get("city")) or [None, None])
@@ -70,22 +84,23 @@ def render(cities, health):
                 default) if s["type"] == "int" else float(default), key=key, **kw)
         else:
             body[k] = col.text_input(label, key=key) or None
-    if st.button("Dự báo AADT", type="primary"):
+    if st.button("Dự báo", type="primary"):
         errs = _validate(F, body)
         if errs:
             for k, m in errs.items():
-                st.error(f"**{k}**: {m}")
-            return  # không gọi API khi input sai
+                st.error(f"**{labels.field_label(k)}**: {m}")
+            return  # không gọi API khi giá trị nhập sai
         try:
             r = api_client.predict(body)
         except api_client.ApiError as e:
-            st.error(f"**{e.code}**: {e}")
+            st.error(f"Không dự báo được: {e}")
             return
-        st.metric("predicted_aadt",
+        st.metric("Lưu lượng dự báo",
                   f"{r['predicted_aadt']:,.0f} {r.get('unit', config.EXPECTED_UNIT)}")
         st.write(
-            f"Model version: `{fmt(r.get('model_version'))}` · Khoảng tham chiếu: {fmt(r.get('reference_interval'))}")
+            f"Phiên bản mô hình: `{fmt(r.get('model_version'))}` · Khoảng tham chiếu: "
+            f"{fmt(r.get('reference_interval'))}")
         for w in r.get("warnings") or []:
             st.warning(w)
-        with st.expander("Response đầy đủ"):
+        with st.expander("Dữ liệu trả về"):
             st.json(r)
