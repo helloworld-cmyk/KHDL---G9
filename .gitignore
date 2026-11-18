@@ -127,6 +127,17 @@ AGENTS.MD
 
 # Agent scratch space (temp files, logs).
 .agent/
+
+# Local harness và ghi chú bàn giao (không thuộc sản phẩm)
+.dsh/
+.agents/
+team7.md
+team8.md
+
+# React frontend local env
+frontend-react/.env
+frontend-react/.env.local
+
 outputs/**/*.parquet
 outputs/**/*.pkl
 outputs/**/*.joblib
@@ -141,9 +152,3 @@ hs_err_pid*.log
 
 # Team 6 Bước 6: đồ thị OSM tải về (~0,5 GB), không commit
 outputs/buoc_06/cache/
-
-# Local harness và ghi chú bàn giao (không thuộc sản phẩm)
-.dsh/
-.agents/
-team7.md
-team8.md
