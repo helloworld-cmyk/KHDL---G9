@@ -84,6 +84,64 @@ def test_runs_are_newest_first_and_served_as_written(fake_store, data_root):
     assert body["data"][1] == runs[2]  # every field as written, model.reason (not in 3B.4) included
 
 
+def three_sample_runs() -> list[dict]:
+    """The three runs of acceptance 2B item 11 / plan 6.9 step 5: success, nothing new, blocked at the gate."""
+    runs = [fake_run("20261116T031500Z", "success", new_data=[("FakeCityA", 2025, 70)]),
+            fake_run("20261116T034000Z", "no_new_data"),
+            fake_run("20261117T031500Z", "failed", failed_step="quality_gate")]
+    runs[2]["quality"] = {"files_checked": 1, "files_rejected": 1, "problems": [
+        {"file": "FakeCityA_AADT_2025.geojson", "problems": ["negative AADT values: 3 rows"]}]}
+    return runs
+
+
+def test_three_sample_runs_are_served_newest_first_as_written(fake_store, data_root):
+    runs = three_sample_runs()
+    write_status(data_root, runs[-1], runs)
+    with _client(data_root, fake_store) as client:
+        body = client.get(f"{API}/pipeline/runs").json()
+        fields = _health_fields(client)
+    assert body["data"] == list(reversed(runs))
+    assert (body["total"], body["returned"], body["truncated"]) == (3, 3, False)
+    failed = body["data"][0]
+    steps = {step["name"]: step["status"] for step in failed["steps"]}
+    assert (failed["failed_step"], steps["quality_gate"], steps["build"], steps["publish"]) == (
+        "quality_gate", "failed", "not_run", "not_run")
+    assert failed["quality"]["problems"][0]["problems"] == ["negative AADT values: 3 rows"]
+    # the dashboard keeps showing the release of the last success while warning about the failure
+    assert fields == {"last_updated": runs[0]["finished_at"], "pipeline_status": "failed",
+                      "pipeline_run_id": runs[2]["run_id"], "new_data": runs[0]["new_data"]}
+
+
+def test_release_folder_on_disk_shows_its_own_run(fake_store, tmp_path):
+    """Plan Q21 fallback: TEAM7_DATA_ROOT=data/releases/<id> holds the copy of pipeline_run.json
+    of the run that published it, and no pipeline_history.jsonl."""
+    run = fake_run("20261116T031500Z", "success", new_data=[("FakeCityA", 2025, 70)])
+    folder = tmp_path / "releases" / run["run_id"]
+    write_status(folder, run, None)
+    with _client(folder, fake_store) as client:
+        fields = _health_fields(client)
+        body = client.get(f"{API}/pipeline/runs").json()
+    assert fields == {"last_updated": run["finished_at"], "pipeline_status": "success",
+                      "pipeline_run_id": run["run_id"], "new_data": run["new_data"]}
+    assert (body["data"], body["total"]) == ([], 0)
+
+
+@pytest.mark.parametrize("name", ["pipeline_run.json", "pipeline_history.jsonl"])
+def test_contract_samples_of_the_data_group_are_readable(name):
+    """contracts/ samples (plan 3B.4, KH-0.1) parse with the API models; skipped until they exist."""
+    from backend.config import REPO_ROOT
+    from backend.services.pipeline import parse_history, parse_run
+
+    path = REPO_ROOT / "contracts" / name
+    if not path.is_file():
+        pytest.skip(f"contracts/{name} not delivered yet")
+    if name == "pipeline_run.json":
+        assert parse_run(path.read_bytes()).run_id
+    else:
+        runs = parse_history(path.read_bytes())
+        assert {"success", "no_new_data", "failed"} <= {run.status for run in runs}
+
+
 def test_release_id_is_served_and_null_without_a_release(fake_store, data_root):
     runs = history_runs()
     write_status(data_root, runs[-1], runs)
