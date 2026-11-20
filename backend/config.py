@@ -15,7 +15,7 @@ from assets.config import YEAR_END, YEAR_START
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # Contract and envelope metadata
-CONTRACT_VERSION = "1.4.0"
+CONTRACT_VERSION = "1.5.0"
 API_PREFIX = "/api/v1"
 API_VERSION = "v1"
 DATA_VERSION = "v2"  # version of the harmonized data layers (traffic_paper_v2 / traffic_clean)
@@ -30,6 +30,12 @@ COVERAGE_MIN_MONTHS = 9  # coverage_ok keeps months_covered is null or >= 9
 REQUEST_TIMEOUT_SECONDS = 10.0
 PIPELINE_RUNS_DEFAULT_LIMIT = 20
 PIPELINE_RUNS_MAX_LIMIT = 200  # plan 3B.6: limit 1-200
+# F2 (plan 7.2): K = 25 is the evaluated budget; 2 km between suggested segments (residual
+# correlation fades at 1-2 km); n and k are capped to keep the greedy loops short.
+PLACEMENT_DEFAULT_K = 25
+PLACEMENT_MAX_K = 500
+PLACEMENT_MAX_N = 1000
+PLACEMENT_MIN_DISTANCE_KM = 2.0
 
 # Pipeline status files (plan 3B.4): at the bucket root under v3.2, at the data root on disk.
 PIPELINE_RUN_FILE = "pipeline_run.json"
@@ -58,7 +64,8 @@ class Artifact:
     name: str  # stable identifier used in errors and /health
     team: int
     path: Path  # relative to the repository root
-    capability: str  # traffic | eda | temporal | spatial | graph | predict
+    capability: str  # one of CAPABILITIES
+    per_city: bool = False  # path is a folder holding one <city>.parquet per city (F1 network_aadt)
 
 
 # Team 5 output folder named in the Team 7 spec (section 3.2).
@@ -73,7 +80,7 @@ REQUIRED_ARTIFACTS = (
 # Optional artifacts consumed by the API. A capability is available only when all of its
 # artifacts load. cluster_labels.parquet, global_moran.csv, cluster_profiles.csv and
 # outputs/ml/metrics.csv are not served by contract v1, so they are not listed.
-OPTIONAL_ARTIFACTS = (
+BASE_OPTIONAL_ARTIFACTS = (
     Artifact("eda_summary", 2, Path("outputs") / "eda" / "eda_summary.json", "eda"),
     Artifact("temporal_panel", 3, Path("outputs") / "temporal" / "temporal_panel.parquet", "temporal"),
     Artifact("temporal_summary", 3, Path("outputs") / "temporal" / "temporal_summary.json", "temporal"),
@@ -85,7 +92,34 @@ OPTIONAL_ARTIFACTS = (
     Artifact("model_schema", 6, Path("outputs") / "ml" / "model_schema.json", "predict"),
 )
 
-CAPABILITIES = ("traffic", "eda", "temporal", "spatial", "graph", "predict")
+# Stage 3 artifacts (plan 7.9), named and placed as in plan 7.1, 7.2, 7.3, 7.8, 3B.9. `team` keeps
+# the Team 1-6 numbering of the producer: F5 Huy (2), F1 and F2 Mai/Thai (6), city context (1),
+# F8 Duy (4).
+EXTENSION_ARTIFACTS = (
+    Artifact("station_review", 2, Path("outputs") / "quality" / "station_review.parquet", "quality"),
+    Artifact("city_review", 2, Path("outputs") / "quality" / "city_review.csv", "quality"),
+    Artifact("network_aadt", 6, Path("outputs") / "network_aadt", "network_aadt", per_city=True),
+    Artifact("city_year_context", 1, Path("outputs") / "context" / "city_year_context.csv", "context"),
+    Artifact("bottleneck_stations", 4, Path("outputs") / "bottleneck" / "vc_stations.parquet", "bottleneck"),
+    Artifact("bottleneck_cuts", 4, Path("outputs") / "bottleneck" / "cuts.parquet", "bottleneck"),
+    Artifact("bottleneck_nodes", 4, Path("outputs") / "bottleneck" / "nodes.parquet", "bottleneck_nodes"),
+    Artifact("placement_allocation", 6, Path("outputs") / "placement" / "allocation.csv", "placement"),
+    Artifact("placement_candidates", 6, Path("outputs") / "placement" / "candidates.parquet",
+             "placement_candidates"),
+)
+EXTENSION_CAPABILITIES = ("quality", "network_aadt", "context", "bottleneck", "bottleneck_nodes", "placement",
+                          "placement_candidates")
+
+# Capabilities integrated in this API release (plan 7.9: one per PR, once the feature passed G2 and
+# pipeline-2b exists). Only these are loaded and reported in /health; the endpoints of the others
+# answer 503 not_integrated, so /health keeps status ok until a feature is actually integrated.
+INTEGRATED_EXTENSIONS: tuple[str, ...] = ()
+
+OPTIONAL_ARTIFACTS = BASE_OPTIONAL_ARTIFACTS + tuple(
+    a for a in EXTENSION_ARTIFACTS if a.capability in INTEGRATED_EXTENSIONS)
+ALL_OPTIONAL_ARTIFACTS = BASE_OPTIONAL_ARTIFACTS + EXTENSION_ARTIFACTS  # tests and integration checks
+
+CAPABILITIES = ("traffic", "eda", "temporal", "spatial", "graph", "predict") + EXTENSION_CAPABILITIES
 
 
 def _cors_origins_from_env() -> tuple[str, ...]:

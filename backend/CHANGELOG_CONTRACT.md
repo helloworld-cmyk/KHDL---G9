@@ -2,6 +2,31 @@
 
 Mọi thay đổi trường, mã lỗi hay hành vi của API đều ghi ở đây kèm phiên bản. Không đổi response mà không ghi changelog. Phiên bản contract nằm ở `CONTRACT_VERSION` trong `backend/config.py` và ở `info.version` của `backend/openapi.json`.
 
+## 1.5.0 (2026-11-20): khuôn API cho các chức năng giai đoạn 3 (kế hoạch 7.9)
+
+Thêm 9 endpoint và 7 capability cho F5, F1, "Bối cảnh thành phố", F8, F2. Mọi thay đổi đều là thêm, không đổi response cũ. Định dạng artifact lấy từ kế hoạch (7.1, 7.2, 7.3, 7.8, 3B.9) vì chưa có file thật: các endpoint ghi **PROVISIONAL** cho tới khi người làm chính giao file.
+
+- **Chưa chức năng nào được tích hợp.** `config.INTEGRATED_EXTENSIONS` đang rỗng: artifact giai đoạn 3 không được nạp, không xuất hiện trong `missing_artifacts`, nên `/health` giữ `status: ok` như nghiệm thu `baseline-v2` đòi. Endpoint của chức năng chưa tích hợp trả **503 `artifact_unavailable`**, `details` = `{"capability", "reason": "not_integrated", "artifacts": []}`.
+- **Tích hợp một chức năng** (kế hoạch 7.9, mỗi chức năng một PR, sau `pipeline-2b` và khi đã qua G2): thêm tên capability vào `INTEGRATED_EXTENSIONS`, ghi một mục changelog và một dòng vào `contracts/CHANGELOG.md`. Từ đó artifact được nạp lúc khởi động như mọi artifact tùy chọn: thiếu hoặc lệch thì capability tắt và có mặt trong `missing_artifacts`.
+- **`/health`:** `capabilities` thêm `quality`, `network_aadt`, `context`, `bottleneck`, `bottleneck_nodes`, `placement`, `placement_candidates` (đều `false` khi chưa tích hợp).
+- **Kiểm tra chung lúc khởi động** (`backend/extension_readers.py`, khuôn của HG-3.1): đủ cột, bảng có dòng, `data_version` là một giá trị và bằng `data_fingerprint` (lệch → `data_version_mismatch`), không trùng khóa, rồi kiểm từng cột (từ vựng, khoảng giá trị, kiểu). Sai → `invalid_schema` kèm số dòng đầu tiên bị sai. Ô trống luôn trả `null`, không bao giờ 0.
+
+| Endpoint | Capability | Artifact | Ghi chú |
+|---|---|---|---|
+| `GET /quality/stations?city=&year=&muc_tin_cay=&can_kiem_tra=&limit=` | `quality` | `outputs/quality/station_review.parquet` | GeoJSON điểm, sắp theo `year`, `location_id`. `signals` nhận danh sách hoặc chuỗi phân tách `;` |
+| `GET /quality/cities?year=` | `quality` | `outputs/quality/city_review.csv` | Kế hoạch chưa đặt tên cột: trả mọi cột trừ `data_version`, nguyên như file |
+| `GET /layers/network-aadt?city=&bbox=&limit=` | `network_aadt` | `outputs/network_aadt/<city>.parquet` | Artifact dạng thư mục, tên file không phân biệt hoa thường. Cạnh `trong_pham_vi = false` vẫn trả, dự báo `null`. Kế hoạch không có cột hình học: nhận thêm cột `geometry` (WKB, EPSG:4326) nếu có, không có thì `geometry = null` |
+| `GET /context/cities?city=` | `context` | `outputs/context/city_year_context.csv` | Cột theo 3B.9; cột dự phòng (D2, ngày lễ) có thể vắng. `traffic_index` lấy từ `temporal_summary.json` của cùng release, `null` khi capability `temporal` tắt. Bỏ `city` thì trả mọi thành phố |
+| `GET /bottleneck/stations?city=&year=&k=&limit=` | `bottleneck` | `outputs/bottleneck/vc_stations.parquet` | Có `k` (0 < k ≤ 1): V/C và lưu lượng giờ cao điểm nhân `k / K của dòng`, xếp hạng lại theo năm; dòng không có K thì `null` |
+| `GET /bottleneck/cuts?city=&bien_the=&limit=` | `bottleneck` | `outputs/bottleneck/cuts.parquet` | Có hình học WKB; `bridge`, `tunnel` nhận cả thẻ OSM dạng chữ (`viaduct` là cầu) |
+| `GET /bottleneck/nodes?city=&limit=` | `bottleneck_nodes` | `outputs/bottleneck/nodes.parquet` | Sắp `y_critical` giảm dần |
+| `GET /placement/allocation?city=&n=` | `placement` | `outputs/placement/allocation.csv` | Có `n` (0–1000): tính lại phân bổ Neyman tăng dần từ W_h, S_h, n_h; tầng dưới 2 máy được ưu tiên; tổng `n_nen_them` luôn bằng `n` |
+| `GET /placement/candidates?city=&k=&w_dac_trung=&w_dia_ly=&w_bat_dinh=` | `placement_candidates` | `outputs/placement/candidates.parquet` | Điểm = trung bình có trọng số của các thành phần có số liệu; chọn tham lam, hai đoạn cách nhau ít nhất 2 km; `k` 1–500, mặc định 25 |
+
+- **Lỗi:** tham số sai 400 `invalid_filter`; `limit` > 5000 là 413; thành phố không có trong dữ liệu Team 1 là 404 `city_not_found`; artifact không có thành phố đó là 404 `not_found` kèm `details.available`.
+- **Đọc từ MinIO:** artifact dạng thư mục được tải từng file `*.parquet` ngay dưới tiền tố `releases/<release_id>/outputs/network_aadt/`; file khác trong thư mục (README, `danh_gia.csv`) không tải.
+- Phiên bản contract: 1.5.0.
+
 ## 1.4.0 (2026-11-18): plan v3.2, trạng thái pipeline, tích hợp Team 3, 4, 6
 
 Bản này gộp bốn phần: phần mới của plan v3.2 (ngay dưới đây) và ba phần trước đó ghi là "chưa phát hành" (Team 6, Team 3, Team 4).

@@ -31,7 +31,10 @@ def test_valid_fake_root_loads_with_optional_artifacts_missing(fake_root):
     store = load_store(Settings(root=fake_root))
     assert store.rows_loaded == 10 and set(store.traffic_by_city) == {"FakeCityA", "FakeCityB"}
     assert store.capabilities == {"traffic": True, "eda": False, "temporal": False, "spatial": False,
-                                  "graph": False, "predict": False}
+                                  "graph": False, "predict": False, "quality": False, "network_aadt": False,
+                                  "context": False, "bottleneck": False, "bottleneck_nodes": False,
+                                  "placement": False, "placement_candidates": False}
+    # stage 3 artifacts are not listed until their feature is integrated (config.INTEGRATED_EXTENSIONS)
     assert {m.name for m in store.missing_artifacts} == {a.name for a in OPTIONAL_ARTIFACTS}
     assert {m.reason for m in store.missing_artifacts} == {"not_found"}
     assert store.model_loaded is False

@@ -28,8 +28,12 @@ def require_capability(store: DataStore, capability: str) -> None:
     if store.capabilities.get(capability, False):
         return
     missing = store.missing_for(capability)
-    names = ", ".join(f"{m.name} (Team {m.team}, {m.reason})" for m in missing)
     code = ErrorCode.MODEL_NOT_LOADED if capability == "predict" else ErrorCode.ARTIFACT_UNAVAILABLE
+    if not missing:
+        # a stage 3 capability not in config.INTEGRATED_EXTENSIONS: its artifacts are not loaded
+        raise ApiError(code, f"capability '{capability}' is not integrated in this release of the API yet",
+                       {"capability": capability, "reason": "not_integrated", "artifacts": []})
+    names = ", ".join(f"{m.name} (Team {m.team}, {m.reason})" for m in missing)
     raise ApiError(code, f"capability '{capability}' is unavailable: {names}",
                    {"capability": capability,
                     "artifacts": [m.model_dump(exclude={"capability"}) for m in missing]})

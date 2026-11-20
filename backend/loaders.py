@@ -634,6 +634,13 @@ OPTIONAL_READERS: dict[str, Callable[[Path, ReaderContext], Any]] = {
 }
 
 
+def optional_readers() -> dict[str, Callable[[Path, ReaderContext], Any]]:
+    """OPTIONAL_READERS plus the readers of the stage 3 artifacts (backend/extension_readers.py)."""
+    from .extension_readers import EXTENSION_READERS  # imported here: that module imports this one
+
+    return {**OPTIONAL_READERS, **EXTENSION_READERS}
+
+
 class RequiredDataError(RuntimeError):
     """One of the three Team 1 files is missing or invalid: the server must not report ready."""
 
@@ -855,12 +862,17 @@ def load_optional(settings: Settings, context: ReaderContext
     """Load the optional artifacts; a capability is on only when all of its artifacts loaded."""
     loaded: dict[str, Any] = {}
     missing: list[MissingArtifact] = []
+    readers = optional_readers()
     for artifact in settings.optional:
         path = settings.path(artifact)
-        if not path.is_file():
+        if artifact.per_city:
+            if not (path.is_dir() and any(path.glob("*.parquet"))):
+                missing.append(_missing(artifact, "not_found", "no <city>.parquet delivered in this folder"))
+                continue
+        elif not path.is_file():
             missing.append(_missing(artifact, "not_found", "file not delivered"))
             continue
-        reader = OPTIONAL_READERS.get(artifact.name)
+        reader = readers.get(artifact.name)
         if reader is None:
             missing.append(_missing(artifact, "not_integrated", "file present, reader not integrated yet"))
             continue

@@ -12,7 +12,8 @@ from fastapi.openapi.utils import get_openapi
 from .config import API_PREFIX, CONTRACT_VERSION, Settings
 from .errors import install_error_handlers
 from .loaders import load_store
-from .routers import cities, health, layers, pipeline, predict, stats, traffic
+from .routers import (bottleneck, cities, context, health, layers, pipeline, placement, predict, quality, stats,
+                      traffic)
 from .services.pipeline import PipelineStatusReader
 from .storage import status_source
 
@@ -59,7 +60,8 @@ def create_app(settings: Settings | None = None, *, load_data: bool = True) -> F
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins),
                        allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
     install_error_handlers(app)
-    for module in (health, cities, traffic, stats, layers, predict, pipeline):
+    for module in (health, cities, traffic, stats, layers, predict, pipeline,
+                   quality, context, bottleneck, placement):  # stage 3 (plan 7.9)
         app.include_router(module.router, prefix=API_PREFIX)
     app.openapi = lambda: _openapi(app)
     return app

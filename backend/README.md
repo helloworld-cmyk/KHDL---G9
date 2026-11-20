@@ -8,7 +8,7 @@ API FastAPI **chỉ đọc**, phục vụ dữ liệu giao thông đã hài hòa
 
 ## Trạng thái hiện tại
 
-Contract **1.4.0**, ngày 2026-11-18. Dữ liệu đọc từ bucket `serve` trên MinIO theo plan v3.2 khi đặt `S3_*`, hoặc từ thư mục trên đĩa (xem mục "Nguồn dữ liệu").
+Contract **1.5.0**, ngày 2026-11-20. Dữ liệu đọc từ bucket `serve` trên MinIO (kế hoạch 3B.1) khi đặt `S3_*`, hoặc từ thư mục trên đĩa (xem mục "Nguồn dữ liệu"). Release trên bucket do `python -m pipeline.release` xuất bản (`pipeline/release.py`).
 
 | Endpoint | Trạng thái | Nguồn |
 |---|---|---|
@@ -24,6 +24,18 @@ Contract **1.4.0**, ngày 2026-11-18. Dữ liệu đọc từ bucket `serve` tr�
 | `POST /api/v1/predict` | Phần đọc và service đã có, đã chạy thử với model thật của Team 6 (xem mục "Dự báo"). Trả 503 `model_not_loaded` cho tới khi Team 6 ghi hai file vào `outputs/ml/` | Team 6: `outputs/ml/model_pipeline.joblib`, `model_schema.json` |
 
 Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần khởi động lại server: endpoint tương ứng tự chuyển từ 503 sang 200 nếu file hợp lệ. Điều này giờ đúng cho cả Team 6.
+
+**Endpoint giai đoạn 3** (kế hoạch 7.9): khuôn đã có, đều trả 503 `not_integrated` cho tới khi chức năng được tích hợp (mục "Tích hợp artifact mới", bước 5). Định dạng lấy theo kế hoạch, chưa đối chiếu file thật.
+
+| Endpoint | Chức năng | Artifact |
+|---|---|---|
+| `GET /api/v1/quality/stations`, `/quality/cities` | F5 (Huy) | `outputs/quality/station_review.parquet`, `city_review.csv` |
+| `GET /api/v1/layers/network-aadt` | F1 (Mai) | `outputs/network_aadt/<city>.parquet` |
+| `GET /api/v1/context/cities` | Bối cảnh thành phố (Long, Khanh) | `outputs/context/city_year_context.csv` |
+| `GET /api/v1/bottleneck/stations`, `/bottleneck/cuts` | F8 (Duy) | `outputs/bottleneck/vc_stations.parquet`, `cuts.parquet` |
+| `GET /api/v1/bottleneck/nodes` | F8 M3 (Duy, Thái) | `outputs/bottleneck/nodes.parquet` |
+| `GET /api/v1/placement/allocation` | F2 phần 1 (Thái) | `outputs/placement/allocation.csv` |
+| `GET /api/v1/placement/candidates` | F2 phần 2 (Thái) | `outputs/placement/candidates.parquet` |
 
 ## Cài đặt
 
@@ -101,6 +113,15 @@ Chi tiết đầy đủ ở `/docs` và `openapi.json`.
 | `POST /predict` | Body JSON gồm 10 đầu vào của model: `city`, `year` (2015–2025), `flow_scope`, `osm_type`, `lon`, `lat` (bắt buộc); `direction`, `osm_lanes`, `osm_maxspeed`, `osm_oneway_implied` (có thể bỏ trống). Xem mục "Dự báo" |
 | `GET /model/schema` | (không có). Trả nguyên văn `model_schema.json`, không bọc envelope |
 | `GET /pipeline/runs` | `limit` (1–200, mặc định 20). Kết quả sắp từ mới nhất tới cũ nhất |
+| `GET /quality/stations` | `city` (bắt buộc), `year`, `muc_tin_cay` (`khong_nen_dung`, `dung_duoc_co_ghi_chu`, `tin_cay`, `chua_du_thong_tin`), `can_kiem_tra` (`true`/`false`), `limit` |
+| `GET /quality/cities` | `year` |
+| `GET /layers/network-aadt` | `city` (bắt buộc), `bbox`, `limit` |
+| `GET /context/cities` | `city` (bỏ trống: mọi thành phố) |
+| `GET /bottleneck/stations` | `city` (bắt buộc), `year`, `k` (0 < k ≤ 1: tính lại V/C với K này), `limit` |
+| `GET /bottleneck/cuts` | `city` (bắt buộc), `bien_the` (`chi_doan`, `co_nut`), `limit` |
+| `GET /bottleneck/nodes` | `city` (bắt buộc), `limit` |
+| `GET /placement/allocation` | `city` (bắt buộc), `n` (0–1000: tính lại cho ngân sách n máy) |
+| `GET /placement/candidates` | `city` (bắt buộc), `k` (1–500, mặc định 25), `w_dac_trung`, `w_dia_ly`, `w_bat_dinh` (≥ 0, mặc định 1, không được cùng bằng 0) |
 
 Mọi response thành công (trừ `/health` và `/model/schema`) có `api_version`, `data_version`, `generated_at` (UTC), `unit` (`vehicles_per_day`) và `data`. `/traffic`, `/layers/*` và `/pipeline/runs` có thêm `total`, `returned`, `truncated`.
 
@@ -122,6 +143,7 @@ Mọi đường dẫn **chỉ được khai báo trong `backend/config.py`** và
 | 4 | `outputs/graph/graph_features.parquet` | Không | Có |
 | 5 | `outputs/2025/spatial_layers.geojson` | Không | Có |
 | 6 | `outputs/ml/model_pipeline.joblib`, `outputs/ml/model_schema.json` | Không | Không |
+| Giai đoạn 3 | 9 artifact ở bảng "Endpoint giai đoạn 3" | Không; chỉ nạp khi chức năng đã tích hợp | Không |
 
 Backend không ghi vào `harmonized_traffic_data/`, `assets/` hay `outputs/`, và không ghi gì lên bucket. Thứ duy nhất nó ghi là cache release vào `TEAM7_CACHE_DIR` khi đọc từ MinIO. Test ghi file giả vào thư mục tạm của pytest. Bytecode cache và cache của pytest đã được tắt.
 
@@ -286,15 +308,17 @@ Kết quả = 10^(dự đoán log10) × `smearing_factor`. Test `test_real_team6
 Dành cho Team 7. Mỗi lần chỉ tích hợp một artifact:
 
 1. **Đọc schema thật** của file được bàn giao (cột, kiểu, null, khóa, `data_version`).
-2. **Viết phần đọc** `read_<artifact>(path, context)` trong `backend/loaders.py` và đăng ký vào `OPTIONAL_READERS`. Phần đọc trả dữ liệu đã kiểm tra, hoặc ném `ValueError` (sai định dạng) hay `DataVersionMismatch`.
+2. **Viết phần đọc** `read_<artifact>(path, context)` và đăng ký: artifact giai đoạn 1–2 trong `backend/loaders.py` (`OPTIONAL_READERS`), artifact giai đoạn 3 trong `backend/extension_readers.py` (`EXTENSION_READERS`). Phần đọc giai đoạn 3 dùng khuôn chung `read_table()`: đủ cột, có dòng, một `data_version` bằng `data_fingerprint`, không trùng khóa; rồi kiểm từng cột bằng `text`, `number`, `integer`, `flag`, `choice`, `codes`, `lon_lat`, `wkb_geometry`. Phần đọc trả dữ liệu đã kiểm tra, hoặc ném `ValueError` (sai định dạng) hay `DataVersionMismatch`. Artifact là thư mục mỗi thành phố một file (`outputs/network_aadt/`) khai `per_city=True` trong `config.py`.
 3. **Map dữ liệu sang response** trong `backend/services/` (router không chứa logic đọc).
-4. **Viết test** trên fixture giả `FAKE_*` và test đối chiếu với file thật. Cập nhật `CHANGELOG_CONTRACT.md`, `openapi.json`, `integration_checks.md`.
+4. **Viết test** trên fixture giả `FAKE_*` (giai đoạn 3: `backend/tests/fake_extensions.py`) và test đối chiếu với file thật. Cập nhật `CHANGELOG_CONTRACT.md`, `openapi.json`, `integration_checks.md`.
+5. **Giai đoạn 3: bật chức năng** khi đã qua G2 và có `pipeline-2b` (kế hoạch 7.9): thêm tên capability vào `INTEGRATED_EXTENSIONS` trong `backend/config.py`, ghi một dòng vào `contracts/CHANGELOG.md`. Mỗi chức năng một PR. Trước bước này, endpoint trả 503 `not_integrated` và artifact không làm `/health` thành `degraded`.
 
 ## Cấu trúc thư mục
 
 ```
 backend/
 ├── main.py, config.py, schemas.py, errors.py, loaders.py, filters.py
+├── extension_readers.py  # phần đọc artifact giai đoạn 3 (F5, F1, bối cảnh, F8, F2)
 ├── storage.py      # nguồn dữ liệu: thư mục trên đĩa hoặc bucket serve (plan v3.2)
 ├── routers/        # chỉ khai báo tham số và gọi service
 ├── services/       # map dữ liệu sang response

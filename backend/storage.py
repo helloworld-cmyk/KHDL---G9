@@ -121,6 +121,19 @@ class S3Source:
         finally:
             body.close()
 
+    def keys(self, prefix: str) -> list[str]:
+        """Keys of the objects under `prefix`. Raises SourceError when the bucket cannot be listed."""
+        from botocore.exceptions import BotoCoreError, ClientError
+
+        with self._lock:
+            if self._client is None:
+                self._client = make_client(self.s3)
+        try:
+            pages = self._client.get_paginator("list_objects_v2").paginate(Bucket=self.s3.bucket, Prefix=prefix)
+            return [item["Key"] for page in pages for item in page.get("Contents", [])]
+        except (BotoCoreError, ClientError) as exc:
+            raise SourceError(f"{self.describe(prefix)}: cannot list ({exc})") from None
+
     def download(self, key: str, target: Path) -> bool:
         """Stream `key` to `target` (written whole or not at all). False when it does not exist."""
         from botocore.exceptions import BotoCoreError
@@ -207,6 +220,17 @@ def resolve_release(settings: Settings, source: S3Source | None = None
         downloaded, absent = 0, []
         for artifact in settings.required + settings.optional:
             target = folder / artifact.path
+            if artifact.per_city:
+                # one <city>.parquet per city directly under the folder; other files are not served
+                prefix = f"{pointer.release_path}/{artifact.path.as_posix()}/"
+                names = [key[len(prefix):] for key in source.keys(prefix)]
+                names = [name for name in names if "/" not in name and name.endswith(".parquet")]
+                for name in names:
+                    if not (target / name).is_file() and source.download(prefix + name, target / name):
+                        downloaded += 1
+                if not names:
+                    absent.append(artifact.name)
+                continue
             if target.is_file():
                 continue
             if source.download(f"{pointer.release_path}/{artifact.path.as_posix()}", target):

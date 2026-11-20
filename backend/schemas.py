@@ -152,6 +152,14 @@ class Capabilities(ApiModel):
     spatial: bool
     graph: bool
     predict: bool
+    # Stage 3 (plan 7.9); false until the feature is integrated and its artifacts load
+    quality: bool = Field(description="F5 /quality/stations, /quality/cities")
+    network_aadt: bool = Field(description="F1 /layers/network-aadt")
+    context: bool = Field(description="City context /context/cities")
+    bottleneck: bool = Field(description="F8 /bottleneck/stations, /bottleneck/cuts")
+    bottleneck_nodes: bool = Field(description="F8 M3 /bottleneck/nodes")
+    placement: bool = Field(description="F2 part 1 /placement/allocation")
+    placement_candidates: bool = Field(description="F2 part 2 /placement/candidates")
 
 
 class MissingArtifact(ApiModel):
@@ -497,3 +505,295 @@ class PredictionResult(ApiModel):
 
 class PredictResponse(Envelope[PredictionResult]):
     pass
+
+
+# ---------------------------------------------------------------- stage 3 (plan 7.9)
+# PROVISIONAL: built from the formats of plan 7.1, 7.2, 7.3, 7.8 and 3B.9; no artifact delivered yet.
+
+
+class FeatureCollection(ApiModel, Generic[T]):
+    """GeoJSON FeatureCollection in EPSG:4326."""
+
+    type: Literal["FeatureCollection"] = "FeatureCollection"
+    features: list[T]
+
+
+MucTinCay = Literal["khong_nen_dung", "dung_duoc_co_ghi_chu", "tin_cay", "chua_du_thong_tin"]
+
+
+class QualityStationProperties(ApiModel):
+    """F5: one row of outputs/quality/station_review.parquet (plan 7.1), data_version left out."""
+
+    city: str
+    location_id: str
+    year: int
+    metric_type: str
+    osm_type: str | None
+    signals: list[str] = Field(description="Signals found (thieu_do_phu, lech_nam_truoc, ...)")
+    signals_checked: list[str] = Field(description="Signals that could be checked for this station-year")
+    months_covered: int | None
+    coverage_ratio: NullableFloat
+    yoy_log_change: NullableFloat = Field(description="log10(AADT t) - log10(AADT t-1) of the station series")
+    city_median_log_change: NullableFloat
+    yoy_robust_z: NullableFloat = Field(description="(change - city median) / (1.4826 x city MAD)")
+    muc_tin_cay: MucTinCay = Field(description="chua_du_thong_tin is not the same as tin_cay")
+    can_kiem_tra: bool = Field(description="Station to put on next year's inspection list")
+    ly_do: str | None
+    lon: NullableFloat
+    lat: NullableFloat
+
+
+class QualityStationFeature(ApiModel):
+    type: Literal["Feature"] = "Feature"
+    geometry: Geometry | None
+    properties: QualityStationProperties
+
+
+class QualityStationsResponse(PagedEnvelope[FeatureCollection[QualityStationFeature]]):
+    """/quality/stations: station-years sorted by year then location_id."""
+
+
+class CityReview(BaseModel):
+    """F5: one row of outputs/quality/city_review.csv. Plan 7.1 names the content (stations, stations
+    per muc_tin_cay, can_kiem_tra, signals checked) but not the columns, so every column of the file
+    except data_version is served as written."""
+
+    model_config = ConfigDict(extra="allow", ser_json_inf_nan="null")
+
+    city: str
+    year: int
+
+
+class QualityCitiesResponse(Envelope[list[CityReview]]):
+    pass
+
+
+class NetworkAadtProperties(ApiModel):
+    """F1: one edge of outputs/network_aadt/<city>.parquet (plan 7.8)."""
+
+    edge_id: str
+    osm_type: str | None
+    trong_pham_vi: bool = Field(description="false: road type with too few counters, no prediction "
+                                            "(shown grey as outside the model scope)")
+    predicted_aadt: NullableFloat = Field(description="vehicles/day; null outside the model scope")
+    q10: NullableFloat = Field(description="Lower bound of the 80% interval (CQR)")
+    q90: NullableFloat = Field(description="Upper bound of the 80% interval (CQR)")
+    model_version: str | None
+
+
+class NetworkAadtFeature(ApiModel):
+    type: Literal["Feature"] = "Feature"
+    geometry: Geometry | None = Field(description="Edge geometry when the artifact has a WKB geometry column")
+    properties: NetworkAadtProperties
+
+
+class NetworkAadtResponse(PagedEnvelope[FeatureCollection[NetworkAadtFeature]]):
+    layer_type: Literal["network-aadt"] = "network-aadt"
+
+
+class ContextYear(ApiModel):
+    """One row of city_year_context.csv (plan 3B.9). An empty cell is null, never extrapolated."""
+
+    year: int
+    fuel_petrol_eur_l: NullableFloat = Field(description="Retail price incl. taxes, yearly mean, nominal (D3)")
+    fuel_diesel_eur_l: NullableFloat
+    fuel_petrol_real: NullableFloat = Field(description="2015 prices, deflated by HICP (D3)")
+    fuel_diesel_real: NullableFloat
+    cars_stock: NullableFloat = Field(description="Vehicles in use (D4)")
+    cars_per_1000: NullableFloat
+    vehicles_scope: str | None = Field(description="Level of the D4 figure: city, nuts3, nuts2, uk_lad, country")
+    population: NullableFloat = Field(description="D1b")
+    pop_scope: str | None
+    gdp_meur: NullableFloat = Field(description="D5, million EUR")
+    gdp_per_capita_real: NullableFloat
+    gdp_scope: str | None
+    no2_mean_ugm3: NullableFloat = Field(description="D6, yearly mean over the city's stations")
+    no2_n_stations: NullableFloat
+    rain_days_1mm: NullableFloat = Field(description="D7")
+    snow_days: NullableFloat
+    temp_mean_c: NullableFloat
+    stringency_mean: NullableFloat = Field(description="D2 (backup work); null when not done")
+    stringency_mean_workday: NullableFloat
+    days_ge_70: NullableFloat
+    holidays_workday: NullableFloat = Field(description="Holidays on workdays (backup work); null when not done")
+    snapshot_date: str | None = Field(description="Download date of the newest snapshot used")
+
+
+class TrafficIndexPoint(ApiModel):
+    year: int
+    base_year_index: NullableFloat = Field(description="Team 3 index, base year (2019) = 100")
+    median: NullableFloat = Field(description="City median, vehicles/day")
+    n_locations: int | None
+
+
+class TrafficIndexSeries(ApiModel):
+    """Traffic index of the city from outputs/temporal/temporal_summary.json of the release (plan 7.6)."""
+
+    metric_type: str
+    flow_scope: FlowScope
+    points: list[TrafficIndexPoint]
+
+
+class CityContext(ApiModel):
+    city: str
+    country: str
+    nuts2: str | None
+    nuts3: str | None
+    uk_lad: str | None
+    uk_itl3: str | None
+    years: list[ContextYear]
+    traffic_index: list[TrafficIndexSeries] | None = Field(
+        description="null when the temporal capability is unavailable; [] when the city has no series")
+
+
+class CityContextResponse(Envelope[list[CityContext]]):
+    pass
+
+
+class BottleneckStationProperties(ApiModel):
+    """F8 M1: one row of outputs/bottleneck/vc_stations.parquet (plan 7.3)."""
+
+    city: str
+    location_id: str
+    year: int
+    metric_type: str
+    direction: str
+    flow_scope: FlowScope
+    osm_type: str | None
+    edge_id: str | None
+    lanes_used: NullableFloat
+    lanes_imputed: bool | None
+    capacity_vph: NullableFloat = Field(description="vehicles/hour")
+    k: NullableFloat = Field(description="Peak hour share of daily traffic used for this row")
+    peak_vph: NullableFloat = Field(description="k x AADT, vehicles/hour")
+    vc_doan: NullableFloat = Field(description="peak_vph / mid-segment capacity")
+    co_den: bool | None = Field(description="At least one end is a signalised node")
+    vc_co_den: NullableFloat = Field(description="peak_vph / (g x capacity) for signalised segments")
+    vc_rank_city: int | None = Field(description="1 = highest V/C of the city and year")
+    lon: NullableFloat
+    lat: NullableFloat
+
+
+class BottleneckStationFeature(ApiModel):
+    type: Literal["Feature"] = "Feature"
+    geometry: Geometry | None
+    properties: BottleneckStationProperties
+
+
+class BottleneckStationsResponse(PagedEnvelope[FeatureCollection[BottleneckStationFeature]]):
+    k: NullableFloat = Field(description="K chosen by the user for every station; null = K of the artifact")
+
+
+class BottleneckCutProperties(ApiModel):
+    """F8 M2/M2b: one element (edge or node) of a minimum cut, outputs/bottleneck/cuts.parquet."""
+
+    city: str
+    cut_id: str
+    zone_pair: str
+    bien_the: Literal["chi_doan", "co_nut"] = Field(description="chi_doan: segments only; co_nut: with node limits")
+    edge_id: str | None
+    node_id: str | None
+    osm_type: str | None
+    bridge: bool | None
+    tunnel: bool | None
+    capacity_vph: NullableFloat
+    has_counter: bool | None
+    observed_peak_vph: NullableFloat
+
+
+class BottleneckCutFeature(ApiModel):
+    type: Literal["Feature"] = "Feature"
+    geometry: Geometry | None
+    properties: BottleneckCutProperties
+
+
+class BottleneckCutsResponse(PagedEnvelope[FeatureCollection[BottleneckCutFeature]]):
+    pass
+
+
+class BottleneckNodeProperties(ApiModel):
+    """F8 M3: one signalised node of outputs/bottleneck/nodes.parquet."""
+
+    city: str
+    node_id: str
+    node_type: str | None
+    n_pha: int | None
+    y_critical: NullableFloat = Field(description="Sum of the largest flow ratio of each phase")
+    y_critical_q10: NullableFloat = Field(description="Y from the lower bound q10 of F1")
+    max_vc_doan_vao: NullableFloat
+    nguon_luu_luong: Literal["do_that", "f1"]
+    nut_co_chai_an: Literal["chac", "co_the"] | None = Field(
+        description="Hidden bottleneck: chac (overloaded with q10), co_the (central forecast only), null")
+    lon: NullableFloat
+    lat: NullableFloat
+
+
+class BottleneckNodeFeature(ApiModel):
+    type: Literal["Feature"] = "Feature"
+    geometry: Geometry | None
+    properties: BottleneckNodeProperties
+
+
+class BottleneckNodesResponse(PagedEnvelope[FeatureCollection[BottleneckNodeFeature]]):
+    pass
+
+
+class AllocationRow(ApiModel):
+    """F2 part 1: one road tier of outputs/placement/allocation.csv (plan 7.2)."""
+
+    tang: str
+    km: NullableFloat
+    ty_le_km: FiniteFloat = Field(description="W_h, share of road length")
+    n_may_hien_co: int = Field(description="n_h, trusted counters with data in the latest year")
+    sd_aadt: FiniteFloat = Field(description="S_h, vehicles/day")
+    nguon_sd: Literal["thanh_pho", "gop"] | None
+    n_nen_them: int = Field(description="Counters to add for the budget n")
+    phuong_sai_giam: NullableFloat = Field(
+        description="Variance reduction of the tier, W^2 S^2 (1/n_h - 1/(n_h + added)); null when n_h = 0")
+
+
+class PlacementAllocation(ApiModel):
+    city: str
+    n: int = Field(description="Budget: number of counters to add; the n_nen_them sum to it")
+    rows: list[AllocationRow]
+
+
+class PlacementAllocationResponse(Envelope[PlacementAllocation]):
+    pass
+
+
+class PlacementCandidateProperties(ApiModel):
+    """F2 part 2: one suggested segment of outputs/placement/candidates.parquet, re-ranked."""
+
+    city: str
+    edge_id: str
+    tang: str
+    osm_type: str | None
+    length_m: NullableFloat
+    khoang_trong_dac_trung: NullableFloat
+    khoang_trong_dia_ly: NullableFloat
+    bat_dinh: NullableFloat = Field(description="Width of the 80% interval; null when not computed")
+    diem: NullableFloat = Field(description="Weighted mean of the available component scores")
+    hang: int = Field(description="Rank after re-ranking, 1 = best")
+    ly_do: str | None
+    lon: NullableFloat
+    lat: NullableFloat
+
+
+class PlacementCandidateFeature(ApiModel):
+    type: Literal["Feature"] = "Feature"
+    geometry: Geometry | None
+    properties: PlacementCandidateProperties
+
+
+class PlacementWeights(ApiModel):
+    dac_trung: FiniteFloat
+    dia_ly: FiniteFloat
+    bat_dinh: FiniteFloat
+
+
+class PlacementCandidatesResponse(PagedEnvelope[FeatureCollection[PlacementCandidateFeature]]):
+    """total: candidates of the city; returned: segments selected (at most k)."""
+
+    weights: PlacementWeights
+    min_distance_km: FiniteFloat = Field(description="Minimum distance between two selected segments")
