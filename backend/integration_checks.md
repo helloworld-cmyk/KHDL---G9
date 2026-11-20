@@ -1,6 +1,6 @@
 # Báo cáo kiểm tra tích hợp, backend Team 7
 
-Mọi số liệu dưới đây là kết quả của các lệnh đã chạy thật, cập nhật ngày 2026-11-17. Mục nào chưa chạy được vì thiếu output của team khác thì ghi rõ "chưa kiểm chứng" kèm tên artifact còn thiếu.
+Mọi số liệu dưới đây là kết quả của các lệnh đã chạy thật, cập nhật ngày 2026-11-17; mục "Lần chạy 2026-11-20" ngay dưới phần lệnh tái lập ghi lần chạy mới nhất. Mục nào chưa chạy được vì thiếu output của team khác thì ghi rõ "chưa kiểm chứng" kèm tên artifact còn thiếu.
 
 ## Môi trường
 
@@ -10,7 +10,7 @@ Mọi số liệu dưới đây là kết quả của các lệnh đã chạy th
 | Python | 3.11.9 (`.venv-311`), Windows 11 |
 | Thư viện chính | fastapi 0.162.2, starlette 1.10.0, uvicorn 0.54.0, pydantic 2.14.3, pandas 2.3.3, pyarrow 23.0.1, geopandas 1.2.0, shapely 2.2.0 |
 | Dữ liệu | `traffic_clean.parquet`: 344.193 dòng, 35 thành phố, `data_fingerprint` `6c4f0875dc6d` (khớp `SHA256SUMS`) |
-| Contract | 1.3.0 (`backend/openapi.json`, `backend/CHANGELOG_CONTRACT.md`) |
+| Contract | 1.5.0 (`backend/openapi.json`, `backend/CHANGELOG_CONTRACT.md`) |
 
 ## Lệnh tái lập
 
@@ -33,6 +33,12 @@ Kết quả `pytest` lần chạy cuối (2026-11-18, contract 1.4.0, plan v3.2)
 - **Bước 5 của mục 6.8 (dữ liệu chỉ tới 2024).** Dựng thư mục dữ liệu bằng chính `assets.build_dataset` trên `traffic_paper_v2` lọc `year <= 2024`, được 306.103 dòng, 35 thành phố. Backend khởi động bình thường. Các file của Team 2, 3, 4 lấy từ dữ liệu đầy đủ bị tắt đúng với `data_version_mismatch`. Riêng `spatial_layers.geojson` (Team 5) **vẫn được phục vụ**, vì file này không có `data_version` để so.
 
 Các layer của Team 4 và Team 5 được kiểm thử trên cả fixture giả (`backend/tests/fixtures/`) và file thật hiện có trong repo (`outputs/graph/graph_features.parquet`, `outputs/2025/spatial_layers.geojson`).
+
+**Lần chạy 2026-11-20** (contract 1.5.0, kế hoạch v4.0):
+- `pytest backend/tests`: **301 passed, 2 skipped**. Hai test bỏ qua đọc `contracts/pipeline_run.json` và `contracts/pipeline_history.jsonl`, chưa có trên repo (việc KH-0.1).
+- `pytest pipeline/tests`: **20 passed** (`pipeline/release.py` trên bucket `moto`). Một test cho backend đọc chính release mà `publish` vừa đẩy lên: `data_fingerprint` của `/health` khớp `current.json`.
+- `integration_check` trên dữ liệu đã chốt: **27/27 mục ĐẠT**. Thêm 9 mục cho endpoint giai đoạn 3: cả 9 trả 503 `artifact_unavailable` với lý do `not_integrated`, vì chưa chức năng nào được tích hợp (`config.INTEGRATED_EXTENSIONS` rỗng). `/health` vẫn chỉ thiếu `model_pipeline`, `model_schema`.
+- Khi đặt `S3_*`, script kiểm thêm `data_fingerprint` của `/health` khớp `data_version` của `current.json` (nghiệm thu 6.8). Mục này chưa chạy với MinIO thật.
 
 ## 1. Integration checks (spec mục 8)
 
@@ -142,4 +148,7 @@ Pydantic vẫn là lớp kiểm tra contract duy nhất của mọi response.
 | `/predict` trả 200 trên repo, sample chuẩn | Team 6 ghi `outputs/ml/model_pipeline.joblib` và `model_schema.json`. Phần đọc đã chạy thử đầu-cuối với model thật đặt trong một thư mục tạm: London, đường primary 2 làn, năm 2024 → 19.282 xe/ngày; khoảng 18 ms/request qua TestClient |
 | Frontend Team 8 gọi API thật | Team 8 chạy dashboard với `TEAM7_API_URL` trỏ tới server này. Màn "Tình trạng pipeline" giờ đã có `/pipeline/runs` và các trường `/health` để gọi |
 | Đọc từ MinIO thật | Docker Compose có dịch vụ `minio` (Lâm) và bước publish của pipeline (nhóm Dữ liệu). Phần đọc mới chỉ được kiểm tra trên `moto`; riêng endpoint và kiểu địa chỉ path-style của client đã được test |
-| `/pipeline/runs` trên lịch sử chạy thật | `pipeline_history.jsonl` do lệnh `pipeline run` ghi. Hiện mới test trên các lần chạy giả theo mục 3B.4 |
+| `/pipeline/runs` trên lịch sử chạy thật | `pipeline_history.jsonl` do lệnh `pipeline run` ghi. Hiện mới test trên các lần chạy giả theo mục 3B.4, gồm ba lần chạy mẫu thành công, không có gì mới, lỗi ở cổng chất lượng |
+| `pipeline.release` với MinIO thật và `traffic_crawl ack` thật | Dịch vụ `minio` trong Compose (Lâm), lệnh `traffic_crawl ack` (Khanh, KH-0.2), `pipeline run` (Duy). Hiện test trên `moto`; lệnh `ack` được kiểm đúng câu lệnh của 3B.3 |
+| Thời gian backend nạp release từ MinIO | MinIO thật (kế hoạch 6.8, phần 10) |
+| Endpoint giai đoạn 3 trên artifact thật | Từng chức năng qua G2 và giao file (F5 Huy, F1 Mai, bối cảnh Long/Khanh, F8 Duy, F2 Thái). Hiện test trên dữ liệu giả theo cột của kế hoạch 7.1, 7.2, 7.3, 7.8, 3B.9 |
