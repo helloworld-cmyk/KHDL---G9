@@ -33,6 +33,8 @@ Team 7 đồng ý với mục 3B.1 của v3.2 ngày 2026-11-18. Dòng ghi nhận
   - Chưa có file: `data: []`, `total: 0`.
   - File có nhưng không đọc được hoặc sai 3B.4: **503 `artifact_unavailable`**, `details` gồm `file`, `reason` (`unreadable`/`invalid_schema`) và `message` (có số dòng).
   - Các trường của 3B.4 được kiểm tra kiểu: `status` ∈ `success`/`failed`/`no_new_data`, `steps[].status` ∈ `success`/`failed`/`skipped`/`not_run`, thời điểm là ISO 8601. Trường ngoài 3B.4 (ví dụ `model.reason`) được giữ và trả nguyên.
+  - **`release_id`** (chuỗi hoặc `null`, kế hoạch 3B.4) được khai trong `PipelineRun`: mã release mà lần chạy xuất bản, `null` khi lần chạy không xuất bản (`failed`, `no_new_data`). Khác với `release` (số đợt công bố của mock web). Trước đây trường này đi qua vì schema cho phép trường thêm, nhưng không có trong `openapi.json`.
+  - `steps` được trả đúng như pipeline ghi, không kiểm tên bước: danh sách dài hơn (giai đoạn 3 thêm `station_review`, `placement`…) không cần sửa backend.
 - **`/health` thêm bốn trường** (3B.6):
   - `last_updated` và `new_data`: `finished_at` và `new_data` của lần chạy `success` gần nhất trong `pipeline_history.jsonl`;
   - `pipeline_status` và `pipeline_run_id`: lấy từ `pipeline_run.json`;
@@ -41,7 +43,7 @@ Team 7 đồng ý với mục 3B.1 của v3.2 ngày 2026-11-18. Dòng ghi nhận
 - **`GET /api/v1/model/schema`** (3B.6, thay biến `MODEL_SCHEMA_PATH` của dashboard):
   - Trả **nguyên văn** `model_schema.json` của model đang phục vụ, không bọc envelope.
   - Chưa có model hợp lệ: 503 `model_not_loaded`.
-- `mock_samples/pipeline_runs.json`: mẫu minh họa của `/pipeline/runs`, có `_note`.
+- `mock_samples/pipeline_runs.json`: mẫu minh họa của `/pipeline/runs`, có `_note`. Mỗi lần chạy liệt kê đủ 12 bước của 3B.3 theo đúng thứ tự, gồm `publish`; lần chạy `success` có `release_id`, lần `no_new_data` có `release_id = null`.
 
 ### Tích hợp Team 6 (`/predict`)
 

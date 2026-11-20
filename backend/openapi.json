@@ -2468,6 +2468,21 @@
             "title": "Release",
             "description": "Mock web publication round"
           },
+          "release_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Id",
+            "description": "Release the run published (plan 3B.1); null when the run published none. Not the same as `release`",
+            "examples": [
+              "20261116T031500Z"
+            ]
+          },
           "failed_step": {
             "anyOf": [
               {

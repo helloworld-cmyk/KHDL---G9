@@ -8,8 +8,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-STEPS = ("fetch", "lake_push", "parse", "quality_gate", "build", "eda", "temporal", "graph", "spatial", "train",
-         "reload")
+from backend.config import PIPELINE_STEPS as STEPS
 
 
 def _iso(moment: datetime) -> str:
@@ -32,7 +31,7 @@ def fake_run(run_id: str, status: str, *, new_data=(), failed_step: str | None =
     success = status == "success"
     return {
         "run_id": run_id, "started_at": _iso(started), "finished_at": _iso(started + timedelta(minutes=5)),
-        "status": status, "release": 1, "failed_step": failed_step,
+        "status": status, "release": 1, "release_id": run_id if success else None, "failed_step": failed_step,
         "error": f"{failed_step} failed" if failed_step else None, "steps": steps,
         "new_data": [{"city": city, "year": year, "layer1_rows": rows} for city, year, rows in new_data],
         "quality": {"files_checked": len(new_data), "files_rejected": 0, "problems": []},

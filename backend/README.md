@@ -130,7 +130,7 @@ Backend không ghi vào `harmonized_traffic_data/`, `assets/` hay `outputs/`, v�
 - **`data_version`: `v2`**, là phiên bản của các lớp dữ liệu hài hòa (`traffic_paper_v2`, `traffic_clean`).
 - **`data_fingerprint`** (trong `/health`) là 12 ký tự đầu SHA-256 của `traffic_clean.parquet`, hiện là **`6c4f0875dc6d`** (khớp `harmonized_traffic_data/SHA256SUMS`).
 - **Team 2 và Team 4 ghi giá trị này vào file của mình** dưới tên `data_version`. Backend so sánh hai giá trị: nếu output của một team được tính từ parquet cũ, capability đó tắt với `reason: data_version_mismatch`. Đã kiểm tra với cả Team 2 (`/stats/eda`) và Team 4 (`/layers/graph`).
-- **Contract** có phiên bản riêng (`info.version` trong OpenAPI, hiện là 1.3.0). Mọi thay đổi trường hay hành vi đều ghi trong `CHANGELOG_CONTRACT.md`.
+- **Contract** có phiên bản riêng (`info.version` trong OpenAPI, hiện là 1.4.0). Mọi thay đổi trường hay hành vi đều ghi trong `CHANGELOG_CONTRACT.md`.
 
 ## Cách xử lý missing
 

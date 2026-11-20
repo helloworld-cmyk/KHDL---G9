@@ -125,6 +125,10 @@ class PipelineRun(PipelineFileModel):
     finished_at: datetime | None = None
     status: PipelineStatus
     release: int | None = Field(default=None, description="Mock web publication round")
+    release_id: str | None = Field(
+        default=None, examples=["20261116T031500Z"],
+        description="Release the run published (plan 3B.1); null when the run published none. "
+                    "Not the same as `release`")
     failed_step: str | None = None
     error: str | None = None
     steps: list[PipelineStep] = Field(default_factory=list)

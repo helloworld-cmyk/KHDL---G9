@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from backend.config import Settings
+from backend.config import PIPELINE_STEPS, Settings
 from backend.filters import build_traffic_filters
 from backend.loaders import load_store
 from backend.schemas import ClusterFeatureCollection, PipelineRunsResponse, PredictResponse
@@ -20,9 +20,6 @@ from backend.services.metadata import list_cities
 from backend.services.prediction import DISCLAIMER
 from backend.services.statistics import get_eda, get_temporal
 from backend.services.traffic import get_traffic
-
-PIPELINE_STEPS = ("fetch", "lake_push", "parse", "quality_gate", "build", "eda", "temporal", "graph", "spatial",
-                  "train", "reload")
 
 OUTPUT = Path(__file__).resolve().parents[1] / "mock_samples"
 
@@ -78,9 +75,16 @@ def _illustrative_pipeline_runs() -> dict:
                   "seconds": 12.5 if status == "success" or name == "fetch" else 0.0, "message": None}
                  for name in PIPELINE_STEPS]
         if status == "success":
-            steps[PIPELINE_STEPS.index("spatial")].update(status="skipped", seconds=0.8,
-                                                          message="no 2025 data for London, Madrid")
+            # 2A run (plan part 9, item 3): analysis steps skipped with a reason, reload prints the restart
+            # command and returns 10
+            for name, message in (("lake_push", "S3_BUCKET not set"), ("eda", "assets.eda not available yet"),
+                                  ("temporal", "assets.temporal not available yet"),
+                                  ("graph", "assets.graph_features not available yet"),
+                                  ("spatial", "no 2025 data for London, Madrid"),
+                                  ("reload", "restart the backend: uvicorn backend.main:app")):
+                steps[PIPELINE_STEPS.index(name)].update(status="skipped", seconds=0.8, message=message)
         return {"run_id": run_id, "started_at": started, "finished_at": finished, "status": status, "release": 1,
+                "release_id": run_id if status == "success" else None,
                 "failed_step": None, "error": None, "steps": steps, "new_data": new_data,
                 "quality": {"files_checked": len(new_data), "files_rejected": 0, "problems": []},
                 "data": {"fingerprint": "MAU000000000", "rows_clean": 0, "cities": 35, "year_max": 2025}

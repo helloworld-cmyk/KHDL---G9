@@ -35,6 +35,10 @@ PIPELINE_RUNS_MAX_LIMIT = 200  # plan 3B.6: limit 1-200
 PIPELINE_RUN_FILE = "pipeline_run.json"
 PIPELINE_HISTORY_FILE = "pipeline_history.jsonl"
 CURRENT_POINTER_FILE = "current.json"  # v3.2 pointer to the release being served
+# The 12 steps of plan 3B.3, in order. Only mock samples and test fixtures use this list: the API
+# serves `steps` as the pipeline wrote them, so a longer list (stage 3 steps) needs no change here.
+PIPELINE_STEPS = ("fetch", "lake_push", "parse", "quality_gate", "build", "eda", "temporal", "graph", "spatial",
+                  "train", "publish", "reload")
 
 # Vocabulary of layer 2 (harmonized_traffic_data/DATA_DICTIONARY.md)
 LOGICAL_KEY = ("city", "location_id", "year", "direction", "metric_type")

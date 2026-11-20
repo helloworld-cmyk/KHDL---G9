@@ -84,6 +84,33 @@ def test_runs_are_newest_first_and_served_as_written(fake_store, data_root):
     assert body["data"][1] == runs[2]  # every field as written, model.reason (not in 3B.4) included
 
 
+def test_release_id_is_served_and_null_without_a_release(fake_store, data_root):
+    runs = history_runs()
+    write_status(data_root, runs[-1], runs)
+    with _client(data_root, fake_store) as client:
+        body = client.get(f"{API}/pipeline/runs").json()
+    by_id = {run["run_id"]: run for run in body["data"]}
+    assert by_id[runs[0]["run_id"]]["release_id"] == runs[0]["run_id"]  # success published a release
+    assert by_id[runs[1]["run_id"]]["release_id"] is None  # no_new_data publishes none
+    assert by_id[runs[3]["run_id"]]["release_id"] is None  # failed publishes none
+
+
+def test_mock_sample_lists_the_twelve_steps_of_3b3():
+    import json
+    from pathlib import Path
+
+    from backend.config import PIPELINE_STEPS
+    from backend.schemas import PipelineRunsResponse
+
+    sample = json.loads((Path(__file__).resolve().parents[1] / "mock_samples" / "pipeline_runs.json")
+                        .read_text(encoding="utf-8"))
+    sample.pop("_note")
+    runs = PipelineRunsResponse.model_validate(sample).data
+    assert len(PIPELINE_STEPS) == 12 and "publish" in PIPELINE_STEPS
+    assert all(tuple(step.name for step in run.steps) == PIPELINE_STEPS for run in runs)
+    assert {run.status: run.release_id for run in runs} == {"success": runs[1].run_id, "no_new_data": None}
+
+
 @pytest.mark.parametrize("limit,status", [(0, 400), (201, 400), (200, 200), (1, 200)])
 def test_runs_limit_is_1_to_200(fake_store, data_root, limit, status):
     with _client(data_root, fake_store) as client:

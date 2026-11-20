@@ -14,7 +14,7 @@ Các file trong thư mục này là response mẫu của contract API v1 (xem `b
 | `stats_temporal.json` | `GET /api/v1/stats/temporal?city=London` | **Dữ liệu thật** của Team 3 (`outputs/temporal/temporal_summary.json`). Chuỗi cấp trạm lấy từ `temporal_panel.parquet` + `station_mann_kendall_theil_sen.parquet` |
 | `layers_clusters.geojson` | phần `data` của `GET /api/v1/layers/clusters?city=London&year=2025` | **MẪU MINH HỌA, CHƯA TỪ OUTPUT THẬT.** File Team 5 hiện chỉ có một số thành phố/năm; mẫu dùng `location_id` (`MAU-xxxx`) và giá trị bịa |
 | `prediction.json` | `POST /api/v1/predict` | **MẪU MINH HỌA, CHƯA TỪ OUTPUT THẬT.** Chưa có model ở `outputs/ml/`; `predicted_aadt` là bịa. Dạng response đúng như API thật |
-| `pipeline_runs.json` | `GET /api/v1/pipeline/runs?limit=20` | **MẪU MINH HỌA, CHƯA TỪ OUTPUT THẬT.** Pipeline chưa chạy lần nào; hai lần chạy (một `no_new_data`, một `success` của đợt 1) theo khung mục 3B.4 |
+| `pipeline_runs.json` | `GET /api/v1/pipeline/runs?limit=20` | **MẪU MINH HỌA, CHƯA TỪ OUTPUT THẬT.** Pipeline chưa chạy lần nào; hai lần chạy (một `no_new_data`, một `success` của đợt 1) theo khung mục 3B.4: đủ 12 bước của 3B.3 gồm `publish`, lần `success` có `release_id` |
 
 - Ba file minh họa đều có trường `_note` ghi rõ là dữ liệu bịa. Trường `_note` **không** có trong response thật của API.
 - Không dùng các file minh họa để phân tích hay demo. Chúng sẽ được thay bằng output thật khi có.
