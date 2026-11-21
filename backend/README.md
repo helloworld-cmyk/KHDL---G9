@@ -43,9 +43,12 @@ Dùng Python 3.11 và venv `.venv-311` ở gốc repo. Chạy mọi lệnh từ 
 
 ```powershell
 py -3.11 -m venv .venv-311
+.\.venv-311\Scripts\python.exe -m pip install --upgrade pip
 .\.venv-311\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv-311\Scripts\python.exe -m pip install -r backend/requirements.txt
 ```
+
+Phải nâng pip trước. Venv mới tạo từ Python 3.11.9 đi kèm pip 24.0. Trên Windows bảng mã cp1252, pip 24.0 đọc `backend/requirements.txt` theo bảng mã đó và dừng với `UnicodeDecodeError` ở chữ tiếng Việt trong phần ghi chú. Pip 26.3 đọc được file này (đã thử ngày 2026-11-21).
 
 `backend/requirements.txt` chỉ chứa những thư viện mà `requirements.txt` ở gốc repo chưa có: fastapi 0.162.2, starlette 1.10.0, uvicorn 0.54.0, pydantic 2.14.3, pytest 9.2.0, httpx 0.28.1, boto3 1.44.5 (đọc MinIO) và moto 5.2.5 (chỉ dùng cho test). Các phiên bản này đã được kiểm tra cài được trên Python 3.11.9. Dự án ghim `pandas<3`, nên không dùng Python 3.14 hay pandas 3.
 
