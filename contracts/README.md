@@ -1,0 +1,11 @@
+# contracts
+
+Sample files with illustrative values. Field names and types follow KE_HOACH_V4_0 section 3B.
+
+| File | Written by | Read by |
+|---|---|---|
+| `pipeline_run.json` | Data team (`pipeline run`) to `data/` and bucket `serve` | Backend `/health`, `/pipeline/runs`; dashboard pipeline screen |
+| `pipeline_history.jsonl` | Data team (`pipeline run`, append only) to `data/` and bucket `serve` | Backend `/pipeline/runs`; dashboard pipeline screen |
+| `current.json` | Data team (`pipeline.release publish`, `rollback`) to bucket `serve` | Backend, to locate the release being served |
+| `release_manifest.json` | Data team (`pipeline run`, end of run) as `releases/<release_id>/manifest.json` | Backend (artifact checksums); `pipeline.release rollback` |
+| `plan_v3.2.md` | Duy | Reference only; merged into the v4.0 plan |
