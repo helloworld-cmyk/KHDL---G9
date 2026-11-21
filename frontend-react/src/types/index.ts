@@ -14,6 +14,15 @@ export interface NewDataItem {
   layer1_rows?: number;
 }
 
+export interface MissingArtifact {
+  name: string;
+  team: number;
+  path: string;
+  capability: string;
+  message: string;
+  reason: string;
+}
+
 export interface HealthResponse {
   status: string;
   data_version?: string;
@@ -25,7 +34,7 @@ export interface HealthResponse {
   last_updated?: string | null;
   pipeline_status?: 'success' | 'failed' | 'no_new_data' | string | null;
   pipeline_run_id?: string | null;
-  missing_artifacts?: string[];
+  missing_artifacts?: MissingArtifact[];
   new_data?: NewDataItem[] | null;
 }
 

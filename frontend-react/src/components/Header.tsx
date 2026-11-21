@@ -18,6 +18,8 @@ export const Header: React.FC<HeaderProps> = ({
   onRefresh,
   isLoading
 }) => {
+  // console.log(health?.missing_artifacts)
+
   return (
     <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -56,11 +58,10 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Mock Toggle */}
             <button
               onClick={onToggleMock}
-              className={`flex items-center space-x-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${
-                useMock
-                  ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
-                  : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
-              }`}
+              className={`flex items-center space-x-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${useMock
+                ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
+                : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+                }`}
               title="Chuyển đổi giữa Backend thật và Mock Data"
             >
               <span className={`w-2 h-2 rounded-full ${useMock ? 'bg-amber-500' : 'bg-emerald-500'}`} />
@@ -97,7 +98,10 @@ export const Header: React.FC<HeaderProps> = ({
           <span>
             Backend ở trạng thái <strong>{health.status}</strong>
             {health.missing_artifacts && health.missing_artifacts.length > 0 && (
-              <> – Artifact thiếu: {health.missing_artifacts.join(', ')}</>
+              <>
+                {' – Artifact thiếu: '}
+                {health.missing_artifacts.map(item => item.name).join(', ')}
+              </>
             )}
           </span>
         </div>

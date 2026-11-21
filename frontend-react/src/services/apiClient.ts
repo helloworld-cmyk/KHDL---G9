@@ -104,7 +104,7 @@ async function sendRequest<T = any>(
         const feats = MockApi.layer(name, params as any);
         return { data: feats } as any;
       }
-      if (path === '/model_schema') return MockApi.modelSchema() as any;
+      if (path === '/model/schema') return MockApi.modelSchema() as any;
       if (path === '/predict') return { data: MockApi.predict(body) } as any;
       if (path === '/pipeline/runs') {
         const pRuns = MockApi.pipelineRuns(params?.limit ? Number(params.limit) : 20);
@@ -268,7 +268,7 @@ export const apiClient = {
     }
     try {
       // Try to fetch from API endpoint if available or fallback
-      const payload = await sendRequest('GET', '/model_schema');
+      const payload = await sendRequest('GET', '/model/schema');
       return payload;
     } catch {
       // Return realistic fallback schema
@@ -277,6 +277,7 @@ export const apiClient = {
   },
 
   async predict(body: PredictionRequest): Promise<PredictionResponse> {
+    console.log(body)
     const payload = await sendRequest('POST', '/predict', undefined, body);
     const { data, meta } = extractData<PredictionResponse>(payload);
     return { ...meta, ...data };

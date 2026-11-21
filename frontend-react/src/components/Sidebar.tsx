@@ -323,7 +323,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           .sort((x, y) => x.year - y.year)
                           .map(
                             (it) =>
-                              `${it.year}${it.layer1_rows !== undefined
+                              `${it.year}${(it.layer1_rows !== undefined && it.layer1_rows !== null)
                                 ? ` (${it.layer1_rows.toLocaleString()} dòng)`
                                 : ''
                               }`
