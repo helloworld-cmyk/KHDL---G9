@@ -14,13 +14,14 @@ import { MapView } from './components/MapTab/MapView';
 import { PointDetailModal } from './components/MapTab/PointDetailModal';
 import { PredictionForm } from './components/PredictionTab/PredictionForm';
 import { PipelineStatus } from './components/PipelineTab/PipelineStatus';
-import { BarChart3, Map, Sparkles, Workflow, AlertTriangle, RotateCcw } from 'lucide-react';
+import { HealthTab } from './components/HealthTab/HealthTab';
+import { Activity, BarChart3, Map, Sparkles, Workflow, AlertTriangle, RotateCcw } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [useMock, setUseMockState] = useState<boolean>(getUseMock());
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [cities, setCities] = useState<CityMeta[]>([]);
-  const [activeTab, setActiveTab] = useState<'overview' | 'map' | 'prediction' | 'pipeline'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'map' | 'health' | 'prediction' | 'pipeline'>('overview');
 
   const [filters, setFilters] = useState<FilterState>({
     city: 'London',
@@ -46,6 +47,8 @@ export const App: React.FC = () => {
   const [initError, setInitError] = useState<ApiError | null>(null);
   const [dataError, setDataError] = useState<ApiError | null>(null);
   const [selectedPoint, setSelectedPoint] = useState<TrafficRow | null>(null);
+  // Tăng mỗi lần đổi Mock / Làm mới để tab Sức khỏe trạm tự tải lại hai năm.
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // Toggle Mock mode
   const handleToggleMock = () => {
@@ -53,6 +56,7 @@ export const App: React.FC = () => {
     setUseMock(next);
     setUseMockState(next);
     apiClient.clearCache();
+    setRefreshKey((key) => key + 1);
   };
 
   // 1. Initial Load: health & cities
@@ -147,6 +151,7 @@ export const App: React.FC = () => {
     apiClient.clearCache();                 // bỏ cache
     const ok = await loadMetadata(true);    // health + fingerprint mới, giữ bộ lọc
     if (ok) await loadData();               // gọi lại API dữ liệu
+    setRefreshKey((key) => key + 1);        // tab Sức khỏe trạm tải lại hai năm
   }, [loadMetadata, loadData]);
 
   const handleResetFilters = () => {
@@ -251,7 +256,7 @@ export const App: React.FC = () => {
           <main className="flex-1 p-4 lg:p-6 overflow-x-hidden space-y-6">
             {/* Tab Navigation Navigation */}
             <div className="border-b border-slate-200 bg-white px-2 rounded-xl shadow-xs">
-              <nav className="flex space-x-2 sm:space-x-4">
+              <nav className="flex space-x-2 overflow-x-auto sm:space-x-4">
                 <button
                   onClick={() => setActiveTab('overview')}
                   className={`flex items-center space-x-2 py-3 px-3 sm:px-4 text-xs sm:text-sm font-semibold border-b-2 transition ${activeTab === 'overview'
@@ -272,6 +277,17 @@ export const App: React.FC = () => {
                 >
                   <Map className="w-4 h-4" />
                   <span>Bản đồ (Web GIS)</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('health')}
+                  className={`flex items-center space-x-2 py-3 px-3 sm:px-4 text-xs sm:text-sm font-semibold border-b-2 transition ${activeTab === 'health'
+                    ? 'border-blue-600 text-blue-600'
+                    : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                    }`}
+                >
+                  <Activity className="w-4 h-4" />
+                  <span>Sức khỏe trạm</span>
                 </button>
 
                 <button
@@ -306,8 +322,13 @@ export const App: React.FC = () => {
               <PredictionForm cities={cities} health={health} />
             )}
 
+            {/* TAB: Sức khỏe trạm (tự tải cả năm nay và năm trước) */}
+            {activeTab === 'health' && currentCityMeta && (
+              <HealthTab cityMeta={currentCityMeta} filters={filters} refreshKey={refreshKey} />
+            )}
+
             {/* Data Error Banner */}
-            {dataError && activeTab !== 'pipeline' && activeTab !== 'prediction' && (
+            {dataError && activeTab !== 'pipeline' && activeTab !== 'prediction' && activeTab !== 'health' && (
               <div className="bg-red-50 border border-red-200 text-red-900 p-4 rounded-xl text-xs space-y-2">
                 <div className="font-bold flex items-center space-x-2">
                   <AlertTriangle className="w-4 h-4 text-red-600" />
@@ -318,7 +339,7 @@ export const App: React.FC = () => {
             )}
 
             {/* No Data for this filter banner */}
-            {!isLoadingData && trafficRows.length === 0 && !dataError && activeTab !== 'pipeline' && activeTab !== 'prediction' && (
+            {!isLoadingData && trafficRows.length === 0 && !dataError && activeTab !== 'pipeline' && activeTab !== 'prediction' && activeTab !== 'health' && (
               <div className="bg-white p-8 rounded-xl border border-slate-200 text-center space-y-3">
                 <p className="text-sm text-slate-600 font-medium">
                   Không có dữ liệu với bộ lọc này ({filters.city} | {filters.year} | {filters.metric}).
@@ -335,6 +356,7 @@ export const App: React.FC = () => {
 
             {/* Inconsistent filter / response validation check */}
             {trafficRows.length > 0 &&
+              (activeTab === 'overview' || activeTab === 'map') &&
               trafficRows.some(
                 (r) =>
                   r.city !== filters.city ||

@@ -43,6 +43,8 @@ export interface CityMeta {
   country?: string;
   year_min: number;
   year_max: number;
+  /** Các năm thật sự có dữ liệu (có thể thưa, ví dụ [2019, 2025]). */
+  years?: number[];
   n_locations?: number;
   metric_types: string[];
   data_kinds?: string[];
