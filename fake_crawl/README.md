@@ -3,6 +3,8 @@
 `fake_crawl` phát lại file **treated thật** trong `datasets/<Country>/<City>/treated/`.
 Chỉ website nguồn và thời điểm công bố được mô phỏng. Không sinh số liệu giả,
 không sửa dữ liệu gốc. Mock web dùng thư viện chuẩn Python 3.11.
+`traffic_crawl/` là package dùng chung để tải dữ liệu và dựng GeoJSON. Hai
+package nằm cạnh nhau ở gốc repo và được đưa vào cùng image Docker.
 
 ## Chạy mock web
 
@@ -70,6 +72,8 @@ Khi đổi đợt, dùng `up -d --wait` để Compose áp dụng biến mới.
 
 Khi mock web đang chạy ở đợt 1, mở PowerShell ở gốc repo và dùng Python trong
 `venv` để tải dữ liệu 2025 rồi dựng lại GeoJSON ngay trong cùng một lần chạy.
+Lệnh `python -m fake_crawl crawl` chuyển sang CLI `traffic_crawl`, nên các
+lệnh demo đã dùng trước đây vẫn chạy được. `parse` và `ack` cũng chuyển tiếp.
 
 ```powershell
 .\venv\Scripts\python.exe -m fake_crawl crawl --base-url http://127.0.0.1:8765 --output tmp/crawl-test/raw/run-1 --state-dir tmp/crawl-test/state --treated-output tmp/crawl-test/workspace/datasets --delay 0
@@ -93,14 +97,14 @@ Kết quả mong đợi là `"no_new_data": true` và `"fetched": 0`. Nếu các
 
 ## Nối vào pipeline nhóm
 
-`fake_crawl` chứa đầy đủ mock web, crawler và parser. Trong pipeline, cần chờ
-publish thành công rồi mới xác nhận dữ liệu theo các lệnh sau.
+Pipeline gọi `python -m traffic_crawl` trực tiếp. Giữ `parse --no-ack` để đợi
+publish thành công trước khi chạy `ack`.
 
 ```powershell
-python -m fake_crawl crawl --base-url http://127.0.0.1:8765 --origin mock-web --output tmp/pipeline-check/raw/run-1 --state-dir tmp/pipeline-check/crawl --all-years --delay 0
-python -m fake_crawl parse --input tmp/pipeline-check/raw/run-1 --output tmp/pipeline-check/workspace/datasets --no-ack
+python -m traffic_crawl crawl --base-url http://127.0.0.1:8765 --origin mock-web --output tmp/pipeline-check/raw/run-1 --state-dir tmp/pipeline-check/crawl --all-years --delay 0
+python -m traffic_crawl parse --input tmp/pipeline-check/raw/run-1 --output tmp/pipeline-check/workspace/datasets --no-ack
 # Chỉ chạy dòng dưới sau khi pipeline đã xuất bản release thành công:
-python -m fake_crawl ack --input tmp/pipeline-check/raw/run-1 --state-dir tmp/pipeline-check/crawl
+python -m traffic_crawl ack --input tmp/pipeline-check/raw/run-1 --state-dir tmp/pipeline-check/crawl
 ```
 
 Giữ `--origin mock-web` và cùng `--state-dir` khi đổi URL giữa máy và Docker.

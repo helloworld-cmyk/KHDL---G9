@@ -6,7 +6,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-from .common import canonical
+from traffic_crawl.common import canonical
 
 STYLE = '''body{font:16px system-ui;background:#f3f6fa;color:#183249;margin:0}main{max-width:1100px;margin:28px auto;padding:20px}
 header{background:#173d50;color:white;border-radius:16px;padding:26px}a{color:#056a85}nav{margin:20px 0}table{border-collapse:collapse;background:white;width:100%;margin:20px 0}

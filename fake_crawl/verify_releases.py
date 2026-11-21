@@ -11,9 +11,9 @@ import time
 from pathlib import Path
 
 from .catalog import Catalog, FILE_PATTERN, RELEASES
-from .common import fingerprint, now, write_json
-from .crawler import Client, crawl_records
-from .parser import parse_raw
+from traffic_crawl.common import fingerprint, now, write_json
+from traffic_crawl.crawler import Client, crawl_records
+from traffic_crawl.parser import parse_raw
 from .server import ReplayServer
 
 

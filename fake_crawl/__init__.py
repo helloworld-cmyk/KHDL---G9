@@ -1,1 +1,1 @@
-"""Local, explicitly simulated traffic-data collection pipeline."""
+"""Mock web for scheduled publication of treated traffic data."""

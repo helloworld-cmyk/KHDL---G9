@@ -12,9 +12,9 @@ from urllib.error import HTTPError
 from urllib.request import urlopen
 
 from fake_crawl.catalog import Catalog, RELEASES
-from fake_crawl.common import canonical, fingerprint, safe_path, write_bytes, write_json
-from fake_crawl.crawler import Client, crawl_records
-from fake_crawl.parser import parse_raw
+from traffic_crawl.common import canonical, fingerprint, safe_path, write_bytes, write_json
+from traffic_crawl.crawler import Client, crawl_records
+from traffic_crawl.parser import parse_raw
 from fake_crawl.server import ReplayServer
 
 

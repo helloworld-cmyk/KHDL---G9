@@ -1,4 +1,4 @@
-"""HTTP-only fetch. It never normalizes data or writes treated files."""
+"""Fetch raw records over HTTP."""
 import json
 import logging
 import random
@@ -17,7 +17,7 @@ from urllib.request import Request, urlopen
 
 from .common import canonical, fingerprint, now, safe_path, snapshot_file, write_bytes, write_json
 
-LOG = logging.getLogger('fake_crawl')
+LOG = logging.getLogger('traffic_crawl')
 
 
 class DetailParser(HTMLParser):
@@ -131,10 +131,10 @@ def open_state(path):
     return db
 
 
-def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, max_records=None, force=False, origin=None):
-    origin = client.base if origin is None else origin
-    if not isinstance(origin, str) or not origin.strip():
-        raise ValueError("origin must be a nonempty name")
+def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, max_records=None, force=False,
+                  origin=None):
+    # state, cache and receipts are keyed by origin so the same source survives a base URL change
+    origin = origin or client.base
     output = client.output.resolve()
     previous_report = output / 'crawl_report.json'
     if previous_report.exists() and json.loads(previous_report.read_text(encoding='utf-8')).get('passed'):
@@ -156,8 +156,6 @@ def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, m
         if min_year is not None:
             query += f'min_year={min_year}'
         remote = client.json(query)
-        if remote.get('simulated') is not True:
-            raise ValueError('Expected the simulated publication source')
         selected, unchanged, pending_parse = [], [], []
         for source in remote['sources']:
             safe_path(output / 'sources', source['id'])
@@ -170,7 +168,7 @@ def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, m
                     pending_parse.append(source['path'])
                 selected.append(dict(source, complete=False,
                                      raw_dir=f'{source["country"]}/{source["city"]}/sources/{source["id"]}'))
-        manifest = dict(format_version=2, simulated=True, base_url=client.base, origin=origin, release=remote['release'],
+        manifest = dict(format_version=2, base_url=client.base, origin=origin, release=remote['release'],
                         fault=remote.get('fault'), sources=selected, unchanged=unchanged)
         write_json(output / 'sources.json', manifest)
         report = dict(format_version=2, started_at=now(), base_url=client.base, origin=origin, release=remote['release'],
@@ -263,15 +261,14 @@ def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, m
             except (OSError, ValueError, KeyError) as exc:
                 source_errors.append(str(exc))
                 report['failures'].append(dict(path=source['path'], error=str(exc)))
-                # Preserve whatever was downloaded so failed runs remain inspectable.
+                # keep partial downloads
                 shutil.copytree(cache, raw, dirs_exist_ok=True, copy_function=snapshot_file)
             report['sources'].append(dict(path=source['path'], complete=source['complete'], errors=source_errors))
             write_json(output / 'sources.json', manifest)
         report.update(finished_at=now(), metrics=client.metrics, passed=not report['failures'],
                       no_new_data=not selected and not report['failures'])
         write_json(output / 'crawl_report.json', report)
-        # A failed multi-source run must not hide its successful sources on retry.
-        # They may not yet have been parsed/published by the downstream pipeline.
+        # checkpoint only if every source succeeded
         if report['passed']:
             db.commit()
         else:

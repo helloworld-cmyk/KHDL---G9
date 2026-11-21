@@ -6,7 +6,7 @@ import threading
 from collections import OrderedDict
 from pathlib import Path
 
-from .common import fingerprint
+from traffic_crawl.common import fingerprint
 
 FILE_PATTERN = re.compile(r'^.+?_(?:AADT_AAWT|AADT|AAWT)_(\d{4})\.geojson$')
 RELEASES = Path(__file__).resolve().parent / 'releases'

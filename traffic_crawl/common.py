@@ -42,11 +42,7 @@ def write_bytes(path, data):
 
 
 def snapshot_file(source, target):
-    """Independent archive names, using hard links locally and copies across disks.
-
-    Cache writers MUST atomically replace files, never modify a linked inode in place.
-    Removing the cache cannot remove an archived file's contents.
-    """
+    # hard link if possible, else copy
     import os
     import shutil
     target = Path(target)
@@ -59,7 +55,6 @@ def snapshot_file(source, target):
 
 
 def safe_path(root, relative):
-    """Reject traversal, Windows drives, symlink escapes, and absolute names."""
     from pathlib import PureWindowsPath
     if (not relative or '\\' in relative or ':' in relative or Path(relative).is_absolute()
             or PureWindowsPath(relative).drive or '..' in Path(relative).parts):
