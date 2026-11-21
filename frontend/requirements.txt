@@ -1,7 +1,0 @@
-streamlit>=1.50
-pandas<3
-numpy
-plotly
-pydeck
-requests
-pytest
