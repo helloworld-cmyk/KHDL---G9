@@ -1,7 +1,6 @@
 """/predict with a FAKE Team 6 model (trained at test time, files in pytest's tmp_path), plus a
 read-only parity check against the real Team 6 model and its own test predictions when present."""
 import copy
-import json
 import math
 
 import joblib
@@ -11,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sklearn.ensemble import HistGradientBoostingRegressor
 
-from backend.config import REPO_ROOT, Settings
+from backend.config import Settings
 from backend.loaders import (MODEL_FIELD_TYPES, ReaderContext, check_model_pair, file_fingerprint, load_store,
                              read_model_pipeline, read_model_schema)
 from backend.main import create_app
@@ -192,28 +191,28 @@ def test_model_saved_with_another_scikit_learn_is_rejected(fake_root, bundle, mo
 
 # ---------------------------------------------------------------- real Team 6 model (read-only)
 
-REAL_MODEL = REPO_ROOT / "outputs" / "model" / "aadt_model.joblib"
-REAL_PREDICTIONS = REPO_ROOT / "outputs" / "model" / "test_predictions.csv"
-PARQUET = REPO_ROOT / "harmonized_traffic_data" / "traffic_clean.parquet"
+# The files the API serves (config.py), plus the test predictions that the training script writes
+# next to the model in the same run. Team 6 now writes the ten model inputs into that CSV too;
+# only the key and predicted_aadt are read, so the inputs below always come from traffic_clean.
+_SERVED = Settings()
+REAL_MODEL = _SERVED.path(_SERVED.artifact("model_pipeline"))
+REAL_SCHEMA = _SERVED.path(_SERVED.artifact("model_schema"))
+REAL_PREDICTIONS = REAL_MODEL.with_name("test_predictions.csv")
+PARQUET = _SERVED.path(_SERVED.artifact("traffic_clean"))
 KEY = ["city", "location_id", "year", "direction", "metric_type", "flow_scope"]
 
 
-@pytest.mark.skipif(not (REAL_MODEL.is_file() and REAL_PREDICTIONS.is_file() and PARQUET.is_file()),
-                    reason="Team 6 model, its test predictions or traffic_clean.parquet not present")
-def test_real_team6_model_reproduces_its_own_test_predictions(tmp_path):
+@pytest.mark.skipif(not all(p.is_file() for p in (REAL_MODEL, REAL_SCHEMA, REAL_PREDICTIONS, PARQUET)),
+                    reason="outputs/ml model_pipeline.joblib, model_schema.json, test_predictions.csv "
+                           "or traffic_clean.parquet not present")
+def test_real_team6_model_reproduces_its_own_test_predictions():
     """The mapping body -> model input gives the predictions Team 6 wrote for its test split."""
     context = ReaderContext(data_fingerprint=file_fingerprint(PARQUET))
     bundle = read_model_pipeline(REAL_MODEL, context)
-    fields = {name: {"type": kind, "required": name in ("city", "year", "flow_scope", "osm_type", "lon", "lat")}
-              for name, kind in MODEL_FIELD_TYPES.items()}
-    schema_path = tmp_path / "model_schema.json"
-    schema_path.write_text(json.dumps({"model_version": "real-team6", "target": "AADT",
-                                       "target_unit": "vehicles_per_day", "data_version": context.data_fingerprint,
-                                       "trained_at": "unknown", "fields": fields}), encoding="utf-8")
-    schema = read_model_schema(schema_path, context)
+    schema = read_model_schema(REAL_SCHEMA, context)
     check_model_pair(bundle, schema)
 
-    expected = pd.read_csv(REAL_PREDICTIONS, float_precision="round_trip",
+    expected = pd.read_csv(REAL_PREDICTIONS, usecols=KEY + ["predicted_aadt"], float_precision="round_trip",
                            dtype={"location_id": str, "direction": str})
     traffic = pd.read_parquet(PARQUET, columns=KEY + ["osm_type", "osm_lanes", "osm_maxspeed", "osm_oneway_implied",
                                                       "lon", "lat", "ml_label_ok", "data_kind"])
