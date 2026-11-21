@@ -1,0 +1,63 @@
+"""Chạy một bước: lệnh ngoài qua ``subprocess`` hoặc hàm ``builtin`` trong tiến trình.
+
+``execute_step`` nhận ``CommandRunner`` để thay được khi test; mặc định là
+``run_command`` chạy trong gốc repo và đo thời gian (3B.3).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import time
+
+from ..config.settings import REPO_ROOT
+from ..utils import module_available, step_timeout
+from .context import RunContext
+from .protocols import CommandRunner, StepOutcome
+from .steps import Step
+
+# Mã thoát khi bước bị cắt vì quá hạn (khác 0 và ``EXIT_SKIP`` để bộ chạy
+# đánh dấu ``failed`` kèm lý do thay vì treo vô hạn).
+_EXIT_TIMEOUT = 1
+
+
+def _decode(value: bytes | str | None) -> str:
+    if value is None:
+        return ""
+    return value.decode("utf-8", "replace") if isinstance(value, bytes) else value
+
+
+def run_command(command: list[str]) -> StepOutcome:
+    """Chạy lệnh con trong gốc repo, gom stdout/stderr, đo số giây.
+
+    Lệnh bị cắt nếu vượt ``PIPELINE_STEP_TIMEOUT`` (mặc định
+    ``STEP_TIMEOUT_SECONDS``); khi đó trả mã khác 0 cùng lý do trong ``stderr``
+    để bộ chạy ghi ``failed`` thay vì treo cả lần chạy.
+    """
+    timeout = step_timeout()
+    start = time.monotonic()
+    try:
+        completed = subprocess.run(
+            command, cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=timeout
+        )
+    except subprocess.TimeoutExpired as exc:
+        seconds = round(time.monotonic() - start, 1)
+        stdout = _decode(exc.stdout)
+        stderr = _decode(exc.stderr)
+        reason = f"quá hạn {timeout:g}s, đã cắt bước"
+        stderr = f"{stderr}\n{reason}" if stderr else reason
+        return StepOutcome(_EXIT_TIMEOUT, stdout, stderr, seconds)
+    seconds = round(time.monotonic() - start, 1)
+    return StepOutcome(
+        completed.returncode, completed.stdout, completed.stderr, seconds
+    )
+
+
+def execute_step(
+    step: Step, ctx: RunContext, run: CommandRunner = run_command
+) -> StepOutcome | None:
+    """Chạy ``step``; trả ``None`` nếu bước chưa có code (để ghi ``skipped``)."""
+    if step.module is not None and not module_available(step.module):
+        return None
+    if step.builtin is not None:
+        return step.builtin(ctx)
+    return run(step.command(ctx))
