@@ -294,7 +294,7 @@ Nếu một điều kiện không đạt, `/health` ghi `invalid_schema` kèm l�
 - `osm_oneway_implied`: thành `"yes"`, `"no"` hoặc `"Unknown"`.
 - Trường số: bỏ trống thì model tự điền median của tập train.
 
-Kết quả = 10^(dự đoán log10) × `smearing_factor`. Test `test_real_team6_model_reproduces_its_own_test_predictions` kiểm tra lại điều này: dùng đúng file model thật, backend cho ra đúng các giá trị trong `outputs/model/test_predictions.csv`.
+Kết quả = 10^(dự đoán log10) × `smearing_factor`. Test `test_real_team6_model_reproduces_its_own_test_predictions` kiểm tra lại điều này: dùng đúng `outputs/ml/model_pipeline.joblib` và `model_schema.json` thật, lấy đầu vào của 60 dòng từ `traffic_clean.parquet`, backend cho ra đúng các giá trị trong `outputs/ml/test_predictions.csv` (file script train ghi cùng lần chạy; chỉ đọc khóa và `predicted_aadt`, nên CSV có thêm cột đặc trưng hay không đều được). Thiếu một trong các file đó thì test được bỏ qua.
 
 **Miền dữ liệu và cảnh báo:**
 - Trường mà `model_schema.json` đánh dấu `required` nhưng bị bỏ trống: trả **422 `invalid_prediction_input`**.
