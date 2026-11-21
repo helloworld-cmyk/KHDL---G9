@@ -369,7 +369,7 @@ def main(argv: list[str] | None = None) -> int:
             seed=args.seed,
             n_boot=args.n_boot,
         )
-    except Exception as exc:  # pragma: no cover - top-level CLI error boundary
+    except Exception as exc:  
         print(f"EDA failed: {exc}", file=sys.stderr)
         return EXIT_ERROR
 
