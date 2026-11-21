@@ -1,0 +1,13 @@
+{
+  "release": 2,
+  "label": "Dot 2",
+  "default_max_year": 2024,
+  "max_year": {
+    "Vienna": 2025,
+    "Zurich": 2025,
+    "Hamburg": 2025,
+    "Oslo": 2025,
+    "London": 2025,
+    "Madrid": 2025
+  }
+}
