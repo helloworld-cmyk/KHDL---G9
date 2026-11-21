@@ -52,9 +52,12 @@ def load_training_data(path: Path) -> pd.DataFrame:
     df["value"] = pd.to_numeric(df["value"], errors="coerce")
     for col in NUMERIC:
         df[col] = pd.to_numeric(df[col], errors="coerce")
-    for col in CATEGORICAL:
+    # Preserve the boolean signal before normalizing categorical values to strings.
+    df["osm_oneway_implied"] = df["osm_oneway_implied"].map(
+        {True: "yes", False: "no"}
+    ).fillna("Unknown")
+    for col in (name for name in CATEGORICAL if name != "osm_oneway_implied"):
         df[col] = df[col].astype("string").fillna("Unknown").astype(str)
-    df["osm_oneway_implied"] = df["osm_oneway_implied"].map({True: "yes", False: "no"}).fillna("Unknown")
     return df
 
 

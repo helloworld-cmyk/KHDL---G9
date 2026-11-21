@@ -1,9 +1,9 @@
 {
-  "model_version": "hgb-20261120T172158Z",
+  "model_version": "hgb-20261121T072608Z",
   "target": "AADT",
   "target_unit": "vehicles_per_day",
   "data_version": "6c4f0875dc6d",
-  "trained_at": "2026-11-20T17:21:58Z",
+  "trained_at": "2026-11-21T07:26:08Z",
   "fields": {
     "city": {
       "type": "str",
