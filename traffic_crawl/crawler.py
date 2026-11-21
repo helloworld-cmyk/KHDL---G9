@@ -131,7 +131,10 @@ def open_state(path):
     return db
 
 
-def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, max_records=None, force=False):
+def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, max_records=None, force=False,
+                  origin=None):
+    # state, cache and receipts are keyed by origin so the same source survives a base URL change
+    origin = origin or client.base
     output = client.output.resolve()
     previous_report = output / 'crawl_report.json'
     if previous_report.exists() and json.loads(previous_report.read_text(encoding='utf-8')).get('passed'):
@@ -157,7 +160,7 @@ def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, m
         for source in remote['sources']:
             safe_path(output / 'sources', source['id'])
             safe_path(output, source['path'])
-            previous = db.execute('SELECT revision,parsed_at FROM sources WHERE origin=? AND id=?', (client.base, source['id'])).fetchone()
+            previous = db.execute('SELECT revision,parsed_at FROM sources WHERE origin=? AND id=?', (origin, source['id'])).fetchone()
             if not force and previous and previous[0] == source['revision'] and previous[1]:
                 unchanged.append(source['path'])
             else:
@@ -165,15 +168,15 @@ def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, m
                     pending_parse.append(source['path'])
                 selected.append(dict(source, complete=False,
                                      raw_dir=f'{source["country"]}/{source["city"]}/sources/{source["id"]}'))
-        manifest = dict(format_version=2, base_url=client.base, release=remote['release'],
+        manifest = dict(format_version=2, base_url=client.base, origin=origin, release=remote['release'],
                         fault=remote.get('fault'), sources=selected, unchanged=unchanged)
         write_json(output / 'sources.json', manifest)
-        report = dict(format_version=2, started_at=now(), base_url=client.base, release=remote['release'],
+        report = dict(format_version=2, started_at=now(), base_url=client.base, origin=origin, release=remote['release'],
                       fetched=0, resumed=0, duplicate_links=0, new_records=0, new_sources=0,
                       unchanged=unchanged, pending_parse=pending_parse, failures=[], sources=[])
         for source in selected:
             key = source['id']
-            cache = state_dir / 'cache' / fingerprint([client.base, key, source['revision']])
+            cache = state_dir / 'cache' / fingerprint([origin, key, source['revision']])
             cache.mkdir(parents=True, exist_ok=True)
             refresh_marker = cache / 'refresh.required'
             refresh_cache = force or refresh_marker.exists()
@@ -248,10 +251,10 @@ def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, m
                 source['complete'] = True
                 write_json(raw / 'source.json', source)
                 run_db.execute('INSERT OR REPLACE INTO sources(origin,id,revision,path,records,completed_at) VALUES (?,?,?,?,?,?)',
-                               (client.base, key, source['revision'], source['path'], source['records'], now()))
+                               (origin, key, source['revision'], source['path'], source['records'], now()))
                 run_db.commit()
                 db.execute('INSERT OR REPLACE INTO sources(origin,id,revision,path,records,completed_at) VALUES (?,?,?,?,?,?)',
-                           (client.base, key, source['revision'], source['path'], source['records'], now()))
+                           (origin, key, source['revision'], source['path'], source['records'], now()))
                 report['new_sources'] += 1
                 report['new_records'] += source['records']
                 LOG.info('Fetched %s (%s records)', source['path'], source['records'])

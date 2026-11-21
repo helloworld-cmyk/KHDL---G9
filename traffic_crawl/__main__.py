@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 from .crawler import Client, crawl_records
-from .parser import parse_raw
+from .parser import acknowledge, parse_raw
 
 
 def positive(value):
@@ -41,21 +41,29 @@ def main(argv=None):
     fetch.add_argument('--max-records', type=positive, help='Stop early; incomplete fetch returns 1')
     fetch.add_argument('--force', action='store_true', help='Fetch known revisions again')
     fetch.add_argument('--treated-output', type=Path, help='Parse into this datasets dir after a successful fetch')
+    fetch.add_argument('--origin', help='Stable name for state, cache and receipts; default is the base URL')
     offline = commands.add_parser('parse')
     offline.add_argument('--input', type=Path, required=True)
     offline.add_argument('--output', type=Path, required=True, help='<stage>/datasets; GeoJSON paths remain Country/City/treated/...')
     offline.add_argument('--state-dir', type=Path, help='Shared receipt state for a restored archive or custom crawler state-dir')
+    offline.add_argument('--no-ack', action='store_true', help='Do not record receipts in crawler state')
+    receipt = commands.add_parser('ack')
+    receipt.add_argument('--input', type=Path, required=True, help='Raw run directory')
+    receipt.add_argument('--state-dir', type=Path, required=True)
+    receipt.add_argument('--source', help='Acknowledge only this source id')
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format='%(levelname)s %(message)s')
     try:
         if args.command == 'parse':
-            report = parse_raw(args.input, args.output, args.state_dir)
+            report = parse_raw(args.input, args.output, args.state_dir, ack=not args.no_ack)
+        elif args.command == 'ack':
+            report = acknowledge(args.input, args.state_dir, args.source)
         else:
             if args.workers > 32:
                 parser.error('workers must be <= 32')
             client = Client(args.base_url, args.output, args.retries, args.timeout, args.delay)
             report = crawl_records(client, args.city, None if args.all_years else args.min_year,
-                                   args.state_dir, args.workers, args.max_records, args.force)
+                                   args.state_dir, args.workers, args.max_records, args.force, args.origin)
             if report['passed'] and args.treated_output:
                 report['parse'] = parse_raw(args.output, args.treated_output, args.state_dir)
                 report['passed'] = report['passed'] and report['parse']['passed']
