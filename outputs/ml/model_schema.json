@@ -39,8 +39,8 @@
     "year": {
       "type": "int",
       "required": true,
-      "min": 2015.0,
-      "max": 2025.0
+      "min": 2015,
+      "max": 2025
     },
     "direction": {
       "type": "str",

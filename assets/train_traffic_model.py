@@ -101,11 +101,12 @@ def data_fingerprint(path: Path) -> str:
     return digest.hexdigest()[:12]
 
 
-def _numeric_domain(series: pd.Series) -> dict:
+def _numeric_domain(series: pd.Series, *, integer: bool = False) -> dict:
     values = pd.to_numeric(series, errors="coerce").dropna()
     if values.empty:
         return {}
-    return {"min": float(values.min()), "max": float(values.max())}
+    cast = int if integer else float
+    return {"min": cast(values.min()), "max": cast(values.max())}
 
 
 def make_model_schema(train_df: pd.DataFrame, model_version: str,
@@ -114,7 +115,8 @@ def make_model_schema(train_df: pd.DataFrame, model_version: str,
     fields = {
         "city": {"type": "str", "required": True,
                  "allowed": sorted(train_df["city"].astype(str).unique().tolist())},
-        "year": {"type": "int", "required": True, **_numeric_domain(train_df["year"])},
+        "year": {"type": "int", "required": True,
+                 **_numeric_domain(train_df["year"], integer=True)},
         "direction": {"type": "str", "required": False,
                       "allowed": sorted(train_df["direction"].astype(str).unique().tolist())},
         "flow_scope": {"type": "str", "required": True,
