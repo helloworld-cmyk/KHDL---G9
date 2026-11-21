@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
@@ -21,7 +23,7 @@ from threadpoolctl import threadpool_limits
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA = ROOT / "harmonized_traffic_data" / "traffic_clean.parquet"
-DEFAULT_OUTPUT = ROOT / "outputs" / "model"
+DEFAULT_OUTPUT = ROOT / "outputs" / "ml"
 FEATURES = [
     "city", "year", "direction", "flow_scope", "osm_type", "osm_lanes",
     "osm_maxspeed", "lon", "lat", "osm_oneway_implied",
@@ -50,9 +52,12 @@ def load_training_data(path: Path) -> pd.DataFrame:
     df["value"] = pd.to_numeric(df["value"], errors="coerce")
     for col in NUMERIC:
         df[col] = pd.to_numeric(df[col], errors="coerce")
-    for col in CATEGORICAL:
+    # Preserve the boolean signal before normalizing categorical values to strings.
+    df["osm_oneway_implied"] = df["osm_oneway_implied"].map(
+        {True: "yes", False: "no"}
+    ).fillna("Unknown")
+    for col in (name for name in CATEGORICAL if name != "osm_oneway_implied"):
         df[col] = df[col].astype("string").fillna("Unknown").astype(str)
-    df["osm_oneway_implied"] = df["osm_oneway_implied"].map({True: "yes", False: "no"}).fillna("Unknown")
     return df
 
 
@@ -87,8 +92,62 @@ def calculate_metrics(y_true: np.ndarray, log_pred: np.ndarray, smearing_factor:
     }
 
 
+def data_fingerprint(path: Path) -> str:
+    """First 12 hex characters of the input file's SHA-256, as required by 3B.5."""
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()[:12]
+
+
+def _numeric_domain(series: pd.Series, *, integer: bool = False) -> dict:
+    values = pd.to_numeric(series, errors="coerce").dropna()
+    if values.empty:
+        return {}
+    cast = int if integer else float
+    return {"min": cast(values.min()), "max": cast(values.max())}
+
+
+def make_model_schema(train_df: pd.DataFrame, model_version: str,
+                      version: str, trained_at: str) -> dict:
+    """Describe exactly the ten model inputs and their observed training domains."""
+    fields = {
+        "city": {"type": "str", "required": True,
+                 "allowed": sorted(train_df["city"].astype(str).unique().tolist())},
+        "year": {"type": "int", "required": True,
+                 **_numeric_domain(train_df["year"], integer=True)},
+        "direction": {"type": "str", "required": False,
+                      "allowed": sorted(train_df["direction"].astype(str).unique().tolist())},
+        "flow_scope": {"type": "str", "required": True,
+                       "allowed": sorted(train_df["flow_scope"].astype(str).unique().tolist())},
+        "osm_type": {"type": "str", "required": True,
+                     "allowed": sorted(train_df["osm_type"].astype(str).unique().tolist())},
+        "osm_lanes": {"type": "float", "required": False,
+                      **_numeric_domain(train_df["osm_lanes"]), "unit": "lanes"},
+        "osm_maxspeed": {"type": "float", "required": False,
+                         **_numeric_domain(train_df["osm_maxspeed"]), "unit": "km/h"},
+        "osm_oneway_implied": {"type": "bool", "required": False},
+        "lon": {"type": "float", "required": True, **_numeric_domain(train_df["lon"])},
+        "lat": {"type": "float", "required": True, **_numeric_domain(train_df["lat"])},
+    }
+    return {
+        "model_version": model_version,
+        "target": "AADT",
+        "target_unit": "vehicles_per_day",
+        "data_version": version,
+        "trained_at": trained_at,
+        "fields": fields,
+    }
+
+
 def train(data_path: Path, output_dir: Path, seed: int = 42, test_size: float = 0.2) -> dict:
     df = load_training_data(data_path)
+    started_at = datetime.now(timezone.utc).replace(microsecond=0)
+    run_id = started_at.strftime("%Y%m%dT%H%M%SZ")
+    model_version = f"hgb-{run_id}"
+    trained_at = started_at.isoformat().replace("+00:00", "Z")
+    version = data_fingerprint(data_path)
     if df["location_id"].nunique() < 2:
         raise ValueError("At least two distinct locations are required for grouped train/test split")
     groups = df["city"].astype(str) + "::" + df["location_id"].astype(str)
@@ -110,20 +169,23 @@ def train(data_path: Path, output_dir: Path, seed: int = 42, test_size: float = 
     # log-scale predictions. It is estimated on train only, never on the held-out test.
     smearing_factor = float(np.mean(10 ** (y_train - train_log_predictions)))
     metrics = calculate_metrics(y_test, predictions, smearing_factor)
-    baseline_log = np.full(len(test_df), np.median(y_train))
-    baseline = calculate_metrics(y_test, baseline_log)
-
     output_dir.mkdir(parents=True, exist_ok=True)
-    model_path = output_dir / "aadt_model.joblib"
+    model_path = output_dir / "model_pipeline.joblib"
     joblib.dump({"pipeline": model, "features": FEATURES, "target_transform": "log10",
                  "smearing_factor": smearing_factor}, model_path)
-    prediction_frame = test_df[["city", "location_id", "year", "direction", "metric_type", "flow_scope", "value"]].copy()
+    schema = make_model_schema(train_df, model_version, version, trained_at)
+    (output_dir / "model_schema.json").write_text(
+        json.dumps(schema, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    prediction_columns = ["city", "location_id", "year", "direction", "metric_type"]
+    prediction_columns.extend(feature for feature in FEATURES if feature not in prediction_columns)
+    prediction_columns.append("value")
+    prediction_frame = test_df[prediction_columns].copy()
     prediction_frame = prediction_frame.rename(columns={"value": "actual_aadt"})
     prediction_frame["predicted_aadt"] = 10 ** predictions * smearing_factor
     prediction_frame.to_csv(output_dir / "test_predictions.csv", index=False)
 
     report = {
-        "target": "observed AADT (vehicles/day)",
+        "target": "estimate observed AADT (vehicles/day) for a road/location-year record; not a future time-series forecast",
         "data_file": str(data_path.relative_to(ROOT) if data_path.is_relative_to(ROOT) else data_path),
         "filter": "ml_label_ok; metric_type=AADT; data_kind=observed; >=9 covered months when known",
         "split": "GroupShuffleSplit by city + location_id; all years for a location stay in one split",
@@ -133,11 +195,13 @@ def train(data_path: Path, output_dir: Path, seed: int = 42, test_size: float = 
         "n_test_rows": int(len(test_idx)),
         "n_train_locations": int(groups.iloc[train_idx].nunique()),
         "n_test_locations": int(groups.iloc[test_idx].nunique()),
+        "n_cities": int(df.city.nunique()),
+        "model_version": model_version,
+        "data_version": version,
         "features": FEATURES,
         "model": "HistGradientBoostingRegressor, trained on log10(AADT)",
         "retransformation_smearing_factor": smearing_factor,
         "model_metrics": metrics,
-        "median_baseline_metrics": baseline,
         "model_file": model_path.name,
     }
     (output_dir / "metrics.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
