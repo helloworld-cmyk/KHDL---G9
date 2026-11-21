@@ -1,6 +1,6 @@
 services:
   minio:
-    image: noname12346767/my-minio
+    image: noname12346767/my-minio:latest
     container_name: minio
     ports:
       - "9000:9000"
@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
 
   minio-init:
-    image: cgr.dev/chainguard/minio-client:latest-dev
+    image: noname12346767/mc-allos:latest
     depends_on:
       minio:
         condition: service_healthy
@@ -29,10 +29,9 @@ services:
       S3_SECRET_KEY: ${S3_SECRET_KEY}
     entrypoint: >
       /bin/sh -c "
-      mc alias set myminio http://minio:9000 $$S3_ACCESS_KEY $$S3_SECRET_KEY;
-      mc mb --ignore-existing myminio/raw;
-      mc mb --ignore-existing myminio/serve;
-      exit 0;
+      mc alias set myminio http://minio:9000 \"$$S3_ACCESS_KEY\" \"$$S3_SECRET_KEY\" &&
+      mc mb --ignore-existing myminio/raw &&
+      mc mb --ignore-existing myminio/serve
       "
 
 volumes:
