@@ -91,14 +91,19 @@ def new_data_rows(raw_dir: Path) -> list[dict]:
     return rows
 
 
-def quality_object(workspace: Path) -> dict:
-    """Phần ``quality`` của lần chạy, lấy từ ``<W>/quality_report.json`` (3B.4)."""
+def quality_object(workspace: Path) -> dict | None:
+    """Phần ``quality`` của lần chạy, lấy từ ``<W>/quality_report.json`` (3B.4).
+
+    Trả ``None`` khi lần chạy chưa tới bước ``quality_gate`` (chưa có file), cho
+    khớp hợp đồng — giống ``data``/``model``, ``null`` khi chưa tới bước đó.
+    """
     report = read_json(workspace / "quality_report.json")
+    if not isinstance(report, dict):
+        return None
     quality = {"files_checked": 0, "files_rejected": 0, "problems": []}
-    if isinstance(report, dict):
-        for key in ("files_checked", "files_rejected", "problems"):
-            if key in report:
-                quality[key] = report[key]
+    for key in ("files_checked", "files_rejected", "problems"):
+        if key in report:
+            quality[key] = report[key]
     return quality
 
 

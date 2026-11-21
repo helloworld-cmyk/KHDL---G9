@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 from ..config.settings import REPO_ROOT
-from ..utils import last_line, module_available, step_timeout
+from ..utils import child_env, last_line, module_available, step_timeout
 
 RUN_FILE = "pipeline_run.json"
 HISTORY_FILE = "pipeline_history.jsonl"
@@ -41,7 +41,14 @@ def push_status(data_dir: Path) -> None:
     timeout = step_timeout()
     try:
         completed = subprocess.run(
-            command, cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=timeout
+            command,
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=child_env(),
+            timeout=timeout,
         )
     except subprocess.TimeoutExpired:
         print(f"push-status timed out after {timeout:g}s", file=sys.stderr)

@@ -11,7 +11,7 @@ from .clock import format_run_id, format_time, utc_now
 from .fingerprint import file_fingerprint
 from .imports import module_available
 from .jsonio import last_line, read_json
-from .limits import step_timeout
+from .limits import child_env, step_timeout
 
 __all__ = [
     "format_run_id",
@@ -22,4 +22,5 @@ __all__ = [
     "read_json",
     "last_line",
     "step_timeout",
+    "child_env",
 ]

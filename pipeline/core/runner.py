@@ -8,6 +8,7 @@ và tách điều phối khỏi chi tiết từng bước.
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -34,6 +35,20 @@ from .steps import FETCH_STEP, PUBLISH_STEP, Step, build_steps
 from .workspace import prepare_workspace
 
 StepFactory = Callable[[], list[Step]]
+
+
+def _print(line: str) -> None:
+    """In một dòng ra stdout, chịu được console Windows không mã hoá hết chữ Việt.
+
+    Trên Windows ``sys.stdout`` mặc định dùng cp1252 nên in chữ Việt (ví dụ
+    ``chưa có module ...``) lỗi ``UnicodeEncodeError``; gặp lỗi thì thay ký tự
+    không mã hoá được bằng ``?`` để không làm hỏng lần chạy.
+    """
+    try:
+        print(line)
+    except UnicodeEncodeError:
+        encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+        print(line.encode(encoding, "replace").decode(encoding, "replace"))
 
 
 @dataclass
@@ -120,7 +135,7 @@ class PipelineRunner:
         if outcome is None:
             record["status"] = StepStatus.SKIPPED
             record["message"] = f"chưa có module {step.module}"
-            print(f"{step.name}: skipped (chưa có module {step.module})")
+            _print(f"{step.name}: skipped (chưa có module {step.module})")
             return False
 
         code, stdout, stderr, seconds = outcome
@@ -139,7 +154,7 @@ class PipelineRunner:
             step_run.error = record["message"]
             stop = True
 
-        print(self._format_record(step, record))
+        _print(self._format_record(step, record))
 
         if step.name == FETCH_STEP and record["status"] == StepStatus.SUCCESS:
             if report_says_no_new_data(ctx.raw_dir):
@@ -195,6 +210,6 @@ class PipelineRunner:
     def _report(summary: dict, workspace: Path, data_dir: Path) -> None:
         release_id = summary["release_id"]
         tail = f" (release_id {release_id})" if release_id else ""
-        print(f"run {summary['run_id']}: {summary['status']}{tail}")
-        print(f"workspace: {workspace}")
-        print(f"wrote {data_dir / RUN_FILE}")
+        _print(f"run {summary['run_id']}: {summary['status']}{tail}")
+        _print(f"workspace: {workspace}")
+        _print(f"wrote {data_dir / RUN_FILE}")

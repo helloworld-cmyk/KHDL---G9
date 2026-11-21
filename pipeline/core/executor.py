@@ -10,7 +10,7 @@ import subprocess
 import time
 
 from ..config.settings import REPO_ROOT
-from ..utils import module_available, step_timeout
+from ..utils import child_env, module_available, step_timeout
 from .context import RunContext
 from .protocols import CommandRunner, StepOutcome
 from .steps import Step
@@ -37,7 +37,14 @@ def run_command(command: list[str]) -> StepOutcome:
     start = time.monotonic()
     try:
         completed = subprocess.run(
-            command, cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=timeout
+            command,
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=child_env(),
+            timeout=timeout,
         )
     except subprocess.TimeoutExpired as exc:
         seconds = round(time.monotonic() - start, 1)
