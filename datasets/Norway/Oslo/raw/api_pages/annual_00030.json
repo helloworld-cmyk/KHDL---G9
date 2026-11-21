@@ -1,0 +1,2369 @@
+{
+  "data": {
+    "p30": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2018,
+                "total": {
+                  "volume": {
+                    "average": 11082
+                  }
+                }
+              },
+              {
+                "year": 2019,
+                "total": {
+                  "volume": {
+                    "average": 10997
+                  }
+                }
+              },
+              {
+                "year": 2020,
+                "total": {
+                  "volume": {
+                    "average": 9183
+                  }
+                }
+              },
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 9421
+                  }
+                }
+              },
+              {
+                "year": 2022,
+                "total": {
+                  "volume": {
+                    "average": 10630
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 10842
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 11022
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 11282
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p31": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": []
+          }
+        }
+      }
+    },
+    "p32": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2016,
+                "total": {
+                  "volume": {
+                    "average": 9248
+                  }
+                }
+              },
+              {
+                "year": 2017,
+                "total": {
+                  "volume": {
+                    "average": 9328
+                  }
+                }
+              },
+              {
+                "year": 2018,
+                "total": {
+                  "volume": {
+                    "average": 9465
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 7053
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 7532
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 8635
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p33": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 1985,
+                "total": {
+                  "volume": {
+                    "average": 4980
+                  }
+                }
+              },
+              {
+                "year": 1989,
+                "total": {
+                  "volume": {
+                    "average": 6189
+                  }
+                }
+              },
+              {
+                "year": 1993,
+                "total": {
+                  "volume": {
+                    "average": 6432
+                  }
+                }
+              },
+              {
+                "year": 1997,
+                "total": {
+                  "volume": {
+                    "average": 7095
+                  }
+                }
+              },
+              {
+                "year": 2000,
+                "total": {
+                  "volume": {
+                    "average": 8318
+                  }
+                }
+              },
+              {
+                "year": 2001,
+                "total": {
+                  "volume": {
+                    "average": 8979
+                  }
+                }
+              },
+              {
+                "year": 2002,
+                "total": {
+                  "volume": {
+                    "average": 8869
+                  }
+                }
+              },
+              {
+                "year": 2003,
+                "total": {
+                  "volume": {
+                    "average": 9130
+                  }
+                }
+              },
+              {
+                "year": 2004,
+                "total": {
+                  "volume": {
+                    "average": 9362
+                  }
+                }
+              },
+              {
+                "year": 2005,
+                "total": {
+                  "volume": {
+                    "average": 9641
+                  }
+                }
+              },
+              {
+                "year": 2006,
+                "total": {
+                  "volume": {
+                    "average": 9914
+                  }
+                }
+              },
+              {
+                "year": 2007,
+                "total": {
+                  "volume": {
+                    "average": 10239
+                  }
+                }
+              },
+              {
+                "year": 2008,
+                "total": {
+                  "volume": {
+                    "average": 10303
+                  }
+                }
+              },
+              {
+                "year": 2009,
+                "total": {
+                  "volume": {
+                    "average": 10346
+                  }
+                }
+              },
+              {
+                "year": 2010,
+                "total": {
+                  "volume": {
+                    "average": 10447
+                  }
+                }
+              },
+              {
+                "year": 2011,
+                "total": {
+                  "volume": {
+                    "average": 10413
+                  }
+                }
+              },
+              {
+                "year": 2012,
+                "total": {
+                  "volume": {
+                    "average": 10551
+                  }
+                }
+              },
+              {
+                "year": 2013,
+                "total": {
+                  "volume": {
+                    "average": 10286
+                  }
+                }
+              },
+              {
+                "year": 2014,
+                "total": {
+                  "volume": {
+                    "average": 10802
+                  }
+                }
+              },
+              {
+                "year": 2015,
+                "total": {
+                  "volume": {
+                    "average": 10729
+                  }
+                }
+              },
+              {
+                "year": 2016,
+                "total": {
+                  "volume": {
+                    "average": 11559
+                  }
+                }
+              },
+              {
+                "year": 2017,
+                "total": {
+                  "volume": {
+                    "average": 12121
+                  }
+                }
+              },
+              {
+                "year": 2018,
+                "total": {
+                  "volume": {
+                    "average": 12257
+                  }
+                }
+              },
+              {
+                "year": 2019,
+                "total": {
+                  "volume": {
+                    "average": 12028
+                  }
+                }
+              },
+              {
+                "year": 2020,
+                "total": {
+                  "volume": {
+                    "average": 11485
+                  }
+                }
+              },
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 11823
+                  }
+                }
+              },
+              {
+                "year": 2022,
+                "total": {
+                  "volume": {
+                    "average": 12150
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 12145
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 12104
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 12366
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p34": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 1993,
+                "total": {
+                  "volume": {
+                    "average": 17109
+                  }
+                }
+              },
+              {
+                "year": 1994,
+                "total": {
+                  "volume": {
+                    "average": 17089
+                  }
+                }
+              },
+              {
+                "year": 1995,
+                "total": {
+                  "volume": {
+                    "average": 16477
+                  }
+                }
+              },
+              {
+                "year": 1996,
+                "total": {
+                  "volume": {
+                    "average": 16364
+                  }
+                }
+              },
+              {
+                "year": 1999,
+                "total": {
+                  "volume": {
+                    "average": 18292
+                  }
+                }
+              },
+              {
+                "year": 2003,
+                "total": {
+                  "volume": {
+                    "average": 22689
+                  }
+                }
+              },
+              {
+                "year": 2004,
+                "total": {
+                  "volume": {
+                    "average": 21314
+                  }
+                }
+              },
+              {
+                "year": 2006,
+                "total": {
+                  "volume": {
+                    "average": 24726
+                  }
+                }
+              },
+              {
+                "year": 2007,
+                "total": {
+                  "volume": {
+                    "average": 23827
+                  }
+                }
+              },
+              {
+                "year": 2008,
+                "total": {
+                  "volume": {
+                    "average": 24379
+                  }
+                }
+              },
+              {
+                "year": 2009,
+                "total": {
+                  "volume": {
+                    "average": 24013
+                  }
+                }
+              },
+              {
+                "year": 2010,
+                "total": {
+                  "volume": {
+                    "average": 24855
+                  }
+                }
+              },
+              {
+                "year": 2011,
+                "total": {
+                  "volume": {
+                    "average": 25423
+                  }
+                }
+              },
+              {
+                "year": 2012,
+                "total": {
+                  "volume": {
+                    "average": 25887
+                  }
+                }
+              },
+              {
+                "year": 2013,
+                "total": {
+                  "volume": {
+                    "average": 27485
+                  }
+                }
+              },
+              {
+                "year": 2014,
+                "total": {
+                  "volume": {
+                    "average": 27364
+                  }
+                }
+              },
+              {
+                "year": 2015,
+                "total": {
+                  "volume": {
+                    "average": 27990
+                  }
+                }
+              },
+              {
+                "year": 2016,
+                "total": {
+                  "volume": {
+                    "average": 27920
+                  }
+                }
+              },
+              {
+                "year": 2017,
+                "total": {
+                  "volume": {
+                    "average": 27414
+                  }
+                }
+              },
+              {
+                "year": 2018,
+                "total": null
+              },
+              {
+                "year": 2019,
+                "total": null
+              },
+              {
+                "year": 2020,
+                "total": {
+                  "volume": {
+                    "average": 24232
+                  }
+                }
+              },
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 27471
+                  }
+                }
+              },
+              {
+                "year": 2022,
+                "total": {
+                  "volume": {
+                    "average": 27705
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 29095
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 29292
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 29449
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p35": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2007,
+                "total": {
+                  "volume": {
+                    "average": 12517
+                  }
+                }
+              },
+              {
+                "year": 2017,
+                "total": {
+                  "volume": {
+                    "average": 14569
+                  }
+                }
+              },
+              {
+                "year": 2018,
+                "total": {
+                  "volume": {
+                    "average": 14162
+                  }
+                }
+              },
+              {
+                "year": 2019,
+                "total": {
+                  "volume": {
+                    "average": 14459
+                  }
+                }
+              },
+              {
+                "year": 2020,
+                "total": {
+                  "volume": {
+                    "average": 14035
+                  }
+                }
+              },
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 14611
+                  }
+                }
+              },
+              {
+                "year": 2022,
+                "total": {
+                  "volume": {
+                    "average": 14683
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 14668
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 14405
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 14989
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p36": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2000,
+                "total": {
+                  "volume": {
+                    "average": 17902
+                  }
+                }
+              },
+              {
+                "year": 2001,
+                "total": {
+                  "volume": {
+                    "average": 19947
+                  }
+                }
+              },
+              {
+                "year": 2002,
+                "total": {
+                  "volume": {
+                    "average": 23428
+                  }
+                }
+              },
+              {
+                "year": 2003,
+                "total": {
+                  "volume": {
+                    "average": 23596
+                  }
+                }
+              },
+              {
+                "year": 2004,
+                "total": {
+                  "volume": {
+                    "average": 24458
+                  }
+                }
+              },
+              {
+                "year": 2005,
+                "total": {
+                  "volume": {
+                    "average": 24937
+                  }
+                }
+              },
+              {
+                "year": 2006,
+                "total": {
+                  "volume": {
+                    "average": 25072
+                  }
+                }
+              },
+              {
+                "year": 2007,
+                "total": {
+                  "volume": {
+                    "average": 25915
+                  }
+                }
+              },
+              {
+                "year": 2008,
+                "total": {
+                  "volume": {
+                    "average": 26129
+                  }
+                }
+              },
+              {
+                "year": 2009,
+                "total": {
+                  "volume": {
+                    "average": 26065
+                  }
+                }
+              },
+              {
+                "year": 2010,
+                "total": {
+                  "volume": {
+                    "average": 27266
+                  }
+                }
+              },
+              {
+                "year": 2011,
+                "total": {
+                  "volume": {
+                    "average": 27467
+                  }
+                }
+              },
+              {
+                "year": 2012,
+                "total": {
+                  "volume": {
+                    "average": 27909
+                  }
+                }
+              },
+              {
+                "year": 2013,
+                "total": {
+                  "volume": {
+                    "average": 28532
+                  }
+                }
+              },
+              {
+                "year": 2014,
+                "total": {
+                  "volume": {
+                    "average": 28644
+                  }
+                }
+              },
+              {
+                "year": 2015,
+                "total": {
+                  "volume": {
+                    "average": 29722
+                  }
+                }
+              },
+              {
+                "year": 2016,
+                "total": {
+                  "volume": {
+                    "average": 33415
+                  }
+                }
+              },
+              {
+                "year": 2017,
+                "total": {
+                  "volume": {
+                    "average": 30636
+                  }
+                }
+              },
+              {
+                "year": 2018,
+                "total": {
+                  "volume": {
+                    "average": 24354
+                  }
+                }
+              },
+              {
+                "year": 2020,
+                "total": {
+                  "volume": {
+                    "average": 12473
+                  }
+                }
+              },
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 13435
+                  }
+                }
+              },
+              {
+                "year": 2022,
+                "total": {
+                  "volume": {
+                    "average": 13821
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 13133
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 13485
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 13494
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p37": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2017,
+                "total": {
+                  "volume": {
+                    "average": 346
+                  }
+                }
+              },
+              {
+                "year": 2018,
+                "total": {
+                  "volume": {
+                    "average": 801
+                  }
+                }
+              },
+              {
+                "year": 2019,
+                "total": {
+                  "volume": {
+                    "average": 624
+                  }
+                }
+              },
+              {
+                "year": 2020,
+                "total": {
+                  "volume": {
+                    "average": 1000
+                  }
+                }
+              },
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 837
+                  }
+                }
+              },
+              {
+                "year": 2022,
+                "total": {
+                  "volume": {
+                    "average": 691
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 682
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 674
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 715
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p38": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 1993,
+                "total": {
+                  "volume": {
+                    "average": 6100
+                  }
+                }
+              },
+              {
+                "year": 1996,
+                "total": {
+                  "volume": {
+                    "average": 5788
+                  }
+                }
+              },
+              {
+                "year": 2002,
+                "total": {
+                  "volume": {
+                    "average": 6801
+                  }
+                }
+              },
+              {
+                "year": 2012,
+                "total": {
+                  "volume": {
+                    "average": 8154
+                  }
+                }
+              },
+              {
+                "year": 2017,
+                "total": {
+                  "volume": {
+                    "average": 10319
+                  }
+                }
+              },
+              {
+                "year": 2018,
+                "total": {
+                  "volume": {
+                    "average": 9442
+                  }
+                }
+              },
+              {
+                "year": 2019,
+                "total": {
+                  "volume": {
+                    "average": 8734
+                  }
+                }
+              },
+              {
+                "year": 2020,
+                "total": {
+                  "volume": {
+                    "average": 8157
+                  }
+                }
+              },
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 8177
+                  }
+                }
+              },
+              {
+                "year": 2022,
+                "total": {
+                  "volume": {
+                    "average": 8629
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 8599
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 8565
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 8614
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p39": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 1989,
+                "total": {
+                  "volume": {
+                    "average": 16050
+                  }
+                }
+              },
+              {
+                "year": 1990,
+                "total": {
+                  "volume": {
+                    "average": 15133
+                  }
+                }
+              },
+              {
+                "year": 1991,
+                "total": {
+                  "volume": {
+                    "average": 15332
+                  }
+                }
+              },
+              {
+                "year": 1992,
+                "total": {
+                  "volume": {
+                    "average": 14758
+                  }
+                }
+              },
+              {
+                "year": 1993,
+                "total": {
+                  "volume": {
+                    "average": 12180
+                  }
+                }
+              },
+              {
+                "year": 1994,
+                "total": {
+                  "volume": {
+                    "average": 10525
+                  }
+                }
+              },
+              {
+                "year": 1995,
+                "total": {
+                  "volume": {
+                    "average": 11521
+                  }
+                }
+              },
+              {
+                "year": 1996,
+                "total": {
+                  "volume": {
+                    "average": 11715
+                  }
+                }
+              },
+              {
+                "year": 1997,
+                "total": {
+                  "volume": {
+                    "average": 12272
+                  }
+                }
+              },
+              {
+                "year": 1998,
+                "total": {
+                  "volume": {
+                    "average": 12492
+                  }
+                }
+              },
+              {
+                "year": 1999,
+                "total": {
+                  "volume": {
+                    "average": 12916
+                  }
+                }
+              },
+              {
+                "year": 2000,
+                "total": {
+                  "volume": {
+                    "average": 12069
+                  }
+                }
+              },
+              {
+                "year": 2001,
+                "total": {
+                  "volume": {
+                    "average": 12934
+                  }
+                }
+              },
+              {
+                "year": 2002,
+                "total": {
+                  "volume": {
+                    "average": 12390
+                  }
+                }
+              },
+              {
+                "year": 2003,
+                "total": {
+                  "volume": {
+                    "average": 12108
+                  }
+                }
+              },
+              {
+                "year": 2004,
+                "total": {
+                  "volume": {
+                    "average": 14073
+                  }
+                }
+              },
+              {
+                "year": 2005,
+                "total": {
+                  "volume": {
+                    "average": 11837
+                  }
+                }
+              },
+              {
+                "year": 2006,
+                "total": {
+                  "volume": {
+                    "average": 11035
+                  }
+                }
+              },
+              {
+                "year": 2007,
+                "total": {
+                  "volume": {
+                    "average": 13443
+                  }
+                }
+              },
+              {
+                "year": 2008,
+                "total": {
+                  "volume": {
+                    "average": 14025
+                  }
+                }
+              },
+              {
+                "year": 2009,
+                "total": {
+                  "volume": {
+                    "average": 12135
+                  }
+                }
+              },
+              {
+                "year": 2010,
+                "total": {
+                  "volume": {
+                    "average": 11210
+                  }
+                }
+              },
+              {
+                "year": 2011,
+                "total": {
+                  "volume": {
+                    "average": 10894
+                  }
+                }
+              },
+              {
+                "year": 2012,
+                "total": {
+                  "volume": {
+                    "average": 9635
+                  }
+                }
+              },
+              {
+                "year": 2015,
+                "total": {
+                  "volume": {
+                    "average": 11034
+                  }
+                }
+              },
+              {
+                "year": 2016,
+                "total": {
+                  "volume": {
+                    "average": 11090
+                  }
+                }
+              },
+              {
+                "year": 2017,
+                "total": {
+                  "volume": {
+                    "average": 10986
+                  }
+                }
+              },
+              {
+                "year": 2018,
+                "total": {
+                  "volume": {
+                    "average": 10621
+                  }
+                }
+              },
+              {
+                "year": 2019,
+                "total": {
+                  "volume": {
+                    "average": 10698
+                  }
+                }
+              },
+              {
+                "year": 2020,
+                "total": {
+                  "volume": {
+                    "average": 10277
+                  }
+                }
+              },
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 10271
+                  }
+                }
+              },
+              {
+                "year": 2022,
+                "total": {
+                  "volume": {
+                    "average": 10796
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 11574
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 12366
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 14086
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p40": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 2011,
+                "total": {
+                  "volume": {
+                    "average": 9535
+                  }
+                }
+              },
+              {
+                "year": 2014,
+                "total": {
+                  "volume": {
+                    "average": 8971
+                  }
+                }
+              },
+              {
+                "year": 2017,
+                "total": {
+                  "volume": {
+                    "average": 8070
+                  }
+                }
+              },
+              {
+                "year": 2018,
+                "total": {
+                  "volume": {
+                    "average": 9529
+                  }
+                }
+              },
+              {
+                "year": 2019,
+                "total": {
+                  "volume": {
+                    "average": 9686
+                  }
+                }
+              },
+              {
+                "year": 2020,
+                "total": {
+                  "volume": {
+                    "average": 9444
+                  }
+                }
+              },
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 9828
+                  }
+                }
+              },
+              {
+                "year": 2022,
+                "total": {
+                  "volume": {
+                    "average": 9328
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 9295
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 9277
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 9307
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p41": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 1996,
+                "total": {
+                  "volume": {
+                    "average": 3747
+                  }
+                }
+              },
+              {
+                "year": 2008,
+                "total": {
+                  "volume": {
+                    "average": 5950
+                  }
+                }
+              },
+              {
+                "year": 2016,
+                "total": {
+                  "volume": {
+                    "average": 5728
+                  }
+                }
+              },
+              {
+                "year": 2017,
+                "total": {
+                  "volume": {
+                    "average": 6238
+                  }
+                }
+              },
+              {
+                "year": 2018,
+                "total": {
+                  "volume": {
+                    "average": 6130
+                  }
+                }
+              },
+              {
+                "year": 2019,
+                "total": {
+                  "volume": {
+                    "average": 6023
+                  }
+                }
+              },
+              {
+                "year": 2020,
+                "total": {
+                  "volume": {
+                    "average": 5849
+                  }
+                }
+              },
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 5850
+                  }
+                }
+              },
+              {
+                "year": 2022,
+                "total": {
+                  "volume": {
+                    "average": 6039
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 5996
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 5934
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 6011
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p42": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 1986,
+                "total": {
+                  "volume": {
+                    "average": 7549
+                  }
+                }
+              },
+              {
+                "year": 1987,
+                "total": {
+                  "volume": {
+                    "average": 7983
+                  }
+                }
+              },
+              {
+                "year": 1988,
+                "total": {
+                  "volume": {
+                    "average": 8207
+                  }
+                }
+              },
+              {
+                "year": 1989,
+                "total": {
+                  "volume": {
+                    "average": 8122
+                  }
+                }
+              },
+              {
+                "year": 1990,
+                "total": {
+                  "volume": {
+                    "average": 7648
+                  }
+                }
+              },
+              {
+                "year": 1991,
+                "total": {
+                  "volume": {
+                    "average": 7381
+                  }
+                }
+              },
+              {
+                "year": 1992,
+                "total": {
+                  "volume": {
+                    "average": 7339
+                  }
+                }
+              },
+              {
+                "year": 1993,
+                "total": {
+                  "volume": {
+                    "average": 7286
+                  }
+                }
+              },
+              {
+                "year": 1994,
+                "total": {
+                  "volume": {
+                    "average": 7222
+                  }
+                }
+              },
+              {
+                "year": 1995,
+                "total": {
+                  "volume": {
+                    "average": 7704
+                  }
+                }
+              },
+              {
+                "year": 1996,
+                "total": {
+                  "volume": {
+                    "average": 8159
+                  }
+                }
+              },
+              {
+                "year": 1997,
+                "total": {
+                  "volume": {
+                    "average": 8263
+                  }
+                }
+              },
+              {
+                "year": 1998,
+                "total": {
+                  "volume": {
+                    "average": 8965
+                  }
+                }
+              },
+              {
+                "year": 1999,
+                "total": {
+                  "volume": {
+                    "average": 9047
+                  }
+                }
+              },
+              {
+                "year": 2000,
+                "total": {
+                  "volume": {
+                    "average": 9239
+                  }
+                }
+              },
+              {
+                "year": 2001,
+                "total": {
+                  "volume": {
+                    "average": 9428
+                  }
+                }
+              },
+              {
+                "year": 2002,
+                "total": {
+                  "volume": {
+                    "average": 9784
+                  }
+                }
+              },
+              {
+                "year": 2003,
+                "total": {
+                  "volume": {
+                    "average": 9929
+                  }
+                }
+              },
+              {
+                "year": 2004,
+                "total": {
+                  "volume": {
+                    "average": 10014
+                  }
+                }
+              },
+              {
+                "year": 2005,
+                "total": {
+                  "volume": {
+                    "average": 10583
+                  }
+                }
+              },
+              {
+                "year": 2006,
+                "total": {
+                  "volume": {
+                    "average": 10697
+                  }
+                }
+              },
+              {
+                "year": 2007,
+                "total": {
+                  "volume": {
+                    "average": 11067
+                  }
+                }
+              },
+              {
+                "year": 2008,
+                "total": {
+                  "volume": {
+                    "average": 11240
+                  }
+                }
+              },
+              {
+                "year": 2009,
+                "total": {
+                  "volume": {
+                    "average": 11225
+                  }
+                }
+              },
+              {
+                "year": 2010,
+                "total": {
+                  "volume": {
+                    "average": 11619
+                  }
+                }
+              },
+              {
+                "year": 2011,
+                "total": {
+                  "volume": {
+                    "average": 11743
+                  }
+                }
+              },
+              {
+                "year": 2012,
+                "total": {
+                  "volume": {
+                    "average": 12296
+                  }
+                }
+              },
+              {
+                "year": 2013,
+                "total": {
+                  "volume": {
+                    "average": 12474
+                  }
+                }
+              },
+              {
+                "year": 2014,
+                "total": {
+                  "volume": {
+                    "average": 12738
+                  }
+                }
+              },
+              {
+                "year": 2015,
+                "total": {
+                  "volume": {
+                    "average": 12953
+                  }
+                }
+              },
+              {
+                "year": 2017,
+                "total": {
+                  "volume": {
+                    "average": 13351
+                  }
+                }
+              },
+              {
+                "year": 2018,
+                "total": {
+                  "volume": {
+                    "average": 13311
+                  }
+                }
+              },
+              {
+                "year": 2019,
+                "total": {
+                  "volume": {
+                    "average": 13560
+                  }
+                }
+              },
+              {
+                "year": 2020,
+                "total": {
+                  "volume": {
+                    "average": 12493
+                  }
+                }
+              },
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 12784
+                  }
+                }
+              },
+              {
+                "year": 2022,
+                "total": {
+                  "volume": {
+                    "average": 14357
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 14633
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 14870
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 15175
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p43": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 1991,
+                "total": {
+                  "volume": {
+                    "average": 9405
+                  }
+                }
+              },
+              {
+                "year": 1993,
+                "total": {
+                  "volume": {
+                    "average": 9172
+                  }
+                }
+              },
+              {
+                "year": 2007,
+                "total": {
+                  "volume": {
+                    "average": 13034
+                  }
+                }
+              },
+              {
+                "year": 2009,
+                "total": {
+                  "volume": {
+                    "average": 12544
+                  }
+                }
+              },
+              {
+                "year": 2012,
+                "total": {
+                  "volume": {
+                    "average": 13130
+                  }
+                }
+              },
+              {
+                "year": 2013,
+                "total": {
+                  "volume": {
+                    "average": 13799
+                  }
+                }
+              },
+              {
+                "year": 2016,
+                "total": {
+                  "volume": {
+                    "average": 13973
+                  }
+                }
+              },
+              {
+                "year": 2017,
+                "total": {
+                  "volume": {
+                    "average": 14018
+                  }
+                }
+              },
+              {
+                "year": 2018,
+                "total": {
+                  "volume": {
+                    "average": 13721
+                  }
+                }
+              },
+              {
+                "year": 2019,
+                "total": {
+                  "volume": {
+                    "average": 13739
+                  }
+                }
+              },
+              {
+                "year": 2020,
+                "total": {
+                  "volume": {
+                    "average": 13653
+                  }
+                }
+              },
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 13842
+                  }
+                }
+              },
+              {
+                "year": 2022,
+                "total": {
+                  "volume": {
+                    "average": 13772
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 13751
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 13695
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 14037
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "p44": {
+      "volume": {
+        "average": {
+          "daily": {
+            "byYear": [
+              {
+                "year": 1989,
+                "total": {
+                  "volume": {
+                    "average": 6828
+                  }
+                }
+              },
+              {
+                "year": 1990,
+                "total": {
+                  "volume": {
+                    "average": 7748
+                  }
+                }
+              },
+              {
+                "year": 1991,
+                "total": {
+                  "volume": {
+                    "average": 6715
+                  }
+                }
+              },
+              {
+                "year": 1992,
+                "total": {
+                  "volume": {
+                    "average": 7033
+                  }
+                }
+              },
+              {
+                "year": 1993,
+                "total": {
+                  "volume": {
+                    "average": 6967
+                  }
+                }
+              },
+              {
+                "year": 1994,
+                "total": {
+                  "volume": {
+                    "average": 6816
+                  }
+                }
+              },
+              {
+                "year": 1995,
+                "total": {
+                  "volume": {
+                    "average": 6937
+                  }
+                }
+              },
+              {
+                "year": 1996,
+                "total": {
+                  "volume": {
+                    "average": 7113
+                  }
+                }
+              },
+              {
+                "year": 1997,
+                "total": {
+                  "volume": {
+                    "average": 9513
+                  }
+                }
+              },
+              {
+                "year": 1998,
+                "total": {
+                  "volume": {
+                    "average": 9547
+                  }
+                }
+              },
+              {
+                "year": 1999,
+                "total": {
+                  "volume": {
+                    "average": 9169
+                  }
+                }
+              },
+              {
+                "year": 2000,
+                "total": {
+                  "volume": {
+                    "average": 9531
+                  }
+                }
+              },
+              {
+                "year": 2001,
+                "total": {
+                  "volume": {
+                    "average": 9421
+                  }
+                }
+              },
+              {
+                "year": 2002,
+                "total": {
+                  "volume": {
+                    "average": 3890
+                  }
+                }
+              },
+              {
+                "year": 2003,
+                "total": {
+                  "volume": {
+                    "average": 3388
+                  }
+                }
+              },
+              {
+                "year": 2004,
+                "total": {
+                  "volume": {
+                    "average": 3261
+                  }
+                }
+              },
+              {
+                "year": 2005,
+                "total": {
+                  "volume": {
+                    "average": 3377
+                  }
+                }
+              },
+              {
+                "year": 2006,
+                "total": {
+                  "volume": {
+                    "average": 3270
+                  }
+                }
+              },
+              {
+                "year": 2007,
+                "total": {
+                  "volume": {
+                    "average": 3617
+                  }
+                }
+              },
+              {
+                "year": 2008,
+                "total": {
+                  "volume": {
+                    "average": 3423
+                  }
+                }
+              },
+              {
+                "year": 2009,
+                "total": {
+                  "volume": {
+                    "average": 4686
+                  }
+                }
+              },
+              {
+                "year": 2010,
+                "total": {
+                  "volume": {
+                    "average": 3740
+                  }
+                }
+              },
+              {
+                "year": 2011,
+                "total": {
+                  "volume": {
+                    "average": 3558
+                  }
+                }
+              },
+              {
+                "year": 2012,
+                "total": {
+                  "volume": {
+                    "average": 3751
+                  }
+                }
+              },
+              {
+                "year": 2013,
+                "total": {
+                  "volume": {
+                    "average": 3866
+                  }
+                }
+              },
+              {
+                "year": 2014,
+                "total": {
+                  "volume": {
+                    "average": 3994
+                  }
+                }
+              },
+              {
+                "year": 2015,
+                "total": {
+                  "volume": {
+                    "average": 4206
+                  }
+                }
+              },
+              {
+                "year": 2016,
+                "total": {
+                  "volume": {
+                    "average": 4983
+                  }
+                }
+              },
+              {
+                "year": 2017,
+                "total": {
+                  "volume": {
+                    "average": 4966
+                  }
+                }
+              },
+              {
+                "year": 2018,
+                "total": {
+                  "volume": {
+                    "average": 4633
+                  }
+                }
+              },
+              {
+                "year": 2019,
+                "total": {
+                  "volume": {
+                    "average": 4789
+                  }
+                }
+              },
+              {
+                "year": 2020,
+                "total": {
+                  "volume": {
+                    "average": 5052
+                  }
+                }
+              },
+              {
+                "year": 2021,
+                "total": {
+                  "volume": {
+                    "average": 4938
+                  }
+                }
+              },
+              {
+                "year": 2022,
+                "total": {
+                  "volume": {
+                    "average": 4927
+                  }
+                }
+              },
+              {
+                "year": 2023,
+                "total": {
+                  "volume": {
+                    "average": 4999
+                  }
+                }
+              },
+              {
+                "year": 2024,
+                "total": {
+                  "volume": {
+                    "average": 4924
+                  }
+                }
+              },
+              {
+                "year": 2025,
+                "total": {
+                  "volume": {
+                    "average": 5140
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

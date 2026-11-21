@@ -1,0 +1,7 @@
+{
+  "retrieved_at_utc": "2026-10-18T11:02:16.768324+00:00",
+  "source_url": "https://roadtraffic.dft.gov.uk/api/average-annual-daily-flow?page%5Bsize%5D=1000&page%5Bnumber%5D=1&filter%5Byear%5D=2022&filter%5Blocal_authority_id%5D=19",
+  "sha256": "77711f70b9b4e91bcd5b2283d20398044a0d222317592d370d3082fbe727110b",
+  "bytes": 78137,
+  "content_type": "application/json"
+}

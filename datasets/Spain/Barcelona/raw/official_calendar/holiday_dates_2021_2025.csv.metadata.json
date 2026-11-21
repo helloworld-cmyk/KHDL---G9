@@ -1,0 +1,15 @@
+{
+  "retrieved_at_utc": "2026-10-21T07:23:52.765661+00:00",
+  "source_url": "https://seuelectronica.ajuntament.barcelona.cat/ca/calendari-i-hora-oficials",
+  "sha256": "2cab88242bcf8d114f5067ae97acf8913fa159155a0f57e6466081deabf69dcd",
+  "bytes": 9411,
+  "source_kind": "calendar_transcribed_from_linked_public_sources",
+  "regional_sources": {
+    "2021": "https://www.fmc.cat/noticia_fitxa_sf.aspx?id=32030",
+    "2022": "https://www.fmc.cat/noticia_fitxa_sf.aspx?id=35168",
+    "2023": "https://fmc.cat/noticia_fitxa_sf.aspx?id=37850",
+    "2024": "https://fmc.cat/noticia_fitxa_sf.aspx?id=40155",
+    "2025": "https://ajuntament.barcelona.cat/jovesbarcelona/ciutatvella/ca/detail/festes-estatals-i-autonomiques-a-catalunya-i-locals-a-barcelona-al-2025_99400757293"
+  },
+  "note": "All published calendar dates, including recoverable holidays in 2023-2025; no traffic observations fabricated"
+}

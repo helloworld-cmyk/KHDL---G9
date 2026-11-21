@@ -1,0 +1,8 @@
+{
+  "retrieved_at_utc": "2026-10-18T19:56:32.144637+00:00",
+  "source_url": "https://ghsl.jrc.ec.europa.eu/ghs_fua.php",
+  "sha256": "dd7fc5b39290039ff8f2bb3a2c8c3ad8702bd22124513220ff9559c68358cde1",
+  "bytes": 12341,
+  "method": "official_GHSL_FUA_2019_subset",
+  "boundary": "Oslo"
+}

@@ -1,0 +1,9 @@
+cach_chia,r_km,pct_may_test_co_hang_xom_train
+spatial_5km,0.5,15.29
+spatial_5km,1.0,37.28
+spatial_5km,2.0,76.47
+spatial_5km,5.0,99.56
+loco,0.5,0.0
+loco,1.0,0.0
+loco,2.0,0.0
+loco,5.0,0.0

@@ -1,0 +1,18 @@
+{
+  "so_sanh": "nấc 3w (train có trọng số) vs nấc 3",
+  "luat": "PREREG mục 6 + đề xuất e: MAE có trọng số, 1 sd theo cặp fold",
+  "MAE_co_trong_so": {
+    "giam_tb": -0.001268279909234804,
+    "sd_hieu": 0.0018114287134564822,
+    "giu": false,
+    "giam_pct": -0.41978540985105695
+  },
+  "MAE_thuong": {
+    "giam_tb": -0.006453713919896664,
+    "sd_hieu": 0.003664769060767266,
+    "giu": false,
+    "giam_pct": -2.4926394222155657
+  },
+  "giu_3w": false,
+  "model_chinh_sau_buoc_8": "3"
+}

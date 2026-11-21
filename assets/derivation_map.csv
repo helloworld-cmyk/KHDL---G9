@@ -1,0 +1,7 @@
+source_value,data_kind,quality_flag
+Automatic counter,observed,
+Manual count,observed,single_day_count_expanded
+Estimated using AADF from previous year on this link,provider_estimated,carried_forward
+Estimated from nearby links,provider_estimated,derived_from_neighbour
+Dependent on a neighbouring counted link,provider_estimated,derived_from_neighbour
+Dependent on an automatic counter on a neighbouring link,provider_estimated,derived_from_neighbour

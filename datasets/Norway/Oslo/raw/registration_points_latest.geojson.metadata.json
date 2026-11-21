@@ -1,0 +1,7 @@
+{
+  "retrieved_at_utc": "2026-10-18T20:23:22.342769+00:00",
+  "source_url": "https://trafikkdata-api.atlas.vegvesen.no/",
+  "sha256": "04070ea82aac83731b4ff471e3338e982fc114351d9b74ff2ccc792ba9f39a66",
+  "bytes": 238259,
+  "method": "VEHICLE_only_FUA"
+}

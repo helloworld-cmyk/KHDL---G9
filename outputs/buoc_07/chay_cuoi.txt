@@ -1,0 +1,14 @@
+tham số min_child_samples=50;n_estimators=200;num_leaves=31; model 0.6 MB; 45s
+osm_type              0.2623
+betweenness_pct       0.1115
+osm_lanes             0.0684
+mat_do_duong_1km      0.0547
+flow_scope            0.0512
+log_kc_trung_tam      0.0254
+osm_maxspeed          0.0237
+osm_oneway_implied    0.0213
+thieu_lan             0.0191
+thieu_oneway          0.0007
+thieu_toc_do          0.0007
+thieu_osm_type        0.0001
+thieu_mang_duong      0.0000

@@ -1,0 +1,38 @@
+{
+  "city": "Dublin",
+  "fua": {
+    "eFUA_name": "Dublin",
+    "so_manh": 1,
+    "fua_km2": 2249.3,
+    "fua_dem_km2": 2997.2,
+    "dem_m": 2000,
+    "dem_bao_loi_m": 5000,
+    "vung_km2": 425.2,
+    "pct_may_trong_fua": 100.0,
+    "pct_may_trong_fua_dem": 100.0
+  },
+  "do_thi": {
+    "file": "outputs\\buoc_06\\cache\\vung_dublin.graphml",
+    "nguon": "Overpass",
+    "overpass_url": "https://overpass-api.de/api",
+    "giay_tai": 120.0,
+    "ngay_tai_utc": "2026-11-15 13:20",
+    "n_nut": 29067,
+    "n_canh": 63811
+  },
+  "betweenness": {
+    "k": 50,
+    "seed": 42,
+    "weight": "travel_time",
+    "n_canh_digraph": 63050,
+    "n_nut": 29067,
+    "giay_betweenness": 19.6
+  },
+  "gan_may": {
+    "n_may": 545,
+    "pct_khop_osmid": 95.96,
+    "n_may_thieu_mang_duong": 0,
+    "kc_canh_gan_nhat_m_p95_khi_khong_khop": 25.3
+  },
+  "giay_tong": 186.6
+}

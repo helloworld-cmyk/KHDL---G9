@@ -1,11 +1,61 @@
-matplotlib==3.10.0
-geopandas==1.0.1
-osmnx==2.0.1
-PyTrack-lib==2.0.6
-contextily==1.6.2
-cartopy==0.24.0
-ipykernel==6.29.5
-fiona==1.10.1
+# Source notebooks; Python 3.11. Shared matching uses the friend branch helpers.
+pandas>=2.2,<3
+numpy>=1.26,<3
+requests>=2.32,<3
+geopandas>=1.0,<2
+shapely>=2.0,<3
+pyproj>=3.6,<4
+matplotlib>=3.8,<4
+seaborn==0.13.2
+scikit-posthocs==0.17.1
+notebook>=7,<8
+ipykernel>=6,<8
+nbformat>=5,<6
+nbclient>=0.10,<1
+openpyxl>=3.1,<4
+python-calamine>=0.3,<1
+pyarrow>=19,<24
+
+# Same progress helper version as 10_processed_cities.
 tqdm==4.67.1
-pandas==2.2.3
-openpyxl==3.1.5
+
+# Basemaps in the paper notebooks.
+contextily==1.7.1
+
+# Shared matching helper imports.
+# Install PyTrack separately with --no-deps; see requirements-pytrack.txt.
+osmnx>=2.1,<2.2
+networkx>=3.1,<4
+scipy>=1.15,<2
+scikit-learn>=1.7,<2
+folium==0.20.0
+pydot==4.0.1
+graphviz==0.21
+# PyTrack imports pkg_resources.
+setuptools<81
+
+# thư viện cho FE
+altair==6.3.0
+itsdangerous==2.2.0
+jinja2==3.1.6
+markupsafe==3.0.4
+plotly==7.1.0
+protobuf==7.36.2
+pydeck==0.9.3
+pygments==2.21.0
+python-multipart==0.0.33
+# pytrack-lib: cài riêng bằng --no-deps (xung đột numpy), xem requirements-pytrack.txt.
+pyyaml==6.0.3
+send2trash==2.1.0
+starlette==1.10.0
+streamlit==1.66.1
+streamlit-folium==0.27.4
+uvicorn==0.54.0
+watchdog==6.0.0
+websockets==17.4
+
+# thư viện cho BE (team 7)
+fastapi==0.162.2
+pydantic==2.14.3
+pytest==9.2.0
+httpx==0.28.1

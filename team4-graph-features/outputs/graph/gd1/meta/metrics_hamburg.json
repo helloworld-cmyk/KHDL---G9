@@ -1,0 +1,71 @@
+{
+  "city": "Hamburg",
+  "data_version": "6c4f0875dc6d",
+  "updated_at_utc": "2026-11-16T03:37:12+00:00",
+  "fua": {
+    "source": "assets/GHS_FUA_UCDB2015_GLOBE_R2019A_54009_1K_V1_0/GHS_FUA_UCDB2015_GLOBE_R2019A_54009_1K_V1_0.gpkg",
+    "eFUA_name": "Hamburg",
+    "eFUA_ID": 3793,
+    "country_iso": "DEU",
+    "buffer_m": 2000,
+    "fua_area_km2": 3212.3,
+    "buffer_area_km2": 3763.7,
+    "buffer_file": "team4-graph-features/outputs/graph/shared/geo/fua_buffer_hamburg.geojson"
+  },
+  "traffic": {
+    "rows": 6858,
+    "locations": 364,
+    "locations_inside_polygon": 364
+  },
+  "graph": {
+    "source": "Overpass API (tải mới)",
+    "overpass_url": "https://overpass-api.de/api",
+    "downloaded_at_utc": "2026-11-04 09:56:00",
+    "network_type": "drive",
+    "simplify": true,
+    "nodes": 55248,
+    "edges": 131292,
+    "fallback_speed_kph": 50,
+    "weak_components": 1,
+    "weak_largest_share": 1.0,
+    "strong_components": 157,
+    "strong_largest_share": 0.997,
+    "download_seconds": null,
+    "load_seconds": 6.7,
+    "graphml_before_mib": 74.8,
+    "graphml_after_mib": 85.4
+  },
+  "speed": {
+    "n_edges": 131292,
+    "n_missing_speed_before": 131292,
+    "n_missing_speed_after": 0,
+    "n_fallback_edges": 9,
+    "fallback_hwys": {
+      "busway": 3,
+      "road": 6
+    },
+    "speed_min": 4.0,
+    "speed_median": 30.0,
+    "speed_max": 130.0,
+    "time_min": 0.04285242530710089,
+    "time_median": 10.987382811040241,
+    "time_max": 452.86036196520905,
+    "n_times": 131292
+  },
+  "betweenness": {
+    "k": 200,
+    "seed": 42,
+    "weight": "length",
+    "normalized": true,
+    "seconds": 75.0,
+    "edges": 127243,
+    "edges_used": 127243,
+    "parallel_edges_merged": 2733,
+    "selfloops_removed": 1316,
+    "nonzero_edges": 94277,
+    "max": 0.08367051604612015,
+    "seconds_per_k": 0.375,
+    "estimate_k1000_seconds": 375.0,
+    "estimate_k1000_human": "6.2 phút"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "retrieved_at_utc": "2026-10-18T20:26:34.130059+00:00",
+  "source_url": "https://storage.googleapis.com/dft-statistics/road-traffic/downloads/data-gov-uk/dft_traffic_counts_aadf.zip",
+  "sha256": "05a0800d64b50c23a749774b929dde781d0539b87db479884137ad761679aede",
+  "bytes": 526104,
+  "method": "provider_ZIP_subset",
+  "input_sha256": "5273cf63da4ca8b317bfe972d8a345e7932db0fff7a7789998a890f0081232b6",
+  "input_archive": "datasets\\_shared\\dft\\raw\\dft_traffic_counts_aadf.zip",
+  "city": "Glasgow",
+  "years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "rows": 2236
+}

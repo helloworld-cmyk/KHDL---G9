@@ -1,22 +1,74 @@
-venv/
-.venv/
+# Local backups, temporary files, documents and tests.
+/_local_only/
+/docs/
+/tests/
 
-# Local OS files and generated Python/Jupyter files
+# Python environments, secrets and editor caches.
+venv/
+.venv-traffic/
+.venv-311/
+.vscode/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
 .DS_Store
+.ipynb_checkpoints/
+*.failed.ipynb
+
+# Generated reports. Raw and treated files under 100 MiB are tracked; larger raw
+# files are shared via Drive and listed in raw/LARGE_FILES.md.
+/datasets/Sweden/*/reports/
+/datasets/Switzerland/*/reports/
+/datasets/United Kingdom/*/reports/
+/datasets/Finland/*/reports/
+/datasets/Luxembourg/*/reports/
+/datasets/Netherlands/*/reports/
+/datasets/Norway/*/reports/
+/datasets/Portugal/*/reports/
+/datasets/Spain/*/reports/
+
+# OSM is downloaded fresh on every run (v2) and never committed.
+datasets/**/raw/osm/
+
+# Raw files of 100 MiB or more (see raw/LARGE_FILES.md).
+# Luxembourg: every yearly file, including the ones under 100 MiB (about 1.2 GB together).
+/datasets/Luxembourg/Luxembourg/raw/donneestrafic-*.xlsx
+/datasets/Sweden/Stockholm/raw/annual_traffic.geojson
+/datasets/Switzerland/Zurich/raw/traffic_hourly_2024.csv
+# Madrid: 48 monthly archives under 100 MiB each but about 3.8 GB together.
+/datasets/Spain/Madrid/raw/historico/*.zip
+/harmonized_traffic_data/
+!/harmonized_traffic_data/
+/harmonized_traffic_data/*
+!/harmonized_traffic_data/README.md
+!/harmonized_traffic_data/DATA_DICTIONARY.md
+!/harmonized_traffic_data/traffic_paper_v2.geojson.gz
+!/harmonized_traffic_data/traffic_paper_v2_counts.csv
+!/harmonized_traffic_data/traffic_paper_v2_dropped.csv
+!/harmonized_traffic_data/traffic_clean.parquet
+!/harmonized_traffic_data/quality_by_city.csv
+!/harmonized_traffic_data/SHA256SUMS
+
+# Team outputs under outputs/<team>/ are tracked; archives stay local.
+/outputs/**/*.zip
+
+# Temporary output folders.
+/tmp/
+/output/
+/reports/
+
+# local documents.
+docs/
+
+# Additional exclusions from vienna-milan_data.
+.venv/
 Thumbs.db
 Desktop.ini
-*.py[cod]
-.ipynb_checkpoints/
 .pytest_cache/
-
-__pycache__/
 .osm_cache/
-
-# Local reference paper
 /s41597-025-05698-y.pdf
-
-# Individual data files larger than 100 MiB; keep smaller datasets in Git
-# Gitignore cannot filter by size; list oversized files explicitly.
 /datasets/France/Marseille/raw/comptage-routier-base-routiere-metropole-2020.geojson
 /datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W00_20230101_20230108.txt
 /datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W01_20230108_20230115.txt
@@ -67,22 +119,25 @@ __pycache__/
 /datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W50_20231217_20231224.txt
 /datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W51_20231222_20231229.txt
 /datasets/France/Paris/raw/opendata_txt_2023/trafic_capteurs_2023_W51_20231224_20231231.txt
-
-# Regenerable OSM download cache
 osm_cache/
 tmp/
 
 
-datasets/Luxembourg/
-datasets/Netherlands/
-datasets/Norway/
-datasets/Portugal/
-datasets/Spain/
-datasets/Spain/
-datasets/Sweden/
-datasets/Switzerland/
-datasets/United Kingdom/
+AGENTS.MD
 
-# Local source archives; keep on disk, exclude from Git.
-/datasets/France/Marseille/raw_marseille.zip
-/datasets/France/Paris/raw_paris.zip
+# Agent scratch space (temp files, logs).
+.agent/
+outputs/**/*.parquet
+outputs/**/*.pkl
+outputs/**/*.joblib
+.claude/settings.local.json
+
+# Team6: log hoi thoai Claude Code (hook)
+outputs/logs/
+
+# File rac khi PyCharm/Java bi loi
+replay_pid*.log
+hs_err_pid*.log
+
+# Team 6 Bước 6: đồ thị OSM tải về (~0,5 GB), không commit
+outputs/buoc_06/cache/

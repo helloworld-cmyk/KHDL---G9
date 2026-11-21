@@ -1,0 +1,36 @@
+{
+  "city": "Zurich",
+  "fua": {
+    "eFUA_name": "Zurich",
+    "so_manh": 1,
+    "fua_km2": 2589.4,
+    "fua_dem_km2": 3270.4,
+    "dem_m": 2000,
+    "dem_bao_loi_m": 5000,
+    "vung_km2": 304.8,
+    "pct_may_trong_fua": 100.0,
+    "pct_may_trong_fua_dem": 100.0
+  },
+  "do_thi": {
+    "file": "outputs\\buoc_06\\cache\\vung_zurich.graphml",
+    "nguon": "graphml (đọc lại)",
+    "giay_doc": 3.6,
+    "n_nut": 10652,
+    "n_canh": 24494
+  },
+  "betweenness": {
+    "k": 50,
+    "seed": 42,
+    "weight": "travel_time",
+    "n_canh_digraph": 24288,
+    "n_nut": 10652,
+    "giay_betweenness": 5.8
+  },
+  "gan_may": {
+    "n_may": 214,
+    "pct_khop_osmid": 98.13,
+    "n_may_thieu_mang_duong": 0,
+    "kc_canh_gan_nhat_m_p95_khi_khong_khop": 6.3
+  },
+  "giay_tong": 32.9
+}

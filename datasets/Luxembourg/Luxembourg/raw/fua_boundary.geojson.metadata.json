@@ -1,0 +1,8 @@
+{
+  "retrieved_at_utc": "2026-10-18T19:56:32.140327+00:00",
+  "source_url": "https://ghsl.jrc.ec.europa.eu/ghs_fua.php",
+  "sha256": "d3555f65b52225e11dc147acee9cd8cd6cf7ac9c47c5a0b718f7c0ca57bc1d1c",
+  "bytes": 5460,
+  "method": "official_GHSL_FUA_2019_subset",
+  "boundary": "Luxembourg"
+}

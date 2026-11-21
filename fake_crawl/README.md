@@ -1,145 +1,168 @@
-# Fake Crawl — mô phỏng thu thập dữ liệu giao thông
+# Mock web công bố dữ liệu giao thông
 
-Tool phục vụ phần thu thập của KHDL nhóm 9. **Nguồn HTTP là web mô phỏng từ dữ liệu đã có trong repository**, không phải website chính quyền và không phải bằng chứng crawl website gốc. Không chỉnh sửa `datasets/` hoặc notebook của các thành viên.
+`fake_crawl` phát lại file **treated thật** trong `datasets/<Country>/<City>/treated/`.
+Chỉ website nguồn và thời điểm công bố được mô phỏng. Không sinh số liệu giả,
+không sửa dữ liệu gốc. Mock web dùng thư viện chuẩn Python 3.11.
 
-## Chạy nhanh
+## Chạy mock web
 
-Chạy từ **thư mục gốc repository** (`khdl_n9`), dùng Python 3.11 trở lên. Chỉ sử dụng thư viện chuẩn Python, không cần `pip install`, không phụ thuộc môi trường GIS. Hoạt động trên Windows, macOS và Linux.
-
-```powershell
-python -m fake_crawl demo
-```
-
-Demo tự bật server tạm trên cổng trống, lấy **12 feature thật đầu tiên** của một file Vienna đã xử lý và một file gốc không quá 10 MiB, rồi:
-
-1. Tải file gốc qua HTTP và đối chiếu SHA-256.
-2. Crawl 3 bản ghi rồi dừng có chủ đích để tạo checkpoint.
-3. Chạy tiếp để lấy phần còn lại.
-4. Chạy lại lần nữa để xác nhận không tải lại trang chi tiết đã thành công.
-
-Chế độ lỗi bật sẵn: lần đầu mỗi tài nguyên trả `429`, lần thứ hai trả `503`, sau đó thành công. Danh sách có liên kết lặp. Nội dung bản ghi không bị sửa. Sau demo, server tự tắt.
-
-Kết quả trong `fake_crawl/output/demo/`; đọc `demo_report.json` và `demo_provenance.json`. Đây là **mẫu demo**, không phải toàn bộ Vienna. Có thể thay bằng `--city Hamburg --sample 20 --output fake_crawl/output/demo_hamburg`. Cần thành phố có file `treated/*.geojson`.
-
-## Web nguồn và crawler độc lập
-
-Terminal thứ nhất:
+Từ gốc repo:
 
 ```powershell
-python -m fake_crawl serve
+python -m fake_crawl serve --release-file fake_crawl/releases/release_0.json
 ```
 
-Mở **http://127.0.0.1:8765** để xem thống kê, danh mục theo thành phố, file tải xuống, danh sách phân trang và trang chi tiết. Server đọc từ `datasets/` trên máy chạy server; crawler chỉ dùng HTTP, không có tham số đường dẫn dataset.
+Mở `http://127.0.0.1:8765`. Trang chủ ghi đợt hiện hành và danh sách thành phố
+đã công bố số liệu 2025. Dừng bằng Ctrl+C, chạy lại với file khác để đổi đợt.
+Có thể chọn file bằng biến môi trường `RELEASE_FILE` thay cho `--release-file`.
 
-Terminal thứ hai — lấy dữ liệu gốc Vienna:
+| File | Trạng thái công bố cộng dồn |
+|---|---|
+| `release_0.json` | Cả 35 thành phố, các năm hiện có tới 2024; chưa có 2025 |
+| `release_1.json` | Thêm 2025 của Vienna, Zurich, Hamburg, Oslo |
+| `release_2.json` | Giữ đợt 1; thêm 2025 của London, Madrid |
+| `release_3.json` | Thêm 17 thành phố còn lại có 2025 |
+
+`default_max_year` áp dụng cho thành phố không có trong `max_year`.
+Các endpoint danh sách và chi tiết đều chặn năm chưa công bố.
+
+## Cài lỗi và thử lại
 
 ```powershell
-python -m fake_crawl download --city Vienna
+python -m fake_crawl serve --release-file fake_crawl/releases/release_1.json --fault negative-aadt
+python -m fake_crawl serve --release-file fake_crawl/releases/release_1.json --fault missing-column
+python -m fake_crawl serve --release-file fake_crawl/releases/release_1.json --chaos
 ```
 
-Crawl bản ghi từ GeoJSON Vienna đã xử lý:
+Chạy từng lệnh riêng. `negative-aadt` đặt một lưu lượng 2025 thành -1;
+`missing-column` bỏ `osmid` khỏi dữ liệu 2025 đang phục vụ. Dữ liệu trên đĩa
+và dữ liệu tới 2024 giữ nguyên. Trang chủ có cảnh báo khi bật cài lỗi.
+`--chaos` trả HTTP 429 rồi 503 trước khi thành công và thêm link trùng để kiểm
+tra retry, loại link trùng của crawler. Mặc định các chế độ này tắt.
+
+## Chạy và đổi đợt bằng Docker
+
+Bật Docker Desktop rồi mở PowerShell ở gốc repo. Để build lại image mà bỏ qua
+cache và mở đợt 0, chạy ba lệnh sau.
 
 ```powershell
-python -m fake_crawl crawl --city Vienna
+$env:RELEASE_NAME = 'release_0.json'
+docker compose -f fake_crawl/compose.local.yaml build --no-cache
+docker compose -f fake_crawl/compose.local.yaml up -d --wait
 ```
 
-Có thể dùng tên đầy đủ: `--city "Austria/Vienna"`. Bỏ `--city` để chọn toàn bộ thành phố có dữ liệu phù hợp. **Kho hiện có khoảng 9,2 GB dữ liệu**; cân nhắc dung lượng trước khi tải toàn bộ raw. Các thư mục thành phố chưa có file phù hợp không xuất hiện trên web. Tool cũng phát hiện các file `raw_*.zip` đặt trực tiếp trong thư mục thành phố.
-
-Giới hạn một đợt chạy:
+Mở [mock web](http://127.0.0.1:8765) và kiểm tra đợt 0 chưa có dữ liệu 2025.
+Đổi sang đợt 1 bằng hai lệnh sau rồi tải lại trang.
 
 ```powershell
-python -m fake_crawl download --city Vienna --max-files 1 --max-file-mb 10
-python -m fake_crawl crawl --city Vienna --max-records 20
+$env:RELEASE_NAME = 'release_1.json'
+docker compose -f fake_crawl/compose.local.yaml up -d --wait
 ```
 
-`--max-records` giới hạn số bản ghi **mới**, không giới hạn bản ghi đã có. Sau đó chạy lại cùng lệnh và bỏ giới hạn để hoàn tất. Một lượt crawl thiếu bản ghi chủ đích vẫn có `passed=false` và exit code 1, tránh báo thành công toàn bộ khi mới lấy mẫu. Giới hạn download được ghi trong `excluded` và `complete_scope=false`.
+Đợt 1 công bố 1.081 bản ghi 2025 cho Vienna, Zurich, Hamburg và Oslo. Thay
+`release_1.json` bằng `release_2.json` hoặc `release_3.json` để kiểm đợt sau.
+Số bản ghi 2025 cộng dồn của bốn đợt là 0, 1.081, 8.181 và 19.910.
 
-Bật lỗi và phản hồi chậm (dừng server cũ bằng Ctrl+C trước):
+Service `mock-web` dùng cổng 8765 và gắn thư mục `datasets` ở chế độ chỉ đọc.
+Khi đổi đợt, dùng `up -d --wait` để Compose áp dụng biến mới.
+
+## Crawl và xử lý ngay trong một lệnh
+
+Khi mock web đang chạy ở đợt 1, mở PowerShell ở gốc repo và dùng Python trong
+`venv` để tải dữ liệu 2025 rồi dựng lại GeoJSON ngay trong cùng một lần chạy.
 
 ```powershell
-python -m fake_crawl serve --chaos --delay 0.05 --page-size 10
-python -m fake_crawl --verbose crawl --city Vienna --timeout 30 --retries 4 --delay 0.05
+.\venv\Scripts\python.exe -m fake_crawl crawl --base-url http://127.0.0.1:8765 --output tmp/crawl-test/raw/run-1 --state-dir tmp/crawl-test/state --treated-output tmp/crawl-test/workspace/datasets --delay 0
 ```
 
-Thay cổng, nguồn và thư mục đầu ra:
+GeoJSON được ghi vào `tmp/crawl-test/workspace/datasets/`. Thêm `--city Vienna`
+để thử nhanh với 70 bản ghi. Dùng `--all-years` nếu cần cả những năm trước 2025.
+
+Để kiểm tra crawler có bỏ qua dữ liệu đã xử lý, giữ nguyên đợt công bố và
+`--state-dir`, rồi chạy với thư mục `--output` mới. Nếu lần đầu có
+`--city Vienna`, hãy dùng cùng bộ lọc cho lần hai.
 
 ```powershell
-python -m fake_crawl serve --port 9000 --datasets datasets
-python -m fake_crawl download --base-url http://127.0.0.1:9000 --city Vienna --output fake_crawl/output/run_02/files
-python -m fake_crawl crawl --base-url http://127.0.0.1:9000 --city Vienna --output fake_crawl/output/run_02/records
+.\venv\Scripts\python.exe -m fake_crawl crawl --base-url http://127.0.0.1:8765 --output tmp/crawl-test/raw/run-2 --state-dir tmp/crawl-test/state --delay 0
 ```
 
-Tool mặc định chạy tuần tự, có khoảng nghỉ. Với web nguồn do mình kiểm soát, không cần Selenium, proxy hay cơ chế chống bot. Server mặc định chỉ nghe loopback. Muốn dùng hai máy trong mạng nội bộ, có thể cấu hình `--host 0.0.0.0` và crawler dùng IP máy server; server demo không có xác thực, không triển khai trực tiếp như dịch vụ public.
+Kết quả mong đợi là `"no_new_data": true` và `"fetched": 0`. Nếu các thư mục
+`run-1` hoặc `run-2` đã được dùng cho một lần tải thành công, hãy chọn tên mới.
+Để lặp lại bài thử từ đầu với checkpoint trống, dùng thư mục gốc mới thay cho
+`tmp/crawl-test` trong cả hai lệnh.
 
-## Hai luồng khác nhau
+## Nối vào pipeline nhóm
 
-```mermaid
-flowchart LR
-    R[File raw có sẵn] --> S[Web nguồn mô phỏng]
-    T[GeoJSON treated có sẵn] --> S
-    S -->|HTTP file + Range| D[Downloader]
-    D --> H[Kiểm tra bytes và SHA-256]
-    H --> O[downloads / đường dẫn nguồn]
-    S -->|HTML phân trang + trang chi tiết| C[Crawler]
-    C --> Q[HTML thô + checkpoint SQLite]
-    Q --> N[Chuẩn hóa bảo thủ]
-    N --> E[GeoJSON + CSV + báo cáo]
-```
-
-**Luồng file gốc:** hỗ trợ mọi định dạng vì truyền nguyên bytes: CSV, JSON, Excel, ZIP, shapefile và các file phụ. Giữ nguyên cây đường dẫn, không giải nén hoặc ghi đè dữ liệu nhóm. `--kind treated` cũng cho tải GeoJSON nguyên vẹn nếu cần. File riêng lẻ được tải tiếp từ `.part`; phiên bản nguồn được xác định bằng checksum để tránh nối vào file đã thay đổi. File chỉ được đổi từ `.part` sang tên chính sau khi đúng kích thước và SHA-256. File đã tải sẽ được kiểm tra lại, file hỏng được tải lại.
-
-**Luồng bản ghi:** sử dụng dữ liệu `treated`, không tự nhận là raw. Crawler đọc liên kết từ HTML, theo `rel="next"`, rồi phân tích dữ liệu có cấu trúc trong trang chi tiết. Trang chi tiết hiển thị dữ liệu cho người xem và có khối JSON trong HTML để giữ nguyên cấu trúc GeoJSON. Các API chỉ cung cấp danh mục và checksum đối soát; crawler không tải payload quan sát từ API.
-
-## Phần nâng cao đã triển khai
-
-| Khả năng | Cách hoạt động |
-| --- | --- |
-| Retry | 408/429/500/502/503/504 và lỗi truyền tải; exponential backoff, jitter, `Retry-After`, giới hạn số lần |
-| Resume file | HTTP Range/206, metadata `.part.json`, kiểm tra Content-Range, byte count và SHA-256 |
-| Resume crawl | SQLite commit sau từng bản ghi; chạy lại cùng nguồn/đầu ra sẽ bỏ qua bản ghi thành công |
-| Nguồn thay đổi | Checksum tập feature thay đổi thì vô hiệu checkpoint nguồn đó và thu thập lại |
-| Loại trùng | Chỉ bỏ liên kết trùng theo nguồn + index; giữ các quan sát khác index dù nội dung giống nhau |
-| Truy vết | URL, thời gian UTC, status, số lần thử trong `requests.jsonl`; HTML thô và fingerprint trong SQLite |
-| Đối soát | So sánh số lượng **và checksum toàn bộ nội dung theo thứ tự**, tách khỏi chất lượng dữ liệu |
-| Chất lượng | Chuyển trường lưu lượng/tốc độ/phần trăm dạng số; kiểm tra giá trị không âm, tỷ lệ 0–100, tọa độ WGS84 Point/LineString |
-| Giữ ý nghĩa dữ liệu | Giữ ID `001`, giá trị thiếu, hình học và thuộc tính bổ sung; không suy AADT từ AAWT, không điền 0 |
-| Bảo vệ phạm vi | Chặn đường dẫn vượt output root; chặn liên kết crawl ngoài origin nguồn |
-
-Chuẩn hóa chỉ chuyển chuỗi số rõ ràng như `"123.5"`; không tự đoán dấu phân cách hàng nghìn hoặc số theo locale. Bản ghi lỗi chất lượng vẫn được xuất và liệt kê trong report để không mất quan sát. Không tự tạo cột OSM, ghép đường hoặc tính lại AADT/AAWT: đó là phần xử lý dữ liệu của nhóm. Kiểm tra hình học ở đây là cấu trúc/tọa độ, không thay thế kiểm định topology GIS.
-
-`crawl_report.json` có hai kết luận độc lập: `passed` cho tính đầy đủ/chính xác thu thập; `quality_passed` cho kiểm tra chất lượng. Dữ liệu nguồn có vấn đề có thể được crawl chính xác. Exit code dựa trên thu thập, không dựa trên `quality_passed`.
-
-## Đầu ra
-
-```text
-output/
-  download/
-    manifest.json             # Danh mục HTTP đã nhận
-    download_report.json      # SHA-256, URL, byte count, file lỗi/bỏ qua
-    requests.jsonl
-    downloads/<Country>/<City>/raw/...  # Bytes gốc giữ nguyên
-  crawl/
-    sources.json
-    state.sqlite              # Checkpoint, payload trước chuẩn hóa, fingerprint
-    requests.jsonl
-    raw_html/<source-id>/...   # Trang danh sách và chi tiết
-    normalized/<Country>/<City>/treated/*.geojson
-    records.csv               # UTF-8 BOM, cột phổ biến + geometry/properties JSON
-    crawl_report.json          # Số lượng, checksum, lỗi thu thập/chất lượng
-```
-
-Không chạy đồng thời hai crawler ghi cùng output. Chạy lại dùng cùng **base URL** và output để resume; dùng output mới cho thí nghiệm độc lập. Ctrl+C dừng an toàn ở checkpoint gần nhất; bản ghi chưa commit sẽ được lấy lại. Đầu ra và cache Python đã được `.gitignore` riêng trong folder này.
-
-Server chụp danh mục khi khởi động, cache feature GeoJSON sau lần đọc đầu tiên, tính checksum file khi cần. **Nếu sửa dataset, khởi động lại server** để nạp lại danh mục/feature. Từng GeoJSON được đọc vào RAM; raw lớn được stream theo khối 1 MiB. Phiên bản này tối ưu cho demo và thu thập trên máy cá nhân, không phải hệ thống xử lý phân tán.
-
-## Kiểm thử và kịch bản trình bày
+`fake_crawl` chứa đầy đủ mock web, crawler và parser. Trong pipeline, cần chờ
+publish thành công rồi mới xác nhận dữ liệu theo các lệnh sau.
 
 ```powershell
-python -m unittest discover -s fake_crawl/tests -v
+python -m fake_crawl crawl --base-url http://127.0.0.1:8765 --origin mock-web --output tmp/pipeline-check/raw/run-1 --state-dir tmp/pipeline-check/crawl --all-years --delay 0
+python -m fake_crawl parse --input tmp/pipeline-check/raw/run-1 --output tmp/pipeline-check/workspace/datasets --no-ack
+# Chỉ chạy dòng dưới sau khi pipeline đã xuất bản release thành công:
+python -m fake_crawl ack --input tmp/pipeline-check/raw/run-1 --state-dir tmp/pipeline-check/crawl
 ```
 
-Integration tests chạy HTTP server thật trên cổng trống với fixture nhỏ, kiểm tra phân trang, lỗi 429/503, retry hết lượt rồi phục hồi, partial/resume, 206, checksum, file hỏng, thay đổi nguồn, bảo toàn quan sát giống nhau, chất lượng và đường dẫn.
+Giữ `--origin mock-web` và cùng `--state-dir` khi đổi URL giữa máy và Docker.
+Lần chạy lỗi chưa được ack sẽ được chọn lại từ cache. `ack --source <id>`
+chỉ xác nhận một nguồn trong archive. Không ack khi quality gate hoặc bước sau lỗi.
 
-Khi trình bày: mở web → chọn Vienna → xem raw và HTML detail → chạy `demo` → đọc `demo_report.json` cho thấy lấy 3 rồi 9, lượt cuối lấy mới 0 → mở HTML thô, CSV và báo cáo đối soát. Có thể nói:
+Mỗi lần crawl thành công dùng thư mục `--output` mới, dùng tiếp `--state-dir`.
+Parser chạy offline, kiểm checksum và chỉ ghi vào workspace, không ghi vào
+`datasets/` của repo. Không commit dữ liệu thử, cache, checkpoint hoặc log.
 
-> Nhóm sử dụng dữ liệu sẵn có để dựng nguồn web mô phỏng. Pipeline thu thập qua HTTP có phân trang, retry, lưu vết, tiếp tục sau gián đoạn và kiểm tra tính toàn vẹn. File nguồn được tải nguyên vẹn; bản ghi minh họa crawl HTML lấy từ GeoJSON đã xử lý. Kết quả minh họa khả năng vận hành pipeline, không xác nhận đã truy cập website gốc.
+## Kiểm tra và bàn giao MI-0.1
+
+Bộ `tests/` tự chạy mock web thử, nên chạy được cả khi Docker đang tắt. Từ
+gốc repo, chạy bộ kiểm thử mặc định bằng lệnh sau.
+
+```powershell
+.\venv\Scripts\python.exe -m unittest discover -s fake_crawl/tests -v
+```
+
+Nếu `venv` có các thư viện GIS của repo, bật thêm bài kiểm thử Vienna trên
+dữ liệu thật bằng `FAKE_CRAWL_REAL_DATA`.
+
+```powershell
+$env:FAKE_CRAWL_REAL_DATA = '1'
+.\venv\Scripts\python.exe -m unittest discover -s fake_crawl/tests -v
+Remove-Item Env:FAKE_CRAWL_REAL_DATA
+```
+
+Bài test Vienna xác nhận GeoJSON dựng lại khớp dữ liệu gốc và
+`assets.check_treated` chặn cả hai chế độ cài lỗi.
+
+Demo nhỏ và kiểm tra đủ các đợt (lệnh thứ hai crawl toàn bộ dữ liệu 2025):
+
+```powershell
+python -m fake_crawl demo --output tmp/fake-crawl-demo
+python -m fake_crawl.verify_releases --output tmp/fake-crawl-releases --counts harmonized_traffic_data/traffic_paper_v2_counts.csv --quality
+```
+
+`demo` kiểm tra vòng tải và parse offline trên Vienna. `verify_releases` kiểm
+tra đủ bốn lịch công bố và đối chiếu dữ liệu dựng lại với file gốc. Mỗi lần
+chạy `verify_releases` dùng thư mục mới để tách kết quả và checkpoint cũ.
+
+Khi nghiệm thu pipeline chung với Khanh, Duy và Huy, chạy lần lượt đợt 0–3.
+Thử cả hai chế độ cài lỗi và xác nhận quality gate chặn lần chạy,
+`current.json` vẫn trỏ tới release đang phục vụ.
+
+## Kết thúc buổi test
+
+Nếu chạy mock web trực tiếp bằng `python -m fake_crawl serve`, nhấn `Ctrl+C`
+trong cửa sổ PowerShell đang chạy server.
+
+Nếu chạy bằng Docker, lệnh dưới dừng và gỡ container, mạng Compose và image
+`fake_crawl-web:local`. Dữ liệu crawl trong `tmp/` vẫn có thể mở để xem kết quả.
+
+```powershell
+docker compose -f fake_crawl/compose.local.yaml down --rmi all
+Remove-Item Env:RELEASE_NAME -ErrorAction SilentlyContinue
+```
+
+Nếu muốn tắt hẳn Docker Desktop sau khi dọn stack, chạy lệnh dưới. Lệnh này
+cũng dừng các container Docker khác đang chạy trên máy.
+
+```powershell
+docker desktop stop
+```

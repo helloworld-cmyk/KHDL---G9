@@ -1,0 +1,18 @@
+{
+  "_note": "MẪU MINH HỌA, CHƯA TỪ OUTPUT THẬT. Giá trị và location_id là bịa, chỉ để dựng giao diện; không dùng để phân tích hay demo. Thay bằng output thật của Team 6 (outputs/ml/model_pipeline.joblib) khi có.",
+  "api_version": "v1",
+  "data_version": "v2",
+  "generated_at": "2026-11-17T07:29:58Z",
+  "unit": "vehicles_per_day",
+  "data": {
+    "predicted_aadt": 12345.0,
+    "unit": "vehicles_per_day",
+    "model_version": "MAU-MINH-HOA",
+    "reference_interval": null,
+    "out_of_domain": false,
+    "warnings": [
+      "Mẫu minh họa: chưa có model Team 6."
+    ],
+    "disclaimer": "Dự báo thể hiện quan hệ thống kê, không phải quan hệ nhân quả."
+  }
+}

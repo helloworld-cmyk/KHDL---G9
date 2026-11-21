@@ -1,0 +1,8 @@
+{
+  "retrieved_at_utc": "2026-10-25T00:25:02.273926+00:00",
+  "source_url": "https://raw.githubusercontent.com/XavB64/traffic-volume-data-EU-cities/4f0b5855d5cde0d25dae25084002e8ae7b93c511/Portugal/Lisbon/raw/referential_lisbon_custom.geojson",
+  "description": "Hand-made LineStrings of the Lisbon sensors and directions (paper repository)",
+  "paper_repository_commit": "4f0b5855d5cde0d25dae25084002e8ae7b93c511",
+  "sha256": "18b5212dd5f7821ec664024a83655f76514e26fdb619545efe31e4da485516bd",
+  "bytes": 2655
+}

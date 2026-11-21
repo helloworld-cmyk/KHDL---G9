@@ -1,0 +1,18 @@
+{
+  "so_tp": 24,
+  "tong_km": 115226.07357417498,
+  "km_loai_khong_co_may_pct": 0.0038204166996525023,
+  "may_trong_so_0": 494,
+  "may_trong_so_0_theo_loai": {
+    "(thiếu)": 224,
+    "service": 203,
+    "pedestrian": 42,
+    "footway": 10,
+    "cycleway": 9,
+    "track": 3,
+    "path": 2,
+    "construction": 1
+  },
+  "co_mau_hieu_dung_kish": 11288.256855932303,
+  "so_may": 19800
+}

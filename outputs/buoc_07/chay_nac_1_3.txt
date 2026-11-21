@@ -1,0 +1,78 @@
+== nấc 1 / loco
+  fold 0: alpha=10.0 r=None MAE trong 0.3302 (2.2s)
+  fold 1: alpha=100.0 r=None MAE trong 0.3376 (2.1s)
+  fold 2: alpha=10.0 r=None MAE trong 0.3369 (2.1s)
+  fold 3: alpha=10.0 r=None MAE trong 0.3286 (2.4s)
+  fold 4: alpha=10.0 r=None MAE trong 0.3340 (2.5s)
+  fold 5: alpha=10.0 r=None MAE trong 0.3267 (2.5s)
+  fold 6: alpha=10.0 r=None MAE trong 0.3274 (2.3s)
+  fold 7: alpha=100.0 r=None MAE trong 0.3426 (2.4s)
+  fold 8: alpha=10.0 r=None MAE trong 0.3294 (1.9s)
+  fold 9: alpha=10.0 r=None MAE trong 0.3273 (1.9s)
+  fold 10: alpha=100.0 r=None MAE trong 0.3388 (2.2s)
+  fold 11: alpha=10.0 r=None MAE trong 0.3275 (2.2s)
+  fold 12: alpha=100.0 r=None MAE trong 0.3322 (2.2s)
+  fold 13: alpha=10.0 r=None MAE trong 0.3278 (2.1s)
+  fold 14: alpha=100.0 r=None MAE trong 0.3448 (2.0s)
+  fold 15: alpha=10.0 r=None MAE trong 0.3325 (1.9s)
+  fold 16: alpha=10.0 r=None MAE trong 0.3271 (1.9s)
+  fold 17: alpha=100.0 r=None MAE trong 0.3382 (2.2s)
+  fold 18: alpha=10.0 r=None MAE trong 0.3464 (2.2s)
+  fold 19: alpha=10.0 r=None MAE trong 0.3407 (2.1s)
+  fold 20: alpha=100.0 r=None MAE trong 0.3222 (2.1s)
+  fold 21: alpha=100.0 r=None MAE trong 0.3401 (1.8s)
+  fold 22: alpha=10.0 r=None MAE trong 0.3269 (1.6s)
+  fold 23: alpha=10.0 r=None MAE trong 0.3300 (2.0s)
+[nấc 1 loco] MAE gộp 0.3327, TB fold 0.3244 ± 0.0662, Moran 0.295, 51s
+
+real	0m54.350s
+user	0m0.000s
+sys	0m0.000s
+== nấc 2 / spatial
+  fold 0: alpha=1.0 r=None MAE trong 0.2931 (2.5s)
+  fold 1: alpha=1.0 r=None MAE trong 0.2934 (1.9s)
+  fold 2: alpha=1.0 r=None MAE trong 0.2867 (1.6s)
+  fold 3: alpha=1.0 r=None MAE trong 0.2948 (1.5s)
+  fold 4: alpha=0.1 r=None MAE trong 0.2895 (1.2s)
+[nấc 2 spatial] MAE gộp 0.2907, TB fold 0.2907 ± 0.0095, Moran 0.224, 9s
+== nấc 2 / loco
+  fold 0: alpha=10.0 r=None MAE trong 0.3190 (2.1s)
+  fold 1: alpha=100.0 r=None MAE trong 0.3261 (2.1s)
+  fold 2: alpha=10.0 r=None MAE trong 0.3241 (2.3s)
+  fold 3: alpha=10.0 r=None MAE trong 0.3182 (2.3s)
+  fold 4: alpha=10.0 r=None MAE trong 0.3218 (2.1s)
+  fold 5: alpha=1.0 r=None MAE trong 0.3138 (2.0s)
+  fold 6: alpha=10.0 r=None MAE trong 0.3173 (1.9s)
+  fold 7: alpha=10.0 r=None MAE trong 0.3308 (2.2s)
+  fold 8: alpha=10.0 r=None MAE trong 0.3185 (1.8s)
+  fold 9: alpha=10.0 r=None MAE trong 0.3171 (1.9s)
+  fold 10: alpha=10.0 r=None MAE trong 0.3265 (2.1s)
+  fold 11: alpha=10.0 r=None MAE trong 0.3164 (2.1s)
+  fold 12: alpha=100.0 r=None MAE trong 0.3167 (2.0s)
+  fold 13: alpha=10.0 r=None MAE trong 0.3171 (2.0s)
+  fold 14: alpha=100.0 r=None MAE trong 0.3188 (1.8s)
+  fold 15: alpha=10.0 r=None MAE trong 0.3202 (1.9s)
+  fold 16: alpha=10.0 r=None MAE trong 0.3161 (1.9s)
+  fold 17: alpha=100.0 r=None MAE trong 0.3256 (2.1s)
+  fold 18: alpha=10.0 r=None MAE trong 0.3319 (2.1s)
+  fold 19: alpha=1.0 r=None MAE trong 0.3195 (2.0s)
+  fold 20: alpha=10.0 r=None MAE trong 0.3098 (2.1s)
+  fold 21: alpha=100.0 r=None MAE trong 0.3306 (1.8s)
+  fold 22: alpha=10.0 r=None MAE trong 0.3165 (1.7s)
+  fold 23: alpha=10.0 r=None MAE trong 0.3195 (1.9s)
+[nấc 2 loco] MAE gộp 0.3175, TB fold 0.3065 ± 0.0537, Moran 0.283, 48s
+
+real	1m0.397s
+user	0m0.015s
+sys	0m0.000s
+== nấc 3 / spatial
+  fold 0: min_child_samples=50;n_estimators=200;num_leaves=31 r=None MAE trong 0.2618 (21.0s)
+  fold 1: min_child_samples=20;n_estimators=200;num_leaves=31 r=None MAE trong 0.2652 (20.0s)
+  fold 2: min_child_samples=50;n_estimators=200;num_leaves=31 r=None MAE trong 0.2513 (18.5s)
+  fold 3: min_child_samples=50;n_estimators=200;num_leaves=15 r=None MAE trong 0.2668 (18.3s)
+  fold 4: min_child_samples=20;n_estimators=200;num_leaves=31 r=None MAE trong 0.2617 (18.1s)
+[nấc 3 spatial] MAE gộp 0.2589, TB fold 0.2589 ± 0.0165, Moran 0.182, 96s
+
+real	1m38.837s
+user	0m0.000s
+sys	0m0.031s

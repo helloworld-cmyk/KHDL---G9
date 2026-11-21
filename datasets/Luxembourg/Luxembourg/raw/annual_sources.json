@@ -1,0 +1,65 @@
+{
+  "source_url": "https://data.public.lu/fr/datasets/pch-comptage-trafic/",
+  "files": [
+    {
+      "filename": "donneestrafic-2016.xlsx",
+      "year": 2016,
+      "sha256": "0151c976e59995d1179dad9780f7b61833dde1e1a399ed60adf2e62e933afe71",
+      "source_url": "https://download.data.public.lu/resources/pch-comptage-trafic/20190618-153935/donneestrafic-2016.xlsx"
+    },
+    {
+      "filename": "donneestrafic-2017.xlsx",
+      "year": 2017,
+      "sha256": "f37d76d1318702f26bc43eac21ab74ff322b3eaadcaccfe2f1ffbc7f899e93b1",
+      "source_url": "https://download.data.public.lu/resources/pch-comptage-trafic/20190618-154034/donneestrafic-2017.xlsx"
+    },
+    {
+      "filename": "donneestrafic-2018.xlsx",
+      "year": 2018,
+      "sha256": "dd4175236a5dddff75f8d671ccdba06ab3b8be588384c0c8059ee72f98e44bdb",
+      "source_url": "https://download.data.public.lu/resources/pch-comptage-trafic/20190618-154117/donneestrafic-2018.xlsx"
+    },
+    {
+      "filename": "donneestrafic-2019.xlsx",
+      "year": 2019,
+      "sha256": "e9c92652ad66afd440cbb25e523ababd1a268ca1fdbf29d3e732e6a53c12b282",
+      "source_url": "https://download.data.public.lu/resources/pch-comptage-trafic/20200821-111443/donneestrafic-2019.xlsx"
+    },
+    {
+      "filename": "donneestrafic-2020.xlsx",
+      "year": 2020,
+      "sha256": "6f936a88b81e29c428198f84fdbd33cfefc40237097861369658a367fe3c2c80",
+      "source_url": "https://download.data.public.lu/resources/pch-comptage-trafic/20210610-171846/donneestrafic-2020.xlsx"
+    },
+    {
+      "filename": "donneestrafic-2021.xlsx",
+      "year": 2021,
+      "sha256": "5689932dba6e2e1897ecb455f78f34255249ff962081c8cbfc15cbf1c7cf57c0",
+      "source_url": "https://download.data.public.lu/resources/pch-comptage-trafic/20220707-162542/donneestrafic-2021.xlsx"
+    },
+    {
+      "filename": "donneestrafic-2022.xlsx",
+      "year": 2022,
+      "sha256": "986e287972082be382efe605fd2d23de4497e2fceb73421f81a5d0cbc0db2ed2",
+      "source_url": "https://download.data.public.lu/resources/pch-comptage-trafic/20230703-142252/donneestrafic-2022.xlsx"
+    },
+    {
+      "filename": "donneestrafic-2023.xlsx",
+      "year": 2023,
+      "sha256": "6427e8fd630aa3247ac4de0ebd446108f16c96e4ea03c4fa5d29ba1ab87e1a3d",
+      "source_url": "https://download.data.public.lu/resources/pch-comptage-trafic/20240821-100613/donneestrafic-2023.xlsx"
+    },
+    {
+      "filename": "donneestrafic-2024.xlsx",
+      "year": 2024,
+      "sha256": "c9ca0e629d061f9a7d9cda284d54233cbe53b42d199a514bf8b60260bd8f8025",
+      "source_url": "https://download.data.public.lu/resources/pch-comptage-trafic/20251217-104253/donneestrafic-2024.xlsx"
+    },
+    {
+      "filename": "donneestrafic-2025.xlsx",
+      "year": 2025,
+      "sha256": "65c6b061803a8f7c847e03a0f8471549927ef152ab7e0e2216ac4331732cb8d8",
+      "source_url": "https://download.data.public.lu/resources/pch-comptage-trafic/20260427-044456/donneestrafic-2025.xlsx"
+    }
+  ]
+}

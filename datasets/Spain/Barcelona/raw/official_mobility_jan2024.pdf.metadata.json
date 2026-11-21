@@ -1,0 +1,11 @@
+{
+  "source_url": "https://www.barcelona.cat/mobilitat/sites/default/files/2024-01/240118%20Dades%20b%C3%A0siques%20de%20mobilitat.pdf",
+  "checked_at_utc": "2026-10-19T21:28:42.985242+00:00",
+  "source_kind": "official_city_mobility_report",
+  "status": 200,
+  "bytes": 1558375,
+  "content_type": "application/pdf",
+  "downloaded": true,
+  "saved_file": "datasets\\Spain\\Barcelona\\raw\\official_mobility_jan2024.pdf",
+  "sha256": "781cc552dae367336b8c441cd95b7b14efe83dadf475e7912751cc885dca7047"
+}

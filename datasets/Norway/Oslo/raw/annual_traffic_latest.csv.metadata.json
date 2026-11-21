@@ -1,0 +1,9 @@
+{
+  "retrieved_at_utc": "2026-10-18T20:24:45.697518+00:00",
+  "source_url": "https://trafikkdata-api.atlas.vegvesen.no/",
+  "sha256": "21a78b98e017cc485c5d3bf4d2cdbd0e00afa5ab8c6713211f9a79e81d89aadf",
+  "bytes": 288032,
+  "method": "VEHICLE_average_daily_byYear_total_with_coverage",
+  "points": 1060,
+  "rows": 4216
+}

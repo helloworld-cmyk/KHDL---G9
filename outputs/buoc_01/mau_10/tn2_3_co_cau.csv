@@ -1,0 +1,6 @@
+city,motorway,motorway_link,primary,primary_link,residential,secondary,secondary_link,service,tertiary,trunk,trunk_link,unclassified
+Brno,0.04,0.0,0.02,0.0,0.21,0.21,0.0,0.0,0.4,0.1,0.02,0.0
+Hamburg,0.05,0.0,0.26,0.0,0.02,0.37,0.0,0.02,0.21,0.05,0.0,0.02
+London,0.0,0.0,0.34,0.0,0.18,0.08,0.0,0.02,0.13,0.23,0.0,0.02
+Madrid,0.05,0.09,0.23,0.01,0.23,0.17,0.01,0.0,0.2,0.02,0.0,0.0
+Oslo,0.33,0.07,0.11,0.0,0.0,0.07,0.0,0.04,0.0,0.26,0.11,0.0

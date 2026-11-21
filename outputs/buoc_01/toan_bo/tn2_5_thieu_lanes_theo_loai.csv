@@ -1,0 +1,15 @@
+osm_type,osm_lanes
+busway,0.2
+living_street,0.5
+motorway,0.025974025974025976
+motorway_link,0.030927835051546393
+primary,0.002044989775051125
+primary_link,0.041666666666666664
+residential,0.24967405475880053
+secondary,0.04107981220657277
+secondary_link,0.05263157894736842
+tertiary,0.07518796992481203
+tertiary_link,0.2
+trunk,0.0
+trunk_link,0.0
+unclassified,0.3333333333333333

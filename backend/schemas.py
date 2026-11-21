@@ -1,0 +1,400 @@
+"""Pydantic request/response models of contract v1 (changes are logged in CHANGELOG_CONTRACT.md).
+
+Missing values are always null, never 0. A NullableFloat turns NaN/Inf into None when the model
+is built, so no model ever holds NaN (pydantic's model_dump(mode="json") would keep it);
+required floats reject NaN/Inf. Models marked PROVISIONAL follow the Team 7 spec until the
+owning team delivers its real format.
+"""
+from __future__ import annotations
+
+import math
+from datetime import datetime
+from typing import Annotated, Any, Generic, Literal, Optional, TypeVar, Union
+
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+
+from .config import API_VERSION, DATA_VERSION, UNIT
+
+
+def _finite_or_none(value: Any) -> Any:
+    # Runs before float validation and ge/le constraints, so a NaN rate becomes null
+    # instead of failing "greater than or equal to 0".
+    return None if isinstance(value, float) and not math.isfinite(value) else value
+
+
+NullableFloat = Annotated[Optional[float], BeforeValidator(_finite_or_none)]
+FiniteFloat = Annotated[float, Field(allow_inf_nan=False)]
+
+DataKind = Literal["observed", "provider_estimated", "modelled", "proxy"]
+FlowScope = Literal["whole_road", "one_direction", "both_on_oneway_way", "unknown"]
+GeometryMode = Literal["point", "full"]
+LayerType = Literal["clusters", "lisa", "graph"]
+OsmMatchStatus = Literal["matched", "no_candidate", "not_run"]
+Unit = Literal["vehicles_per_day"]
+
+T = TypeVar("T")
+
+
+class ApiModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", ser_json_inf_nan="null")
+
+
+# ---------------------------------------------------------------- envelope
+
+
+class Envelope(ApiModel, Generic[T]):
+    api_version: str = Field(default=API_VERSION, examples=["v1"])
+    data_version: str = Field(default=DATA_VERSION, examples=["v2"],
+                              description="Version of the harmonized data layers")
+    generated_at: datetime = Field(description="UTC time the response was generated")
+    unit: Unit = Field(default=UNIT, description="Unit of every traffic value in the response")
+    data: T
+
+
+class PagedEnvelope(Envelope[T], Generic[T]):
+    """Envelope for queries capped by `limit` (extension of the spec, see changelog)."""
+
+    total: int = Field(ge=0, description="Records matching the filters before `limit` was applied")
+    returned: int = Field(ge=0, description="Records in `data`")
+    truncated: bool = Field(description="True when total > returned")
+
+
+# ---------------------------------------------------------------- health
+
+
+class Capabilities(ApiModel):
+    traffic: bool
+    eda: bool
+    temporal: bool
+    spatial: bool
+    graph: bool
+    predict: bool
+
+
+class MissingArtifact(ApiModel):
+    name: str = Field(examples=["spatial_layers"])
+    team: int = Field(examples=[5])
+    path: str = Field(description="Path relative to the repository root",
+                      examples=["outputs/2025/spatial_layers.geojson"])
+    capability: str = Field(examples=["spatial"])
+    reason: Literal["not_found", "not_integrated", "unreadable", "invalid_schema", "data_version_mismatch"]
+    message: str | None = None
+
+
+class HealthResponse(ApiModel):
+    status: Literal["ok", "degraded"] = Field(
+        description="degraded when an optional artifact is missing or invalid (see missing_artifacts)")
+    api_version: str = Field(default=API_VERSION)
+    data_version: str = Field(default=DATA_VERSION)
+    data_fingerprint: str = Field(
+        description="First 12 hex characters of the SHA-256 of traffic_clean.parquet",
+        examples=["6c4f0875dc6d"])
+    generated_at: datetime
+    rows_loaded: int = Field(ge=0)
+    cities_loaded: int = Field(ge=0)
+    model_loaded: bool
+    capabilities: Capabilities
+    missing_artifacts: list[MissingArtifact]
+
+
+# ---------------------------------------------------------------- cities
+
+
+class City(ApiModel):
+    city: str = Field(examples=["London"])
+    country: str = Field(examples=["United Kingdom"])
+    year_min: int
+    year_max: int
+    years: list[int] = Field(description="Years present in traffic_clean.parquet (may have gaps)")
+    n_locations: int = Field(ge=0)
+    metric_types: list[str] = Field(examples=[["2W_AADT", "AADT", "TR_AADT"]])
+    data_kinds: list[DataKind]
+    ml_label_ok_rate: FiniteFloat = Field(ge=0, le=1)
+    center: tuple[FiniteFloat, FiniteFloat] | None = Field(
+        description="[lon, lat] from assets/cities_metadata.csv; null when not available")
+    warning: str | None = Field(description="Caveat derived from data_kinds and metric_types")
+
+
+class CitiesResponse(Envelope[list[City]]):
+    pass
+
+
+# ---------------------------------------------------------------- traffic
+
+
+class Geometry(ApiModel):
+    """GeoJSON geometry in EPSG:4326 (lon, lat)."""
+
+    type: Literal["Point", "LineString", "MultiLineString", "MultiPoint", "Polygon", "MultiPolygon"]
+    coordinates: list[Any]
+
+
+class TrafficRecord(ApiModel):
+    """One row of traffic_clean.parquet in geometry_mode=point."""
+
+    city: str
+    year: int
+    location_id: str
+    direction: str
+    metric_type: str = Field(description="Exact metric of the source; AAWT_as_AADT, "
+                                         "AADT_weekday_proxy and *_modelled are not true AADT")
+    value: NullableFloat
+    unit: Unit = UNIT
+    data_kind: DataKind
+    flow_scope: FlowScope
+    osm_type: str | None
+    osm_lanes: NullableFloat
+    osm_maxspeed: NullableFloat = Field(description="km/h")
+    osm_oneway_implied: bool | None
+    osm_match_status: OsmMatchStatus
+    osm_download_date: str | None = Field(
+        description="OSM attributes reflect this date, not the data year (YYYY-MM-DD)")
+    months_covered: int | None = Field(
+        description="Months with at least one valid day; null means the provider published an "
+                    "annual figure (not missing coverage)")
+    coverage_known: bool = Field(
+        description="false when the provider published the annual figure itself, so months_covered is null")
+    quality_flags: str | None = Field(description="Flags separated by ';' (not ',')")
+    ml_label_ok: bool
+    lon: NullableFloat = Field(description="Representative point (midpoint for lines), EPSG:4326")
+    lat: NullableFloat
+
+
+class TrafficRecordFull(TrafficRecord):
+    """geometry_mode=full: the point fields plus the source geometry and remaining columns."""
+
+    country: str
+    location_id_kind: Literal["source_id", "geometry_derived"]
+    flow_scope_source: str | None
+    osmid: str | None
+    osm_name: str | None
+    osm_oneway: bool | None = Field(description="Upstream-code interpretation; prefer osm_oneway_implied")
+    n_valid_days: int | None
+    n_expected_days: int | None
+    s85: NullableFloat = Field(description="85th percentile speed, km/h")
+    savg: NullableFloat = Field(description="Mean speed, km/h")
+    tr_pct: NullableFloat = Field(description="Heavy vehicle share, percent (not vehicles per day)")
+    tr_savg: NullableFloat = Field(description="Heavy vehicle mean speed, km/h")
+    tr_s85: NullableFloat = Field(description="Heavy vehicle 85th percentile speed, km/h")
+    geometry: Geometry | None
+
+
+class TrafficPointResponse(PagedEnvelope[list[TrafficRecord]]):
+    """/traffic with geometry_mode=point (default)."""
+
+
+class TrafficFullResponse(PagedEnvelope[list[TrafficRecordFull]]):
+    """/traffic with geometry_mode=full."""
+
+
+# OpenAPI response of /traffic: one of the two models, chosen by geometry_mode
+TrafficResponse = Union[TrafficPointResponse, TrafficFullResponse]
+
+
+# ---------------------------------------------------------------- stats
+
+
+class EdaStat(ApiModel):
+    """One row of outputs/eda/eda_summary.json `by_city_road_type` (Team 2, real format)."""
+
+    city: str
+    metric_type: str
+    flow_scope: FlowScope
+    osm_type: str | None
+    year_window: str = Field(examples=["2017-2025"])
+    n_locations: int = Field(ge=0)
+    n_observations: int = Field(ge=0)
+    mean: NullableFloat
+    median: NullableFloat
+    iqr: NullableFloat
+    p10: NullableFloat
+    p90: NullableFloat
+    missing_lanes_rate: NullableFloat = Field(ge=0, le=1)
+    missing_maxspeed_rate: NullableFloat = Field(ge=0, le=1)
+
+
+class EdaResponse(Envelope[list[EdaStat]]):
+    pass
+
+
+class TemporalPoint(ApiModel):
+    """One year of a Team 3 series: temporal_summary.json city aggregate or temporal_panel station row."""
+
+    year: int
+    value: NullableFloat = Field(description="vehicles/day: city median (city series) or station value")
+    base_year_index: NullableFloat = Field(
+        description="Index with the Team 3 base year (2019) = 100; null when the base year is absent")
+    n_locations: int | None = Field(description="Stations behind the point (1 for a station series)")
+
+
+class TemporalSeries(ApiModel):
+    """One series never mixes metric_type or direction (Team 3 temporal panel/summary)."""
+
+    city: str
+    location_id: str | None = Field(description="null for a city-level series (summary), else the station")
+    metric_type: str
+    direction: str | None = Field(description="null for a city-level series, else the panel direction")
+    points: list[TemporalPoint]
+    trend: Literal["increasing", "decreasing", "stable"] | None = Field(
+        description="Team 3 trend class mapped from the Mann-Kendall test; null when the series has no test")
+    theil_sen_slope: NullableFloat = Field(description="Theil-Sen slope in vehicles/day/year")
+    mann_kendall_p_value: NullableFloat = Field(
+        description="Adjusted Mann-Kendall p-value (Holm at city level, Benjamini-Hochberg at station level)")
+    quality_flags: str | None = Field(
+        description="Station-panel flags separated by ';' (city-level series has none)")
+
+
+class TemporalResponse(Envelope[list[TemporalSeries]]):
+    pass
+
+
+# ---------------------------------------------------------------- layers
+
+
+class ClusterProperties(ApiModel):
+    """PROVISIONAL: from the code of assets/spatial_analysis.py, not from a delivered file."""
+
+    city: str
+    year: int
+    location_id: str
+    metric_type: str
+    value: NullableFloat
+    data_kind: DataKind
+    flow_scope: FlowScope
+    quality_flags: str | None
+    cluster_id: int
+    cluster_method: str
+    imputed_any: bool | None
+    lon: NullableFloat
+    lat: NullableFloat
+
+
+class LisaProperties(ApiModel):
+    """PROVISIONAL: from the code of assets/spatial_analysis.py, not from a delivered file."""
+
+    city: str
+    year: int
+    location_id: str
+    metric_type: str
+    value: NullableFloat
+    data_kind: DataKind
+    flow_scope: FlowScope
+    quality_flags: str | None
+    lisa_quadrant: Literal["HH", "LL", "HL", "LH", "Not Significant"]
+    lisa_p_value: NullableFloat
+    lisa_q_value: NullableFloat
+    significance: bool = Field(description="Team 5 lisa_significant (q_value < 0.05)")
+    lon: NullableFloat
+    lat: NullableFloat
+
+
+class GraphProperties(ApiModel):
+    """Team 4 graph features, matching the delivered graph_features.parquet (Team 4 branch).
+
+    The artifact has no year: one row per (city, location_id) serves every valid year. Unmatched
+    locations keep their row with null features. osm_type, flow_scope, direction, n_edges_matched
+    and matched_osmids stay in the artifact and are not served by contract v1.
+    """
+
+    city: str
+    location_id: str
+    betweenness_length: NullableFloat
+    betweenness_time: NullableFloat
+    betweenness_local_2km: NullableFloat
+    betweenness_local_5km: NullableFloat
+    degree_avg: NullableFloat
+    closeness_avg: NullableFloat
+    intersection_density_300m: NullableFloat
+    graph_match_status: str
+    direction_mode: str | None
+    lon: NullableFloat
+    lat: NullableFloat
+
+
+class ClusterFeature(ApiModel):
+    type: Literal["Feature"] = "Feature"
+    geometry: Geometry | None
+    properties: ClusterProperties
+
+
+class LisaFeature(ApiModel):
+    type: Literal["Feature"] = "Feature"
+    geometry: Geometry | None
+    properties: LisaProperties
+
+
+class GraphFeature(ApiModel):
+    type: Literal["Feature"] = "Feature"
+    geometry: Geometry | None
+    properties: GraphProperties
+
+
+class ClusterFeatureCollection(ApiModel):
+    """GeoJSON FeatureCollection in EPSG:4326."""
+
+    type: Literal["FeatureCollection"] = "FeatureCollection"
+    features: list[ClusterFeature]
+
+
+class LisaFeatureCollection(ApiModel):
+    """GeoJSON FeatureCollection in EPSG:4326."""
+
+    type: Literal["FeatureCollection"] = "FeatureCollection"
+    features: list[LisaFeature]
+
+
+class GraphFeatureCollection(ApiModel):
+    """GeoJSON FeatureCollection in EPSG:4326."""
+
+    type: Literal["FeatureCollection"] = "FeatureCollection"
+    features: list[GraphFeature]
+
+
+class ClusterLayerResponse(PagedEnvelope[ClusterFeatureCollection]):
+    layer_type: Literal["clusters"] = "clusters"
+
+
+class LisaLayerResponse(PagedEnvelope[LisaFeatureCollection]):
+    layer_type: Literal["lisa"] = "lisa"
+
+
+class GraphLayerResponse(PagedEnvelope[GraphFeatureCollection]):
+    layer_type: Literal["graph"] = "graph"
+
+
+# OpenAPI response of /layers/{layer_type}: one model per layer type
+LayerResponse = Union[ClusterLayerResponse, LisaLayerResponse, GraphLayerResponse]
+
+
+# ---------------------------------------------------------------- predict
+
+
+class PredictRequest(ApiModel):
+    """PROVISIONAL: example body of the spec (5.7). The final fields, allowed values and ranges
+    come from outputs/ml/model_schema.json. cluster_id and lisa_quadrant are never accepted."""
+
+    city: str
+    osm_type: str
+    osm_lanes: NullableFloat = None
+    osm_maxspeed: NullableFloat = None
+    osm_oneway_implied: bool | None = None
+    flow_scope: FlowScope
+    lon: FiniteFloat
+    lat: FiniteFloat
+
+
+class PredictionResult(ApiModel):
+    """PROVISIONAL until model_schema.json is delivered."""
+
+    predicted_aadt: FiniteFloat = Field(ge=0)
+    unit: Unit = UNIT
+    model_version: str
+    reference_interval: tuple[FiniteFloat, FiniteFloat] | None = Field(
+        description="Interval provided by Team 6, null when the model has none")
+    out_of_domain: bool = Field(description="Input outside the domain declared in model_schema.json")
+    warnings: list[str]
+    disclaimer: str = Field(description="A prediction is an association, not a causal effect")
+
+
+class PredictResponse(Envelope[PredictionResult]):
+    pass

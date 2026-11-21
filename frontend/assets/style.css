@@ -1,0 +1,14 @@
+html,
+body,
+[class*="css"] {
+    font-size: 16px;
+}
+
+[data-testid="stMetricValue"] {
+    font-size: 1.5rem;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #1f77b4 !important;
+}

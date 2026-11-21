@@ -1,0 +1,19 @@
+# Local publication service; independent of the group's full pipeline stack.
+name: fake_crawl
+services:
+  mock-web:
+    image: fake_crawl-web:local
+    build:
+      context: ..
+      dockerfile: fake_crawl/Dockerfile
+    environment:
+      RELEASE_FILE: /app/fake_crawl/releases/${RELEASE_NAME:-release_0.json}
+    volumes:
+      - ../datasets:/datasets:ro
+    ports:
+      - "127.0.0.1:8765:8765"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8765/robots.txt')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

@@ -1,0 +1,19 @@
+{
+  "retrieved_at_utc": "2026-10-24T09:20:22.969Z",
+  "source_url": "https://datos.madrid.es/dataset/202468-0-intensidad-trafico/resource/202468-186-intensidad-trafico/download/informacionubicacionpuntosmedida.pdf",
+  "catalog_url": "",
+  "catalog_index": "https://datos.gob.es/apidata/catalog/dataset/publisher/L01280796",
+  "publisher": "Ayuntamiento de Madrid (datos.madrid.es)",
+  "source_kind": "government_direct",
+  "method": "chrome_browser_download_via_vpn_extension",
+  "label": "Puntos de medida del tráfico en Madrid. Descripción y estructura de los datos",
+  "year": "",
+  "month": "",
+  "sha256": "2f1b9fc6917cfecf4246c739654d585ac8f2eba8f7a6cfc5ab657e390fe113c5",
+  "bytes": 248517,
+  "catalog_bytes": 248517,
+  "content_type": "application/pdf",
+  "etag": "\"1771194228.668435-248517-89658025\"",
+  "last_modified": "Sun, 15 Feb 2026 22:23:48 GMT",
+  "final_url": "https://datos.madrid.es/dataset/202468-0-intensidad-trafico/resource/202468-186-intensidad-trafico/download/informacionubicacionpuntosmedida.pdf"
+}

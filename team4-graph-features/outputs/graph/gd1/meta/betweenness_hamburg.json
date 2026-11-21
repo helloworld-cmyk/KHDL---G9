@@ -1,0 +1,38 @@
+{
+  "city": "Hamburg",
+  "k": 200,
+  "seed": 42,
+  "weight": "length",
+  "speed": {
+    "n_edges": 131292,
+    "n_missing_speed_before": 131292,
+    "n_missing_speed_after": 0,
+    "n_fallback_edges": 9,
+    "fallback_hwys": {
+      "busway": 3,
+      "road": 6
+    },
+    "speed_min": 4.0,
+    "speed_median": 30.0,
+    "speed_max": 130.0,
+    "time_min": 0.04285242530710089,
+    "time_median": 10.987382811040241,
+    "time_max": 452.86036196520905,
+    "n_times": 131292
+  },
+  "simple": {
+    "edges_multidigraph": 131292,
+    "edges_simple": 127243,
+    "parallel_edges_merged": 2733,
+    "selfloops_removed": 1316
+  },
+  "betweenness": {
+    "seconds": 75.0,
+    "edges": 127243,
+    "nonzero_edges": 94277,
+    "max": 0.08367051604612015
+  },
+  "graphml_after_mib": 85.4,
+  "seconds_total": 96.9,
+  "data_version": "79956ef691d2"
+}

@@ -1,0 +1,1 @@
+- liệu file gpkg có cần tiền xử lý không ??

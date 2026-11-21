@@ -8,7 +8,7 @@
 ## 1. Trường đầu vào
 
 - [MMM_MMM_Comptage.csv](raw/MMM_MMM_Comptage.csv)
-- [OSM_MMM_Filaire.csv](raw/OSM_MMM_Filaire.csv)
+- [OSM_MMM_Filaire.csv](raw/OSM_MMM_Filaire.csv), mô tả trong [OSM_MMM_FilaireNote.pdf](raw/OSM_MMM_FilaireNote.pdf)
 
 | Trường | Ý nghĩa |
 |---|---|
@@ -18,89 +18,125 @@
 | `mja_johvs`, `mja_pl_johvs`, `hp_*`, `hpm_*`, `hcj_*`, `hps_*`, `hcn_*`, `tir_tcj` | Các chỉ tiêu bổ sung theo nhóm ngày và khung giờ; không xuất |
 | `nb_canaux`, `list_canaux`, `nb_annee`, `list_annee`, `code_canal`, `descriptif_periode`, `time_days` | Thông tin kênh đo và kỳ khảo sát |
 | `objectid`, `name`, `highway`, `nom_commune` | Mã bản ghi và mô tả đường/địa phương |
-| `osm_id`, `name`, `highway`, `lanes`, `oneway`, `maxspeed` | Mã đường và thuộc tính trong bảng đường tham chiếu |
+| `osm_id`, `name`, `highway`, `lanes`, `oneway`, `maxspeed`, `junction` | Mã đường và thuộc tính trong bảng đường tham chiếu |
 | `x1`, `y1`, `x2`, `y2`, `lanes_forward`, `lanes_backward` | Tọa độ hai đầu đoạn và số làn từng chiều |
-| `Các cột còn lại của OSM_MMM_Filaire.csv` | Thuộc tính mạng đường, quản lý và thẻ OSM bổ sung; không xuất |
+| Các cột còn lại của `OSM_MMM_Filaire.csv` | Thuộc tính mạng đường, quản lý và thẻ OSM bổ sung; không xuất |
+
+Số đếm được gắn sẵn vào `osm_id` của bảng đường tham chiếu; bảng này được nhập từ OpenStreetMap và do Métropole kiểm duyệt.
 
 ## 2. Quy trình xử lý
 
 Theo [montpellier.ipynb](montpellier.ipynb):
 
-1. **Chọn đếm xe cơ giới.** Đọc `MMM_MMM_Comptage.csv`; loại các dòng có `type_compteur` chứa vélo, không phân biệt hoa thường. Việc lọc dựa trên loại phép đếm, không loại đường chỉ vì có hạ tầng xe đạp.
+1. **Đọc và bỏ đếm xe đạp.** Đọc `MMM_MMM_Comptage.csv`, loại mọi dòng có `type_compteur` chứa `vélo` (cố định và tạm thời).
 
-2. **Làm sạch chỉ số.** Chuyển `mja_jo`, `mja_tcj`, `mja_pl_tcj`, `v85ma_tcj`, `vtma_tcj` sang số; giá trị không đọc được, vô hạn hoặc âm thành thiếu. Đổi 0 thành thiếu ở lưu lượng tổng và vận tốc; riêng `mja_pl_tcj = 0` được giữ.
+2. **Làm sạch chỉ số.** Chuyển `mja_jo`, `mja_tcj`, `mja_pl_tcj`, `v85ma_tcj`, `vtma_tcj` sang số; giá trị âm thành thiếu, giá trị 0 của mọi cột trừ `mja_pl_tcj` cũng thành thiếu. Bỏ dòng thiếu `osm_id`, `annee`, `libelle_groupage`, `mja_jo` hoặc `mja_tcj`.
 
-3. **Bỏ dòng thiếu khóa và lưu lượng.** Yêu cầu đủ `osm_id`, `annee`, `libelle_groupage`, `mja_jo`, `mja_tcj`. Không yêu cầu có vận tốc hoặc số liệu xe hạng nặng ở bước này.
+3. **Chọn hướng đo.** Xét từng cặp `osm_id`, `annee`:
+   - Có nhãn `Sens cumulés` (tổng hai hướng): chỉ giữ các dòng tổng này.
+   - Đúng hai nhãn hướng ngược nhau (`A_B` và `B_A`, có thể có tiền tố `C_`/`D_`): lấy trung bình từng hướng qua các lần khảo sát rồi cộng hai hướng thành một dòng `Sens cumulés`. `mja_pl_tcj` chỉ cộng khi cả hai hướng có giá trị; V85 để thiếu; vận tốc trung bình cân theo `mja_tcj` khi cả hai hướng có giá trị.
+   - Còn lại (một hướng, hoặc nhiều nhãn không ghép được thành cặp): giữ từng hướng, lấy trung bình qua các lần khảo sát.
 
-4. **Ưu tiên tổng nguồn và gộp khảo sát lặp.** Xét từng mã OSM/năm: nếu có Sens cumulés, giữ các dòng tổng, bỏ hướng riêng. Nếu chưa có tổng, nhóm theo nhãn hướng và lấy trung bình các lần khảo sát; ghép thông tin loại đếm đi kèm.
+4. **Tổng hợp năm.** Nhóm theo `osm_id`, `annee`, `libelle_groupage`, lấy trung bình `mja_jo` → `AAWT`, `mja_tcj` → `AADT`, `mja_pl_tcj` → `TR_AADT`, `v85ma_tcj` → `s85`, `vtma_tcj` → `savg`. `raw_techno` là `type_compteur` nếu chỉ có một loại, ngược lại là danh sách các loại.
 
-5. **Nhận diện hai hướng đối nhau.** Chỉ gộp nếu nhóm có đúng hai nhãn tách được thành A_B/B_A hoặc A-B/B-A; hỗ trợ tiền tố C_/D_, chuẩn hóa chữ thường và khoảng trắng. Nhóm một hướng hoặc không xác định chắc chắn vẫn được giữ theo từng hướng.
+5. **Thuộc tính đường từ bảng tham chiếu, không ghép OSM.** Từ `OSM_MMM_Filaire.csv`:
+   - `osm_oneway`: `yes`/`true`/`1`/`reversed`/`-1` → `True`, `no`/`false`/`0` → `False`; nếu không có thẻ nhưng cả `lanes_forward` và `lanes_backward` > 0 thì `False`.
+   - `osm_oneway_implied`: như `osm_oneway`; nếu vẫn thiếu thì suy ra như `parse_oneway_implied` (motorway và vòng xuyến là một chiều, còn lại hai chiều), coi `UNKNOWN` là không có thẻ.
+   - `lanes`, `maxspeed` đọc bằng `parse_lanes`, `parse_maxspeed` (km/h).
+   - Hình học là đoạn thẳng từ (`x1`, `y1`) đến (`x2`, `y2`), đảo chiều khi `oneway` là `reversed`/`-1` để đi theo chiều xe chạy.
 
-6. **Tạo tổng hai chiều.** Cộng `mja_jo`, `mja_tcj`; chỉ cộng xe hạng nặng khi đủ cả hai giá trị. Vận tốc trung bình được cân theo `mja_tcj` nếu cả hai hướng có tốc độ; V85 tổng để thiếu vì không thể suy từ hai phân vị riêng.
+6. **Nối đếm với đường.** Nối `inner` theo `osm_id`; đổi `osm_id` → `osmid`, `libelle_groupage` → `raw_direction`, `name` → `osm_name`, `highway` → `osm_type`, `lanes` → `osm_lanes`, `maxspeed` → `osm_maxspeed`. `raw_oneway=False` với `Sens cumulés` (khi đó `raw_direction` để thiếu), `True` với các hướng riêng.
 
-7. **Chuẩn hóa bảng lưu lượng.** Kết hợp tổng nguồn, tổng tự tạo và các hướng giữ riêng. Nhóm theo `osm_id`, `annee`, `libelle_groupage`, lấy trung bình thành `AAWT`, `AADT`, `TR_AADT`, `s85`, `savg`; tạo `raw_techno` từ loại đếm. Không cân trung bình các khảo sát theo số ngày đo.
+7. **Kiểm tra.** Gọi `validate_dataset`: bỏ thiếu `AADT` hoặc hình học, giữ `2 <= AADT <= 200000`.
 
-8. **Chuẩn hóa bảng đường.** Đọc `OSM_MMM_Filaire.csv`; ánh xạ yes/true/1 thành một chiều, no/false/0 thành hai chiều, reversed/-1 thành một chiều. Giá trị chưa biết chỉ suy hai chiều khi số làn tiến và lùi đều dương; còn lại để thiếu.
-
-9. **Tạo hình học và nối đường.** Tạo LineString nối `(x1,y1)` với `(x2,y2)`, đảo hai đầu khi reversed/-1, gán EPSG:4326. Nối inner theo `osm_id`, lấy các thuộc tính OSM có sẵn; không gọi Overpass. Một dòng lưu lượng có thể nối với nhiều đoạn cùng mã OSM.
-
-10. **Gán hướng, kiểm tra và xuất.** Sens cumulés nhận `raw_oneway=False`, nhãn hướng thành thiếu; các hướng khác nhận `True`. Gọi `validate_dataset` dựa trên `AADT`, bỏ thiếu hình học/lưu lượng, giữ `2 <= AADT <= 200000`. Xuất mọi năm có dữ liệu thành `treated/Montpellier_AADT_AAWT_YYYY.geojson`, không ghi index.
+8. **Xuất.** `station_id` là `osm_id` của bảng đếm; `osmid` chỉ giữ khi dương, vì mã âm của bảng tham chiếu là relation OSM (vùng), không phải way. Giữ các năm 2015–2025. `finalize_treated` điền các cột cấp thành phố từ `assets/cities_metadata.csv`, ép kiểu theo schema chung và ghi `treated/Montpellier_AADT_AAWT_YYYY.geojson`. `check_city` kiểm tra lại các file vừa ghi.
 
 ## 3. Trường đầu ra
 
 | Trường | Ý nghĩa / đơn vị |
 |---|---|
+| `station_id` | `osm_id` mà số đếm gắn vào |
+| `year` | Năm |
+| `AADT` | Lưu lượng trung bình ngày năm, mọi loại ngày, lượt xe/ngày |
 | `AAWT` | Lưu lượng trung bình ngày làm việc, lượt xe/ngày làm việc |
-| `AADT` | Lưu lượng trung bình ngày năm, lượt xe/ngày |
 | `TR_AADT` | Lưu lượng xe hạng nặng trung bình ngày năm, lượt xe/ngày |
-| `s85` | Vận tốc phân vị 85, km/h |
-| `savg` | Vận tốc trung bình theo trường nguồn, km/h |
-| `raw_oneway` | Thông tin một hướng theo cách gán trong quy trình |
-| `raw_direction` | Nhãn hướng đo từ nguồn |
-| `raw_techno` | Loại thiết bị/phép đếm từ nguồn |
-| `osm_name` | Tên đường OSM |
+| `s85` | V85, km/h; thiếu khi hai hướng được cộng lại |
+| `savg` | Vận tốc trung bình, km/h |
+| `raw_oneway` | `False` với tổng hai hướng, `True` với một hướng |
+| `raw_direction` | Nhãn hướng `libelle_groupage`; thiếu với tổng hai hướng |
+| `raw_techno` | Loại bộ đếm `type_compteur` |
+| `osmid` | Mã way OSM của đoạn tham chiếu; thiếu với relation |
+| `osm_name` | Tên đường trong bảng tham chiếu |
 | `osm_type` | Loại đường theo thẻ highway |
-| `osm_lanes` | Số làn từ OSM |
-| `osm_oneway` | Thuộc tính đường một chiều từ OSM |
-| `osm_maxspeed` | Giới hạn tốc độ từ OSM, km/h |
-| `osmid` | Mã đường OSM được ghép |
-| `geometry` | Hình học điểm/đoạn đường, nằm ngoài properties |
+| `osm_lanes` | Số làn |
+| `osm_oneway` | Thẻ `oneway`; thiếu nếu đường không gắn thẻ |
+| `osm_oneway_implied` | Như `osm_oneway`, nhưng đường không gắn thẻ được suy ra: motorway và vòng xuyến là một chiều, còn lại hai chiều |
+| `osm_maxspeed` | Giới hạn tốc độ, km/h |
+| `coverage_known` | `False`: nguồn không cho biết số ngày đo |
+| `derivation_class` | `provider_annual` |
+| `network_scope` | `unverified` |
+| `source_url` | Trang nguồn ở trên |
+| `data_kind` | `observed` |
+| `metric_type` | `AADT;AAWT` |
+| `geometry` | Đoạn thẳng nối hai đầu đoạn tham chiếu, nằm ngoài properties |
 
-Một mã OSM có thể nối với nhiều đoạn tham chiếu. `raw_oneway` mô tả hướng đo; năm nằm trong tên file.
+`AADT_aashto`, `raw_name`, `raw_lanes`, `osm_distance`, `osm_nearest_distance`, `osm_n_candidates`, `importance_override`, `osm_download_date`, `n_valid_days`, `n_expected_days`, `months_covered`, `dow_month_cells`, `quality_flags` có trong schema chung nhưng luôn trống ở Montpellier. `osm_download_date` trống vì thuộc tính đường lấy từ bảng tham chiếu, không tải OSM.
 
 ## 4. Một bản ghi mẫu
 
-[Montpellier_AADT_AAWT_2024.geojson](treated/Montpellier_AADT_AAWT_2024.geojson):
+[Montpellier_AADT_AAWT_2025.geojson](treated/Montpellier_AADT_AAWT_2025.geojson):
 
 ```json
 {
   "type": "Feature",
   "properties": {
-    "AAWT": 2216.0,
-    "AADT": 1878.0,
-    "TR_AADT": null,
-    "s85": null,
-    "savg": null,
-    "raw_oneway": false,
-    "raw_direction": null,
-    "raw_techno": "compteur tournant",
-    "osm_name": null,
-    "osm_type": "tertiary",
-    "osm_lanes": null,
-    "osm_oneway": null,
-    "osm_maxspeed": 80.0,
-    "osmid": 9509726
+    "station_id": "12975523",
+    "year": 2025,
+    "AADT": 3278.0,
+    "AAWT": 3482.0,
+    "TR_AADT": 28.0,
+    "AADT_aashto": null,
+    "s85": 35.0,
+    "savg": 21.0,
+    "raw_name": null,
+    "raw_oneway": true,
+    "raw_direction": "Bertrand_Normale",
+    "raw_lanes": null,
+    "raw_techno": "compteur ponctuel",
+    "osmid": "12975523",
+    "osm_name": "Avenue du Professeur Grasset",
+    "osm_type": "residential",
+    "osm_lanes": 1.0,
+    "osm_oneway": true,
+    "osm_oneway_implied": true,
+    "osm_maxspeed": 30.0,
+    "osm_distance": null,
+    "osm_nearest_distance": null,
+    "osm_n_candidates": null,
+    "importance_override": null,
+    "osm_download_date": null,
+    "n_valid_days": null,
+    "n_expected_days": null,
+    "months_covered": null,
+    "dow_month_cells": null,
+    "coverage_known": false,
+    "derivation_class": "provider_annual",
+    "network_scope": "unverified",
+    "source_url": "https://data.montpellier3m.fr/dataset/comptage-vehicules-particuliers-de-montpellier ; https://data.montpellier3m.fr/dataset/filaire-des-voies-de-montpellier-mediterranee-metropole",
+    "data_kind": "observed",
+    "metric_type": "AADT;AAWT",
+    "quality_flags": null
   },
   "geometry": {
     "type": "LineString",
     "coordinates": [
       [
-        3.807002,
-        43.6023181
+        3.869341,
+        43.6197561
       ],
       [
-        3.8081567,
-        43.6031411
+        3.8693049,
+        43.6198297
       ]
     ]
   }

@@ -1,0 +1,9 @@
+MẪU 10%: 1980 máy
+== nấc P1 / spatial
+  fold 0: min_child_samples=50;n_estimators=200;num_leaves=15 r=5.0 MAE trong 0.2704 (42.5s)
+  fold 1: min_child_samples=50;n_estimators=200;num_leaves=15 r=5.0 MAE trong 0.2759 (46.8s)
+  fold 2: min_child_samples=50;n_estimators=200;num_leaves=31 r=5.0 MAE trong 0.2561 (53.0s)
+  fold 3: min_child_samples=50;n_estimators=200;num_leaves=15 r=5.0 MAE trong 0.2709 (46.3s)
+  fold 4: min_child_samples=50;n_estimators=200;num_leaves=15 r=5.0 MAE trong 0.2685 (48.3s)
+[nấc P1_mau10 spatial] MAE gộp 0.2651, TB fold 0.2651 ± 0.0276, Moran 0.045, 237s
+[nấc P2_mau10 spatial] MAE gộp 0.2676, TB fold 0.2676 ± 0.0279, Moran 0.026, 248s

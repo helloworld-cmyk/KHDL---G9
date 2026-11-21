@@ -1,0 +1,73 @@
+{
+  "city": "Zurich",
+  "data_version": "6c4f0875dc6d",
+  "updated_at_utc": "2026-11-16T03:37:12+00:00",
+  "fua": {
+    "source": "assets/GHS_FUA_UCDB2015_GLOBE_R2019A_54009_1K_V1_0/GHS_FUA_UCDB2015_GLOBE_R2019A_54009_1K_V1_0.gpkg",
+    "eFUA_name": "Zurich",
+    "eFUA_ID": 1479,
+    "country_iso": "CHE",
+    "buffer_m": 2000,
+    "fua_area_km2": 2589.4,
+    "buffer_area_km2": 3270.4,
+    "buffer_file": "outputs/graph/shared/geo/fua_buffer_zurich.geojson"
+  },
+  "traffic": {
+    "rows": 4044,
+    "locations": 221,
+    "locations_inside_polygon": 221
+  },
+  "graph": {
+    "source": "Overpass API (tải mới)",
+    "overpass_url": "https://lz4.overpass-api.de/api",
+    "downloaded_at_utc": "2026-11-05 14:47:59",
+    "network_type": "drive",
+    "simplify": true,
+    "nodes": 58083,
+    "edges": 137358,
+    "fallback_speed_kph": 50,
+    "weak_components": 1,
+    "weak_largest_share": 1.0,
+    "strong_components": 154,
+    "strong_largest_share": 0.9968,
+    "download_seconds": 413.6,
+    "load_seconds": 7.0,
+    "graphml_before_mib": 84.7,
+    "graphml_after_mib": 96.1
+  },
+  "speed": {
+    "n_edges": 137358,
+    "n_missing_speed_before": 137358,
+    "n_missing_speed_after": 0,
+    "n_fallback_edges": 17,
+    "fallback_hwys": {
+      "busway": 5,
+      "crossing": 4,
+      "link": 2,
+      "road": 6
+    },
+    "speed_min": 10.0,
+    "speed_median": 34.167682661325436,
+    "speed_max": 120.0,
+    "time_min": 0.06756103713498106,
+    "time_median": 9.346013559016917,
+    "time_max": 543.6185357893019,
+    "n_times": 137358
+  },
+  "betweenness": {
+    "k": 200,
+    "seed": 42,
+    "weight": "length",
+    "normalized": true,
+    "seconds": 81.2,
+    "edges": 136070,
+    "edges_used": 136070,
+    "parallel_edges_merged": 1054,
+    "selfloops_removed": 234,
+    "nonzero_edges": 99155,
+    "max": 0.0685473124203712,
+    "seconds_per_k": 0.406,
+    "estimate_k1000_seconds": 406.0,
+    "estimate_k1000_human": "6.8 phút"
+  }
+}

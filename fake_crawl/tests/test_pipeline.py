@@ -1,32 +1,42 @@
+import copy
 import json
+import shutil
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
-from fake_crawl.catalog import Catalog
-from fake_crawl.common import digest, safe_path, write_json
-from fake_crawl.crawler import Client, crawl_records, download, normalize
+from fake_crawl.catalog import Catalog, RELEASES
+from fake_crawl.common import canonical, fingerprint, safe_path, write_bytes, write_json
+from fake_crawl.crawler import Client, crawl_records
+from fake_crawl.parser import parse_raw
 from fake_crawl.server import ReplayServer
 
 
-class PipelineTest(unittest.TestCase):
+class PipelineTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        self.data = self.root / 'datasets'
-        self.raw = self.data / 'Test Country/Test City/raw/data.bin'
-        self.raw.parent.mkdir(parents=True)
-        self.raw.write_bytes(bytes(range(256)) * 100)
-        # Identical content at two distinct source indices must NOT lose an observation.
-        feature = dict(type='Feature', geometry=dict(type='Point', coordinates=[16.3, 48.2]), properties=dict(AADT='123', Street_id='001'))
-        self.features = [feature, feature, dict(feature, properties=dict(AAWT=234))]
-        write_json(self.data / 'Test Country/Test City/treated/City_AADT_2023.geojson', dict(type='FeatureCollection', features=self.features))
-        self.catalog = Catalog(self.data)
-        self.server = ReplayServer(('127.0.0.1', 0), self.catalog, page_size=2, chaos=True)
-        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.datasets = self.root / 'datasets'
+        feature = dict(type='Feature', id='001', geometry=dict(type='Point', coordinates=[16.4,48.2]),
+                       properties=dict(station_id='001', year=2025, AADT=123.25, AAWT=None,
+                                       osmid='1234567890123456789', raw_oneway=None,
+                                       osm_oneway=False, osm_n_candidates=2))
+        self.features = [feature, copy.deepcopy(feature), dict(copy.deepcopy(feature), id='002')]
+        self.path = 'Austria/Vienna/treated/Vienna_AADT_AAWT_2025.geojson'
+        self.collection = dict(type='FeatureCollection', name='Vienna', crs=dict(type='name', properties=dict(name='urn:ogc:def:crs:OGC:1.3:CRS84')), features=self.features)
+        write_json(self.datasets / self.path, self.collection)
+        previous = copy.deepcopy(self.collection)
+        for f in previous['features']:
+            f['properties']['year'] = 2024
+        write_json(self.datasets / self.path.replace('2025', '2024'), previous)
+        self.server = ReplayServer(('127.0.0.1',0), Catalog(self.datasets, RELEASES/'release_0.json'), page_size=2)
+        self.thread = threading.Thread(target=self.server.serve_forever,daemon=True)
         self.thread.start()
         self.base = f'http://127.0.0.1:{self.server.server_port}'
 
@@ -36,81 +46,232 @@ class PipelineTest(unittest.TestCase):
         self.thread.join(timeout=5)
         self.temp.cleanup()
 
-    def client(self, name='crawl', retries=4):
-        return Client(self.base, self.root / name, retries=retries, delay=0)
+    def release(self, number=1, fault=None):
+        self.server.catalog = Catalog(self.datasets, RELEASES/f'release_{number}.json', fault)
 
-    def test_crawl_chaos_partial_resume_and_exact_content(self):
-        first = crawl_records(self.client(), max_records=1)
-        self.assertFalse(first['passed'])
-        self.assertEqual(first['fetched'], 1)
-        report = crawl_records(self.client())
+    def client(self, name, retries=4):
+        return Client(self.base,self.root/'raw'/name,retries=retries,delay=0)
+
+    def test_publication_blocks_direct_access(self):
+        key = fingerprint(self.path)[:24]
+        self.assertEqual(self.client('zero').json('/api/sources?min_year=2025')['sources'], [])
+        for endpoint in [f'/items/{key}/0', f'/records?source={key}', f'/files/{key}', '/raw']:
+            with self.assertRaises(HTTPError) as context:
+                urlopen(self.base + endpoint)
+            self.assertEqual(context.exception.code,404)
+        report = crawl_records(self.client('initial'))
         self.assertTrue(report['passed'])
-        self.assertEqual(report['fetched'], 2)
-        self.assertGreater(report['metrics']['retries'], 0)
-        self.assertGreater(report['duplicate_links'], 0)
-        again = crawl_records(self.client())
-        self.assertEqual(again['fetched'], 0)
-        self.assertEqual(again['skipped'], 3)
-        output = next((self.root / 'crawl/normalized').rglob('*.geojson'))
-        features = json.loads(output.read_text(encoding='utf-8'))['features']
-        self.assertEqual(len(features), 3)
-        self.assertEqual(features[0]['properties']['Street_id'], '001')
-        self.assertEqual(features[0]['properties']['AADT'], 123)
+        self.assertTrue(report['no_new_data'])
+        self.release()
+        self.assertEqual(len(self.client('catalog').json('/api/sources?min_year=2025')['sources']),1)
 
-    def test_download_range_resume_integrity_and_corrupt_existing(self):
-        entry = self.catalog.manifest(kind='raw')[0]
-        client = self.client('files')
-        target = client.output / 'downloads' / entry['path']
-        target.parent.mkdir(parents=True)
-        partial = target.with_name(target.name + '.part')
-        partial.write_bytes(self.raw.read_bytes()[:701])
-        write_json(partial.with_name(partial.name + '.json'), dict(sha256=digest(self.raw)))
-        report = download(client)
+    def test_incremental_offline_portable_types_and_no_http_parse(self):
+        self.release()
+        report = crawl_records(self.client('first'),workers=2)
         self.assertTrue(report['passed'])
-        self.assertEqual(target.read_bytes(), self.raw.read_bytes())
-        events = [json.loads(line) for line in (client.output / 'requests.jsonl').read_text().splitlines()]
-        self.assertTrue(any(e['status'] == 206 for e in events))
-        self.assertEqual(len(download(self.client('files'))['verified_existing']), 1)
-        target.write_bytes(b'corrupted')
-        self.assertTrue(download(self.client('files'))['passed'])
-        self.assertEqual(digest(target), digest(self.raw))
+        self.assertEqual(report['new_records'],3)
+        self.assertFalse(list((self.root/'raw/first').rglob('*.geojson')))
+        archived = self.root/'portable'/'run'
+        shutil.copytree(self.root/'raw/first', archived)
+        with patch('urllib.request.urlopen',side_effect=AssertionError('Offline parse attempted HTTP')):
+            parsed = parse_raw(archived,self.root/'stage/datasets',self.root/'raw/.crawl-state')
+        self.assertTrue(parsed['passed'])
+        actual = json.loads((self.root/'stage/datasets'/self.path).read_text(encoding='utf-8'))
+        self.assertEqual(actual,self.collection)
+        self.assertIs(type(actual['features'][0]['properties']['year']),int)
+        self.assertIs(actual['features'][0]['properties']['osm_oneway'],False)
+        self.assertIsNone(actual['features'][0]['properties']['raw_oneway'])
+        self.assertEqual(actual['features'][0]['properties']['osmid'],'1234567890123456789')
+        self.assertEqual(len(actual['features']),3)  # identical observations retained
+        second = crawl_records(self.client('second'))
+        self.assertTrue(second['no_new_data'])
+        self.assertEqual(second['fetched'],0)
+        self.assertEqual(second['metrics']['requests'],1)  # discovery only, no detail/page requests
 
-    def test_retry_exhaustion_then_recovery(self):
-        report = download(self.client('files', retries=0))
+    def test_partial_resume_and_transient_faults(self):
+        self.release()
+        self.server.chaos=True
+        partial = crawl_records(self.client('partial'),max_records=1,workers=1)
+        self.assertFalse(partial['passed'])
+        self.assertGreater(partial['metrics']['retries'],0)
+        full = crawl_records(self.client('recovered'),workers=2)
+        self.assertTrue(full['passed'])
+        self.assertEqual(full['resumed'],1)
+        self.assertEqual(full['fetched'],2)
+        self.assertGreater(full['duplicate_links'],0)
+
+    def test_retry_exhaustion_does_not_advance_checkpoint(self):
+        self.release()
+        self.server.chaos=True
+        failed = crawl_records(self.client('failed',retries=0),workers=1)
+        self.assertFalse(failed['passed'])
+        recovered = crawl_records(self.client('retry'),workers=1)
+        self.assertTrue(recovered['passed'])
+        self.assertFalse(recovered['no_new_data'])
+
+    def test_changed_revision_is_fetched(self):
+        self.release()
+        self.assertTrue(crawl_records(self.client('first'))['passed'])
+        data=copy.deepcopy(self.collection)
+        data['features'][0]['properties']['AADT']=999
+        write_json(self.datasets/self.path,data)
+        self.release()
+        changed=crawl_records(self.client('changed'))
+        self.assertTrue(changed['passed'])
+        self.assertEqual(changed['fetched'],3)
+
+    def test_completed_archive_cannot_be_overwritten_by_another_fetch(self):
+        self.release()
+        client=self.client('completed')
+        self.assertTrue(crawl_records(client)['passed'])
+        before=(client.output/'sources.json').read_bytes()
+        with self.assertRaisesRegex(ValueError,'already complete'):
+            crawl_records(client)
+        self.assertEqual((client.output/'sources.json').read_bytes(),before)
+
+    def test_fetch_without_parse_is_redelivered_from_cache(self):
+        self.release()
+        first=crawl_records(self.client('downloaded'))
+        self.assertTrue(first['passed'])
+        pending=crawl_records(self.client('pending'))
+        self.assertFalse(pending['no_new_data'])
+        self.assertEqual(pending['fetched'],0)
+        self.assertEqual(pending['resumed'],3)
+        self.assertEqual(pending['pending_parse'],[self.path])
+        self.assertTrue(parse_raw(self.root/'raw/pending',self.root/'stage/datasets')['passed'])
+        self.assertTrue(crawl_records(self.client('after-parse'))['no_new_data'])
+
+    def test_restored_archive_acknowledges_stage_checkpoint_without_custom_flags(self):
+        self.release()
+        stage=self.root/'minio-stage'
+        raw=stage/'raw/downloaded'
+        self.assertTrue(crawl_records(Client(self.base,raw,delay=0))['passed'])
+        restored=self.root/'minio-download/run'
+        shutil.copytree(raw,restored)
+        self.assertTrue(parse_raw(restored,stage/'datasets')['passed'])
+        repeated=crawl_records(Client(self.base,stage/'raw/next',delay=0))
+        self.assertTrue(repeated['no_new_data'])
+
+    def test_parse_failure_rolls_back_files_and_does_not_consume_revision(self):
+        write_json(self.datasets/'Austria/Vienna/treated/Vienna_AADT_2025.geojson',self.collection)
+        self.release()
+        crawl_records(self.client('two-sources'))
+        targets=[self.root/'stage/datasets'/e['path'] for e in self.server.catalog.source_manifest(min_year=2025)]
+        for target in targets:write_json(target,{'previous':'valid'})
+        replace=Path.replace
+        def fail_second(path,destination):
+            if path.name=='1.geojson' and Path(destination)==targets[1]:
+                raise OSError('Simulated full disk during publication')
+            return replace(path,destination)
+        with patch.object(Path,'replace',fail_second):
+            report=parse_raw(self.root/'raw/two-sources',self.root/'stage/datasets')
         self.assertFalse(report['passed'])
-        self.assertEqual(len(report['failed']), 1)
-        self.assertTrue(download(self.client('files'))['passed'])
+        for target in targets:self.assertEqual(json.loads(target.read_text()),{'previous':'valid'})
+        retry=crawl_records(self.client('after-parse-error'))
+        self.assertFalse(retry['no_new_data'])
+        self.assertEqual(retry['fetched'],0)
+        self.assertEqual(retry['resumed'],6)
 
-    def test_changed_source_invalidates_checkpoint(self):
-        self.assertTrue(crawl_records(self.client())['passed'])
-        key = next(iter(self.catalog.sources))
-        self.catalog._features[key][2]['properties']['AAWT'] = 999
-        report = crawl_records(self.client())
-        self.assertTrue(report['passed'])
-        self.assertEqual(report['fetched'], 3)
-        self.assertEqual(report['skipped'], 0)
+    def test_inconsistent_source_cache_is_refreshed_on_retry(self):
+        self.release()
+        crawl_records(self.client('cached'))
+        cache=next((self.root/'raw/.crawl-state/cache').iterdir())
+        poisoned=copy.deepcopy(self.features[0]);poisoned['properties']['AADT']=999
+        write_json(cache/'payloads/0.json',poisoned)
+        write_bytes(cache/'html/0.html',('<script id="record-data" type="application/json">'+canonical(poisoned)+'</script>').encode())
+        failed=crawl_records(self.client('bad-cache'))
+        self.assertFalse(failed['passed'])
+        self.assertTrue((cache/'refresh.required').exists())
+        fixed=crawl_records(self.client('fixed-cache'))
+        self.assertTrue(fixed['passed'])
+        self.assertEqual(fixed['fetched'],3)
+        self.assertFalse((cache/'refresh.required').exists())
 
-    def test_path_and_origin_guards(self):
-        for relative in ('../secret', '/etc/passwd', 'C:/Windows/file', '..\\file', 'D:other'):
-            with self.assertRaises(ValueError):
-                safe_path(self.root, relative)
-        with self.assertRaises(ValueError):
-            self.client().url('https://outside.example/data')
+    def test_multi_source_failure_keeps_checkpoint_transactional(self):
+        other=copy.deepcopy(self.collection)
+        write_json(self.datasets/'Austria/Vienna/treated/Vienna_AADT_2025.geojson',other)
+        self.release()
+        actual_fetch=Client.fetch
+        failures={'enabled':True}
+        sources=self.server.catalog.source_manifest(min_year=2025)
+        second_id=sources[-1]['id']
+        def fail_second(client,path):
+            if failures['enabled'] and f'/items/{second_id}/' in path:
+                raise OSError('Simulated second source outage')
+            return actual_fetch(client,path)
+        with patch.object(Client,'fetch',fail_second):
+            failed=crawl_records(self.client('multi-failed'),workers=1)
+        self.assertFalse(failed['passed'])
+        self.assertEqual(failed['new_sources'],1)
+        recovered=crawl_records(self.client('multi-recovered'),workers=1)
+        self.assertTrue(recovered['passed'])
+        self.assertEqual(recovered['new_sources'],2)
+        self.assertEqual(recovered['new_records'],6)
+        self.assertGreaterEqual(recovered['resumed'],3)
 
-    def test_quality_preserves_missing_and_rejects_invalid(self):
-        cleaned, issues = normalize(dict(type='Feature', geometry=dict(type='Point', coordinates=[200, 90]), properties=dict(AADT=None, AAWT=True)))
-        self.assertIsNone(cleaned['properties']['AADT'])
-        self.assertIn('invalid AAWT', issues)
-        self.assertIn('invalid WGS84 Point/LineString', issues)
-        self.assertIn('missing valid AADT/AAWT', issues)
+    def test_force_fetch_cannot_mutate_an_earlier_raw_snapshot(self):
+        self.release()
+        crawl_records(self.client('first'))
+        before={p.relative_to(self.root/'raw/first').as_posix():p.read_bytes()
+                for p in (self.root/'raw/first').rglob('*.html')}
+        self.server.catalog.release['label']='Changed publication page label'
+        self.assertTrue(crawl_records(self.client('forced'),force=True)['passed'])
+        for relative,content in before.items():
+            self.assertEqual((self.root/'raw/first'/relative).read_bytes(),content)
+        self.assertTrue(parse_raw(self.root/'raw/first',self.root/'old-stage/datasets')['passed'])
 
-    def test_unknown_routes_and_manifest_city_filter(self):
-        with self.assertRaises(HTTPError) as context:
-            urlopen(self.base + '/files/not-a-real-id')
-        self.assertEqual(context.exception.code, 404)
-        self.assertEqual(len(self.client().json('/api/manifest?city=Test%20City')['files']), 2)
-        self.assertEqual(self.client().json('/api/manifest?city=missing')['files'], [])
+    def test_corrupt_raw_rejected_without_overwriting_stage(self):
+        self.release()
+        crawl_records(self.client('first'))
+        stage=self.root/'stage/datasets'
+        original=stage/self.path
+        write_json(original,dict(keep='previous valid data'))
+        payload=next((self.root/'raw/first').rglob('payloads/0.json'))
+        write_json(payload,dict(type='Feature',properties=dict(AADT=-999)))
+        report=parse_raw(self.root/'raw/first',stage)
+        self.assertFalse(report['passed'])
+        self.assertEqual(json.loads(original.read_text()),dict(keep='previous valid data'))
+
+    def test_fault_profiles_do_not_mutate_source_and_are_not_repaired(self):
+        for fault in ('negative-aadt','missing-column'):
+            with self.subTest(fault=fault):
+                self.release(fault=fault)
+                report=crawl_records(self.client(fault))
+                self.assertTrue(report['passed'])
+                target=self.root/fault/'datasets'
+                parsed=parse_raw(self.root/'raw'/fault,target)
+                self.assertTrue(parsed['passed'])
+                actual=json.loads((target/self.path).read_text(encoding='utf-8'))
+                props=actual['features'][0]['properties']
+                if fault=='negative-aadt': self.assertEqual(props['AADT'],-1)
+                else: self.assertTrue(all('osmid' not in f['properties'] for f in actual['features']))
+                self.assertEqual(json.loads((self.datasets/self.path).read_text()),self.collection)
+                with urlopen(self.base) as response:
+                    self.assertIn(b'FAULT INJECTION',response.read())
+
+    def test_traversal_origin_and_lock_guards(self):
+        for relative in ('../file','/absolute','C:/file','a/../../file','a\\b','file:ads'):
+            with self.assertRaises(ValueError):safe_path(self.root,relative)
+        with self.assertRaises(ValueError):self.client('urls').url('https://outside.example/file')
+        state=self.root/'state';state.mkdir();(state/'crawler.lock').write_text('occupied')
+        with self.assertRaises(ValueError):crawl_records(self.client('locked'),state_dir=state)
+
+    def test_cli_contract_in_subprocess(self):
+        self.release()
+        output=self.root/'raw/cli'
+        command=[sys.executable,'-m','fake_crawl','crawl','--base-url',self.base,'--output',str(output),'--delay','0']
+        result=subprocess.run(command,capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        offline=subprocess.run([sys.executable,'-m','fake_crawl','parse','--input',str(output),'--output',str(self.root/'cli-stage/datasets')],capture_output=True,text=True)
+        self.assertEqual(offline.returncode,0,offline.stderr)
+
+    def test_release_configs_cumulative(self):
+        configs=[json.loads((RELEASES/f'release_{i}.json').read_text()) for i in range(4)]
+        self.assertEqual(configs[0]['max_year'],{})
+        self.assertEqual(set(configs[1]['max_year']),{'Vienna','Zurich','Hamburg','Oslo'})
+        self.assertEqual(set(configs[2]['max_year'])-set(configs[1]['max_year']),{'London','Madrid'})
+        self.assertEqual(len(configs[3]['max_year']),23)
+        for a,b in zip(configs,configs[1:]):self.assertTrue(set(a['max_year'])<=set(b['max_year']))
 
 
-if __name__ == '__main__':
-    unittest.main()
+if __name__=='__main__':unittest.main()

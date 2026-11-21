@@ -1,0 +1,30 @@
+{
+  "release": 3,
+  "label": "Dot 3",
+  "default_max_year": 2024,
+  "max_year": {
+    "Amsterdam": 2025,
+    "Barcelona": 2025,
+    "Birmingham": 2025,
+    "Bordeaux": 2025,
+    "Cardiff": 2025,
+    "Copenhagen": 2025,
+    "Edinburgh": 2025,
+    "Geneva": 2025,
+    "Glasgow": 2025,
+    "Hamburg": 2025,
+    "Lille": 2025,
+    "London": 2025,
+    "Luxembourg": 2025,
+    "Madrid": 2025,
+    "Malmo": 2025,
+    "Manchester": 2025,
+    "Montpellier": 2025,
+    "Oslo": 2025,
+    "Rennes": 2025,
+    "Rouen": 2025,
+    "Stockholm": 2025,
+    "Vienna": 2025,
+    "Zurich": 2025
+  }
+}

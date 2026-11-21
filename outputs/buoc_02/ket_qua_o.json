@@ -1,0 +1,31 @@
+{
+  "n_thanh_pho": 21,
+  "thanh_pho": [
+    "Berlin",
+    "Birmingham",
+    "Brno",
+    "Cardiff",
+    "Copenhagen",
+    "Dublin",
+    "Edinburgh",
+    "Geneva",
+    "Glasgow",
+    "Grenoble",
+    "Hamburg",
+    "London",
+    "Luxembourg",
+    "Madrid",
+    "Manchester",
+    "Montpellier",
+    "Oslo",
+    "Paris",
+    "Rennes",
+    "Rouen",
+    "Zurich"
+  ],
+  "nguong_r": 0.02,
+  "o_theo_luat_km": 1.0,
+  "o_cuoi_km": 5.0,
+  "ghi_chu": "nan = không khoảng nào đạt ngưỡng → DỪNG, hỏi người dùng",
+  "thoi_gian_s": 4.0
+}

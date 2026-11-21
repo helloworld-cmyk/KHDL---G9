@@ -2,9 +2,6 @@
 ### Librairies ###
 ##################
 
-import warnings
-warnings.filterwarnings('ignore')
-
 # Classics 
 import pandas as pd
 
@@ -76,7 +73,17 @@ def hourly_to_aadt(df, sensor_id_name, time_name, counts_name, speeds_name = {},
     - limit_hours: maximum number of consecutive NaNs to fill values with linear interpolation
     - minimum_hours: minimum hours to have a valid day to use within the aggregates
     """
-    
+
+    # One record per sensor and hour (the autumn clock change repeats an hour)
+    duplicated = df.index.duplicated(keep=False)
+    if duplicated.any():
+        examples = ', '.join(str(key) for key in df.index[duplicated].unique()[:3])
+        raise ValueError(
+            f'hourly_to_aadt: {duplicated.sum()} rows share the same ({sensor_id_name}, {time_name}), '
+            f'for example {examples}. Repeated hours usually come from the autumn clock change; '
+            'resolve them before calling hourly_to_aadt.'
+        )
+
     # Step 1: Create a complete hourly index
     # Create a DataFrame of all possible sensor_id + time combinations
     min_time, max_time = df.index.levels[1].min(), df.index.levels[1].max()

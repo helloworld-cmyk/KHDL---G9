@@ -1,0 +1,5 @@
+# After installing requirements.txt, use:
+# python -m pip install --no-deps -r requirements-pytrack.txt
+# PyTrack's older dependency pins conflict with the current Python 3.11 GIS
+# environment. The shared helper was verified against this installed version.
+pytrack-lib==2.0.8

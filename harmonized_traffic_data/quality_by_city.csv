@@ -1,0 +1,36 @@
+city,country,status,layer1_rows,clean_rows,notes,years,n_years,locations,missing_osm_oneway,missing_osm_oneway_implied,osm_matched,coverage_known,median_months_covered,ml_label_ok,duplicate_key_rows,same_value_copies_rows,station_moved_rows,metric_types,data_kinds
+Vienna,Austria,run,684,2736,,2016-2025,10,71,0.3611,0.0292,0.9708,0.0,,1.0,0,0,0,AADT;AAWT;TR_AADT;TR_AAWT,observed
+Brno,Czechia,run,5296,5296,,2015-2023,9,589,0.6811,0.0357,0.9643,0.0,,1.0,0,0,0,AADT,observed
+Copenhagen,Denmark,run,482,482,The source keeps only the latest count of each count number (t_nr); each count number has one year.,2015-2025,11,482,0.5477,0.029,0.971,0.0,,1.0,0,0,0,AADT,observed
+Helsinki,Finland,run,560,1120,Representative-day counts.,2015-2024,10,56,0.25,0.0179,0.9821,0.0,,1.0,0,0,20,AADT_weekday_proxy;TR_AADT_weekday_proxy,proxy
+Paris,France,run,1887,3774,All 68 weekly files of 2023 (49 large files on Drive).,2023-2023,1,1887,0.1945,0.0265,0.9735,1.0,12.0,1.0,0,0,0,AADT;AAWT,observed
+Grenoble,France,run,113,113,,2022-2022,1,113,0.1681,0.0265,0.9735,0.0,,1.0,0,0,0,AADT,observed
+Toulouse,France,run,5376,10752,Sensor location changes between years; layer 2 flags station_moved and multi_geometry_id.,2018-2023,6,2368,0.7065,0.0608,0.9392,0.0,,0.8681,1438,42,14,AAWT;TR_AAWT,observed
+Lyon,France,run,1695,1695,,2019-2024,6,1695,0.2614,0.0018,0.9982,0.0,,1.0,0,0,0,AAWT,observed
+Lille,France,run,8441,16882,,2015-2025,11,3768,0.6102,0.0264,0.9736,0.0,,1.0,0,0,0,AAWT;TR_AAWT,observed
+Bordeaux,France,run,2774,3192,,2019-2025,7,546,0.3086,0.0025,0.9975,0.0,,1.0,0,0,0,AAWT;TR_AAWT,observed
+Rennes,France,run,4062,6305,,2015-2025,11,2133,0.5972,0.0057,0.9943,0.0,,0.9997,0,0,0,AADT;TR_AADT,observed
+Marseille,France,run,10393,31179,"Run from the regional source file, keep the paper filter. Provider: modelled road base (TMJA modelled for roads without data, ""reste un modele""); after AADT != 800: ATMOSUD 8658, GESTIONNAIRE 1219, FORFAITAIRE 555 rows.",2020-2020,1,10193,0.4995,0.0893,0.9107,0.0,,0.0,1182,287,0,2W_AADT_modelled;AADT_modelled;TR_AADT_modelled,modelled
+Rouen,France,run,2485,4970,,2015-2025,11,1747,0.5416,0.0028,0.9972,0.0,,1.0,0,0,4,AADT;AAWT,observed
+Montpellier,France,run,16285,42273,,2015-2025,11,1746,0.6114,0.0,0.997,0.0,,0.2237,40310,40310,0,AADT;AAWT;TR_AADT,observed
+Berlin,Germany,run,423,1692,,2023-2024,2,217,0.2199,0.0213,0.9787,1.0,12.0,1.0,0,0,0,AADT;AAWT;TR_AADT;TR_AAWT,observed
+Hamburg,Germany,run,3429,6858,,2015-2025,11,364,0.3094,0.0134,0.9915,0.0,,1.0,0,0,0,AADT;AAWT,observed
+Dublin,Ireland,run,546,1092,,2023-2023,1,546,0.6136,0.011,0.9963,1.0,12.0,0.9963,0,0,0,AADT;AAWT,observed
+Milan,Italy,run,80,160,2024 covers January to November only: flag partial_year_jan_nov; no extrapolation.,2023-2024,2,40,0.225,0.0,1.0,1.0,11.5,1.0,0,0,0,AADT;AAWT,observed
+Luxembourg,Luxembourg,run,1420,5356,About 110 posts in the FUA in 2016-2020 and about 180 from 2021; 2025 lacks the PC counter group: flag network_change.,2016-2025,10,219,0.7944,0.0697,0.9303,1.0,12.0,1.0,0,0,880,AADT;AAWT;TR_AADT;TR_AAWT,observed
+Amsterdam,Netherlands,run,9790,9790,Model values; years 2019 and 2025 only.,2019-2025,2,4939,0.5143,0.0651,0.9349,0.0,,0.0,0,0,0,AADT_modelled,modelled
+Oslo,Norway,run,4216,4216,"API annual average daily traffic per VEHICLE registration point; provider annual_coverage_percentage kept in raw, not used.",2015-2025,11,861,0.4511,0.0002,0.9998,0.0,,1.0,0,0,0,AADT,observed
+Lisbon,Portugal,run,32,128,Hourly counts of both directions per sensor; one hand-made LineString per sensor and direction (paper referential); hours without record are missing values (sum(min_count=1)).,2021-2024,4,5,0.0,0.0,1.0,1.0,3.0,1.0,0,0,0,AADT;AAWT;TR_AADT;TR_AAWT,observed
+Valencia,Spain,run,222,222,"Paper source qlik_datos_imd_mobilitat 2016-2022 (Ajuntament de Valencia, 32 points); portal removed, file from the paper repository; IMD of working days, holidays excluded, as named in the municipal ODS files; the ODS sections (ATA codes) are another network, not appended; station_id = numero.",2016-2022,7,32,0.0946,0.0315,0.9685,1.0,12.0,1.0,0,0,0,AAWT,observed
+Barcelona,Spain,run,2515,5030,"aforaments-detall 2017-2025; AAWT by M1 day-group weighting, AADT added; holiday day group not documented (AAWT up to about 2% high).",2017-2025,9,512,0.0354,0.0179,0.9821,1.0,12.0,1.0,0,0,114,AADT;AAWT,observed
+Madrid,Spain,run,19563,39124,"Government source datos.madrid.es: 15-minute history (208627) 2022-2025 and location shapefiles (202468, arrows turned into oriented lines as in the paper).",2022-2025,4,4882,0.1369,0.0144,0.9856,1.0,12.0,0.9576,3266,3220,828,AADT;AAWT,observed
+Malmo,Sweden,run,2135,2135,Representative-day counts.,2015-2025,11,790,0.5232,0.0215,0.9785,0.0,,1.0,0,0,0,AADT_weekday_proxy,proxy
+Stockholm,Sweden,run,17740,33266,Values are AMVD (non-holiday Mon-Fri) stored in the AADT column as in the paper; Totalt rule in layer 2.,2015-2025,11,2928,0.4966,0.03,0.97,0.0,,0.5318,0,0,0,AAWT_as_AADT;TR_AAWT_as_AADT,observed
+Zurich,Switzerland,run,2022,4044,Hourly counts 2015-2025 from traffic_all_years.parquet; 2026 left out (year not closed).,2015-2025,11,221,0.1266,0.0,1.0,1.0,12.0,1.0,0,0,66,AADT;AAWT,observed
+Geneva,Switzerland,run,525,1050,The SITG service keeps only the last counting year of each point; each station id has one year; years 2015-2025 as published.,2015-2025,8,525,0.3867,0.0133,0.9905,0.0,,1.0,0,0,0,AADT;AAWT,observed
+London,United Kingdom,run,23893,71679,DfT AADF; raw_oneway = False; data_kind and flags per row from raw_techno via derivation_map.csv.,2015-2025,11,2884,0.6126,0.0105,0.9895,0.0,,0.3368,0,0,3597,2W_AADT;AADT;TR_AADT,observed;provider_estimated
+Birmingham,United Kingdom,run,2694,8082,DfT AADF; raw_oneway = False; data_kind and flags per row from raw_techno via derivation_map.csv.,2015-2025,11,361,0.5583,0.0367,0.9633,0.0,,0.4287,0,0,945,2W_AADT;AADT;TR_AADT,observed;provider_estimated
+Manchester,United Kingdom,run,2081,6243,DfT AADF; raw_oneway = False; data_kind and flags per row from raw_techno via derivation_map.csv.,2015-2025,11,264,0.4844,0.0091,0.9909,0.0,,0.3152,0,0,285,2W_AADT;AADT;TR_AADT,observed;provider_estimated
+Glasgow,United Kingdom,run,2236,6708,DfT AADF; raw_oneway = False; data_kind and flags per row from raw_techno via derivation_map.csv.,2015-2025,11,265,0.3175,0.0197,0.9803,0.0,,0.2889,0,0,603,2W_AADT;AADT;TR_AADT,observed;provider_estimated
+Edinburgh,United Kingdom,run,1164,3492,DfT AADF; raw_oneway = False; data_kind and flags per row from raw_techno via derivation_map.csv.,2015-2025,11,155,0.5876,0.0687,0.9313,0.0,,0.2826,0,0,507,2W_AADT;AADT;TR_AADT,observed;provider_estimated
+Cardiff,United Kingdom,run,1019,3057,DfT AADF; raw_oneway = False; data_kind and flags per row from raw_techno via derivation_map.csv.,2015-2025,11,161,0.4289,0.0029,0.9971,0.0,,0.4544,0,0,618,2W_AADT;AADT;TR_AADT,observed;provider_estimated
