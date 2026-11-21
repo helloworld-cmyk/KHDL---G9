@@ -151,11 +151,3 @@ hs_err_pid*.log
 
 # Team 6 Bước 6: đồ thị OSM tải về (~0,5 GB), không commit
 outputs/buoc_06/cache/
-
-# Local publication web used to exercise traffic_crawl; not part of the repo.
-/fake_crawl/
-/handoff/
-/HANDOFF.md
-/MANIFEST.json
-/.dockerignore
-/runs/

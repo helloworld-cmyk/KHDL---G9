@@ -8,4 +8,6 @@ Sample files with illustrative values. Field names and types follow KE_HOACH_V4_
 | `pipeline_history.jsonl` | Data team (`pipeline run`, append only) to `data/` and bucket `serve` | Backend `/pipeline/runs`; dashboard pipeline screen |
 | `current.json` | Data team (`pipeline.release publish`, `rollback`) to bucket `serve` | Backend, to locate the release being served |
 | `release_manifest.json` | Data team (`pipeline run`, end of run) as `releases/<release_id>/manifest.json` | Backend (artifact checksums); `pipeline.release rollback` |
+| `model_schema.json` | AI team (`assets.train_traffic_model`) as `outputs/ml/model_schema.json` | Backend `/model/schema`, `/predict`; dashboard prediction form |
+| `train_summary.json` | AI team (`assets.train_traffic_model`) as `outputs/ml/train_summary.json` | `pipeline run` (copied into the `model` part of `pipeline_run.json`) |
 | `plan_v3.2.md` | Duy | Reference only; merged into the v4.0 plan |
