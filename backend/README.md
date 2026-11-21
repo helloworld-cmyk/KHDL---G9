@@ -8,20 +8,34 @@ API FastAPI **chỉ đọc**, phục vụ dữ liệu giao thông đã hài hòa
 
 ## Trạng thái hiện tại
 
-Contract **1.3.0**, ngày 2026-11-08.
+Contract **1.5.0**, ngày 2026-11-20. Dữ liệu đọc từ bucket `serve` trên MinIO (kế hoạch 3B.1) khi đặt `S3_*`, hoặc từ thư mục trên đĩa (xem mục "Nguồn dữ liệu"). Release trên bucket do `python -m pipeline.release` xuất bản (`pipeline/release.py`).
 
 | Endpoint | Trạng thái | Nguồn |
 |---|---|---|
-| `GET /api/v1/health` | Chạy | Trạng thái server, capability, artifact còn thiếu |
+| `GET /api/v1/health` | Chạy | Trạng thái server, capability, artifact còn thiếu, và lần chạy pipeline gần nhất (`last_updated`, `pipeline_status`, `pipeline_run_id`, `new_data`) |
+| `GET /api/v1/pipeline/runs` | Chạy; trả danh sách rỗng khi pipeline chưa chạy lần nào | Pipeline: `pipeline_history.jsonl` |
+| `GET /api/v1/model/schema` | Chạy khi có model; 503 `model_not_loaded` khi chưa | Team 6: `outputs/ml/model_schema.json` |
 | `GET /api/v1/cities` | Chạy, dữ liệu thật | Team 1: `quality_by_city.csv`, `cities_metadata.csv`, parquet |
 | `GET /api/v1/traffic` | Chạy, dữ liệu thật; đã đối chiếu 7 bản ghi với parquet | Team 1: `traffic_clean.parquet` |
 | `GET /api/v1/stats/eda` | Chạy, dữ liệu thật; 749/749 dòng khớp file | Team 2: `outputs/eda/eda_summary.json` |
 | `GET /api/v1/stats/temporal` | Chạy, dữ liệu thật: chuỗi theo thành phố/năm từ `temporal_summary.json`, chuỗi theo trạm từ `temporal_panel.parquet`, xu hướng Theil-Sen/Mann-Kendall từ `station_mann_kendall_theil_sen.parquet` | Team 3: `outputs/temporal/*` |
 | `GET /api/v1/layers/clusters`, `/layers/lisa` | Chạy, dữ liệu thật từ `spatial_layers.geojson` (các thành phố/năm có trong file) | Team 5: `outputs/2025/spatial_layers.geojson` |
 | `GET /api/v1/layers/graph` | Chạy, dữ liệu thật từ `graph_features.parquet` (hiện có Hamburg, Oslo, Zurich); kiểm tra `data_version` khớp parquet | Team 4: `outputs/graph/graph_features.parquet` |
-| `POST /api/v1/predict` | 503 `model_not_loaded`, chờ Team 6 | `outputs/ml/model_pipeline.joblib`, `model_schema.json` |
+| `POST /api/v1/predict` | Phần đọc và service đã có, đã chạy thử với model thật của Team 6 (xem mục "Dự báo"). Trả 503 `model_not_loaded` cho tới khi Team 6 ghi hai file vào `outputs/ml/` | Team 6: `outputs/ml/model_pipeline.joblib`, `model_schema.json` |
 
-Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần khởi động lại server: endpoint tương ứng tự chuyển từ 503 sang 200 nếu file hợp lệ. Ngoại lệ: Team 6 cần Team 7 viết thêm phần đọc (xem mục "Tích hợp artifact mới").
+Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần khởi động lại server: endpoint tương ứng tự chuyển từ 503 sang 200 nếu file hợp lệ. Điều này giờ đúng cho cả Team 6.
+
+**Endpoint giai đoạn 3** (kế hoạch 7.9): khuôn đã có, đều trả 503 `not_integrated` cho tới khi chức năng được tích hợp (mục "Tích hợp artifact mới", bước 5). Định dạng lấy theo kế hoạch, chưa đối chiếu file thật.
+
+| Endpoint | Chức năng | Artifact |
+|---|---|---|
+| `GET /api/v1/quality/stations`, `/quality/cities` | F5 (Huy) | `outputs/quality/station_review.parquet`, `city_review.csv` |
+| `GET /api/v1/layers/network-aadt` | F1 (Mai) | `outputs/network_aadt/<city>.parquet` |
+| `GET /api/v1/context/cities` | Bối cảnh thành phố (Long, Khanh) | `outputs/context/city_year_context.csv` |
+| `GET /api/v1/bottleneck/stations`, `/bottleneck/cuts` | F8 (Duy) | `outputs/bottleneck/vc_stations.parquet`, `cuts.parquet` |
+| `GET /api/v1/bottleneck/nodes` | F8 M3 (Duy, Thái) | `outputs/bottleneck/nodes.parquet` |
+| `GET /api/v1/placement/allocation` | F2 phần 1 (Thái) | `outputs/placement/allocation.csv` |
+| `GET /api/v1/placement/candidates` | F2 phần 2 (Thái) | `outputs/placement/candidates.parquet` |
 
 ## Cài đặt
 
@@ -29,11 +43,45 @@ Dùng Python 3.11 và venv `.venv-311` ở gốc repo. Chạy mọi lệnh từ 
 
 ```powershell
 py -3.11 -m venv .venv-311
+.\.venv-311\Scripts\python.exe -m pip install --upgrade pip
 .\.venv-311\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv-311\Scripts\python.exe -m pip install -r backend/requirements.txt
 ```
 
-`backend/requirements.txt` chỉ chứa những thư viện mà `requirements.txt` ở gốc repo chưa có: fastapi 0.162.2, starlette 1.10.0, uvicorn 0.54.0, pydantic 2.14.3, pytest 9.2.0, httpx 0.28.1. Các phiên bản này đã được kiểm tra cài được trên Python 3.11.9. Dự án ghim `pandas<3`, nên không dùng Python 3.14 hay pandas 3.
+Phải nâng pip trước. Venv mới tạo từ Python 3.11.9 đi kèm pip 24.0. Trên Windows bảng mã cp1252, pip 24.0 đọc `backend/requirements.txt` theo bảng mã đó và dừng với `UnicodeDecodeError` ở chữ tiếng Việt trong phần ghi chú. Pip 26.3 đọc được file này (đã thử ngày 2026-11-21).
+
+`backend/requirements.txt` chỉ chứa những thư viện mà `requirements.txt` ở gốc repo chưa có: fastapi 0.162.2, starlette 1.10.0, uvicorn 0.54.0, pydantic 2.14.3, pytest 9.2.0, httpx 0.28.1, boto3 1.44.5 (đọc MinIO) và moto 5.2.5 (chỉ dùng cho test). Các phiên bản này đã được kiểm tra cài được trên Python 3.11.9. Dự án ghim `pandas<3`, nên không dùng Python 3.14 hay pandas 3.
+
+## Nguồn dữ liệu
+
+Backend chọn nơi đọc dữ liệu theo biến môi trường:
+
+| Biến | Nơi đọc | Dùng khi |
+|---|---|---|
+| `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` (và `S3_BUCKET_SERVE`, mặc định `serve`) | Release mà object `current.json` của bucket trỏ tới (plan v3.2, mục 3B.1) | Docker Compose, demo |
+| `TEAM7_DATA_ROOT` | Thư mục trên đĩa có cấu trúc giống gốc repo, ví dụ `data/releases/<id>` | Chạy thử một release mà không cần MinIO |
+| (không đặt biến nào) | Gốc repo | Phát triển, test |
+
+**Khi đọc từ MinIO:**
+1. Backend đọc `current.json` và kiểm tra năm trường của nó.
+2. Tải các artifact của release vào `TEAM7_CACHE_DIR/<release_id>/` (mặc định `<thư mục tạm>/team7-serve-cache`). Release là bất biến, nên file đã có thì không tải lại.
+3. Nạp các file đó bằng đúng các bộ đọc như khi đọc từ đĩa.
+4. Kiểm tra SHA-256 của `traffic_clean.parquet` phải bằng `dataset_version` trong con trỏ.
+
+Thiếu bucket hay `current.json`, không kết nối được MinIO, hoặc con trỏ sai: server không khởi động, và log nêu rõ lý do.
+
+**Đổi release (publish mới hoặc rollback):** pipeline đổi `current.json` rồi khởi động lại backend. Backend không có endpoint để nạp lại dữ liệu.
+
+**`pipeline_run.json` và `pipeline_history.jsonl`:** nằm ở gốc bucket (hoặc gốc thư mục dữ liệu khi đọc từ đĩa). Hai file này được đọc khi có request, cache 10 giây, nên `/health` và `/pipeline/runs` cập nhật được cả những lần chạy lỗi, vốn không khởi động lại backend.
+
+Ví dụ chạy với MinIO ở máy local (PowerShell):
+
+```powershell
+$env:S3_ENDPOINT = "http://127.0.0.1:9000"; $env:S3_ACCESS_KEY = "<key>"; $env:S3_SECRET_KEY = "<secret>"
+.\.venv-311\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Khi khởi động, log có thêm một dòng `release <release_id> (run ..., data ...) from <endpoint>: N file(s) downloaded ...`.
 
 ## Chạy server
 
@@ -65,9 +113,24 @@ Chi tiết đầy đủ ở `/docs` và `openapi.json`.
 | `GET /stats/eda` | `city` (bắt buộc), `metric_type`, `flow_scope` |
 | `GET /stats/temporal` | `city` (bắt buộc), `location_id`, `metric_type` |
 | `GET /layers/{clusters,lisa,graph}` | `city`, `year` (bắt buộc), `bbox`, `limit`, `geometry_mode` |
-| `POST /predict` | Body JSON. Hiện là bản tạm theo spec 5.7; bản cuối sẽ theo `model_schema.json` của Team 6 |
+| `POST /predict` | Body JSON gồm 10 đầu vào của model: `city`, `year` (2015–2025), `flow_scope`, `osm_type`, `lon`, `lat` (bắt buộc); `direction`, `osm_lanes`, `osm_maxspeed`, `osm_oneway_implied` (có thể bỏ trống). Xem mục "Dự báo" |
+| `GET /model/schema` | (không có). Trả nguyên văn `model_schema.json`, không bọc envelope |
+| `GET /pipeline/runs` | `limit` (1–200, mặc định 20). Kết quả sắp từ mới nhất tới cũ nhất |
+| `GET /quality/stations` | `city` (bắt buộc), `year`, `muc_tin_cay` (`khong_nen_dung`, `dung_duoc_co_ghi_chu`, `tin_cay`, `chua_du_thong_tin`), `can_kiem_tra` (`true`/`false`), `limit` |
+| `GET /quality/cities` | `year` |
+| `GET /layers/network-aadt` | `city` (bắt buộc), `bbox`, `limit` |
+| `GET /context/cities` | `city` (bỏ trống: mọi thành phố) |
+| `GET /bottleneck/stations` | `city` (bắt buộc), `year`, `k` (0 < k ≤ 1: tính lại V/C với K này), `limit` |
+| `GET /bottleneck/cuts` | `city` (bắt buộc), `bien_the` (`chi_doan`, `co_nut`), `limit` |
+| `GET /bottleneck/nodes` | `city` (bắt buộc), `limit` |
+| `GET /placement/allocation` | `city` (bắt buộc), `n` (0–1000: tính lại cho ngân sách n máy) |
+| `GET /placement/candidates` | `city` (bắt buộc), `k` (1–500, mặc định 25), `w_dac_trung`, `w_dia_ly`, `w_bat_dinh` (≥ 0, mặc định 1, không được cùng bằng 0) |
 
-Mọi response thành công (trừ `/health`) có `api_version`, `data_version`, `generated_at` (UTC), `unit` (`vehicles_per_day`) và `data`. `/traffic` và `/layers/*` có thêm `total`, `returned`, `truncated`.
+Mọi response thành công (trừ `/health` và `/model/schema`) có `api_version`, `data_version`, `generated_at` (UTC), `unit` (`vehicles_per_day`) và `data`. `/traffic`, `/layers/*` và `/pipeline/runs` có thêm `total`, `returned`, `truncated`.
+
+**Các trường pipeline của `/health`** (mục 3B.6 của plan). Cả bốn trường là `null` khi pipeline chưa chạy lần nào:
+- `pipeline_status`, `pipeline_run_id`: lấy từ `pipeline_run.json`, tức lần chạy gần nhất, kể cả khi lần đó lỗi;
+- `last_updated`, `new_data`: `finished_at` và `new_data` của lần chạy thành công gần nhất trong `pipeline_history.jsonl`. Nếu lần gần nhất lỗi, hai trường này vẫn là của lần thành công trước đó.
 
 ## Đường dẫn input
 
@@ -83,15 +146,16 @@ Mọi đường dẫn **chỉ được khai báo trong `backend/config.py`** và
 | 4 | `outputs/graph/graph_features.parquet` | Không | Có |
 | 5 | `outputs/2025/spatial_layers.geojson` | Không | Có |
 | 6 | `outputs/ml/model_pipeline.joblib`, `outputs/ml/model_schema.json` | Không | Không |
+| Giai đoạn 3 | 9 artifact ở bảng "Endpoint giai đoạn 3" | Không; chỉ nạp khi chức năng đã tích hợp | Không |
 
-Backend không ghi vào `harmonized_traffic_data/`, `assets/` hay `outputs/`. Chạy server hay chạy test cũng không ghi file nào ra ngoài `backend/`, vì bytecode cache và cache của pytest đã được tắt.
+Backend không ghi vào `harmonized_traffic_data/`, `assets/` hay `outputs/`, và không ghi gì lên bucket. Thứ duy nhất nó ghi là cache release vào `TEAM7_CACHE_DIR` khi đọc từ MinIO. Test ghi file giả vào thư mục tạm của pytest. Bytecode cache và cache của pytest đã được tắt.
 
 ## Phiên bản dữ liệu và contract
 
 - **`data_version`: `v2`**, là phiên bản của các lớp dữ liệu hài hòa (`traffic_paper_v2`, `traffic_clean`).
 - **`data_fingerprint`** (trong `/health`) là 12 ký tự đầu SHA-256 của `traffic_clean.parquet`, hiện là **`6c4f0875dc6d`** (khớp `harmonized_traffic_data/SHA256SUMS`).
 - **Team 2 và Team 4 ghi giá trị này vào file của mình** dưới tên `data_version`. Backend so sánh hai giá trị: nếu output của một team được tính từ parquet cũ, capability đó tắt với `reason: data_version_mismatch`. Đã kiểm tra với cả Team 2 (`/stats/eda`) và Team 4 (`/layers/graph`).
-- **Contract** có phiên bản riêng (`info.version` trong OpenAPI, hiện là 1.3.0). Mọi thay đổi trường hay hành vi đều ghi trong `CHANGELOG_CONTRACT.md`.
+- **Contract** có phiên bản riêng (`info.version` trong OpenAPI, hiện là 1.4.0). Mọi thay đổi trường hay hành vi đều ghi trong `CHANGELOG_CONTRACT.md`.
 
 ## Cách xử lý missing
 
@@ -131,7 +195,7 @@ Mọi lỗi có dạng `{"error": {"code", "message", "details"}}`. Bảng đầ
 | 404 | `not_found` | Route hoặc `layer_type` không tồn tại; layer hay EDA không có dữ liệu cho city/year được hỏi (`details.available` liệt kê những gì có) |
 | 413 | `limit_too_large` | `limit` > 5000 |
 | 422 | `invalid_prediction_input` | Body `/predict` sai schema |
-| 503 | `artifact_unavailable` | Thiếu hoặc hỏng output của team khác (`details.artifacts[].reason`) |
+| 503 | `artifact_unavailable` | Thiếu hoặc hỏng output của team khác (`details.artifacts[].reason`); hoặc `/pipeline/runs` không đọc được `pipeline_history.jsonl`, hay file đó sai mục 3B.4 (`details.file`, `reason`, `message`) |
 | 503 | `model_not_loaded` | Chưa có model Team 6 |
 | 500 | `internal_error` | Lỗi ngoài dự kiến; server ghi log phương thức và đường dẫn |
 
@@ -181,7 +245,19 @@ ERROR:    Application startup failed. Exiting.
 - `requests.get`, kết nối mới mỗi lần: 2,4 ms;
 - `requests.Session()`: 1,6 ms.
 
-**11. `/predict` trả 503 `model_not_loaded`.** Chưa có model Team 6. Khi Team 6 bàn giao cả `model_pipeline.joblib` lẫn `model_schema.json`, Team 7 tích hợp và mở endpoint.
+**11. `/predict` trả 503 `model_not_loaded`.** Thiếu hoặc hỏng một trong hai file của Team 6; `details.artifacts[].reason` và `message` nêu file nào và vì sao. Hai lý do hay gặp:
+- `model_pipeline: not_found`: model đang nằm ở `outputs/model/aadt_model.joblib` (tên cũ). Team 6 cần ghi vào `outputs/ml/model_pipeline.joblib`.
+- `model_pipeline: invalid_schema` với message `saved with another scikit-learn version`: model được lưu bằng phiên bản scikit-learn khác với `.venv-311`. Cần train lại, hoặc cài đúng phiên bản đã dùng để lưu.
+
+**12. `/predict` trả 200 nhưng `out_of_domain: true`.** Đầu vào nằm ngoài miền dữ liệu train mà `model_schema.json` khai báo. Ví dụ: thành phố không có trong tập train (Amsterdam), hoặc tọa độ nằm ngoài khoảng min–max. Kết quả vẫn được trả nhưng kém tin cậy; `warnings` nêu từng trường.
+
+**13. Server không khởi động khi đọc từ MinIO.** Log có `RequiredDataError` kèm một trong các lý do sau:
+- `current.json not found`: pipeline chưa publish release nào. Chạy `pipeline init` rồi publish.
+- `cannot read bucket 'serve'`: MinIO chưa chạy, sai `S3_ENDPOINT` hoặc sai khóa truy cập, hoặc chưa tạo bucket.
+- `release_path ...` hoặc `data_version ...`: `current.json` sai khung mục 3B.1. Báo lại người viết bước publish.
+- `... is not the file current.json names`: file `traffic_clean.parquet` trong cache hoặc trên bucket không khớp con trỏ. Xóa thư mục cache mà log nêu tên để backend tải lại; nếu vẫn lỗi thì release trên bucket bị hỏng.
+
+**14. `/pipeline/runs` trả 503 `artifact_unavailable`.** `pipeline_history.jsonl` có một dòng sai mục 3B.4 (`details.message` ghi số dòng), hoặc không đọc được file. Trong lúc đó `/health` vẫn trả 200, với bốn trường pipeline là `null`.
 
 ## Kiểm thử và kiểm tra tích hợp
 
@@ -191,7 +267,7 @@ ERROR:    Application startup failed. Exiting.
 .\.venv-311\Scripts\python.exe -m backend.scripts.benchmark --spawn       # đo hiệu năng qua HTTP thật (tự khởi động uvicorn ở cổng 8765)
 ```
 
-- Unit test dùng **dữ liệu giả**: `backend/tests/fake_data.py` và `backend/tests/fixtures/FAKE_*`, với thành phố `FakeCityA`/`FakeCityB`. Dữ liệu giả không bao giờ được dùng khi chạy server thật hay khi sinh mock sample.
+- Unit test dùng **dữ liệu giả**: `backend/tests/fake_data.py` và `backend/tests/fixtures/FAKE_*`, với thành phố `FakeCityA`/`FakeCityB`. Model giả của `/predict` (`backend/tests/fake_model.py`) được train ngay lúc chạy test, không commit file pickle. Các lần chạy pipeline giả nằm trong `backend/tests/fake_pipeline.py`. Phần đọc MinIO được test trên bucket giả lập của `moto` (`backend/tests/test_storage.py`), không cần MinIO thật. Dữ liệu giả không bao giờ được dùng khi chạy server thật hay khi sinh mock sample.
 - `backend/tests/test_real_data.py` đọc dữ liệu thật (chỉ đọc) và tự bỏ qua nếu không có parquet.
 - Một số test bảo đảm `openapi.json` và các mock sample khớp với code. Nếu báo lệch, hãy sinh lại theo mục dưới.
 
@@ -203,20 +279,50 @@ ERROR:    Application startup failed. Exiting.
 .\.venv-311\Scripts\python.exe -m backend.tests.fixtures.build_fake_fixtures # backend/tests/fixtures/FAKE_*
 ```
 
+## Dự báo (`POST /predict`)
+
+**Team 6 bàn giao hai file:**
+- `outputs/ml/model_pipeline.joblib`: dict mà `assets/train_traffic_model.py` ghi ra, gồm `pipeline`, `features`, `target_transform` (`log10`) và `smearing_factor`. File được nạp bằng `joblib`, tức là unpickle, và việc này chạy code nằm trong file. Vì vậy backend chỉ nạp đúng đường dẫn khai báo trong `config.py`.
+- `outputs/ml/model_schema.json`: theo mục 3B.5 của `contracts/plan_v3.2.md`, gồm `model_version`, `target` (`AADT`), `target_unit` (`vehicles_per_day`), `data_version`, `trained_at` và `fields`. `fields` phải có đúng 10 trường, mỗi trường có `type` và `required`, có thể thêm `allowed`, `min`, `max`.
+
+**Kiểm tra lúc khởi động.** Capability `predict` chỉ bật khi:
+- cả hai file hợp lệ;
+- file model được lưu bằng cùng phiên bản scikit-learn với server;
+- model chạy được một dự đoán thử trên đầu vào dựng từ `model_schema.json`.
+
+Nếu một điều kiện không đạt, `/health` ghi `invalid_schema` kèm lý do.
+
+**Đầu vào được đưa vào model y như lúc Team 6 train** (`load_training_data`):
+- Trường chữ: giữ nguyên giá trị; trường bỏ trống thành `"Unknown"`.
+- `osm_oneway_implied`: thành `"yes"`, `"no"` hoặc `"Unknown"`.
+- Trường số: bỏ trống thì model tự điền median của tập train.
+
+Kết quả = 10^(dự đoán log10) × `smearing_factor`. Test `test_real_team6_model_reproduces_its_own_test_predictions` kiểm tra lại điều này: dùng đúng `outputs/ml/model_pipeline.joblib` và `model_schema.json` thật, lấy đầu vào của 60 dòng từ `traffic_clean.parquet`, backend cho ra đúng các giá trị trong `outputs/ml/test_predictions.csv` (file script train ghi cùng lần chạy; chỉ đọc khóa và `predicted_aadt`, nên CSV có thêm cột đặc trưng hay không đều được). Thiếu một trong các file đó thì test được bỏ qua.
+
+**Miền dữ liệu và cảnh báo:**
+- Trường mà `model_schema.json` đánh dấu `required` nhưng bị bỏ trống: trả **422 `invalid_prediction_input`**.
+- Giá trị nằm ngoài `allowed` hoặc ngoài [`min`, `max`]: vẫn dự báo, nhưng `out_of_domain: true` và `warnings` có dòng `out_of_domain: ...`.
+- Trường tùy chọn bị bỏ trống: `warnings` có dòng `missing: ...`.
+- `data_version` của model khác `data_fingerprint` đang phục vụ: vẫn dự báo, `warnings` có dòng `data_version: ...`. Đây là ngoại lệ có chủ đích so với các team khác (xem `CHANGELOG_CONTRACT.md`).
+- `reference_interval` luôn là `null`, vì model hiện tại không có khoảng tin cậy.
+
 ## Tích hợp artifact mới
 
 Dành cho Team 7. Mỗi lần chỉ tích hợp một artifact:
 
 1. **Đọc schema thật** của file được bàn giao (cột, kiểu, null, khóa, `data_version`).
-2. **Viết phần đọc** `read_<artifact>(path, context)` trong `backend/loaders.py` và đăng ký vào `OPTIONAL_READERS`. Phần đọc trả dữ liệu đã kiểm tra, hoặc ném `ValueError` (sai định dạng) hay `DataVersionMismatch`.
+2. **Viết phần đọc** `read_<artifact>(path, context)` và đăng ký: artifact giai đoạn 1–2 trong `backend/loaders.py` (`OPTIONAL_READERS`), artifact giai đoạn 3 trong `backend/extension_readers.py` (`EXTENSION_READERS`). Phần đọc giai đoạn 3 dùng khuôn chung `read_table()`: đủ cột, có dòng, một `data_version` bằng `data_fingerprint`, không trùng khóa; rồi kiểm từng cột bằng `text`, `number`, `integer`, `flag`, `choice`, `codes`, `lon_lat`, `wkb_geometry`. Phần đọc trả dữ liệu đã kiểm tra, hoặc ném `ValueError` (sai định dạng) hay `DataVersionMismatch`. Artifact là thư mục mỗi thành phố một file (`outputs/network_aadt/`) khai `per_city=True` trong `config.py`.
 3. **Map dữ liệu sang response** trong `backend/services/` (router không chứa logic đọc).
-4. **Viết test** trên fixture giả `FAKE_*` và test đối chiếu với file thật. Cập nhật `CHANGELOG_CONTRACT.md`, `openapi.json`, `integration_checks.md`.
+4. **Viết test** trên fixture giả `FAKE_*` (giai đoạn 3: `backend/tests/fake_extensions.py`) và test đối chiếu với file thật. Cập nhật `CHANGELOG_CONTRACT.md`, `openapi.json`, `integration_checks.md`.
+5. **Giai đoạn 3: bật chức năng** khi đã qua G2 và có `pipeline-2b` (kế hoạch 7.9): thêm tên capability vào `INTEGRATED_EXTENSIONS` trong `backend/config.py`, ghi một dòng vào `contracts/CHANGELOG.md`. Mỗi chức năng một PR. Trước bước này, endpoint trả 503 `not_integrated` và artifact không làm `/health` thành `degraded`.
 
 ## Cấu trúc thư mục
 
 ```
 backend/
 ├── main.py, config.py, schemas.py, errors.py, loaders.py, filters.py
+├── extension_readers.py  # phần đọc artifact giai đoạn 3 (F5, F1, bối cảnh, F8, F2)
+├── storage.py      # nguồn dữ liệu: thư mục trên đĩa hoặc bucket serve (plan v3.2)
 ├── routers/        # chỉ khai báo tham số và gọi service
 ├── services/       # map dữ liệu sang response
 ├── scripts/        # export_openapi, build_mock_samples, integration_check, benchmark

@@ -10,3 +10,7 @@ uvicorn==0.54.0
 pydantic==2.14.3
 pytest==9.2.0
 httpx==0.28.1
+# Plan v3.2: đọc bucket serve trên MinIO (chỉ import khi đặt S3_*). Đã cài kiểm tra ngày 2026-11-18.
+boto3==1.44.5
+# Chỉ cho test: giả lập S3 trong bộ nhớ (backend/tests/test_storage.py), không cần MinIO thật.
+moto[s3]==5.2.5

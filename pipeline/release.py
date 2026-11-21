@@ -1,0 +1,602 @@
+"""Publish pipeline runs as releases on the MinIO bucket `serve` (plan 3B.1, 3B.7).
+
+    python -m pipeline.release publish --data-dir <D> --run-id <run_id>
+    python -m pipeline.release push-status --data-dir <D>
+    python -m pipeline.release rollback --release-id <release_id>
+    python -m pipeline.release push --data-dir <D> --release-id <release_id>
+
+publish order (3B.7): freeze <D>/workspace/<run_id> into <D>/releases/<release_id> -> push every
+release object -> manifest.json -> check SHA-256 on the bucket -> current.json -> traffic_crawl ack.
+The backend reads current.json last, so it never sees a release that is half pushed.
+
+Bucket settings come from S3_ENDPOINT, S3_ACCESS_KEY, S3_SECRET_KEY and S3_BUCKET_SERVE (default
+`serve`). Exit codes (3B.3): 0 success; 10 skipped, one line of reason on stdout; 1 error, reason
+on stderr. Progress goes to stderr, so the last stdout line is the step message.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import logging
+import os
+import re
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+logger = logging.getLogger("pipeline.release")
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+EXIT_OK, EXIT_ERROR, EXIT_SKIPPED = 0, 1, 10
+
+# 3B.1: run_id is the UTC start time; release_id is the run_id, with -2, -3... when taken.
+RUN_ID = re.compile(r"^\d{8}T\d{6}Z$")
+RELEASE_ID = re.compile(r"^\d{8}T\d{6}Z(?:-[1-9]\d*)?$")
+
+PARQUET = "harmonized_traffic_data/traffic_clean.parquet"
+# Without these three files the backend refuses to start, so a release must hold them.
+REQUIRED_ARTIFACTS = (PARQUET, "harmonized_traffic_data/quality_by_city.csv", "assets/cities_metadata.csv")
+MANIFEST = "manifest.json"
+POINTER = "current.json"
+RUN_FILE = "pipeline_run.json"
+HISTORY_FILE = "pipeline_history.jsonl"
+DISK_ONLY = ("datasets",)  # 3B.1: datasets/ stays on disk, it is not pushed to bucket serve
+NOT_ARTIFACTS = (MANIFEST, RUN_FILE)  # written by publish and push-status, not by the run's steps
+DATASET_VERSION = "v2"  # version of the harmonized layers (traffic_paper_v2, traffic_clean)
+
+
+class ReleaseError(RuntimeError):
+    """The command cannot finish; the message says why and what to do."""
+
+
+# ---------------------------------------------------------------- files
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def read_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_json(path: Path, document: Any) -> None:
+    """Written whole or not at all."""
+    partial = path.with_name(path.name + ".part")
+    partial.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(partial, path)
+
+
+def release_files(root: Path) -> list[str]:
+    """Files of a release tree to push, relative and sorted: all but datasets/, manifest.json and
+    pipeline_run.json."""
+    files = []
+    for path in root.rglob("*"):
+        if not path.is_file() or path.name.endswith(".part"):
+            continue
+        relative = path.relative_to(root).as_posix()
+        if relative.split("/", 1)[0] in DISK_ONLY or relative in NOT_ARTIFACTS:
+            continue
+        files.append(relative)
+    return sorted(files)
+
+
+def code_commit() -> str | None:
+    """Commit of the code that ran (3B.1 manifest); None outside a git checkout."""
+    try:
+        result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True,
+                                timeout=10, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    commit = result.stdout.strip()
+    return commit if result.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", commit) else None
+
+
+def check_run_id(run_id: str) -> None:
+    if not RUN_ID.match(run_id):
+        raise ReleaseError(f"run_id {run_id!r} is not YYYYMMDDTHHMMSSZ (plan 3B.1)")
+
+
+def check_release_id(release_id: str) -> None:
+    if not RELEASE_ID.match(release_id):
+        raise ReleaseError(f"release_id {release_id!r} is not <run_id> or <run_id>-N (plan 3B.1)")
+
+
+# ---------------------------------------------------------------- bucket
+
+
+@dataclass(frozen=True)
+class S3Config:
+    endpoint: str
+    access_key: str = field(repr=False)
+    secret_key: str = field(repr=False)
+    bucket: str = "serve"
+    region: str = "us-east-1"  # MinIO ignores it; botocore needs one
+
+    @classmethod
+    def from_env(cls) -> S3Config:
+        values = {name: os.environ.get(name, "").strip() for name in ("S3_ENDPOINT", "S3_ACCESS_KEY", "S3_SECRET_KEY")}
+        missing = [name for name, value in values.items() if not value]
+        if missing:
+            raise ReleaseError(f"MinIO is required (plan 3B.1): set {', '.join(missing)}")
+        return cls(endpoint=values["S3_ENDPOINT"], access_key=values["S3_ACCESS_KEY"],
+                   secret_key=values["S3_SECRET_KEY"],
+                   bucket=os.environ.get("S3_BUCKET_SERVE", "").strip() or "serve")
+
+
+def make_client(config: S3Config) -> Any:
+    """boto3 S3 client for MinIO, as the backend creates it (backend/storage.py)."""
+    import boto3
+    from botocore.config import Config
+
+    return boto3.client(
+        "s3", endpoint_url=config.endpoint, aws_access_key_id=config.access_key,
+        aws_secret_access_key=config.secret_key, region_name=config.region,
+        config=Config(s3={"addressing_style": "path"}, connect_timeout=5, read_timeout=60,
+                      retries={"max_attempts": 3, "mode": "standard"}))
+
+
+class Bucket:
+    """The calls release.py makes on bucket serve. Any S3 failure becomes a ReleaseError."""
+
+    def __init__(self, config: S3Config, client: Any = None):
+        self.name = config.bucket
+        self.where = f"{config.endpoint}/{config.bucket}"
+        self.client = client if client is not None else make_client(config)
+
+    def _call(self, action: str, key: str, function: Callable[[], Any]) -> Any:
+        from botocore.exceptions import BotoCoreError, ClientError
+
+        try:
+            return function()
+        except ClientError as exc:
+            code = exc.response.get("Error", {}).get("Code", "error")
+            raise ReleaseError(f"cannot {action} s3://{self.name}/{key} on {self.where}: {code} ({exc})") from None
+        except BotoCoreError as exc:
+            raise ReleaseError(f"cannot {action} s3://{self.name}/{key} on {self.where}: {exc}") from None
+
+    def check(self) -> None:
+        self._call("open bucket", "", lambda: self.client.head_bucket(Bucket=self.name))
+
+    def put_file(self, key: str, path: Path) -> None:
+        self._call("upload", key, lambda: self.client.upload_file(str(path), self.name, key))
+
+    def put_bytes(self, key: str, body: bytes, content_type: str = "application/json") -> None:
+        self._call("write", key, lambda: self.client.put_object(Bucket=self.name, Key=key, Body=body,
+                                                                ContentType=content_type))
+
+    def size(self, key: str) -> int | None:
+        """Object size in bytes, None when the object does not exist."""
+        from botocore.exceptions import BotoCoreError, ClientError
+
+        try:
+            head = self.client.head_object(Bucket=self.name, Key=key)
+        except ClientError as exc:
+            if str(exc.response.get("Error", {}).get("Code")) in ("404", "NoSuchKey", "NotFound"):
+                return None
+            raise ReleaseError(f"cannot read s3://{self.name}/{key} on {self.where}: {exc}") from None
+        except BotoCoreError as exc:
+            raise ReleaseError(f"cannot read s3://{self.name}/{key} on {self.where}: {exc}") from None
+        return int(head["ContentLength"])
+
+    def served_release(self) -> str | None:
+        """release_id of current.json, None when absent or unreadable."""
+        raw = self.read(POINTER)
+        try:
+            document = json.loads(raw) if raw else None
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return None
+        return document.get("release_id") if isinstance(document, dict) else None
+
+    def read(self, key: str) -> bytes | None:
+        if self.size(key) is None:
+            return None
+        response = self._call("read", key, lambda: self.client.get_object(Bucket=self.name, Key=key))
+        try:
+            return response["Body"].read()
+        finally:
+            response["Body"].close()
+
+    def sha256(self, key: str) -> str:
+        """SHA-256 of an object, streamed."""
+        response = self._call("read", key, lambda: self.client.get_object(Bucket=self.name, Key=key))
+        digest = hashlib.sha256()
+        try:
+            for chunk in iter(lambda: response["Body"].read(1 << 20), b""):
+                digest.update(chunk)
+        finally:
+            response["Body"].close()
+        return digest.hexdigest()
+
+    def keys(self, prefix: str) -> list[tuple[str, int]]:
+        """(key, size) of every object under `prefix`."""
+        paginator = self.client.get_paginator("list_objects_v2")
+        out = []
+        for page in self._call("list", prefix, lambda: list(paginator.paginate(Bucket=self.name, Prefix=prefix))):
+            out.extend((item["Key"], int(item["Size"])) for item in page.get("Contents", []))
+        return out
+
+    def release_ids(self) -> set[str]:
+        """Folders under releases/ that look like a release id."""
+        paginator = self.client.get_paginator("list_objects_v2")
+        pages = self._call("list", "releases/", lambda: list(
+            paginator.paginate(Bucket=self.name, Prefix="releases/", Delimiter="/")))
+        names = {item["Prefix"][len("releases/"):].rstrip("/") for page in pages
+                 for item in page.get("CommonPrefixes", [])}
+        return {name for name in names if RELEASE_ID.match(name)}
+
+    def delete_prefix(self, prefix: str) -> int:
+        keys = [key for key, _ in self.keys(prefix)]
+        for start in range(0, len(keys), 1000):
+            batch = {"Objects": [{"Key": key} for key in keys[start:start + 1000]], "Quiet": True}
+            self._call("delete", prefix, lambda: self.client.delete_objects(Bucket=self.name, Delete=batch))
+        return len(keys)
+
+
+def open_bucket(client: Any = None) -> Bucket:
+    bucket = Bucket(S3Config.from_env(), client)
+    bucket.check()
+    return bucket
+
+
+# ---------------------------------------------------------------- manifest and pointer
+
+
+def build_manifest(root: Path, data_dir: Path, run_id: str, release_id: str) -> dict:
+    """manifest.json of a release (3B.1): run, code commit, SHA-256 of the input and of every
+    artifact, dataset_version/data_version, quality part, run status, required artifacts."""
+    missing = [name for name in REQUIRED_ARTIFACTS if not (root / name).is_file()]
+    if missing:
+        raise ReleaseError(f"{root} lacks {missing}: the backend cannot start on such a release")
+    artifacts = [{"path": name, "size": (root / name).stat().st_size, "sha256": sha256_file(root / name)}
+                 for name in release_files(root)]
+    dataset_version = next(a["sha256"] for a in artifacts if a["path"] == PARQUET)
+    raw = data_dir / "raw" / run_id
+    raw_files = [{"path": name, "size": (raw / name).stat().st_size, "sha256": sha256_file(raw / name)}
+                 for name in ("sources.json", "crawl_report.json") if (raw / name).is_file()]
+    quality = None
+    if (root / "quality_report.json").is_file():
+        quality = {k: v for k, v in read_json(root / "quality_report.json").items() if k != "run_id"}
+    return {
+        "release_id": release_id,
+        "run_id": run_id,
+        "created_at": now_iso(),
+        "code_commit": code_commit(),
+        "status": "success",  # publish runs only after every earlier step succeeded (3B.1)
+        "dataset": DATASET_VERSION,
+        "dataset_version": dataset_version,
+        "data_version": dataset_version[:12],
+        "input": {"path": PARQUET, "sha256": dataset_version},
+        "raw": {"path": f"raw/{run_id}", "files": raw_files} if raw_files else None,
+        "quality": quality,
+        "required_artifacts": list(REQUIRED_ARTIFACTS),
+        "artifacts": artifacts,
+    }
+
+
+def check_manifest(manifest: Any, release_id: str, where: str) -> dict:
+    """Raises ReleaseError unless the manifest describes release `release_id` consistently."""
+    if not isinstance(manifest, dict):
+        raise ReleaseError(f"{where}: not a JSON object")
+    if manifest.get("release_id") != release_id:
+        raise ReleaseError(f"{where}: release_id {manifest.get('release_id')!r}, expected {release_id!r}")
+    if not isinstance(manifest.get("run_id"), str) or not RUN_ID.match(manifest["run_id"]):
+        raise ReleaseError(f"{where}: run_id {manifest.get('run_id')!r} is not YYYYMMDDTHHMMSSZ")
+    artifacts = manifest.get("artifacts")
+    if not isinstance(artifacts, list) or not all(
+            isinstance(a, dict) and isinstance(a.get("path"), str) and isinstance(a.get("size"), int)
+            and isinstance(a.get("sha256"), str) and len(a["sha256"]) == 64 for a in artifacts):
+        raise ReleaseError(f"{where}: artifacts must be a list of {{path, size, sha256}}")
+    paths = {a["path"]: a for a in artifacts}
+    missing = [name for name in REQUIRED_ARTIFACTS if name not in paths]
+    if missing:
+        raise ReleaseError(f"{where}: required artifacts {missing} are not listed")
+    sha = paths[PARQUET]["sha256"]
+    if manifest.get("dataset_version") != sha or manifest.get("data_version") != sha[:12]:
+        raise ReleaseError(f"{where}: dataset_version/data_version do not match {PARQUET}")
+    return manifest
+
+
+def pointer_for(manifest: dict) -> dict:
+    """current.json: exactly the five fields of 3B.1."""
+    return {"release_id": manifest["release_id"], "release_path": f"releases/{manifest['release_id']}",
+            "run_id": manifest["run_id"], "data_version": manifest["data_version"],
+            "dataset_version": manifest["dataset_version"]}
+
+
+def encode(document: Any) -> bytes:
+    return (json.dumps(document, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+# ---------------------------------------------------------------- disk releases
+
+
+def disk_release_ids(data_dir: Path) -> set[str]:
+    folder = data_dir / "releases"
+    if not folder.is_dir():
+        return set()
+    return {p.name for p in folder.iterdir() if p.is_dir() and RELEASE_ID.match(p.name) and (p / MANIFEST).is_file()}
+
+
+def find_frozen(data_dir: Path, run_id: str) -> Path | None:
+    """Release already frozen for this run (an earlier publish stopped after freezing)."""
+    for release_id in sorted(disk_release_ids(data_dir)):
+        folder = data_dir / "releases" / release_id
+        try:
+            if read_json(folder / MANIFEST).get("run_id") == run_id:
+                return folder
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def next_release_id(run_id: str, taken: set[str]) -> str:
+    candidate, suffix = run_id, 1
+    while candidate in taken:
+        suffix += 1
+        candidate = f"{run_id}-{suffix}"
+    return candidate
+
+
+def freeze(data_dir: Path, run_id: str, bucket: Bucket | None) -> Path:
+    """Turn <D>/workspace/<run_id> into <D>/releases/<release_id> with its manifest.json.
+
+    The workspace is moved, not copied: 3B.1 deletes the workspace of a published run, and a move
+    within <D> is a rename, so the release folder never exists half written.
+    """
+    workspace = data_dir / "workspace" / run_id
+    if not workspace.is_dir():
+        frozen = find_frozen(data_dir, run_id)
+        if frozen is None:
+            raise ReleaseError(f"workspace {workspace} not found and no release of run {run_id} on disk")
+        logger.info("run %s was already frozen as %s; publishing it", run_id, frozen.name)
+        return frozen
+    taken = disk_release_ids(data_dir) | {p.name for p in (data_dir / "releases").glob("*") if p.exists()}
+    if bucket is not None:
+        taken |= bucket.release_ids()
+    release_id = next_release_id(run_id, taken)
+    write_json(workspace / MANIFEST, build_manifest(workspace, data_dir, run_id, release_id))
+    target = data_dir / "releases" / release_id
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.replace(workspace, target)
+    except OSError:  # another volume: copy next to the target, then rename
+        partial = target.with_name(target.name + ".part")
+        shutil.copytree(workspace, partial)
+        os.replace(partial, target)
+        shutil.rmtree(workspace)
+    logger.info("froze workspace %s as release %s", workspace, target)
+    return target
+
+
+def verify_local(folder: Path, manifest: dict) -> None:
+    """Every artifact on disk still has the size and SHA-256 of the manifest (releases are immutable)."""
+    for artifact in manifest["artifacts"]:
+        path = folder / artifact["path"]
+        if not path.is_file():
+            raise ReleaseError(f"{path} is listed in the manifest but missing")
+        if path.stat().st_size != artifact["size"] or sha256_file(path) != artifact["sha256"]:
+            raise ReleaseError(f"{path} differs from the manifest: the release on disk was modified")
+
+
+def push_release(bucket: Bucket, folder: Path, manifest: dict) -> None:
+    """Objects of the release, then manifest.json, then compare SHA-256 on the bucket.
+    Pushing the same release again writes the same keys with the same content (3B.7)."""
+    prefix = f"releases/{manifest['release_id']}"
+    for artifact in manifest["artifacts"]:
+        bucket.put_file(f"{prefix}/{artifact['path']}", folder / artifact["path"])
+    manifest_bytes = (folder / MANIFEST).read_bytes()
+    bucket.put_bytes(f"{prefix}/{MANIFEST}", manifest_bytes)
+    for artifact in manifest["artifacts"]:
+        key = f"{prefix}/{artifact['path']}"
+        if bucket.sha256(key) != artifact["sha256"]:
+            raise ReleaseError(f"s3://{bucket.name}/{key}: SHA-256 differs from the manifest after upload")
+    if bucket.sha256(f"{prefix}/{MANIFEST}") != hashlib.sha256(manifest_bytes).hexdigest():
+        raise ReleaseError(f"s3://{bucket.name}/{prefix}/{MANIFEST}: SHA-256 differs after upload")
+    logger.info("pushed %d objects and %s to s3://%s/%s/", len(manifest["artifacts"]), MANIFEST, bucket.name, prefix)
+
+
+def run_ack(data_dir: Path, run_id: str) -> str | None:
+    """traffic_crawl ack for the raw folder of the run (3B.3). Returns None, or why it failed."""
+    raw = data_dir / "raw" / run_id
+    if not raw.is_dir():
+        return f"{raw} not found, no source to acknowledge"
+    command = [sys.executable, "-m", "traffic_crawl", "ack", "--input", str(raw),
+               "--state-dir", str(data_dir / "crawl")]
+    try:
+        result = subprocess.run(command, cwd=REPO_ROOT, capture_output=True, text=True, check=False)
+    except OSError as exc:
+        return f"cannot run traffic_crawl ack: {exc}"
+    if result.returncode != 0:
+        lines = (result.stderr or result.stdout).strip().splitlines()
+        return f"traffic_crawl ack exited {result.returncode}: {lines[-1] if lines else 'no output'}"
+    return None
+
+
+# ---------------------------------------------------------------- retention (3B.1)
+
+
+def folder_size(path: Path) -> int:
+    return sum(p.stat().st_size for p in path.rglob("*") if p.is_file())
+
+
+def apply_retention(data_dir: Path, bucket: Bucket, serving: str) -> None:
+    """3B.1: keep the served release, the newest published, the baseline (first published) and
+    at least one successful release before the served one; remove older published releases from
+    disk and bucket alike. A release whose manifest.json is not on the bucket was never fully
+    published (it may wait for `push`), so it is left alone. Logs both sizes."""
+    on_disk = disk_release_ids(data_dir)
+    published = sorted(r for r in bucket.release_ids() if bucket.size(f"releases/{r}/{MANIFEST}") is not None)
+    if not published:
+        return
+    earlier = [r for r in published if r < serving]
+    keep = {serving, published[0], published[-1], *earlier[-1:], bucket.served_release()}
+    for release_id in published:
+        if release_id in keep:
+            continue
+        if release_id in on_disk:
+            shutil.rmtree(data_dir / "releases" / release_id)
+        removed = bucket.delete_prefix(f"releases/{release_id}/")
+        logger.info("retention: removed release %s (disk: %s, bucket objects: %d)", release_id,
+                    release_id in on_disk, removed)
+    disk_bytes = folder_size(data_dir / "releases") if (data_dir / "releases").is_dir() else 0
+    bucket_bytes = sum(size for _, size in bucket.keys("releases/"))
+    logger.info("retention: kept %s; releases use %.1f MB on disk, %.1f MB on s3://%s",
+                sorted(k for k in keep if k), disk_bytes / 1e6, bucket_bytes / 1e6, bucket.name)
+
+
+# ---------------------------------------------------------------- commands
+
+
+def publish(data_dir: Path, run_id: str, *, client: Any = None,
+            ack: Callable[[Path, str], str | None] | None = None) -> str:
+    check_run_id(run_id)
+    ack = ack or run_ack
+    try:
+        bucket: Bucket | None = open_bucket(client)
+    except ReleaseError as exc:
+        bucket_error: ReleaseError | None = exc
+        bucket = None
+    else:
+        bucket_error = None
+    folder = freeze(data_dir, run_id, bucket)  # frozen even without MinIO, so `push` can send it later
+    manifest = check_manifest(read_json(folder / MANIFEST), folder.name, str(folder / MANIFEST))
+    hint = (f"release {folder.name} is on disk; when MinIO works, run: "
+            f"python -m pipeline.release push --data-dir {data_dir} --release-id {folder.name}")
+    if bucket is None:
+        raise ReleaseError(f"{bucket_error}; {hint}")
+    try:
+        push_release(bucket, folder, manifest)
+        bucket.put_bytes(POINTER, encode(pointer_for(manifest)))
+    except ReleaseError as exc:
+        raise ReleaseError(f"{exc}; current.json is unchanged; {hint}") from None
+    logger.info("current.json -> %s (data %s)", folder.name, manifest["data_version"])
+    problem = ack(data_dir, run_id)
+    if problem:
+        # The release is served. Unacknowledged sources are picked again by the next crawl and
+        # published again with the same data (3B.1), so this is a warning, not a failure.
+        logger.warning("ack: %s; the next run will select these sources again", problem)
+    apply_retention(data_dir, bucket, folder.name)
+    return f"published release {folder.name} (data {manifest['data_version']})" + ("; ack failed" if problem else "")
+
+
+def push_status(data_dir: Path, *, client: Any = None) -> tuple[int, str]:
+    files = [name for name in (HISTORY_FILE, RUN_FILE) if (data_dir / name).is_file()]
+    if not files:
+        return EXIT_SKIPPED, f"no {RUN_FILE} or {HISTORY_FILE} in {data_dir}"
+    bucket = open_bucket(client)
+    for name in files:  # history first: when pipeline_run.json says success, the history has it
+        content_type = "application/x-ndjson" if name == HISTORY_FILE else "application/json"
+        bucket.put_bytes(name, (data_dir / name).read_bytes(), content_type)
+    copied = ""
+    if RUN_FILE in files:
+        try:
+            run = read_json(data_dir / RUN_FILE)
+        except (UnicodeDecodeError, ValueError):
+            run = None  # pushed as written; the backend reports the problem
+        run = run if isinstance(run, dict) else {}
+        release_id = run.get("release_id")
+        if run.get("status") == "success" and isinstance(release_id, str) and RELEASE_ID.match(release_id):
+            # 3B.1: each release keeps a copy of the pipeline_run.json of the run that published it.
+            # The run writes it after publish, so the copy is added here, once.
+            local = data_dir / "releases" / release_id
+            if local.is_dir() and not (local / RUN_FILE).exists():
+                shutil.copyfile(data_dir / RUN_FILE, local / RUN_FILE)
+            key = f"releases/{release_id}/{RUN_FILE}"
+            if bucket.size(f"releases/{release_id}/{MANIFEST}") is not None and bucket.size(key) is None:
+                bucket.put_bytes(key, (data_dir / RUN_FILE).read_bytes())
+                copied = f"; copied {RUN_FILE} into release {release_id}"
+    return EXIT_OK, f"pushed {', '.join(files)} to s3://{bucket.name}/{copied}"
+
+
+def rollback(release_id: str, *, client: Any = None) -> str:
+    """Point current.json at an earlier release after checking it is still whole on the bucket.
+    The release itself is never modified (3B.1)."""
+    check_release_id(release_id)
+    bucket = open_bucket(client)
+    key = f"releases/{release_id}/{MANIFEST}"
+    raw = bucket.read(key)
+    if raw is None:
+        raise ReleaseError(f"s3://{bucket.name}/{key} not found: release {release_id} is not on the bucket")
+    try:
+        document = json.loads(raw)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ReleaseError(f"s3://{bucket.name}/{key}: not valid JSON ({exc})") from None
+    manifest = check_manifest(document, release_id, f"s3://{bucket.name}/{key}")
+    for artifact in manifest["artifacts"]:
+        object_key = f"releases/{release_id}/{artifact['path']}"
+        size = bucket.size(object_key)
+        if size != artifact["size"]:
+            state = "missing" if size is None else f"{size} bytes, manifest says {artifact['size']}"
+            raise ReleaseError(f"s3://{bucket.name}/{object_key} is {state}; current.json is unchanged")
+    if bucket.sha256(f"releases/{release_id}/{PARQUET}") != manifest["dataset_version"]:
+        raise ReleaseError(f"releases/{release_id}/{PARQUET} does not match the manifest; current.json is unchanged")
+    previous = bucket.served_release()
+    bucket.put_bytes(POINTER, encode(pointer_for(manifest)))
+    return (f"current.json -> {release_id} (data {manifest['data_version']}, was {previous}); "
+            f"restart the backend to serve it")
+
+
+def push(data_dir: Path, release_id: str, *, client: Any = None) -> str:
+    """Push a release that is on disk but not on the bucket (publish could not reach MinIO).
+    current.json is not changed: serve the release with `rollback --release-id`."""
+    check_release_id(release_id)
+    folder = data_dir / "releases" / release_id
+    if not (folder / MANIFEST).is_file():
+        raise ReleaseError(f"{folder / MANIFEST} not found: release {release_id} is not on disk")
+    manifest = check_manifest(read_json(folder / MANIFEST), release_id, str(folder / MANIFEST))
+    verify_local(folder, manifest)
+    bucket = open_bucket(client)
+    push_release(bucket, folder, manifest)
+    return (f"pushed release {release_id} (data {manifest['data_version']}); to serve it: "
+            f"python -m pipeline.release rollback --release-id {release_id}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m pipeline.release",
+                                     description="Publish releases to MinIO bucket serve (plan 3B.7)")
+    commands = parser.add_subparsers(dest="command", required=True)
+    one = commands.add_parser("publish", help="freeze the run workspace into a release and serve it")
+    one.add_argument("--data-dir", type=Path, required=True)
+    one.add_argument("--run-id", required=True)
+    two = commands.add_parser("push-status", help="push pipeline_run.json and pipeline_history.jsonl")
+    two.add_argument("--data-dir", type=Path, required=True)
+    three = commands.add_parser("rollback", help="point current.json at an earlier release")
+    three.add_argument("--release-id", required=True)
+    four = commands.add_parser("push", help="push a release that is on disk to the bucket")
+    four.add_argument("--data-dir", type=Path, required=True)
+    four.add_argument("--release-id", required=True)
+    args = parser.parse_args(argv)
+    if not logging.getLogger().handlers:
+        logging.basicConfig(level=logging.INFO, stream=sys.stderr, format="%(levelname)s %(name)s: %(message)s")
+    try:
+        if args.command == "publish":
+            code, message = EXIT_OK, publish(args.data_dir, args.run_id)
+        elif args.command == "push-status":
+            code, message = push_status(args.data_dir)
+        elif args.command == "rollback":
+            code, message = EXIT_OK, rollback(args.release_id)
+        else:
+            code, message = EXIT_OK, push(args.data_dir, args.release_id)
+    except ReleaseError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    print(message)
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
