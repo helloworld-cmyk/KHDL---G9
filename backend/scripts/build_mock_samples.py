@@ -68,8 +68,27 @@ def _illustrative_prediction() -> dict:
             **_json(response)}
 
 
+def _failed_run() -> dict:
+    """Round 2 stopped by the quality gate: the failed run of contracts/pipeline_history.jsonl (plan 3B.4)."""
+    error = "London_AADT_2025.geojson: negative AADT in 3 rows"
+    steps = [{"name": name, "status": "not_run", "seconds": 0.0, "message": None} for name in PIPELINE_STEPS]
+    for name, status, seconds, message in (("fetch", "success", 52.0, None),
+                                           ("lake_push", "skipped", 0.0, "S3_BUCKET not set"),
+                                           ("parse", "success", 7.4, None), ("quality_gate", "failed", 2.2, error)):
+        steps[PIPELINE_STEPS.index(name)].update(status=status, seconds=seconds, message=message)
+    return {"run_id": "20261117T020000Z", "started_at": "2026-11-17T02:00:00Z",
+            "finished_at": "2026-11-17T02:01:15Z", "status": "failed", "release": 2, "release_id": None,
+            "failed_step": "quality_gate", "error": error, "steps": steps,
+            "new_data": [{"city": "London", "year": 2025, "layer1_rows": 410},
+                         {"city": "Madrid", "year": 2025, "layer1_rows": 380}],
+            "quality": {"files_checked": 2, "files_rejected": 1, "problems": [
+                {"file": "datasets/United Kingdom/London/treated/London_AADT_2025.geojson",
+                 "problems": ["negative AADT in 3 rows"]}]},
+            "data": None, "model": None}
+
+
 def _illustrative_pipeline_runs() -> dict:
-    """GET /pipeline/runs?limit=20 after a successful round 1 and a run that found nothing new."""
+    """GET /pipeline/runs?limit=20 after a successful round 1, a run that found nothing new and a failed run."""
     def run(run_id, started, finished, status, new_data):
         steps = [{"name": name, "status": "success" if status == "success" or name == "fetch" else "not_run",
                   "seconds": 12.5 if status == "success" or name == "fetch" else 0.0, "message": None}
@@ -92,10 +111,11 @@ def _illustrative_pipeline_runs() -> dict:
                 "model": {"trained": True, "promoted": True, "model_version": "hgb-MAU-MINH-HOA",
                           "mae_new": 0.0, "mae_current": None} if status == "success" else None}
 
-    runs = [run("20261116T034000Z", "2026-11-16T03:40:00Z", "2026-11-16T03:40:15Z", "no_new_data", []),
+    runs = [_failed_run(),
+            run("20261116T034000Z", "2026-11-16T03:40:00Z", "2026-11-16T03:40:15Z", "no_new_data", []),
             run("20261116T031500Z", "2026-11-16T03:15:00Z", "2026-11-16T03:21:42Z", "success",
                 [{"city": "Vienna", "year": 2025, "layer1_rows": 70}])]
-    response = PipelineRunsResponse(**envelope_fields(), data=runs, total=2, returned=2, truncated=False)
+    response = PipelineRunsResponse(**envelope_fields(), data=runs, total=3, returned=3, truncated=False)
     return {"_note": ILLUSTRATIVE_NOTE.format(team="pipeline (pipeline_history.jsonl)"), **_json(response)}
 
 
