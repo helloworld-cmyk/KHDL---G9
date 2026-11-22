@@ -45,6 +45,11 @@ Các layer của Team 4 và Team 5 được kiểm thử trên cả fixture gi�
 - `integration_check`: **27/27 mục ĐẠT**. `/health` chỉ còn thiếu `model_pipeline:not_found`. `outputs/ml/model_schema.json` của Team 6 (commit `807695f`) đọc được và qua kiểm tra. `model_pipeline.joblib` không nằm trong git, vì `.gitignore` bỏ qua `outputs/**/*.joblib`.
 - Thư mục cũ `outputs/model/` đã bị xóa khỏi repo ở commit `807695f`. Test model thật đọc các đường dẫn trong `config.py`, tức `outputs/ml/`.
 
+**Kiểm `/predict` với model thật, 2026-11-22.** Chép `model_pipeline.joblib` (SHA-256 `4d9d6656a183`, `hgb-20261121T072608Z`, scikit-learn 1.7.0) và `test_predictions.csv` của Mai vào `outputs/ml/` (không commit). `model_schema.json` trên repo là của cùng lần train; nó chỉ khác file Mai gửi ở `year` min/max ghi số nguyên (commit `4792bc8`).
+- `pytest backend/tests/test_predict.py`: **33 passed**; test 60 dòng chạy và đạt. `pytest backend/tests pipeline/tests`: **358 passed**, không bỏ qua test nào.
+- Trên đủ 12.249 dòng test, backend cho đúng `predicted_aadt` của script train ở 12.249/12.249 dòng. `/health` không thiếu artifact nào; `GET /model/schema` trả 200.
+- `direction = null` (Q39): `POST /predict` trả 200, kèm cảnh báo `missing: direction not given, sent to the model as 'Unknown'`. Ở cả 12.249 dòng, kết quả bằng đúng model gọi trực tiếp với `direction = "Unknown"`, tức cách script train điền ô trống. MAE là 5.875,87, so với 5.875,15 khi có `direction` thật (+0,01%). Lưu ý: lúc train không có giá trị `"Unknown"` (dữ liệu chỉ có `unknown` viết thường), nên `null` nghĩa là model bỏ qua thông tin hướng.
+
 ## 1. Integration checks (spec mục 8)
 
 Script chạy app thật, gồm cả bước nạp và kiểm định dữ liệu lúc khởi động, trên dữ liệu thật qua lớp HTTP (TestClient).
@@ -150,7 +155,7 @@ Pydantic vẫn là lớp kiểm tra contract duy nhất của mọi response.
 
 | Mục | Đang chờ |
 |---|---|
-| `/predict` trả 200, sample chuẩn | Team 6 gửi `outputs/ml/model_pipeline.joblib` (không nằm trong git; `model_schema.json` đã có trên repo). Phần đọc đã chạy thử đầu-cuối với model thật đặt trong một thư mục tạm: London, đường primary 2 làn, năm 2024 → 19.282 xe/ngày; khoảng 18 ms/request qua TestClient |
+| `/predict` trả 200 trên release, sample chuẩn | Model đi theo release trên bucket `serve` (bước `train`, `publish` của pipeline). Trên máy đã kiểm với file Mai gửi (mục "Kiểm `/predict` với model thật, 2026-11-22"); `model_pipeline.joblib` không nằm trong git. `mock_samples/prediction.json` vẫn là mẫu minh họa |
 | Frontend Team 8 gọi API thật | Team 8 chạy dashboard với `TEAM7_API_URL` trỏ tới server này. Màn "Tình trạng pipeline" giờ đã có `/pipeline/runs` và các trường `/health` để gọi |
 | Đọc từ MinIO thật | Docker Compose có dịch vụ `minio` (Lâm) và bước publish của pipeline (nhóm Dữ liệu). Phần đọc mới chỉ được kiểm tra trên `moto`; riêng endpoint và kiểu địa chỉ path-style của client đã được test |
 | `/pipeline/runs` trên lịch sử chạy thật | `pipeline_history.jsonl` do lệnh `pipeline run` ghi. Hiện mới test trên các lần chạy giả theo mục 3B.4, gồm ba lần chạy mẫu thành công, không có gì mới, lỗi ở cổng chất lượng |
