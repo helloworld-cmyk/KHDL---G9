@@ -260,4 +260,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # The table is in Vietnamese; a redirected stdout on Windows defaults to cp1252 and cannot encode it.
+    sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(main())
