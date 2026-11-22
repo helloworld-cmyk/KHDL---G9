@@ -15,6 +15,7 @@ from typing import Callable
 
 from ..config.settings import DEFAULT_MOCK_WEB_URL, EXIT_SKIP
 from ..config.statuses import RunStatus, StepStatus
+from ..config.tiers import Tier, as_tier, current_tier, is_enabled, min_tier
 from ..storage import (
     RUN_FILE,
     data_object,
@@ -72,11 +73,20 @@ class PipelineRunner:
         *,
         step_factory: StepFactory = build_steps,
         command_runner: CommandRunner = run_command,
+        tier: Tier | str | None = None,
     ) -> None:
         self._data_dir = Path(data_dir)
         self._run_id = run_id
         self._step_factory = step_factory
         self._command_runner = command_runner
+        self._tier = self._resolve_tier(tier)
+
+    @staticmethod
+    def _resolve_tier(tier: Tier | str | None) -> Tier:
+        """Nấc đang làm: nhận ``Tier``/chuỗi, mặc định theo ``PIPELINE_TIER``/2A."""
+        if tier is None:
+            return current_tier()
+        return as_tier(tier)
 
     def run(self) -> dict:
         start = utc_now()
@@ -131,6 +141,12 @@ class PipelineRunner:
         self, step: Step, ctx: RunContext, record: dict, step_run: _StepRun
     ) -> bool:
         """Chạy một bước; trả ``True`` nếu phải dừng các bước sau."""
+        if not is_enabled(self._tier, step.name):
+            record["status"] = StepStatus.SKIPPED
+            record["message"] = self._outside_tier_message(step.name)
+            _print(f"{step.name}: skipped ({record['message']})")
+            return False
+
         outcome = execute_step(step, ctx, self._command_runner)
         if outcome is None:
             record["status"] = StepStatus.SKIPPED
@@ -161,6 +177,13 @@ class PipelineRunner:
                 step_run.no_new_data = True
                 stop = True
         return stop
+
+    def _outside_tier_message(self, name: str) -> str:
+        """Lý do bước bị bỏ qua vì ngoài danh sách bật của nấc đang làm (Q42)."""
+        first = min_tier(name)
+        if first is None:
+            return f"bước {name} không bật ở nấc {self._tier}"
+        return f"bước {name} chỉ bật từ nấc {first}, đang ở nấc {self._tier}"
 
     @staticmethod
     def _format_record(step: Step, record: dict) -> str:

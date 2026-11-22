@@ -27,9 +27,14 @@ def fake_step(name: str, code: int, message: str) -> flow.Step:
     return flow.Step(name=name, module=None, command=lambda c, s=script: [sys.executable, "-c", s])
 
 
-def run_with_steps(steps: list[flow.Step], data_dir: Path, run_id: str | None = None) -> dict:
+def run_with_steps(
+    steps: list[flow.Step],
+    data_dir: Path,
+    run_id: str | None = None,
+    tier: flow.Tier = flow.Tier.A2,
+) -> dict:
     with mock.patch.object(flow, "build_steps", return_value=steps):
-        return flow.run(data_dir, run_id=run_id)
+        return flow.run(data_dir, run_id=run_id, tier=tier)
 
 
 class StepTableTests(unittest.TestCase):
@@ -63,17 +68,144 @@ class StepTableTests(unittest.TestCase):
         self.assertEqual(command[command.index("--year") + 1], "2025")
 
 
+class TierSelectionTests(unittest.TestCase):
+    "Chỉ chạy bước bật ở nấc đang làm; bước ngoài danh sách ghi skipped (Q42)."
+
+    def test_2a_list_matches_plan(self):
+        self.assertEqual(
+            set(flow.enabled_steps(flow.Tier.A2)),
+            {"fetch", "parse", "quality_gate", "build", "train", "publish", "reload"},
+        )
+
+    def test_analysis_steps_start_at_2b(self):
+        a2 = flow.enabled_steps(flow.Tier.A2)
+        b2 = flow.enabled_steps(flow.Tier.B2)
+        for name in ("eda", "temporal", "graph", "spatial"):
+            self.assertNotIn(name, a2)
+            self.assertIn(name, b2)
+
+    def test_lake_push_starts_at_2c(self):
+        self.assertNotIn("lake_push", flow.enabled_steps(flow.Tier.B2))
+        self.assertIn("lake_push", flow.enabled_steps(flow.Tier.C2))
+
+    def test_tiers_are_nested(self):
+        # Nấc sau chỉ thêm vào: A2 ⊆ B2 ⊆ C2.
+        a2 = flow.enabled_steps("2a")
+        b2 = flow.enabled_steps("2b")
+        c2 = flow.enabled_steps("2c")
+        self.assertTrue(a2 <= b2)
+        self.assertTrue(b2 <= c2)
+
+    def test_every_step_belongs_to_a_tier(self):
+        # Thêm bước vào bảng 3B.3 mà quên khai nấc thì bước đó bị skipped im lặng
+        # ở mọi nấc; test này buộc phải gán nấc cho mọi bước.
+        self.assertEqual(
+            {s.name for s in flow.build_steps()},
+            set().union(*flow.TIER_STEPS.values()),
+        )
+
+    def test_helpers_accept_string_tier(self):
+        self.assertEqual(flow.enabled_steps("2a"), flow.enabled_steps(flow.Tier.A2))
+        self.assertEqual(flow.as_tier("2b"), flow.Tier.B2)
+        self.assertTrue(flow.is_enabled("2b", "eda"))
+        self.assertFalse(flow.is_enabled("2a", "eda"))
+
+    def test_skip_reason_names_the_starting_tier(self):
+        step = flow.Step(name="eda", module=None, builtin=lambda c: (0, "ok\n", "", 0.0))
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = run_with_steps([step], Path(tmp), "R0", tier=flow.Tier.A2)
+        self.assertEqual(summary["steps"][0]["status"], flow.StepStatus.SKIPPED)
+        self.assertEqual(
+            summary["steps"][0]["message"],
+            "bước eda chỉ bật từ nấc 2b, đang ở nấc 2a",
+        )
+
+    def test_skip_reason_for_step_outside_all_tiers(self):
+        step = flow.Step(
+            name="ghost_step", module=None, builtin=lambda c: (0, "ok\n", "", 0.0)
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = run_with_steps([step], Path(tmp), "R0", tier=flow.Tier.C2)
+        self.assertEqual(summary["steps"][0]["status"], flow.StepStatus.SKIPPED)
+        self.assertEqual(
+            summary["steps"][0]["message"],
+            "bước ghost_step không bật ở nấc 2c",
+        )
+
+    def test_out_of_tier_step_is_skipped_even_if_module_exists(self):
+        # assets.spatial_analysis có trên master nhưng thiếu đầu vào ở 2A nên sẽ
+        # trả mã 1 nếu chạy; danh sách nấc phải chặn trước khi chạy.
+        calls = []
+
+        def fake_run(command):
+            calls.append(command)
+            return 1, "", "boom", 0.0
+
+        step = flow.Step(
+            name="spatial",
+            module="assets.spatial_analysis",
+            command=lambda c: [sys.executable, "-c", "raise SystemExit(1)"],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            runner = flow.PipelineRunner(
+                Path(tmp),
+                "R0",
+                step_factory=lambda: [step],
+                command_runner=fake_run,
+                tier=flow.Tier.A2,
+            )
+            summary = runner.run()
+        self.assertEqual(summary["status"], flow.RunStatus.SUCCESS)
+        self.assertEqual(summary["steps"][0]["status"], flow.StepStatus.SKIPPED)
+        self.assertIn("2b", summary["steps"][0]["message"])
+        self.assertEqual(calls, [])
+
+    def test_same_step_runs_from_2b(self):
+        step = flow.Step(
+            name="spatial", module=None, builtin=lambda c: (0, "ok\n", "", 0.0)
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = run_with_steps([step], Path(tmp), "R0", tier=flow.Tier.B2)
+        self.assertEqual(summary["steps"][0]["status"], flow.StepStatus.SUCCESS)
+
+    def test_parse_tier_invalid(self):
+        with self.assertRaises(ValueError):
+            flow.parse_tier("9z")
+
+    def test_current_tier_from_env(self):
+        with mock.patch.dict(os.environ, {"PIPELINE_TIER": "2b"}):
+            self.assertEqual(flow.current_tier(), flow.Tier.B2)
+
+    def test_current_tier_default_without_env(self):
+        with mock.patch.dict(os.environ):
+            os.environ.pop("PIPELINE_TIER", None)
+            self.assertEqual(flow.current_tier(), flow.Tier.A2)
+
+    def test_cli_passes_resolved_tier(self):
+        with mock.patch.object(
+            flow, "run", return_value={"status": flow.RunStatus.SUCCESS}
+        ) as fake:
+            code = pipeline_main.main(["run", "--data-dir", "/tmp/D", "--tier", "2b"])
+        self.assertEqual(code, 0)
+        self.assertEqual(flow.parse_tier(fake.call_args.kwargs["tier"]), flow.Tier.B2)
+
+    def test_cli_invalid_env_tier_exits_2(self):
+        with mock.patch.dict(os.environ, {"PIPELINE_TIER": "9z"}):
+            code = pipeline_main.main(["run", "--data-dir", "/tmp/D"])
+        self.assertEqual(code, 2)
+
+
 class ExitCodeTests(unittest.TestCase):
     def test_zero_is_success(self):
         with tempfile.TemporaryDirectory() as tmp:
-            summary = run_with_steps([fake_step("ok", 0, "done")], Path(tmp), "R0")
+            summary = run_with_steps([fake_step("build", 0, "done")], Path(tmp), "R0")
         self.assertEqual(summary["status"], flow.RunStatus.SUCCESS)
         self.assertEqual(summary["steps"][0]["status"], flow.StepStatus.SUCCESS)
         self.assertIsNone(summary["failed_step"])
         self.assertIsNone(summary["release_id"])
 
     def test_ten_is_skipped_and_run_continues(self):
-        steps = [fake_step("a", 10, "lý do bỏ qua"), fake_step("b", 0, "ok")]
+        steps = [fake_step("parse", 10, "lý do bỏ qua"), fake_step("build", 0, "ok")]
         with tempfile.TemporaryDirectory() as tmp:
             summary = run_with_steps(steps, Path(tmp), "R0")
         self.assertEqual(summary["status"], flow.RunStatus.SUCCESS)
@@ -82,11 +214,11 @@ class ExitCodeTests(unittest.TestCase):
         self.assertEqual(summary["steps"][1]["status"], flow.StepStatus.SUCCESS)
 
     def test_other_code_stops_and_marks_not_run(self):
-        steps = [fake_step("a", 1, "boom"), fake_step("b", 0, "ok")]
+        steps = [fake_step("parse", 1, "boom"), fake_step("build", 0, "ok")]
         with tempfile.TemporaryDirectory() as tmp:
             summary = run_with_steps(steps, Path(tmp), "R0")
         self.assertEqual(summary["status"], flow.RunStatus.FAILED)
-        self.assertEqual(summary["failed_step"], "a")
+        self.assertEqual(summary["failed_step"], "parse")
         self.assertEqual(summary["error"], "boom")
         self.assertEqual(summary["steps"][0]["status"], flow.StepStatus.FAILED)
         self.assertEqual(summary["steps"][1]["status"], flow.StepStatus.NOT_RUN)
@@ -94,7 +226,7 @@ class ExitCodeTests(unittest.TestCase):
     def test_failure_prefers_stderr_reason(self):
         script = "import sys; print('progress'); print('real error', file=sys.stderr); sys.exit(1)"
         step = flow.Step(
-            name="bad", module=None, command=lambda c, s=script: [sys.executable, "-c", s]
+            name="build", module=None, command=lambda c, s=script: [sys.executable, "-c", s]
         )
         with tempfile.TemporaryDirectory() as tmp:
             summary = run_with_steps([step], Path(tmp), "R0")
@@ -102,7 +234,7 @@ class ExitCodeTests(unittest.TestCase):
         self.assertEqual(summary["error"], "real error")
 
     def test_missing_module_is_skipped(self):
-        step = flow.Step(name="ghost", module="definitely.not.a.module")
+        step = flow.Step(name="parse", module="definitely.not.a.module")
         with tempfile.TemporaryDirectory() as tmp:
             summary = run_with_steps([step], Path(tmp), "R0")
         self.assertEqual(summary["status"], flow.RunStatus.SUCCESS)
@@ -142,7 +274,7 @@ class NoNewDataTests(unittest.TestCase):
 
 class ArtifactTests(unittest.TestCase):
     def test_run_json_written_and_history_appended(self):
-        steps = [fake_step("ok", 0, "done")]
+        steps = [fake_step("build", 0, "done")]
         with tempfile.TemporaryDirectory() as tmp:
             data_dir = Path(tmp)
             run_with_steps(steps, data_dir, "R0")
@@ -164,7 +296,7 @@ class ArtifactTests(unittest.TestCase):
             })
 
     def test_prepare_copies_metadata_and_latest_release(self):
-        steps = [fake_step("ok", 0, "done")]
+        steps = [fake_step("build", 0, "done")]
         with tempfile.TemporaryDirectory() as tmp:
             data_dir = Path(tmp)
             for release, marker in (("R1", "old"), ("R2", "new")):
@@ -277,7 +409,7 @@ class DetectReleaseIdTests(unittest.TestCase):
 class CliTests(unittest.TestCase):
     def test_run_subcommand(self):
         with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch.object(flow, "build_steps", return_value=[fake_step("ok", 0, "done")]):
+            with mock.patch.object(flow, "build_steps", return_value=[fake_step("build", 0, "done")]):
                 code = pipeline_main.main(["run", "--data-dir", tmp])
             self.assertEqual(code, 0)
             self.assertTrue((Path(tmp) / "pipeline_run.json").is_file())
