@@ -28,6 +28,7 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({ cities, health }
     async function load() {
       try {
         const s = await apiClient.modelSchema();
+        // console.log(s)
         setSchema(s);
 
         // Prepopulate default form values
@@ -148,7 +149,8 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({ cities, health }
     setPredictionResult(null);
 
     try {
-      const payload: PredictionRequest = { ...formData } as any;
+      const payload: PredictionRequest = { ...formData, 'direction': null } as any;
+      // console.log(payload)
       const res = await apiClient.predict(payload);
       setPredictionResult(res);
     } catch (err: any) {
@@ -217,6 +219,9 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({ cities, health }
         {schema && schema.fields ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             {Object.entries(schema.fields).map(([k, s]) => {
+              // hard code, remove direction from form
+              if (k == 'direction') return null;
+
               const label = `${k}${s.unit ? ` (${s.unit})` : ''}${s.required ? ' *' : ''}`;
               const isMissing = Boolean(missingFields[k]);
               const error = errors[k];
@@ -246,19 +251,48 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({ cities, health }
                 );
               }
 
+              // if (s.type === 'bool') {
+              //   return (
+              //     <div key={k} className="flex items-center space-x-2 pt-6">
+              //       <input
+              //         type="checkbox"
+              //         id={`check_${k}`}
+              //         checked={Boolean(formData[k])}
+              //         onChange={(e) => handleInputChange(k, e.target.checked)}
+              //         className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 h-4 w-4"
+              //       />
+              //       <label htmlFor={`check_${k}`} className="font-semibold text-slate-700 cursor-pointer">
+              //         {label}
+              //       </label>
+              //     </div>
+              //   );
+              // }
               if (s.type === 'bool') {
                 return (
-                  <div key={k} className="flex items-center space-x-2 pt-6">
-                    <input
-                      type="checkbox"
-                      id={`check_${k}`}
-                      checked={Boolean(formData[k])}
-                      onChange={(e) => handleInputChange(k, e.target.checked)}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 h-4 w-4"
-                    />
-                    <label htmlFor={`check_${k}`} className="font-semibold text-slate-700 cursor-pointer">
+                  <div key={k}>
+                    <label className="block font-semibold text-slate-700 mb-1">
                       {label}
                     </label>
+
+                    <select
+                      value={
+                        formData[k] === true ? 'yes' :
+                          formData[k] === false ? 'no' : ''
+                      }
+                      onChange={(e) => {
+                        const val = e.target.value === 'yes';
+                        handleInputChange(k, val);
+                      }}
+                      className="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-1.5 focus:ring-1 focus:ring-blue-500 font-medium"
+                    >
+                      <option value="" disabled>-- Chọn --</option>
+                      <option value="yes">Yes</option>
+                      <option value="no">No</option>
+                    </select>
+
+                    {error && (
+                      <p className="text-[11px] text-red-600 mt-0.5">{error}</p>
+                    )}
                   </div>
                 );
               }

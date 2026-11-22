@@ -150,7 +150,8 @@ export interface PredictionRequest {
   flow_scope: string;
   lon: number;
   lat: number;
-  direction?: string | null;
+  // direction?: string | null;
+  direction: null;
   osm_lanes?: number | null;
   osm_maxspeed?: number | null;
   osm_oneway_implied?: boolean | null;
