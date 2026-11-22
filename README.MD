@@ -48,6 +48,43 @@ python -m assets.spatial_analysis \
 Mở [review bundle](outputs/demo/2025/view/index.html) để xem bản đồ,
 bảng kết quả và lớp nền OpenStreetMap trong bản đồ tương tác.
 
+## Chạy bằng Docker
+
+Yêu cầu: Docker Engine và Docker Compose v2; không cần Python hay Node trên máy.
+
+```bash
+cp .env.example .env
+# sửa S3_ACCESS_KEY và S3_SECRET_KEY trong .env
+docker compose up --build -d
+```
+
+- Dashboard: <http://localhost:5173> (nginx phục vụ bundle đã build bằng Node).
+- Các cổng publish đều bind `127.0.0.1`; đường hầm (Cloudflare/ngrok) chạy trên máy host trỏ tới cổng 5173, còn API, MinIO và mock web không lộ ra ngoài.
+- Frontend chuyển `/api/` nguyên đường dẫn sang `http://backend:8000`, nên trình duyệt gọi API cùng origin và không cần CORS.
+- Backend đọc release mà `serve/current.json` trỏ tới trên MinIO. Khi bucket chưa có release, container backend dừng ở bước nạp dữ liệu và tự khởi động lại cho tới khi pipeline publish xong.
+- `<stage>` dùng chung là `./stage` (`STAGE_DIR` trong `.env`), mount vào `/data` của pipeline.
+
+Chạy pipeline một lần (dịch vụ không thường trực, nằm sau profile `pipeline`):
+
+```bash
+# Mock web chạy trên máy host, cùng cổng 8765 mà pipeline chờ.
+python -m fake_crawl serve --host 0.0.0.0 --datasets datasets \
+  --release-file fake_crawl/releases/release_1.json
+
+# Cửa sổ khác: chạy pipeline trong Docker rồi publish release lên bucket serve.
+docker compose --profile pipeline run --rm pipeline
+```
+
+`MOCK_WEB_URL` mặc định là `http://host.docker.internal:8765`. Sau khi pipeline publish, backend nạp release mới ở lần khởi động kế tiếp.
+
+Dockerfile và requirements theo dịch vụ:
+
+- `docker/backend.Dockerfile` + `docker/requirements/backend.txt` (Python 3.11, `pandas<3`);
+- `docker/frontend.Dockerfile` + `docker/frontend.nginx.conf` (Node build, nginx cổng 5173, proxy `/api/` sang `backend:8000`);
+- `docker/pipeline.Dockerfile` + `docker/requirements/pipeline.txt` (Python 3.11, `pandas<3`).
+
+CI ở `.github/workflows/ci.yml` chạy `pytest backend/tests` và `python -m unittest discover -s fake_crawl/tests` trên Python 3.11; test đọc dữ liệu thật tự bỏ qua khi thiếu parquet.
+
 ## Cấu trúc
 
 - `datasets/<country>/<city>/`: notebook, tài liệu thành phố `{City}.md`, `raw/`, `treated/`.

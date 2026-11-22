@@ -3,8 +3,8 @@ services:
     image: noname12346767/my-minio:latest
     container_name: minio
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
@@ -33,6 +33,67 @@ services:
       mc mb --ignore-existing myminio/raw &&
       mc mb --ignore-existing myminio/serve
       "
+
+  # FastAPI over the release that current.json of bucket `serve` points to.
+  # Starts only after the buckets exist; it keeps retrying until the pipeline has
+  # published a release, because the three Team 1 artifacts are required.
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    image: khdl-g9/backend:local
+    container_name: khdl-backend
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
+      S3_BUCKET_SERVE: ${S3_BUCKET_SERVE:-serve}
+      TEAM7_CORS_ORIGINS: ${TEAM7_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    restart: unless-stopped
+
+  # Node build in the Dockerfile, then nginx on 5173 proxying /api/ -> backend:8000.
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    image: khdl-g9/frontend:local
+    container_name: khdl-frontend
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
+    restart: unless-stopped
+
+  # One-shot runner, not a long-lived service: it is excluded from `docker compose up`
+  # by the profile. Run it with:
+  #   docker compose --profile pipeline run --rm pipeline
+  pipeline:
+    build:
+      context: .
+      dockerfile: docker/pipeline.Dockerfile
+    image: khdl-g9/pipeline:local
+    profiles: ["pipeline"]
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      DATA_DIR: /data
+      MOCK_WEB_URL: ${MOCK_WEB_URL:-http://host.docker.internal:8765}
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
+      S3_BUCKET_SERVE: ${S3_BUCKET_SERVE:-serve}
+      S3_BUCKET: ${S3_BUCKET:-raw}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${STAGE_DIR:-./stage}:/data
+    restart: "no"
 
 volumes:
   minio_data:

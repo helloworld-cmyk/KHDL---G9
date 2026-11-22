@@ -1,0 +1,15 @@
+# Backend service (FastAPI, Team 7) - runtime only.
+# Python 3.11; pandas is intentionally kept below 3 (plan 6.4 step 2).
+# Installed by docker/backend.Dockerfile. Tests: see backend-test.txt.
+fastapi==0.162.2
+starlette==1.10.0
+uvicorn==0.54.0
+pydantic==2.14.3
+boto3>=1.40,<2
+pandas>=2.2,<3
+numpy>=1.26,<3
+pyarrow>=19,<24
+geopandas>=1.0,<2
+shapely>=2.0,<3
+scikit-learn>=1.7,<2
+joblib>=1.4,<2
