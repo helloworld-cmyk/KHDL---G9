@@ -15,6 +15,7 @@ from typing import Callable
 
 from ..config.settings import DEFAULT_MOCK_WEB_URL, EXIT_SKIP
 from ..config.statuses import RunStatus, StepStatus
+from ..config.tiers import Tier, as_tier, current_tier, is_enabled, min_tier
 from ..storage import (
     RUN_FILE,
     data_object,
@@ -72,11 +73,20 @@ class PipelineRunner:
         *,
         step_factory: StepFactory = build_steps,
         command_runner: CommandRunner = run_command,
+        tier: Tier | str | None = None,
     ) -> None:
         self._data_dir = Path(data_dir)
         self._run_id = run_id
         self._step_factory = step_factory
         self._command_runner = command_runner
+        self._tier = self._resolve_tier(tier)
+
+    @staticmethod
+    def _resolve_tier(tier: Tier | str | None) -> Tier:
+        """Nấc đang làm: nhận ``Tier``/chuỗi, mặc định theo ``PIPELINE_TIER``/2A."""
+        if tier is None:
+            return current_tier()
+        return as_tier(tier)
 
     def run(self) -> dict:
         start = utc_now()
@@ -98,7 +108,10 @@ class PipelineRunner:
             step_run.status = RunStatus.NO_NEW_DATA
 
         release_id = self._release_id(data_dir, run_id, step_run, start)
-        summary = self._build_summary(run_id, start, ctx, workspace, step_run, release_id)
+        # Publish chuyển workspace/<run_id> sang releases/<release_id>, nên khi đã
+        # xuất bản thì đọc tạo tác (quality/data/model) từ thư mục release (3B.4).
+        artifacts = data_dir / "releases" / release_id if release_id else workspace
+        summary = self._build_summary(run_id, start, ctx, artifacts, step_run, release_id)
 
         write_artifacts(data_dir, summary)
         push_status(data_dir)
@@ -131,6 +144,12 @@ class PipelineRunner:
         self, step: Step, ctx: RunContext, record: dict, step_run: _StepRun
     ) -> bool:
         """Chạy một bước; trả ``True`` nếu phải dừng các bước sau."""
+        if not is_enabled(self._tier, step.name):
+            record["status"] = StepStatus.SKIPPED
+            record["message"] = self._outside_tier_message(step.name)
+            _print(f"{step.name}: skipped ({record['message']})")
+            return False
+
         outcome = execute_step(step, ctx, self._command_runner)
         if outcome is None:
             record["status"] = StepStatus.SKIPPED
@@ -162,6 +181,13 @@ class PipelineRunner:
                 stop = True
         return stop
 
+    def _outside_tier_message(self, name: str) -> str:
+        """Lý do bước bị bỏ qua vì ngoài danh sách bật của nấc đang làm (Q42)."""
+        first = min_tier(name)
+        if first is None:
+            return f"bước {name} không bật ở nấc {self._tier}"
+        return f"bước {name} chỉ bật từ nấc {first}, đang ở nấc {self._tier}"
+
     @staticmethod
     def _format_record(step: Step, record: dict) -> str:
         line = f"{step.name}: {record['status']}"
@@ -186,10 +212,11 @@ class PipelineRunner:
         run_id: str,
         start,
         ctx: RunContext,
-        workspace: Path,
+        artifacts: Path,
         step_run: _StepRun,
         release_id: str | None,
     ) -> dict:
+        parquet = artifacts / ctx.parquet.relative_to(ctx.workspace)
         return {
             "run_id": run_id,
             "started_at": format_time(start),
@@ -201,9 +228,9 @@ class PipelineRunner:
             "error": step_run.error,
             "steps": step_run.records,
             "new_data": new_data_rows(ctx.raw_dir),
-            "quality": quality_object(workspace),
-            "data": data_object(ctx.parquet),
-            "model": model_object(workspace),
+            "quality": quality_object(artifacts),
+            "data": data_object(parquet),
+            "model": model_object(artifacts),
         }
 
     @staticmethod

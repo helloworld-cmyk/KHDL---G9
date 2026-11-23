@@ -140,6 +140,7 @@ def build_steps() -> list[Step]:
                 py, "-m", "assets.train_traffic_model",
                 "--data", str(c.parquet),
                 "--output-dir", str(c.workspace / REL_ML_OUTPUT),
+                "--run-id", c.run_id,
             ],
         ),
         Step(

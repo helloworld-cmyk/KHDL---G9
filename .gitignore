@@ -54,6 +54,13 @@ datasets/**/raw/osm/
 # Team outputs under outputs/<team>/ are tracked; archives stay local.
 /outputs/**/*.zip
 
+# Generated ML run reports and fixed split manifests (kept with each workspace/release).
+/outputs/ml/metrics.json
+/outputs/ml/test_predictions.csv
+/outputs/ml/train_summary.json
+/outputs/ml/test_locations.csv
+/outputs/ml/train_locations.csv
+
 # Temporary output folders.
 /tmp/
 /output/

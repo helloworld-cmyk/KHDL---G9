@@ -18,7 +18,12 @@ def _data_dir_default() -> str:
 
 
 def _run(args: argparse.Namespace) -> int:
-    summary = flow.run(args.data_dir)
+    try:
+        tier = flow.current_tier() if args.tier is None else flow.parse_tier(args.tier)
+    except ValueError as exc:
+        print(f"pipeline run: {exc}", flush=True)
+        return 2
+    summary = flow.run(args.data_dir, tier=tier)
     return 0 if summary["status"] in (flow.RunStatus.SUCCESS, flow.RunStatus.NO_NEW_DATA) else 1
 
 
@@ -37,6 +42,12 @@ def main(argv: list[str] | None = None) -> int:
 
     run_parser = subparsers.add_parser("run", help="chạy một lần pipeline")
     run_parser.add_argument("--data-dir", default=_data_dir_default(), help="gốc cây data/")
+    run_parser.add_argument(
+        "--tier",
+        choices=[tier.value for tier in flow.Tier],
+        default=None,
+        help="nấc đang làm (mặc định theo PIPELINE_TIER, không thì 2a)",
+    )
     run_parser.set_defaults(handler=_run)
 
     init_parser = subparsers.add_parser("init", help="khởi tạo data/ (một lần)")

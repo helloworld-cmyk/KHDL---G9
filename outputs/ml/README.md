@@ -16,8 +16,21 @@ python -m assets.train_traffic_model `
   --output-dir outputs/ml
 ```
 
-The split is grouped by `city + location_id`, with seed 42 and 20% held out for
-testing. All years for one location remain in the same split.
+`pipeline run` passes its run ID to this command; `model_version` is then
+`hgb-<pipeline_run_id>`. A standalone invocation without `--run-id` uses its UTC
+training start time as the run ID.
+
+The first split is grouped by `city + location_id`, with seed 42 and 20% held out
+for testing. `test_locations.csv` fixes the holdout; `train_locations.csv` records
+the original train side so later runs can identify genuinely new locations. New
+locations are assigned by SHA-256 of `"<city>::<location_id>"`: remainder 0 after
+division by 5 goes to test, otherwise train. All years for a location remain on
+the same side. Both split files are generated locally and travel with the workspace
+or release; do not commit them.
+
+The model is promoted only when its MAE is strictly lower than the currently served
+model's MAE on this same fixed holdout. The per-run decision and metrics are written
+to `train_summary.json`. A run without promotion keeps the current model and schema.
 
 ## Artifacts
 
@@ -29,13 +42,23 @@ testing. All years for one location remain in the same split.
   fingerprint, train time, ten input fields, and their training domains. Categorical
   `allowed` values and numeric `min`/`max` bounds are generated from the training
   split; the form and backend use them to validate and flag out-of-domain inputs.
-- `metrics.json` and `test_predictions.csv`: local training report and held-out
-  predictions used for review and reload checks. Do not commit generated run output.
+- `metrics.json`, `test_predictions.csv`, and `train_summary.json`: local training
+  report, held-out predictions, and promotion decision. Do not commit generated run
+  output. `test_predictions.csv` predictions correspond to the active model.
 
 The model uses ten inputs: `city`, `year`, `direction`, `flow_scope`, `osm_type`,
 `osm_lanes`, `osm_maxspeed`, `osm_oneway_implied`, `lon`, and `lat`. Optional
 numeric inputs are imputed by the fitted pipeline; optional categories are mapped
 to `Unknown`.
+
+### Q39: missing `direction`
+
+On the fixed test set (12,249 rows), MAE with the actual `direction` values was
+5,875.15 vehicles/day; with `direction` set to `Unknown`, MAE was 5,875.87
+vehicles/day, an increase of 0.0123%. This is below the plan's 5% threshold for
+grouping direction values, so the feature and request schema remain unchanged.
+This measurement uses the active model after the promotion decision, including
+when a newly trained candidate is rejected.
 
 OSM attributes reflect the date of the OSM download, which may differ from the
 traffic count year. Predictions are associations learned from observed counts, not

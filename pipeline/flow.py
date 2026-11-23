@@ -18,8 +18,16 @@ from .config import (
     EXIT_SKIP,
     REPO_ROOT,
     YEAR_RE,
+    TIER_STEPS,
     RunStatus,
     StepStatus,
+    Tier,
+    as_tier,
+    current_tier,
+    enabled_steps,
+    is_enabled,
+    min_tier,
+    parse_tier,
 )
 from .core import (
     CommandRunner,
@@ -66,6 +74,15 @@ __all__ = [
     "RunStatus",
     "StepStatus",
     "RunContext",
+    # Nấc và bước bật theo nấc (Q42)
+    "Tier",
+    "TIER_STEPS",
+    "parse_tier",
+    "as_tier",
+    "current_tier",
+    "enabled_steps",
+    "is_enabled",
+    "min_tier",
     # Bước và bộ chạy
     "Step",
     "StepOutcome",
@@ -99,6 +116,12 @@ __all__ = [
 ]
 
 
-def run(data_dir: str | Path, run_id: str | None = None) -> dict:
-    """Chạy một lần pipeline; giữ nguyên chữ ký cũ của ``flow.run``."""
-    return PipelineRunner(data_dir, run_id=run_id, step_factory=build_steps).run()
+def run(data_dir: str | Path, run_id: str | None = None, *, tier: Tier | str | None = None) -> dict:
+    """Chạy một lần pipeline; giữ nguyên chữ ký cũ của ``flow.run``.
+
+    ``tier`` là nấc đang làm (mặc định theo ``PIPELINE_TIER`` hoặc 2A); chỉ các
+    bước bật ở nấc đó mới chạy, bước ngoài danh sách ghi ``skipped`` (Q42).
+    """
+    return PipelineRunner(
+        data_dir, run_id=run_id, step_factory=build_steps, tier=tier
+    ).run()
