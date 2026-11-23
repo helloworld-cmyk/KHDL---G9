@@ -3,6 +3,9 @@
 /docs/
 /tests/
 
+# Pipeline data tree.
+/data/
+
 # Python environments, secrets and editor caches.
 venv/
 .venv-traffic/
