@@ -56,6 +56,8 @@ ADDED_AFTER_PUBLISH = (RUN_FILE,)
 RAW_INPUTS = ("sources.json", "crawl_report.json")  # traffic_crawl files of <D>/raw/<run_id>/
 DISK_ONLY = ("datasets",)  # 3B.1: datasets/ stays on disk, it is not pushed to bucket serve
 NOT_ARTIFACTS = (MANIFEST, RUN_FILE)  # written by publish and push-status, not by the run's steps
+QUALITY_REPORT = "quality_report.json"
+QUALITY_KEYS = ("files_checked", "files_rejected", "problems")  # read by pipeline run (CT HU-1.1)
 DATASET_SCHEMA_VERSION = "2.0"  # schema of the harmonized layers (traffic_paper_v2, traffic_clean)
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -83,10 +85,25 @@ def read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def load_json(path: Path) -> Any:
+    """read_json for files the command cannot do without: invalid JSON is a ReleaseError naming the file."""
+    try:
+        return read_json(path)
+    except ValueError as exc:  # JSONDecodeError and UnicodeDecodeError
+        raise ReleaseError(f"{path}: not valid JSON ({exc})") from None
+
+
 def write_json(path: Path, document: Any) -> None:
     """Written whole or not at all."""
     partial = path.with_name(path.name + ".part")
     partial.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(partial, path)
+
+
+def write_bytes(path: Path, body: bytes) -> None:
+    """Written whole or not at all."""
+    partial = path.with_name(path.name + ".part")
+    partial.write_bytes(body)
     os.replace(partial, path)
 
 
@@ -278,8 +295,13 @@ def build_manifest(root: Path, data_dir: Path, run_id: str, release_id: str) -> 
     inputs = {f"raw/{run_id}/{name}": sha256_file(raw / name) for name in RAW_INPUTS if (raw / name).is_file()}
     inputs[METADATA] = artifacts[METADATA]  # copied from the repository when the run starts (3B.3)
     quality = None
-    if (root / "quality_report.json").is_file():
-        quality = {k: v for k, v in read_json(root / "quality_report.json").items() if k != "run_id"}
+    report_path = root / QUALITY_REPORT
+    if report_path.is_file():
+        report = load_json(report_path)
+        if not isinstance(report, dict) or any(key not in report for key in QUALITY_KEYS):
+            raise ReleaseError(f"{report_path} must be a JSON object with {', '.join(QUALITY_KEYS)} "
+                               f"(plan 3B.4, written by the quality gate)")
+        quality = {k: v for k, v in report.items() if k != "run_id"}
     return {
         "run_id": run_id,
         "release_id": release_id,
@@ -453,6 +475,61 @@ def run_ack(data_dir: Path, run_id: str) -> str | None:
     return None
 
 
+# ---------------------------------------------------------------- run records (3B.4)
+
+
+def parse_record(body: bytes) -> dict:
+    """A pipeline_run.json object, {} when the bytes are not one."""
+    try:
+        document = json.loads(body)
+    except ValueError:
+        return {}
+    return document if isinstance(document, dict) else {}
+
+
+def history_records(data_dir: Path) -> list[tuple[dict, bytes]]:
+    """(object, pipeline_run.json bytes) of every valid line of pipeline_history.jsonl, oldest first.
+    A line holds the same object as pipeline_run.json (3B.4); it is written back in that layout."""
+    history = data_dir / HISTORY_FILE
+    if not history.is_file():
+        return []
+    records = []
+    for line in history.read_bytes().splitlines():
+        record = parse_record(line)
+        if record:
+            records.append((record, encode(record)))
+    return records
+
+
+def run_record(data_dir: Path, run_id: str) -> bytes | None:
+    """pipeline_run.json of run `run_id`: <D>/pipeline_run.json as written when it is that run,
+    else the last line of pipeline_history.jsonl for that run; None when neither has it."""
+    current = data_dir / RUN_FILE
+    if current.is_file():
+        body = current.read_bytes()
+        if parse_record(body).get("run_id") == run_id:
+            return body
+    matches = [body for record, body in history_records(data_dir) if record.get("run_id") == run_id]
+    return matches[-1] if matches else None
+
+
+def attach_run_record(data_dir: Path, bucket: Bucket, release_id: str, body: bytes) -> bool:
+    """3B.1: each release keeps a copy of the pipeline_run.json of the run that made it. Adds the
+    copy to <D>/releases/<release_id>/ and to the bucket wherever it is missing, never replaces one
+    (releases are immutable) and adds it to the bucket only once manifest.json is there.
+    Returns True when a copy was added."""
+    added = False
+    local = data_dir / "releases" / release_id
+    if local.is_dir() and not (local / RUN_FILE).exists():
+        write_bytes(local / RUN_FILE, body)
+        added = True
+    key = f"releases/{release_id}/{RUN_FILE}"
+    if bucket.size(f"releases/{release_id}/{MANIFEST}") is not None and bucket.size(key) is None:
+        bucket.put_bytes(key, body)
+        added = True
+    return added
+
+
 # ---------------------------------------------------------------- retention (3B.1)
 
 
@@ -461,16 +538,22 @@ def folder_size(path: Path) -> int:
 
 
 def apply_retention(data_dir: Path, bucket: Bucket, serving: str) -> None:
-    """3B.1: keep the served release, the newest published, the baseline (first published) and
-    at least one successful release before the served one; remove older published releases from
-    disk and bucket alike. A release whose manifest.json is not on the bucket was never fully
-    published (it may wait for `push`), so it is left alone. Logs both sizes."""
+    """3B.1: keep the served release, the newest published, the baseline (release of `pipeline
+    init`, data up to 2024) and at least one successful release before the served one; remove older
+    published releases from disk and bucket alike. A release whose manifest.json is not on the bucket
+    was never fully published (it may wait for `push`), so it is left alone. Logs both sizes."""
     on_disk = disk_release_ids(data_dir)
     published = sorted(r for r in bucket.release_ids() if bucket.size(f"releases/{r}/{MANIFEST}") is not None)
     if not published:
         return
+    # The baseline is the first release of this data dir. Each release of <D> is frozen on its disk
+    # before it is pushed and retention never removes the baseline, so it is the oldest published
+    # release on disk. The bucket outlives <D> (MinIO volume): releases left there by an earlier
+    # data dir are not on this disk, and must not be taken for the baseline.
+    ours = [r for r in published if r in on_disk]
+    baseline = ours[0] if ours else published[0]
     earlier = [r for r in published if r < serving]
-    keep = {serving, published[0], published[-1], *earlier[-1:], bucket.served_release()}
+    keep = {serving, baseline, published[-1], *earlier[-1:], bucket.served_release()}
     for release_id in published:
         if release_id in keep:
             continue
@@ -500,8 +583,8 @@ def publish(data_dir: Path, run_id: str, *, client: Any = None,
     else:
         bucket_error = None
     folder = freeze(data_dir, run_id, bucket)  # frozen even without MinIO, so `push` can send it later
-    manifest = check_manifest(read_json(folder / MANIFEST), folder.name, str(folder / MANIFEST))
-    hint = (f"release {folder.name} is on disk; when MinIO works, run: "
+    manifest = check_manifest(load_json(folder / MANIFEST), folder.name, str(folder / MANIFEST))
+    hint =(f"release {folder.name} is on disk; when MinIO works, run: "
             f"python -m pipeline.release push --data-dir {data_dir} --release-id {folder.name}")
     if bucket is None:
         raise ReleaseError(f"{bucket_error}; {hint}")
@@ -528,25 +611,24 @@ def push_status(data_dir: Path, *, client: Any = None) -> tuple[int, str]:
     for name in files:  # history first: when pipeline_run.json says success, the history has it
         content_type = "application/x-ndjson" if name == HISTORY_FILE else "application/json"
         bucket.put_bytes(name, (data_dir / name).read_bytes(), content_type)
-    copied = ""
+    # 3B.1: each release keeps a copy of the pipeline_run.json of the run that published it. The run
+    # writes it after publish, so the copy is added here. A release whose copy is still missing (the
+    # push-status of its run failed, then a later run replaced <D>/pipeline_run.json) gets it from
+    # its line of pipeline_history.jsonl. A broken pipeline_run.json is pushed as written above;
+    # the backend reports the problem.
+    records = {}
+    for record, body in history_records(data_dir):
+        records[record.get("release_id")] = (record, body)
     if RUN_FILE in files:
-        try:
-            run = read_json(data_dir / RUN_FILE)
-        except (UnicodeDecodeError, ValueError):
-            run = None  # pushed as written; the backend reports the problem
-        run = run if isinstance(run, dict) else {}
-        release_id = run.get("release_id")
-        if run.get("status") == "success" and isinstance(release_id, str) and RELEASE_ID.match(release_id):
-            # 3B.1: each release keeps a copy of the pipeline_run.json of the run that published it.
-            # The run writes it after publish, so the copy is added here, once.
-            local = data_dir / "releases" / release_id
-            if local.is_dir() and not (local / RUN_FILE).exists():
-                shutil.copyfile(data_dir / RUN_FILE, local / RUN_FILE)
-            key = f"releases/{release_id}/{RUN_FILE}"
-            if bucket.size(f"releases/{release_id}/{MANIFEST}") is not None and bucket.size(key) is None:
-                bucket.put_bytes(key, (data_dir / RUN_FILE).read_bytes())
-                copied = f"; copied {RUN_FILE} into release {release_id}"
-    return EXIT_OK, f"pushed {', '.join(files)} to the root of s3://{bucket.name}{copied}"
+        body = (data_dir / RUN_FILE).read_bytes()
+        record = parse_record(body)
+        records[record.get("release_id")] = (record, body)  # as written, rather than its history line
+    on_bucket = bucket.release_ids() if records else set()
+    copied = [release_id for release_id, (record, body) in sorted(records.items(), key=lambda item: str(item[0]))
+              if record.get("status") == "success" and isinstance(release_id, str) and release_id in on_bucket
+              and attach_run_record(data_dir, bucket, release_id, body)]
+    tail = f"; copied {RUN_FILE} into release {', '.join(copied)}" if copied else ""
+    return EXIT_OK, f"pushed {', '.join(files)} to the root of s3://{bucket.name}{tail}"
 
 
 def rollback(release_id: str, *, client: Any = None) -> str:
@@ -580,10 +662,18 @@ def push(data_dir: Path, release_id: str, *, client: Any = None) -> str:
     folder = data_dir / "releases" / release_id
     if not (folder / MANIFEST).is_file():
         raise ReleaseError(f"{folder / MANIFEST} not found: release {release_id} is not on disk")
-    manifest = check_manifest(read_json(folder / MANIFEST), release_id, str(folder / MANIFEST))
+    manifest = check_manifest(load_json(folder / MANIFEST), release_id, str(folder / MANIFEST))
     verify_local(folder, manifest)
     bucket = open_bucket(client)
     push_release(bucket, folder, manifest)
+    # 3B.1: the release keeps a copy of the record of its run. push-status never adds it here: when
+    # publish failed, pipeline run recorded the run as failed, without release_id.
+    body = run_record(data_dir, manifest["run_id"])
+    if body is None:
+        logger.warning("no record of run %s in %s or %s: release %s has no copy of %s", manifest["run_id"],
+                       RUN_FILE, HISTORY_FILE, release_id, RUN_FILE)
+    else:
+        attach_run_record(data_dir, bucket, release_id, body)
     return (f"pushed release {release_id} (data {manifest['data_version']}); to serve it: "
             f"python -m pipeline.release rollback --release-id {release_id}")
 

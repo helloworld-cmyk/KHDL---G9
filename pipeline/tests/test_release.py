@@ -217,6 +217,66 @@ def test_missing_required_artifact_fails_before_anything_is_pushed(client, data_
     assert keys(client) == [] and workspace.is_dir()
 
 
+@pytest.mark.parametrize("body", ["[]", "{not json", '{"run_id": "20261116T031500Z", "files_checked": 1}'])
+def test_malformed_quality_report_fails_before_anything_is_pushed(client, data_dir, body):
+    workspace = make_workspace(data_dir, RUN)
+    (workspace / "quality_report.json").write_text(body, encoding="utf-8")
+    with pytest.raises(release.ReleaseError, match="quality_report.json"):
+        publish(data_dir, RUN)
+    assert keys(client) == [] and workspace.is_dir() and not (data_dir / "releases").exists()
+
+
+def without_minio_publish(data_dir, monkeypatch, run_id=RUN):
+    """publish while MinIO is down, then what pipeline run records for that run (core/runner.py)."""
+    make_workspace(data_dir, run_id)
+    monkeypatch.delenv("S3_ENDPOINT")
+    with pytest.raises(release.ReleaseError):
+        publish(data_dir, run_id)
+    monkeypatch.setenv("S3_ENDPOINT", "http://minio.test:9000")
+    record = {"run_id": run_id, "started_at": "2026-11-16T03:15:00Z", "status": "failed", "release_id": None,
+              "failed_step": "publish", "error": "MinIO is required"}
+    (data_dir / "pipeline_run.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    (data_dir / "pipeline_history.jsonl").write_text(json.dumps(record) + "\n", encoding="utf-8")
+    return record
+
+
+def test_push_adds_the_record_of_the_run_to_the_release(client, data_dir, monkeypatch):
+    record = without_minio_publish(data_dir, monkeypatch)
+    release.push_status(data_dir)  # MinIO back: the run says failed, so push-status copies nothing
+    assert f"releases/{RUN}/pipeline_run.json" not in keys(client)
+    release.push(data_dir, RUN)
+    assert read(client, f"releases/{RUN}/pipeline_run.json") == record
+    assert json.loads((data_dir / "releases" / RUN / "pipeline_run.json").read_text(encoding="utf-8")) == record
+    assert "current.json" not in keys(client)
+
+
+def test_push_takes_the_record_from_the_history_when_a_later_run_replaced_it(client, data_dir, monkeypatch):
+    record = without_minio_publish(data_dir, monkeypatch)
+    later = {"run_id": "20261117T031500Z", "status": "no_new_data", "release_id": None}
+    (data_dir / "pipeline_run.json").write_text(json.dumps(later), encoding="utf-8")
+    with (data_dir / "pipeline_history.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(later) + "\n")
+    release.push(data_dir, RUN)
+    assert read(client, f"releases/{RUN}/pipeline_run.json") == record
+
+
+def test_push_without_a_record_of_the_run_still_pushes_the_release(client, data_dir, monkeypatch, caplog):
+    without_minio_publish(data_dir, monkeypatch)
+    (data_dir / "pipeline_run.json").unlink()
+    (data_dir / "pipeline_history.jsonl").unlink()
+    release.push(data_dir, RUN)
+    assert f"releases/{RUN}/manifest.json" in keys(client)
+    assert f"releases/{RUN}/pipeline_run.json" not in keys(client)
+    assert f"no record of run {RUN}" in caplog.text
+
+
+def test_push_rejects_a_manifest_that_is_not_json(client, data_dir, monkeypatch):
+    without_minio_publish(data_dir, monkeypatch)
+    (data_dir / "releases" / RUN / "manifest.json").write_text("{broken", encoding="utf-8")
+    with pytest.raises(release.ReleaseError, match="manifest.json: not valid JSON"):
+        release.push(data_dir, RUN)
+
+
 def test_push_refuses_a_modified_release(client, data_dir, monkeypatch):
     make_workspace(data_dir, RUN)
     monkeypatch.delenv("S3_ENDPOINT")
@@ -300,12 +360,52 @@ def test_push_status_of_a_failed_run_changes_no_release(client, data_dir):
     assert not [k for k in keys(client) if k.endswith("/pipeline_run.json")]
 
 
+def test_push_status_adds_a_copy_an_earlier_push_status_missed(client, data_dir, monkeypatch):
+    """publish worked, its push-status did not (MinIO down), then the next run replaced
+    <D>/pipeline_run.json: the copy comes from the history line of the run."""
+    make_workspace(data_dir, RUN)
+    publish(data_dir, RUN)
+    first = {"run_id": RUN, "started_at": "2026-11-16T03:15:00Z", "status": "success", "release_id": RUN}
+    (data_dir / "pipeline_run.json").write_text(json.dumps(first), encoding="utf-8")
+    (data_dir / "pipeline_history.jsonl").write_text(json.dumps(first) + "\n", encoding="utf-8")
+    monkeypatch.delenv("S3_ENDPOINT")
+    with pytest.raises(release.ReleaseError):
+        release.push_status(data_dir)
+    monkeypatch.setenv("S3_ENDPOINT", "http://minio.test:9000")
+    second = {"run_id": "20261117T031500Z", "status": "no_new_data", "release_id": None}
+    (data_dir / "pipeline_run.json").write_text(json.dumps(second), encoding="utf-8")
+    with (data_dir / "pipeline_history.jsonl").open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(second) + "\n")
+    code, message = release.push_status(data_dir)
+    assert code == 0 and message.endswith(f"copied pipeline_run.json into release {RUN}")
+    assert read(client, "pipeline_run.json") == second
+    assert read(client, f"releases/{RUN}/pipeline_run.json") == first
+    assert json.loads((data_dir / "releases" / RUN / "pipeline_run.json").read_text(encoding="utf-8")) == first
+    # once there, a copy is never replaced
+    before = client.head_object(Bucket="serve", Key=f"releases/{RUN}/pipeline_run.json")["ETag"]
+    assert release.push_status(data_dir)[1].endswith("to the root of s3://serve")
+    assert client.head_object(Bucket="serve", Key=f"releases/{RUN}/pipeline_run.json")["ETag"] == before
+
+
 def test_push_status_without_files_is_skipped(client, data_dir):
     data_dir.mkdir()
     assert release.push_status(data_dir)[0] == release.EXIT_SKIPPED
 
 
 def test_retention_keeps_served_newest_baseline_and_previous(client, data_dir):
+    runs = ["20261116T031500Z", "20261117T031500Z", "20261118T031500Z", "20261119T031500Z"]
+    for run_id in runs:
+        make_workspace(data_dir, run_id)
+        publish(data_dir, run_id)
+    on_bucket = {k.split("/")[1] for k in keys(client, "releases/")}
+    on_disk = {p.name for p in (data_dir / "releases").iterdir()}
+    assert on_bucket == on_disk == {runs[0], runs[2], runs[3]}  # baseline, previous, newest (served)
+
+
+def test_retention_keeps_the_baseline_of_this_data_dir(client, data_dir):
+    """The bucket outlives <D>: a release left by an earlier data dir is older than the baseline."""
+    foreign = "20261101T000000Z"
+    client.put_object(Bucket="serve", Key=f"releases/{foreign}/manifest.json", Body=b"{}")
     runs = ["20261116T031500Z", "20261117T031500Z", "20261118T031500Z", "20261119T031500Z"]
     for run_id in runs:
         make_workspace(data_dir, run_id)
