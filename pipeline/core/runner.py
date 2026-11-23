@@ -108,7 +108,10 @@ class PipelineRunner:
             step_run.status = RunStatus.NO_NEW_DATA
 
         release_id = self._release_id(data_dir, run_id, step_run, start)
-        summary = self._build_summary(run_id, start, ctx, workspace, step_run, release_id)
+        # Publish chuyển workspace/<run_id> sang releases/<release_id>, nên khi đã
+        # xuất bản thì đọc tạo tác (quality/data/model) từ thư mục release (3B.4).
+        artifacts = data_dir / "releases" / release_id if release_id else workspace
+        summary = self._build_summary(run_id, start, ctx, artifacts, step_run, release_id)
 
         write_artifacts(data_dir, summary)
         push_status(data_dir)
@@ -209,10 +212,11 @@ class PipelineRunner:
         run_id: str,
         start,
         ctx: RunContext,
-        workspace: Path,
+        artifacts: Path,
         step_run: _StepRun,
         release_id: str | None,
     ) -> dict:
+        parquet = artifacts / ctx.parquet.relative_to(ctx.workspace)
         return {
             "run_id": run_id,
             "started_at": format_time(start),
@@ -224,9 +228,9 @@ class PipelineRunner:
             "error": step_run.error,
             "steps": step_run.records,
             "new_data": new_data_rows(ctx.raw_dir),
-            "quality": quality_object(workspace),
-            "data": data_object(ctx.parquet),
-            "model": model_object(workspace),
+            "quality": quality_object(artifacts),
+            "data": data_object(parquet),
+            "model": model_object(artifacts),
         }
 
     @staticmethod

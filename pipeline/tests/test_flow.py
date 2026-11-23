@@ -321,6 +321,42 @@ class ArtifactTests(unittest.TestCase):
             self.assertEqual(summary["status"], flow.RunStatus.SUCCESS)
 
 
+class PublishedSummaryTests(unittest.TestCase):
+    "Sau publish, workspace đã chuyển sang releases/<release_id>: đọc tạo tác ở đó (3B.4)."
+
+    def test_summary_reads_artifacts_from_release_after_publish(self):
+        def fake_publish(ctx: flow.RunContext):
+            workspace = ctx.workspace
+            (workspace / "harmonized_traffic_data").mkdir(parents=True, exist_ok=True)
+            (workspace / "harmonized_traffic_data" / "traffic_clean.parquet").write_bytes(b"parquet")
+            (workspace / "outputs" / "ml").mkdir(parents=True, exist_ok=True)
+            (workspace / "outputs" / "ml" / "train_summary.json").write_text(
+                json.dumps({"promoted": True, "model_version": "m1", "mae_new": 1.0, "mae_current": 1.2}),
+                encoding="utf-8",
+            )
+            (workspace / "quality_report.json").write_text(
+                json.dumps({"files_checked": 3, "files_rejected": 0, "problems": []}),
+                encoding="utf-8",
+            )
+            target = ctx.data_dir / "releases" / ctx.run_id
+            target.parent.mkdir(parents=True, exist_ok=True)
+            workspace.rename(target)
+            os.utime(target)  # bảo đảm mtime không cũ hơn `since` của lần chạy
+            return 0, "published\n", "", 0.0
+
+        step = flow.Step(name="publish", module=None, builtin=fake_publish)
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            summary = run_with_steps([step], data_dir, "R0")
+
+            self.assertEqual(summary["release_id"], "R0")
+            self.assertFalse((data_dir / "workspace" / "R0").exists())
+            self.assertEqual(summary["quality"]["files_checked"], 3)
+            self.assertIsNotNone(summary["data"])
+            self.assertEqual(summary["model"]["model_version"], "m1")
+            self.assertTrue(summary["model"]["trained"])
+
+
 class ReleaseNumberTests(unittest.TestCase):
     "release_number đọc đúng cả hai dạng release trong crawl_report.json (3B.4)."
 
