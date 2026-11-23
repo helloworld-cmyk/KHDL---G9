@@ -1,0 +1,6 @@
+city,country,year,nuts2,nuts3,uk_lad,uk_itl3,fuel_petrol_eur_l,fuel_diesel_eur_l,fuel_petrol_real,fuel_diesel_real,cars_stock,cars_per_1000,vehicles_scope,population,pop_scope,gdp_meur,gdp_per_capita_real,gdp_scope,no2_mean_ugm3,no2_n_stations,rain_days_1mm,snow_days,temp_mean_c,stringency_mean,stringency_mean_workday,days_ge_70,holidays_workday,snapshot_date,data_version
+Vienna,Austria,2023,AT13,AT130,,,1.62,1.65,1.28,1.30,728500,367.5,nuts2,1982097,city,115200.0,49800.0,nuts3,21.4,14,108,18,11.6,,,,,2026-11-22,0123456789ab
+Vienna,Austria,2025,AT13,AT130,,,1.58,1.59,1.21,1.22,,,,,,,,,20.1,14,102,15,11.9,,,,,2026-11-22,0123456789ab
+Zurich,Switzerland,2024,CH04,CH040,,,1.84,1.91,1.69,1.75,785400,492.1,nuts2,433989,city,168500.0,96400.0,nuts3,19.8,9,134,22,10.4,,,,,2026-11-22,0123456789ab
+London,United Kingdom,2024,,,E12000007,TLI,1.71,1.79,1.31,1.37,2640000,295.4,uk_lad,8945000,uk_lad,645000.0,61200.0,uk_lad,27.6,38,119,4,12.1,,,,,2026-11-22,0123456789ab
+Birmingham,United Kingdom,2025,,,E08000025,TLG31,1.66,1.74,1.24,1.30,455200,392.8,uk_lad,1158000,uk_lad,,,,24.3,8,128,7,10.5,,,,,2026-11-22,0123456789ab
