@@ -97,6 +97,11 @@ Kết quả mong đợi là `"no_new_data": true` và `"fetched": 0`. Nếu các
 
 ## Nối vào pipeline nhóm
 
+`fake_crawl` công bố lại các file GeoJSON `treated` đã chuẩn hóa của nhóm.
+`traffic_crawl` lưu bản tải của từng lần chạy và dựng lại GeoJSON trong
+workspace. Báo cáo và slide mô tả luồng tự động bắt đầu ở bước công bố dữ
+liệu đã chuẩn hóa. Quá trình xử lý dữ liệu gốc từ nhà cung cấp chạy riêng.
+
 Pipeline gọi `python -m traffic_crawl` trực tiếp. Giữ `parse --no-ack` để đợi
 publish thành công trước khi chạy `ack`.
 
@@ -147,9 +152,57 @@ python -m fake_crawl.verify_releases --output tmp/fake-crawl-releases --counts h
 tra đủ bốn lịch công bố và đối chiếu dữ liệu dựng lại với file gốc. Mỗi lần
 chạy `verify_releases` dùng thư mục mới để tách kết quả và checkpoint cũ.
 
+### Kết quả kiểm tra cục bộ ngày 23/11/2026
+
+| Đợt công bố | Bản ghi mới | File được parse |
+|---|---:|---:|
+| `release_0` | 0 | 0 |
+| `release_1` | 1.081 | 4 |
+| `release_2` | 7.100 | 2 |
+| `release_3` | 11.729 | 17 |
+
+Khi chạy lại từng đợt 1–3, báo cáo crawler trả `no_new_data: true` và
+`fetched: 0`. Bộ test của `fake_crawl` qua 18/18, gồm bài thử Vienna trên
+dữ liệu thật. Bộ test của `traffic_crawl` qua 4/4.
+
+`verify_releases --quality --counts ...` xác nhận 276 file `treated` của
+35 thành phố khớp nội dung gốc và qua kiểm tra chất lượng. Bảng ghép lớp 1
+có 158.278 dòng, khớp số đếm theo thành phố và năm trong
+`harmonized_traffic_data/traffic_paper_v2_counts.csv`. Bước ghép áp dụng quy
+tắc có sẵn và loại 8 dòng trùng hoàn toàn cùng 1 dòng có hình học lỗi.
+
+Thử riêng cổng chất lượng từ nhánh `huy` với dữ liệu Vienna. Cả hai ca
+`negative-aadt` và `missing-column` dừng ở `quality_gate` với mã lỗi,
+`publish` có trạng thái `not_run` và `release_id` để trống.
+
 Khi nghiệm thu pipeline chung với Khanh, Duy và Huy, chạy lần lượt đợt 0–3.
 Thử cả hai chế độ cài lỗi và xác nhận quality gate chặn lần chạy,
 `current.json` vẫn trỏ tới release đang phục vụ.
+
+## Bàn giao `mock-web` cho Compose nhóm (MI-2.1)
+
+Trong Compose nhóm, Lâm có thể dùng lại dịch vụ và Dockerfile bằng `include`
+ở cấp gốc. Dịch vụ `pipeline` trong cùng dự án Compose đặt
+`MOCK_WEB_URL=http://mock-web:8765`.
+
+```yaml
+include:
+  - ./fake_crawl/compose.local.yaml
+```
+
+Để chuyển đợt, đặt `RELEASE_NAME` rồi tạo lại container. Kiểm tra nhãn đợt
+trên trang chủ trước khi chạy pipeline.
+
+```powershell
+$env:RELEASE_NAME = 'release_2.json'
+docker compose up -d --force-recreate mock-web
+```
+
+Lặp lại với `release_3.json`. Đã kiểm `docker compose config` với cấu hình
+ghép và xác nhận `mock-web` dùng đúng Dockerfile, gắn `datasets/` ở chế độ
+chỉ đọc. Khi Lâm ghép dịch vụ vào Compose chung, chạy lần lượt đợt 2, đợt 3
+và hai chế độ cài lỗi cùng nhóm để nghiệm thu MI-2.1. Kiểm kết quả xuất bản
+trên MinIO và ghi lại `current.json` trước và sau mỗi ca lỗi.
 
 ## Kết thúc buổi test
 
