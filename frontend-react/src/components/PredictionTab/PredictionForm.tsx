@@ -28,7 +28,6 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({ cities, health }
     async function load() {
       try {
         const s = await apiClient.modelSchema();
-        // console.log(s)
         setSchema(s);
 
         // Prepopulate default form values
@@ -150,7 +149,6 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({ cities, health }
 
     try {
       const payload: PredictionRequest = { ...formData, 'direction': null } as any;
-      // console.log(payload)
       const res = await apiClient.predict(payload);
       setPredictionResult(res);
     } catch (err: any) {
@@ -251,22 +249,6 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({ cities, health }
                 );
               }
 
-              // if (s.type === 'bool') {
-              //   return (
-              //     <div key={k} className="flex items-center space-x-2 pt-6">
-              //       <input
-              //         type="checkbox"
-              //         id={`check_${k}`}
-              //         checked={Boolean(formData[k])}
-              //         onChange={(e) => handleInputChange(k, e.target.checked)}
-              //         className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 h-4 w-4"
-              //       />
-              //       <label htmlFor={`check_${k}`} className="font-semibold text-slate-700 cursor-pointer">
-              //         {label}
-              //       </label>
-              //     </div>
-              //   );
-              // }
               if (s.type === 'bool') {
                 return (
                   <div key={k}>
@@ -388,10 +370,9 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({ cities, health }
                 Model version: <code>{fmt(predictionResult.model_version)}</code>
               </span>
               <span>
-                Khoảng tham chiếu:{' '}
                 <strong>
                   {predictionResult.reference_interval && (
-                    `[${predictionResult.reference_interval[0].toLocaleString()} – ${predictionResult.reference_interval[1].toLocaleString()}]`
+                    `Khoảng tham chiếu: [${predictionResult.reference_interval[0].toLocaleString()} – ${predictionResult.reference_interval[1].toLocaleString()}]`
                   )}
                 </strong>
               </span>

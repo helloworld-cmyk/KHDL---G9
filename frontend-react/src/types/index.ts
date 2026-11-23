@@ -150,7 +150,6 @@ export interface PredictionRequest {
   flow_scope: string;
   lon: number;
   lat: number;
-  // direction?: string | null;
   direction: null;
   osm_lanes?: number | null;
   osm_maxspeed?: number | null;
@@ -162,7 +161,7 @@ export interface PredictionResponse {
   predicted_aadt: number;
   unit?: string;
   model_version?: string;
-  reference_interval?: [number, number];
+  reference_interval?: [number, number] | any;
   warnings?: string[];
   [key: string]: any;
 }
