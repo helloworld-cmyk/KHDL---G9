@@ -185,21 +185,19 @@ export const PipelineStatus: React.FC<PipelineStatusProps> = ({ health }) => {
                   <tr
                     key={r.run_id}
                     onClick={() => setSelectedRunId(r.run_id)}
-                    className={`cursor-pointer transition ${
-                      isSelected ? 'bg-blue-50/70 font-semibold text-blue-950' : 'hover:bg-slate-50'
-                    }`}
+                    className={`cursor-pointer transition ${isSelected ? 'bg-blue-50/70 font-semibold text-blue-950' : 'hover:bg-slate-50'
+                      }`}
                   >
                     <td className="py-2 px-3">{fmtVn(r.started_at)}</td>
                     <td className="py-2 px-3">{r.release !== null && r.release !== undefined ? `Đợt ${r.release}` : '—'}</td>
                     <td className="py-2 px-3">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold ${
-                          isSuccess
+                        className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold ${isSuccess
                             ? 'bg-emerald-100 text-emerald-800'
                             : isFailed
-                            ? 'bg-rose-100 text-rose-800'
-                            : 'bg-slate-100 text-slate-700'
-                        }`}
+                              ? 'bg-rose-100 text-rose-800'
+                              : 'bg-slate-100 text-slate-700'
+                          }`}
                       >
                         {PIPELINE_STATUS_TEXT[r.status] || r.status}
                       </span>
@@ -287,7 +285,7 @@ export const PipelineStatus: React.FC<PipelineStatusProps> = ({ health }) => {
                 onClick={() => setShowStepDetails(!showStepDetails)}
                 className="flex items-center space-x-1.5 text-xs text-blue-600 hover:text-blue-800 font-medium"
               >
-                <span>Bảng trạng thái từng bước (11 bước)</span>
+                <span>Bảng trạng thái từng bước </span>
                 {showStepDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               </button>
 

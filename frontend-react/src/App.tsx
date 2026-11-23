@@ -147,16 +147,10 @@ export const App: React.FC = () => {
     }
   }, [loadData]);
 
-  const handleHardRefresh = useCallback(async () => {
-    apiClient.clearCache();                 // bỏ cache
-    const ok = await loadMetadata(true);    // health + fingerprint mới, giữ bộ lọc
-    if (ok) await loadData();               // gọi lại API dữ liệu
-    setRefreshKey((key) => key + 1);        // tab Sức khỏe trạm tải lại hai năm
-  }, [loadMetadata, loadData]);
-
   const handleResetFilters = () => {
     if (cities.length === 0) return;
     const defaultCity = cities[0];
+
     setFilters({
       city: defaultCity.city,
       year: defaultCity.year_max,
@@ -170,6 +164,14 @@ export const App: React.FC = () => {
       limit: 5000
     });
   };
+
+  const handleHardRefresh = useCallback(async () => {
+    apiClient.clearCache();                 // bỏ cache
+    const ok = await loadMetadata(true);    // health + fingerprint mới, giữ bộ lọc
+    if (ok) await loadData();               // gọi lại API dữ liệu
+    handleResetFilters()
+    setRefreshKey((key) => key + 1);        // tab Sức khỏe trạm tải lại hai năm
+  }, [loadMetadata, loadData]);
 
   const currentCityMeta = cities.find((c) => c.city === filters.city) || cities[0];
 

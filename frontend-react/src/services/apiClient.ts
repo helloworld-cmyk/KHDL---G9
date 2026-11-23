@@ -277,7 +277,7 @@ export const apiClient = {
   },
 
   async predict(body: PredictionRequest): Promise<PredictionResponse> {
-    console.log(body)
+    // console.log(body)
     const payload = await sendRequest('POST', '/predict', undefined, body);
     const { data, meta } = extractData<PredictionResponse>(payload);
     return { ...meta, ...data };
