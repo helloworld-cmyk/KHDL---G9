@@ -1,8 +1,0 @@
-# Backend test environment (pytest backend/tests), used by .github/workflows/ci.yml.
-# The runtime list is included first so CI tests exactly what the image ships.
--r backend.txt
-
-pytest==9.2.0
-httpx==0.28.1
-# In-memory S3 for backend/tests/test_storage.py and test_extensions.py.
-moto[s3]==5.2.5

@@ -34,13 +34,38 @@ services:
       mc mb --ignore-existing myminio/serve
       "
 
+  # Mock web (MI-2.1): the fake_crawl package replays `datasets/<Country>/<City>/treated` on
+  # 8765 so the pipeline's `fetch` step has a source to crawl. Same image as
+  # fake_crawl/compose.local.yaml; the datasets folder is mounted read-only, never baked in.
+  # RELEASE_NAME picks the publication wave (release_0 ... release_3). Do not also start
+  # fake_crawl/compose.local.yaml at the same time: both bind 8765.
+  mock-web:
+    build:
+      context: .
+      dockerfile: fake_crawl/Dockerfile
+    image: khdl-g9/mock-web:local
+    container_name: khdl-mock-web
+    environment:
+      RELEASE_FILE: /app/fake_crawl/releases/${RELEASE_NAME:-release_0.json}
+    volumes:
+      - ./datasets:/datasets:ro
+    ports:
+      - "127.0.0.1:${MOCK_WEB_PORT:-8765}:8765"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/robots.txt')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
   # FastAPI over the release that current.json of bucket `serve` points to.
   # Starts only after the buckets exist; it keeps retrying until the pipeline has
   # published a release, because the three Team 1 artifacts are required.
   backend:
     build:
       context: .
-      dockerfile: docker/backend.Dockerfile
+      dockerfile: backend/Dockerfile
     image: khdl-g9/backend:local
     container_name: khdl-backend
     depends_on:
@@ -81,14 +106,18 @@ services:
     depends_on:
       minio-init:
         condition: service_completed_successfully
+      mock-web:
+        condition: service_healthy
     environment:
       DATA_DIR: /data
-      MOCK_WEB_URL: ${MOCK_WEB_URL:-http://host.docker.internal:8765}
+      MOCK_WEB_URL: ${MOCK_WEB_URL:-http://mock-web:8765}
       S3_ENDPOINT: http://minio:9000
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
       S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
       S3_BUCKET_SERVE: ${S3_BUCKET_SERVE:-serve}
       S3_BUCKET: ${S3_BUCKET:-raw}
+    # Only needed when MOCK_WEB_URL is overridden to a fake_crawl running on the host;
+    # the default points at the `mock-web` service above.
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

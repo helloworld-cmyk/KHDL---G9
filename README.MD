@@ -67,21 +67,19 @@ docker compose up --build -d
 Chạy pipeline một lần (dịch vụ không thường trực, nằm sau profile `pipeline`):
 
 ```bash
-# Mock web chạy trên máy host, cùng cổng 8765 mà pipeline chờ.
-python -m fake_crawl serve --host 0.0.0.0 --datasets datasets \
-  --release-file fake_crawl/releases/release_1.json
-
-# Cửa sổ khác: chạy pipeline trong Docker rồi publish release lên bucket serve.
+# mock-web phục vụ đợt 1 (ghi đè RELEASE_NAME trong .env), rồi chạy pipeline.
+RELEASE_NAME=release_1.json docker compose up -d mock-web
 docker compose --profile pipeline run --rm pipeline
 ```
 
-`MOCK_WEB_URL` mặc định là `http://host.docker.internal:8765`. Sau khi pipeline publish, backend nạp release mới ở lần khởi động kế tiếp.
+`mock-web` nằm trong cùng stack: cổng 8765, `datasets/` mount read-only, đổi đợt bằng `RELEASE_NAME` (`release_0` … `release_3`). Pipeline chờ `mock-web` healthy và `MOCK_WEB_URL` mặc định là `http://mock-web:8765`; chỉ đặt `MOCK_WEB_URL=http://host.docker.internal:8765` khi muốn crawl một `fake_crawl` chạy trực tiếp trên máy host thay cho service (đừng chạy đồng thời với `fake_crawl/compose.local.yaml` vì cùng cổng 8765). Sau khi pipeline publish, backend nạp release mới ở lần khởi động kế tiếp.
 
 Dockerfile và requirements theo dịch vụ:
 
-- `docker/backend.Dockerfile` + `docker/requirements/backend.txt` (Python 3.11, `pandas<3`);
+- `backend/Dockerfile` + `requirements.txt` + `backend/requirements.txt` (Python 3.11, `pandas<3`, `scikit-learn==1.7.0`);
+- `fake_crawl/Dockerfile` (mock web 8765, `datasets/` read-only);
 - `docker/frontend.Dockerfile` + `docker/frontend.nginx.conf` (Node build, nginx cổng 5173, proxy `/api/` sang `backend:8000`);
-- `docker/pipeline.Dockerfile` + `docker/requirements/pipeline.txt` (Python 3.11, `pandas<3`).
+- `docker/pipeline.Dockerfile` + `docker/requirements/pipeline.txt` (Python 3.11, `pandas<3`, `scikit-learn==1.7.0`).
 
 CI ở `.github/workflows/ci.yml` chạy `pytest backend/tests` và `python -m unittest discover -s fake_crawl/tests` trên Python 3.11; test đọc dữ liệu thật tự bỏ qua khi thiếu parquet.
 
