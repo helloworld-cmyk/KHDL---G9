@@ -39,15 +39,25 @@ RUN_ID = re.compile(r"^\d{8}T\d{6}Z$")
 RELEASE_ID = re.compile(r"^\d{8}T\d{6}Z(?:-[1-9]\d*)?$")
 
 PARQUET = "harmonized_traffic_data/traffic_clean.parquet"
-# Without these three files the backend refuses to start, so a release must hold them.
-REQUIRED_ARTIFACTS = (PARQUET, "harmonized_traffic_data/quality_by_city.csv", "assets/cities_metadata.csv")
+METADATA = "assets/cities_metadata.csv"
 MANIFEST = "manifest.json"
 POINTER = "current.json"
 RUN_FILE = "pipeline_run.json"
 HISTORY_FILE = "pipeline_history.jsonl"
+# Field names, order and required files of contracts/release_manifest.json.
+MANIFEST_FIELDS = ("run_id", "release_id", "created_at", "status", "code_commit", "dataset_schema_version",
+                   "dataset_version", "data_version", "inputs", "required_artifacts", "artifacts", "quality")
+REQUIRED_ARTIFACTS = (PARQUET, "harmonized_traffic_data/quality_by_city.csv", METADATA,
+                      "outputs/ml/model_pipeline.joblib", "outputs/ml/model_schema.json",
+                      "outputs/ml/train_summary.json", RUN_FILE)
+# pipeline run writes pipeline_run.json after publish (3B.3) and push-status copies it into the
+# release, so the manifest, frozen before, cannot hold its SHA-256 and publish cannot require it.
+ADDED_AFTER_PUBLISH = (RUN_FILE,)
+RAW_INPUTS = ("sources.json", "crawl_report.json")  # traffic_crawl files of <D>/raw/<run_id>/
 DISK_ONLY = ("datasets",)  # 3B.1: datasets/ stays on disk, it is not pushed to bucket serve
 NOT_ARTIFACTS = (MANIFEST, RUN_FILE)  # written by publish and push-status, not by the run's steps
-DATASET_VERSION = "v2"  # version of the harmonized layers (traffic_paper_v2, traffic_clean)
+DATASET_SCHEMA_VERSION = "2.0"  # schema of the harmonized layers (traffic_paper_v2, traffic_clean)
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class ReleaseError(RuntimeError):
@@ -256,56 +266,66 @@ def open_bucket(client: Any = None) -> Bucket:
 
 
 def build_manifest(root: Path, data_dir: Path, run_id: str, release_id: str) -> dict:
-    """manifest.json of a release (3B.1): run, code commit, SHA-256 of the input and of every
-    artifact, dataset_version/data_version, quality part, run status, required artifacts."""
-    missing = [name for name in REQUIRED_ARTIFACTS if not (root / name).is_file()]
+    """manifest.json of a release (3B.1, contracts/release_manifest.json): run, code commit,
+    SHA-256 of the inputs and of every artifact, dataset_version/data_version, dataset schema
+    version, quality part, run status, required artifacts."""
+    missing = [name for name in REQUIRED_ARTIFACTS
+               if name not in ADDED_AFTER_PUBLISH and not (root / name).is_file()]
     if missing:
-        raise ReleaseError(f"{root} lacks {missing}: the backend cannot start on such a release")
-    artifacts = [{"path": name, "size": (root / name).stat().st_size, "sha256": sha256_file(root / name)}
-                 for name in release_files(root)]
-    dataset_version = next(a["sha256"] for a in artifacts if a["path"] == PARQUET)
+        raise ReleaseError(f"{root} lacks {missing}: a release must hold them (contracts/release_manifest.json)")
+    artifacts = {name: sha256_file(root / name) for name in release_files(root)}
     raw = data_dir / "raw" / run_id
-    raw_files = [{"path": name, "size": (raw / name).stat().st_size, "sha256": sha256_file(raw / name)}
-                 for name in ("sources.json", "crawl_report.json") if (raw / name).is_file()]
+    inputs = {f"raw/{run_id}/{name}": sha256_file(raw / name) for name in RAW_INPUTS if (raw / name).is_file()}
+    inputs[METADATA] = artifacts[METADATA]  # copied from the repository when the run starts (3B.3)
     quality = None
     if (root / "quality_report.json").is_file():
         quality = {k: v for k, v in read_json(root / "quality_report.json").items() if k != "run_id"}
     return {
-        "release_id": release_id,
         "run_id": run_id,
+        "release_id": release_id,
         "created_at": now_iso(),
-        "code_commit": code_commit(),
         "status": "success",  # publish runs only after every earlier step succeeded (3B.1)
-        "dataset": DATASET_VERSION,
-        "dataset_version": dataset_version,
-        "data_version": dataset_version[:12],
-        "input": {"path": PARQUET, "sha256": dataset_version},
-        "raw": {"path": f"raw/{run_id}", "files": raw_files} if raw_files else None,
-        "quality": quality,
+        "code_commit": code_commit(),
+        "dataset_schema_version": DATASET_SCHEMA_VERSION,
+        "dataset_version": artifacts[PARQUET],
+        "data_version": artifacts[PARQUET][:12],
+        "inputs": inputs,
         "required_artifacts": list(REQUIRED_ARTIFACTS),
         "artifacts": artifacts,
+        "quality": quality,
     }
+
+
+def is_sha_map(value: Any) -> bool:
+    """{path: SHA-256}, the form of `inputs` and `artifacts` in contracts/release_manifest.json."""
+    return isinstance(value, dict) and all(
+        isinstance(path, str) and isinstance(sha, str) and SHA256.match(sha) for path, sha in value.items())
 
 
 def check_manifest(manifest: Any, release_id: str, where: str) -> dict:
     """Raises ReleaseError unless the manifest describes release `release_id` consistently."""
     if not isinstance(manifest, dict):
         raise ReleaseError(f"{where}: not a JSON object")
-    if manifest.get("release_id") != release_id:
-        raise ReleaseError(f"{where}: release_id {manifest.get('release_id')!r}, expected {release_id!r}")
-    if not isinstance(manifest.get("run_id"), str) or not RUN_ID.match(manifest["run_id"]):
-        raise ReleaseError(f"{where}: run_id {manifest.get('run_id')!r} is not YYYYMMDDTHHMMSSZ")
-    artifacts = manifest.get("artifacts")
-    if not isinstance(artifacts, list) or not all(
-            isinstance(a, dict) and isinstance(a.get("path"), str) and isinstance(a.get("size"), int)
-            and isinstance(a.get("sha256"), str) and len(a["sha256"]) == 64 for a in artifacts):
-        raise ReleaseError(f"{where}: artifacts must be a list of {{path, size, sha256}}")
-    paths = {a["path"]: a for a in artifacts}
-    missing = [name for name in REQUIRED_ARTIFACTS if name not in paths]
+    absent = [name for name in MANIFEST_FIELDS if name not in manifest]
+    if absent:
+        raise ReleaseError(f"{where}: fields {absent} missing (contracts/release_manifest.json)")
+    if manifest["release_id"] != release_id:
+        raise ReleaseError(f"{where}: release_id {manifest['release_id']!r}, expected {release_id!r}")
+    if not isinstance(manifest["run_id"], str) or not RUN_ID.match(manifest["run_id"]):
+        raise ReleaseError(f"{where}: run_id {manifest['run_id']!r} is not YYYYMMDDTHHMMSSZ")
+    for name in ("inputs", "artifacts"):
+        if not is_sha_map(manifest[name]):
+            raise ReleaseError(f"{where}: {name} must map each path to its SHA-256")
+    required = manifest["required_artifacts"]
+    if not isinstance(required, list) or not all(isinstance(name, str) for name in required):
+        raise ReleaseError(f"{where}: required_artifacts must be a list of paths")
+    artifacts = manifest["artifacts"]
+    missing = [name for name in dict.fromkeys([*REQUIRED_ARTIFACTS, *required])
+               if name not in ADDED_AFTER_PUBLISH and name not in artifacts]
     if missing:
         raise ReleaseError(f"{where}: required artifacts {missing} are not listed")
-    sha = paths[PARQUET]["sha256"]
-    if manifest.get("dataset_version") != sha or manifest.get("data_version") != sha[:12]:
+    sha = artifacts[PARQUET]
+    if manifest["dataset_version"] != sha or manifest["data_version"] != sha[:12]:
         raise ReleaseError(f"{where}: dataset_version/data_version do not match {PARQUET}")
     return manifest
 
@@ -383,27 +403,34 @@ def freeze(data_dir: Path, run_id: str, bucket: Bucket | None) -> Path:
 
 
 def verify_local(folder: Path, manifest: dict) -> None:
-    """Every artifact on disk still has the size and SHA-256 of the manifest (releases are immutable)."""
-    for artifact in manifest["artifacts"]:
-        path = folder / artifact["path"]
+    """Every artifact on disk still has the SHA-256 of the manifest (releases are immutable)."""
+    for name, sha in manifest["artifacts"].items():
+        path = folder / name
         if not path.is_file():
             raise ReleaseError(f"{path} is listed in the manifest but missing")
-        if path.stat().st_size != artifact["size"] or sha256_file(path) != artifact["sha256"]:
+        if sha256_file(path) != sha:
             raise ReleaseError(f"{path} differs from the manifest: the release on disk was modified")
+
+
+def verify_bucket(bucket: Bucket, prefix: str, manifest: dict) -> None:
+    """Every artifact is on the bucket under `prefix` with the SHA-256 of the manifest."""
+    for name, sha in manifest["artifacts"].items():
+        key = f"{prefix}/{name}"
+        if bucket.size(key) is None:
+            raise ReleaseError(f"s3://{bucket.name}/{key} is listed in the manifest but missing")
+        if bucket.sha256(key) != sha:
+            raise ReleaseError(f"s3://{bucket.name}/{key}: SHA-256 differs from the manifest")
 
 
 def push_release(bucket: Bucket, folder: Path, manifest: dict) -> None:
     """Objects of the release, then manifest.json, then compare SHA-256 on the bucket.
     Pushing the same release again writes the same keys with the same content (3B.7)."""
     prefix = f"releases/{manifest['release_id']}"
-    for artifact in manifest["artifacts"]:
-        bucket.put_file(f"{prefix}/{artifact['path']}", folder / artifact["path"])
+    for name in manifest["artifacts"]:
+        bucket.put_file(f"{prefix}/{name}", folder / name)
     manifest_bytes = (folder / MANIFEST).read_bytes()
     bucket.put_bytes(f"{prefix}/{MANIFEST}", manifest_bytes)
-    for artifact in manifest["artifacts"]:
-        key = f"{prefix}/{artifact['path']}"
-        if bucket.sha256(key) != artifact["sha256"]:
-            raise ReleaseError(f"s3://{bucket.name}/{key}: SHA-256 differs from the manifest after upload")
+    verify_bucket(bucket, prefix, manifest)
     if bucket.sha256(f"{prefix}/{MANIFEST}") != hashlib.sha256(manifest_bytes).hexdigest():
         raise ReleaseError(f"s3://{bucket.name}/{prefix}/{MANIFEST}: SHA-256 differs after upload")
     logger.info("pushed %d objects and %s to s3://%s/%s/", len(manifest["artifacts"]), MANIFEST, bucket.name, prefix)
@@ -519,7 +546,7 @@ def push_status(data_dir: Path, *, client: Any = None) -> tuple[int, str]:
             if bucket.size(f"releases/{release_id}/{MANIFEST}") is not None and bucket.size(key) is None:
                 bucket.put_bytes(key, (data_dir / RUN_FILE).read_bytes())
                 copied = f"; copied {RUN_FILE} into release {release_id}"
-    return EXIT_OK, f"pushed {', '.join(files)} to s3://{bucket.name}/{copied}"
+    return EXIT_OK, f"pushed {', '.join(files)} to the root of s3://{bucket.name}{copied}"
 
 
 def rollback(release_id: str, *, client: Any = None) -> str:
@@ -536,14 +563,10 @@ def rollback(release_id: str, *, client: Any = None) -> str:
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ReleaseError(f"s3://{bucket.name}/{key}: not valid JSON ({exc})") from None
     manifest = check_manifest(document, release_id, f"s3://{bucket.name}/{key}")
-    for artifact in manifest["artifacts"]:
-        object_key = f"releases/{release_id}/{artifact['path']}"
-        size = bucket.size(object_key)
-        if size != artifact["size"]:
-            state = "missing" if size is None else f"{size} bytes, manifest says {artifact['size']}"
-            raise ReleaseError(f"s3://{bucket.name}/{object_key} is {state}; current.json is unchanged")
-    if bucket.sha256(f"releases/{release_id}/{PARQUET}") != manifest["dataset_version"]:
-        raise ReleaseError(f"releases/{release_id}/{PARQUET} does not match the manifest; current.json is unchanged")
+    try:
+        verify_bucket(bucket, f"releases/{release_id}", manifest)
+    except ReleaseError as exc:
+        raise ReleaseError(f"{exc}; current.json is unchanged") from None
     previous = bucket.served_release()
     bucket.put_bytes(POINTER, encode(pointer_for(manifest)))
     return (f"current.json -> {release_id} (data {manifest['data_version']}, was {previous}); "

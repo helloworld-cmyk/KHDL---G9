@@ -40,8 +40,11 @@ def make_workspace(data_dir, run_id, rows=None):
 
     workspace = data_dir / "workspace" / run_id
     write_fake_root(workspace, fake_traffic(rows if rows is not None else default_rows()))
-    (workspace / "outputs" / "ml").mkdir(parents=True)
-    (workspace / "outputs" / "ml" / "model_schema.json").write_text('{"model_version": "hgb-FAKE"}', encoding="utf-8")
+    ml = workspace / "outputs" / "ml"
+    ml.mkdir(parents=True)
+    (ml / "model_pipeline.joblib").write_bytes(b"not a real model")
+    (ml / "model_schema.json").write_text('{"model_version": "hgb-FAKE"}', encoding="utf-8")
+    (ml / "train_summary.json").write_text('{"model_version": "hgb-FAKE", "promoted": true}', encoding="utf-8")
     treated = workspace / "datasets" / "FakeCountry" / "FakeCityA" / "treated"
     treated.mkdir(parents=True)
     (treated / "FakeCityA_AADT_2025.geojson").write_text('{"type": "FeatureCollection", "features": []}',
@@ -108,16 +111,33 @@ def test_manifest_and_pointer_follow_3b1(client, data_dir):
     parquet_sha = release.sha256_file(folder / release.PARQUET)
     assert (manifest["release_id"], manifest["run_id"], manifest["status"]) == (RUN, RUN, "success")
     assert (manifest["dataset_version"], manifest["data_version"]) == (parquet_sha, parquet_sha[:12])
-    assert manifest["input"] == {"path": release.PARQUET, "sha256": parquet_sha}
+    assert manifest["dataset_schema_version"] == "2.0"
+    assert manifest["inputs"] == {
+        f"raw/{RUN}/sources.json": release.sha256_file(data_dir / "raw" / RUN / "sources.json"),
+        "assets/cities_metadata.csv": release.sha256_file(folder / "assets" / "cities_metadata.csv")}
     assert manifest["quality"] == {"files_checked": 1, "files_rejected": 0, "problems": []}
-    assert manifest["raw"]["files"][0]["path"] == "sources.json"
-    assert set(release.REQUIRED_ARTIFACTS) <= {a["path"] for a in manifest["artifacts"]}
-    for artifact in manifest["artifacts"]:
-        assert release.sha256_file(folder / artifact["path"]) == artifact["sha256"]
+    assert sorted(manifest["artifacts"]) == release.release_files(folder)
+    for path, sha in manifest["artifacts"].items():
+        assert release.sha256_file(folder / path) == sha
     pointer = read(client, "current.json")
     assert set(pointer) == {"release_id", "release_path", "run_id", "data_version", "dataset_version"}
     parsed = parse_pointer(json.dumps(pointer).encode(), "current.json")  # the backend accepts it
     assert (parsed.release_id, parsed.dataset_version) == (RUN, parquet_sha)
+
+
+def test_manifest_has_the_fields_of_the_contract_sample(client, data_dir):
+    """Same keys in the same order, same JSON types and the same required artifacts as
+    contracts/release_manifest.json. pipeline_run.json is copied into the release by push-status
+    after publish, so it is required but has no SHA-256 in `artifacts`."""
+    sample = json.loads((release.REPO_ROOT / "contracts" / "release_manifest.json").read_text(encoding="utf-8"))
+    make_workspace(data_dir, RUN)
+    publish(data_dir, RUN)
+    manifest = read(client, f"releases/{RUN}/manifest.json")
+    assert list(manifest) == list(sample) == list(release.MANIFEST_FIELDS)
+    assert {k: type(v) for k, v in manifest.items()} == {k: type(v) for k, v in sample.items()}
+    assert manifest["required_artifacts"] == sample["required_artifacts"]
+    assert set(manifest["required_artifacts"]) - set(manifest["artifacts"]) == {"pipeline_run.json"}
+    assert sample["run_id"] == RUN and set(manifest["inputs"]) == set(sample["inputs"])
 
 
 def test_backend_serves_the_published_release(client, data_dir, tmp_path, monkeypatch):
@@ -188,10 +208,11 @@ def test_release_id_gets_a_suffix_when_taken(client, data_dir):
     assert read(client, "current.json")["run_id"] == RUN
 
 
-def test_missing_team1_file_fails_before_anything_is_pushed(client, data_dir):
+@pytest.mark.parametrize("name", ["harmonized_traffic_data/quality_by_city.csv", "outputs/ml/train_summary.json"])
+def test_missing_required_artifact_fails_before_anything_is_pushed(client, data_dir, name):
     workspace = make_workspace(data_dir, RUN)
-    (workspace / "harmonized_traffic_data" / "quality_by_city.csv").unlink()
-    with pytest.raises(release.ReleaseError, match="quality_by_city"):
+    (workspace / name).unlink()
+    with pytest.raises(release.ReleaseError, match=name):
         publish(data_dir, RUN)
     assert keys(client) == [] and workspace.is_dir()
 
@@ -232,12 +253,16 @@ def test_rollback_points_current_json_back_without_touching_releases(client, dat
     assert f"was {second}" in message
 
 
-@pytest.mark.parametrize("damage", ["manifest", "artifact"])
+@pytest.mark.parametrize("damage", ["manifest", "artifact", "changed"])
 def test_rollback_refuses_an_incomplete_release(client, data_dir, damage):
     first, second = two_releases(data_dir)
     key = f"releases/{first}/" + ("manifest.json" if damage == "manifest" else release.REQUIRED_ARTIFACTS[1])
-    client.delete_object(Bucket="serve", Key=key)
-    with pytest.raises(release.ReleaseError):
+    if damage == "changed":  # same size, other content
+        size = client.head_object(Bucket="serve", Key=key)["ContentLength"]
+        client.put_object(Bucket="serve", Key=key, Body=b"x" * size)
+    else:
+        client.delete_object(Bucket="serve", Key=key)
+    with pytest.raises(release.ReleaseError, match="current.json is unchanged" if damage != "manifest" else None):
         release.rollback(first)
     assert read(client, "current.json")["release_id"] == second
 
@@ -255,6 +280,8 @@ def test_push_status_pushes_both_files_and_copies_the_run_into_its_release(clien
     history = (json.dumps(run) + "\n").encode("utf-8")
     (data_dir / "pipeline_history.jsonl").write_bytes(history)
     code, message = release.push_status(data_dir)
+    assert message == (f"pushed pipeline_history.jsonl, pipeline_run.json to the root of s3://serve; "
+                       f"copied pipeline_run.json into release {RUN}")
     assert code == 0 and read(client, "pipeline_run.json") == run
     assert client.get_object(Bucket="serve", Key="pipeline_history.jsonl")["Body"].read() == history  # as written
     assert read(client, f"releases/{RUN}/pipeline_run.json") == run
