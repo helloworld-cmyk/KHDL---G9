@@ -156,7 +156,7 @@ class PipelineTests(unittest.TestCase):
         write_json(self.datasets/'Austria/Vienna/treated/Vienna_AADT_2025.geojson',self.collection)
         self.release()
         crawl_records(self.client('two-sources'))
-        targets=[(self.root/'stage/datasets'/e['path']).resolve() for e in self.server.catalog.source_manifest(min_year=2025)]
+        targets=[self.root/'stage/datasets'/e['path'] for e in self.server.catalog.source_manifest(min_year=2025)]
         for target in targets:write_json(target,{'previous':'valid'})
         replace=Path.replace
         def fail_second(path,destination):

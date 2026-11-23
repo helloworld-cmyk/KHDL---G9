@@ -59,13 +59,6 @@ datasets/**/raw/osm/
 /output/
 /reports/
 
-# Shared data workspace of `docker compose` (pipeline <stage>), never committed.
-/stage/
-/data/
-
-# Local Docker CLI state used when building images from this checkout.
-/.docker/
-
 # local documents.
 docs/
 
