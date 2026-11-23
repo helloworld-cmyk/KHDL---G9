@@ -21,7 +21,7 @@ Contract **1.5.0**, ngày 2026-11-20. Dữ liệu đọc từ bucket `serve` tr�
 | `GET /api/v1/stats/temporal` | Chạy, dữ liệu thật: chuỗi theo thành phố/năm từ `temporal_summary.json`, chuỗi theo trạm từ `temporal_panel.parquet`, xu hướng Theil-Sen/Mann-Kendall từ `station_mann_kendall_theil_sen.parquet` | Team 3: `outputs/temporal/*` |
 | `GET /api/v1/layers/clusters`, `/layers/lisa` | Chạy, dữ liệu thật từ `spatial_layers.geojson` (các thành phố/năm có trong file) | Team 5: `outputs/2025/spatial_layers.geojson` |
 | `GET /api/v1/layers/graph` | Chạy, dữ liệu thật từ `graph_features.parquet` (hiện có Hamburg, Oslo, Zurich); kiểm tra `data_version` khớp parquet | Team 4: `outputs/graph/graph_features.parquet` |
-| `POST /api/v1/predict` | Phần đọc và service đã có, đã chạy thử với model thật của Team 6 (xem mục "Dự báo"). Trả 503 `model_not_loaded` cho tới khi Team 6 ghi hai file vào `outputs/ml/` | Team 6: `outputs/ml/model_pipeline.joblib`, `model_schema.json` |
+| `POST /api/v1/predict` | Phần đọc và service đã có, đã chạy thử với model thật của Team 6 (xem mục "Dự báo"). Trả 503 `model_not_loaded` cho tới khi có `outputs/ml/model_pipeline.joblib` (`model_schema.json` đã có trên repo; file model không nằm trong git, Team 6 gửi riêng) | Team 6: `outputs/ml/model_pipeline.joblib`, `model_schema.json` |
 
 Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần khởi động lại server: endpoint tương ứng tự chuyển từ 503 sang 200 nếu file hợp lệ. Điều này giờ đúng cho cả Team 6.
 
@@ -246,7 +246,7 @@ ERROR:    Application startup failed. Exiting.
 - `requests.Session()`: 1,6 ms.
 
 **11. `/predict` trả 503 `model_not_loaded`.** Thiếu hoặc hỏng một trong hai file của Team 6; `details.artifacts[].reason` và `message` nêu file nào và vì sao. Hai lý do hay gặp:
-- `model_pipeline: not_found`: model đang nằm ở `outputs/model/aadt_model.joblib` (tên cũ). Team 6 cần ghi vào `outputs/ml/model_pipeline.joblib`.
+- `model_pipeline: not_found`: chưa có `outputs/ml/model_pipeline.joblib`. `model_schema.json` đã có trên repo, nhưng file model thì không, vì `.gitignore` bỏ qua `outputs/**/*.joblib`. Mỗi máy phải tự đặt file này vào `outputs/ml/`, nhận từ Team 6 qua kênh chia sẻ đã thống nhất (xem `outputs/ml/README.md`).
 - `model_pipeline: invalid_schema` với message `saved with another scikit-learn version`: model được lưu bằng phiên bản scikit-learn khác với `.venv-311`. Cần train lại, hoặc cài đúng phiên bản đã dùng để lưu.
 
 **12. `/predict` trả 200 nhưng `out_of_domain: true`.** Đầu vào nằm ngoài miền dữ liệu train mà `model_schema.json` khai báo. Ví dụ: thành phố không có trong tập train (Amsterdam), hoặc tọa độ nằm ngoài khoảng min–max. Kết quả vẫn được trả nhưng kém tin cậy; `warnings` nêu từng trường.

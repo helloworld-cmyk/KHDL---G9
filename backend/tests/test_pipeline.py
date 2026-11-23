@@ -166,7 +166,16 @@ def test_mock_sample_lists_the_twelve_steps_of_3b3():
     runs = PipelineRunsResponse.model_validate(sample).data
     assert len(PIPELINE_STEPS) == 12 and "publish" in PIPELINE_STEPS
     assert all(tuple(step.name for step in run.steps) == PIPELINE_STEPS for run in runs)
-    assert {run.status: run.release_id for run in runs} == {"success": runs[1].run_id, "no_new_data": None}
+    by_status = {run.status: run for run in runs}
+    assert [run.status for run in runs] == ["failed", "no_new_data", "success"]  # newest first
+    assert by_status["success"].release_id == by_status["success"].run_id
+    assert by_status["no_new_data"].release_id is None
+    failed = by_status["failed"]
+    assert failed.release_id is None and failed.failed_step == "quality_gate" and failed.error
+    assert failed.data is None and failed.model is None and failed.quality.files_rejected == 1
+    statuses = [step.status for step in failed.steps]
+    stop = PIPELINE_STEPS.index("quality_gate")
+    assert statuses[stop] == "failed" and set(statuses[stop + 1:]) == {"not_run"}
 
 
 @pytest.mark.parametrize("limit,status", [(0, 400), (201, 400), (200, 200), (1, 200)])

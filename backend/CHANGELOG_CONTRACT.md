@@ -74,10 +74,10 @@ Team 7 đồng ý với mục 3B.1 của v3.2 ngày 2026-11-18. Dòng ghi nhận
 
 Đã có phần đọc `model_pipeline.joblib` và `model_schema.json`, cùng service của `/predict`. Phần này đã được kiểm thử theo ba cách:
 - trên model giả train ngay lúc chạy test;
-- trên model thật của Team 6 (`outputs/model/aadt_model.joblib`), đối chiếu với `test_predictions.csv` của chính Team 6;
+- trên model thật của Team 6, đối chiếu với `test_predictions.csv` của chính Team 6. Test đọc đúng các đường dẫn mà `config.py` khai báo (`outputs/ml/model_pipeline.joblib`, `outputs/ml/model_schema.json`, và `test_predictions.csv` nằm cạnh model), và tự bỏ qua khi thiếu một trong các file đó;
 - chạy thử đầu-cuối với model thật, đặt trong một thư mục tạm.
 
-Trên repo, endpoint vẫn trả 503 cho tới khi Team 6 ghi hai file vào `outputs/ml/`.
+Endpoint trả 503 cho tới khi có `outputs/ml/model_pipeline.joblib`. `model_schema.json` đã có trên repo; file model không được commit (`.gitignore` bỏ qua `outputs/**/*.joblib`), Team 6 gửi riêng.
 
 - **Body `POST /predict` (thay đổi không tương thích ngược):**
   - Gồm đúng 10 đầu vào của model theo mục 3B.5 của plan v3.2, tức các `FEATURES` của `assets/train_traffic_model.py`.

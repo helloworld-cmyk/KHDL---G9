@@ -1,12 +1,12 @@
 # Báo cáo kiểm tra tích hợp, backend Team 7
 
-Mọi số liệu dưới đây là kết quả của các lệnh đã chạy thật, cập nhật ngày 2026-11-17; mục "Lần chạy 2026-11-20" ngay dưới phần lệnh tái lập ghi lần chạy mới nhất. Mục nào chưa chạy được vì thiếu output của team khác thì ghi rõ "chưa kiểm chứng" kèm tên artifact còn thiếu.
+Mọi số liệu dưới đây là kết quả của các lệnh đã chạy thật. Bảng 1 và bảng 2 khớp lần chạy 2026-11-22; bảng 3 (hiệu năng) là lần đo ở Giai đoạn 5. Các mục "Lần chạy ..." trong phần lệnh tái lập ghi từng lần chạy, mới nhất là "Lần chạy 2026-11-22". Mục nào chưa chạy được vì thiếu output của team khác thì ghi rõ "chưa kiểm chứng" kèm tên artifact còn thiếu.
 
 ## Môi trường
 
 | Mục | Giá trị |
 |---|---|
-| Nhánh / commit gốc | `team7-backend`, tách từ `master` tại `4f50819` (2026-11-05). Code backend chưa được commit |
+| Nhánh / commit gốc | `team7-backend`, tách từ `master` tại `4f50819` (2026-11-05). Code backend đã được merge vào `master` ở commit `047ffe2`; lần chạy 2026-11-22 trên `253edfb` |
 | Python | 3.11.9 (`.venv-311`), Windows 11 |
 | Thư viện chính | fastapi 0.162.2, starlette 1.10.0, uvicorn 0.54.0, pydantic 2.14.3, pandas 2.3.3, pyarrow 23.0.1, geopandas 1.2.0, shapely 2.2.0 |
 | Dữ liệu | `traffic_clean.parquet`: 344.193 dòng, 35 thành phố, `data_fingerprint` `6c4f0875dc6d` (khớp `SHA256SUMS`) |
@@ -40,17 +40,27 @@ Các layer của Team 4 và Team 5 được kiểm thử trên cả fixture gi�
 - `integration_check` trên dữ liệu đã chốt: **27/27 mục ĐẠT**. Thêm 9 mục cho endpoint giai đoạn 3: cả 9 trả 503 `artifact_unavailable` với lý do `not_integrated`, vì chưa chức năng nào được tích hợp (`config.INTEGRATED_EXTENSIONS` rỗng). `/health` vẫn chỉ thiếu `model_pipeline`, `model_schema`.
 - Khi đặt `S3_*`, script kiểm thêm `data_fingerprint` của `/health` khớp `data_version` của `current.json` (nghiệm thu 6.8). Mục này chưa chạy với MinIO thật.
 
+**Lần chạy 2026-11-22** (sau khi gộp `master` tại `253edfb`, contract 1.5.0):
+- `pytest backend/tests`: **302 passed, 1 skipped**. Hai test `contracts/` bị bỏ qua ở lần trước giờ đã chạy và đạt. Test bị bỏ qua là `test_real_team6_model_reproduces_its_own_test_predictions`, vì máy chạy chưa có `outputs/ml/model_pipeline.joblib` và `test_predictions.csv`.
+- `integration_check`: **27/27 mục ĐẠT**. `/health` chỉ còn thiếu `model_pipeline:not_found`. `outputs/ml/model_schema.json` của Team 6 (commit `807695f`) đọc được và qua kiểm tra. `model_pipeline.joblib` không nằm trong git, vì `.gitignore` bỏ qua `outputs/**/*.joblib`.
+- Thư mục cũ `outputs/model/` đã bị xóa khỏi repo ở commit `807695f`. Test model thật đọc các đường dẫn trong `config.py`, tức `outputs/ml/`.
+
+**Kiểm `/predict` với model thật, 2026-11-22.** Chép `model_pipeline.joblib` (SHA-256 `4d9d6656a183`, `hgb-20261121T072608Z`, scikit-learn 1.7.0) và `test_predictions.csv` của Mai vào `outputs/ml/` (không commit). `model_schema.json` trên repo là của cùng lần train; nó chỉ khác file Mai gửi ở `year` min/max ghi số nguyên (commit `4792bc8`).
+- `pytest backend/tests/test_predict.py`: **33 passed**; test 60 dòng chạy và đạt. `pytest backend/tests pipeline/tests`: **358 passed**, không bỏ qua test nào.
+- Trên đủ 12.249 dòng test, backend cho đúng `predicted_aadt` của script train ở 12.249/12.249 dòng. `/health` không thiếu artifact nào; `GET /model/schema` trả 200.
+- `direction = null` (Q39): `POST /predict` trả 200, kèm cảnh báo `missing: direction not given, sent to the model as 'Unknown'`. Ở cả 12.249 dòng, kết quả bằng đúng model gọi trực tiếp với `direction = "Unknown"`, tức cách script train điền ô trống. MAE là 5.875,87, so với 5.875,15 khi có `direction` thật (+0,01%). Lưu ý: lúc train không có giá trị `"Unknown"` (dữ liệu chỉ có `unknown` viết thường), nên `null` nghĩa là model bỏ qua thông tin hướng.
+
 ## 1. Integration checks (spec mục 8)
 
 Script chạy app thật, gồm cả bước nạp và kiểm định dữ liệu lúc khởi động, trên dữ liệu thật qua lớp HTTP (TestClient).
 
 | Kiểm tra | Kết quả | Bằng chứng |
 |---|---|---|
-| GET /health -> 200 | ĐẠT | status=degraded, rows_loaded=344193, cities_loaded=35, model_loaded=False, capabilities.eda/temporal/spatial/graph=true, missing=model_pipeline:not_found, model_schema:not_found |
+| GET /health -> 200 | ĐẠT | status=degraded, rows_loaded=344193, cities_loaded=35, model_loaded=False, capabilities.eda/temporal/spatial/graph=true, missing=model_pipeline:not_found |
 | rows_loaded khớp parquet | ĐẠT | 344193 vs 344193 |
 | GET /health có 4 trường pipeline (plan 3B.6) | ĐẠT | cả bốn là `null`: gốc repo chưa có `pipeline_run.json` |
 | GET /pipeline/runs -> 200 (rỗng khi chưa chạy) hoặc 503 có lý do | ĐẠT | HTTP 200, total=0, returned=0 |
-| GET /model/schema -> 200 khi có model, 503 model_not_loaded khi chưa | ĐẠT | HTTP 503 (chưa có `outputs/ml/`) |
+| GET /model/schema -> 200 khi có model, 503 model_not_loaded khi chưa | ĐẠT | HTTP 503: đã có `outputs/ml/model_schema.json` nhưng chưa có `model_pipeline.joblib` |
 | GET /cities -> 200, 35 thành phố | ĐẠT | 35 thành phố, khớp tập `city` của parquet |
 | GET /traffic?city=London&year=2025 -> 200 | ĐẠT | total=6135 (parquet 6135), returned=5000, truncated=True, unit=vehicles_per_day |
 | GET /stats/eda?city=London -> 200, khớp `eda_summary.json` từng trường | ĐẠT | 21 dòng API = 21 dòng file; `data_version` file `6c4f0875dc6d` = parquet |
@@ -61,7 +71,7 @@ Script chạy app thật, gồm cả bước nạp và kiểm định dữ liệ
 | GET /layers/clusters -> 200 | ĐẠT | 2 feature cho London 2025 từ `outputs/2025/spatial_layers.geojson` |
 | GET /layers/lisa -> 200 | ĐẠT | 2 feature cho London 2025 từ `outputs/2025/spatial_layers.geojson` |
 | GET /layers/graph | ĐẠT | 2 feature cho Zurich 2025 từ `outputs/graph/graph_features.parquet` |
-| POST /predict -> 200 hoặc 503 | ĐẠT (503) | model_not_loaded, `model_pipeline:not_found`, `model_schema:not_found`. Phần đọc đã có; model thật của Team 6 vẫn nằm ở `outputs/model/aadt_model.joblib` chứ chưa ở `outputs/ml/` |
+| POST /predict -> 200 hoặc 503 | ĐẠT (503) | model_not_loaded, `model_pipeline:not_found`. Phần đọc đã có; `outputs/ml/model_schema.json` đã có trên repo, còn `model_pipeline.joblib` không nằm trong git (`.gitignore` bỏ qua `outputs/**/*.joblib`) nên Team 6 gửi riêng |
 | Không trộn city/year/metric_type, unit luôn vehicles_per_day | ĐẠT | 6/6 truy vấn: London 2025 AADT, Madrid 2024 AAWT, Stockholm 2020 AAWT_as_AADT, Helsinki 2019 AADT_weekday_proxy, Amsterdam 2019 AADT_modelled, Vienna 2023 TR_AAWT |
 | Khóa trùng chỉ có khi nguồn gắn `duplicate_key`; `ml_only` không có khóa trùng | ĐẠT | 5.234 dòng trùng khóa trong các trang trả về (Montpellier 2024, Madrid 2025, Toulouse 2022, Marseille 2020, mọi metric) đều có `duplicate_key`; `ml_only` Montpellier: 0 khóa trùng |
 | Đối chiếu ≥ 5 bản ghi API với parquet | ĐẠT | 7 bản ghi (8 dòng), xem bảng 2 |
@@ -145,7 +155,7 @@ Pydantic vẫn là lớp kiểm tra contract duy nhất của mọi response.
 
 | Mục | Đang chờ |
 |---|---|
-| `/predict` trả 200 trên repo, sample chuẩn | Team 6 ghi `outputs/ml/model_pipeline.joblib` và `model_schema.json`. Phần đọc đã chạy thử đầu-cuối với model thật đặt trong một thư mục tạm: London, đường primary 2 làn, năm 2024 → 19.282 xe/ngày; khoảng 18 ms/request qua TestClient |
+| `/predict` trả 200 trên release, sample chuẩn | Model đi theo release trên bucket `serve` (bước `train`, `publish` của pipeline). Trên máy đã kiểm với file Mai gửi (mục "Kiểm `/predict` với model thật, 2026-11-22"); `model_pipeline.joblib` không nằm trong git. `mock_samples/prediction.json` vẫn là mẫu minh họa |
 | Frontend Team 8 gọi API thật | Team 8 chạy dashboard với `TEAM7_API_URL` trỏ tới server này. Màn "Tình trạng pipeline" giờ đã có `/pipeline/runs` và các trường `/health` để gọi |
 | Đọc từ MinIO thật | Docker Compose có dịch vụ `minio` (Lâm) và bước publish của pipeline (nhóm Dữ liệu). Phần đọc mới chỉ được kiểm tra trên `moto`; riêng endpoint và kiểu địa chỉ path-style của client đã được test |
 | `/pipeline/runs` trên lịch sử chạy thật | `pipeline_history.jsonl` do lệnh `pipeline run` ghi. Hiện mới test trên các lần chạy giả theo mục 3B.4, gồm ba lần chạy mẫu thành công, không có gì mới, lỗi ở cổng chất lượng |
