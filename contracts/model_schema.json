@@ -1,0 +1,65 @@
+{
+  "model_version": "hgb-20261116T031500Z",
+  "target": "AADT",
+  "target_unit": "vehicles_per_day",
+  "data_version": "0123456789ab",
+  "trained_at": "2026-11-16T03:20:10Z",
+  "fields": {
+    "city": {
+      "type": "str",
+      "required": true,
+      "allowed": ["Vienna"]
+    },
+    "year": {
+      "type": "int",
+      "required": true,
+      "min": 2015,
+      "max": 2025
+    },
+    "direction": {
+      "type": "str",
+      "required": false,
+      "allowed": ["Unknown"]
+    },
+    "flow_scope": {
+      "type": "str",
+      "required": true,
+      "allowed": ["whole_road", "one_direction", "both_on_oneway_way", "unknown"]
+    },
+    "osm_type": {
+      "type": "str",
+      "required": true,
+      "allowed": ["primary"]
+    },
+    "osm_lanes": {
+      "type": "float",
+      "required": false,
+      "min": 0,
+      "max": 8,
+      "unit": "lanes"
+    },
+    "osm_maxspeed": {
+      "type": "float",
+      "required": false,
+      "min": 0,
+      "max": 130,
+      "unit": "km/h"
+    },
+    "osm_oneway_implied": {
+      "type": "bool",
+      "required": false
+    },
+    "lon": {
+      "type": "float",
+      "required": true,
+      "min": 16.0,
+      "max": 17.0
+    },
+    "lat": {
+      "type": "float",
+      "required": true,
+      "min": 48.0,
+      "max": 49.0
+    }
+  }
+}

@@ -84,7 +84,8 @@ def test_stats_are_503_with_the_reason_of_health(client):
 
 
 def test_predict_without_model_is_503_and_bad_body_is_422(client):
-    body = {"city": "London", "osm_type": "primary", "flow_scope": "whole_road", "lon": -0.12, "lat": 51.5}
+    body = {"city": "London", "year": 2024, "osm_type": "primary", "flow_scope": "whole_road",
+            "lon": -0.12, "lat": 51.5}
     _error(client.post(f"{API}/predict", json=body), 503, "model_not_loaded")
     _error(client.post(f"{API}/predict", json={"city": "London"}), 422, "invalid_prediction_input")
     _error(client.post(f"{API}/predict", json={**body, "cluster_id": 3}), 422, "invalid_prediction_input")

@@ -83,9 +83,11 @@ def list_cities(store: DataStore) -> CitiesResponse:
     return CitiesResponse(**envelope_fields(), data=[City(**c) for c in store.cities])
 
 
-def build_health(store: DataStore) -> HealthResponse:
+def build_health(store: DataStore, pipeline: dict | None = None) -> HealthResponse:
+    """`pipeline`: the four pipeline fields of services/pipeline.health_fields (null when absent)."""
     capabilities = {name: bool(store.capabilities.get(name, False)) for name in CAPABILITIES}
     return HealthResponse(
+        **(pipeline or {}),
         status="degraded" if store.missing_artifacts else "ok",
         data_fingerprint=store.data_fingerprint,
         generated_at=now_utc(),

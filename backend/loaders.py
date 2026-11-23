@@ -16,6 +16,7 @@ import logging
 import math
 import numbers
 import time
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
@@ -29,6 +30,7 @@ from .config import (CAPABILITIES, DATA_KINDS, FLOW_SCOPES, LOGICAL_KEY, OSM_MAT
 from .errors import ApiError, ErrorCode
 from .filters import add_logical_order
 from .schemas import EdaStat, MissingArtifact
+from .storage import ReleaseError, ReleasePointer, resolve_release
 
 logger = logging.getLogger("backend")
 
@@ -443,10 +445,183 @@ def read_temporal_station_trends(path: Path, context: ReaderContext) -> dict[str
     return by_city
 
 
+# ---------------------------------------------------------------- Team 6 model
+
+# The ten model inputs of plan 3B.5 and their type in model_schema.json: the FEATURES of
+# assets/train_traffic_model.py. Adding or removing one is a contract change.
+MODEL_FIELD_TYPES = {"city": "str", "year": "int", "direction": "str", "flow_scope": "str", "osm_type": "str",
+                     "osm_lanes": "float", "osm_maxspeed": "float", "osm_oneway_implied": "bool",
+                     "lon": "float", "lat": "float"}
+MODEL_TARGET = "AADT"
+MODEL_TARGET_UNIT = "vehicles_per_day"
+MODEL_TARGET_TRANSFORM = "log10"
+MODEL_BUNDLE_KEYS = ("pipeline", "features", "target_transform", "smearing_factor")
+
+
+@dataclass(frozen=True)
+class ModelField:
+    """One entry of model_schema.json `fields`: the training domain of one model input."""
+
+    type: str  # str | int | float | bool, as in MODEL_FIELD_TYPES
+    required: bool
+    allowed: tuple[str, ...] | None = None  # str fields only
+    min: float | None = None  # int and float fields only
+    max: float | None = None
+    unit: str | None = None
+
+
+@dataclass(frozen=True)
+class ModelSchema:
+    model_version: str
+    data_version: str  # fingerprint of the traffic_clean.parquet the model was trained on
+    trained_at: str
+    fields: dict[str, ModelField]
+    document: dict[str, Any] = field(default_factory=dict, compare=False, repr=False)  # served by /model/schema
+
+
+@dataclass(frozen=True)
+class ModelBundle:
+    """model_pipeline.joblib: a fitted scikit-learn pipeline predicting log10(AADT)."""
+
+    pipeline: Any
+    features: tuple[str, ...]  # column order of the pipeline input
+    smearing_factor: float  # Duan factor applied after 10 ** prediction
+
+
+def _model_field(name: str, spec: Any) -> ModelField:
+    where = f"fields.{name}"
+    if not isinstance(spec, dict):
+        raise ValueError(f"{where}: must be an object")
+    kind = spec.get("type")
+    if kind != MODEL_FIELD_TYPES[name]:
+        raise ValueError(f"{where}: type must be {MODEL_FIELD_TYPES[name]!r}, found {kind!r}")
+    if not isinstance(spec.get("required"), bool):
+        raise ValueError(f"{where}: required must be true or false")
+    allowed = spec.get("allowed")
+    if allowed is not None:
+        if kind != "str" or not isinstance(allowed, list) or not allowed \
+                or not all(isinstance(value, str) and value for value in allowed):
+            raise ValueError(f"{where}: allowed must be a non-empty list of strings, on a str field only")
+        allowed = tuple(allowed)
+    bounds: dict[str, float | None] = {}
+    for key in ("min", "max"):
+        value = spec.get(key)
+        if value is not None and (kind not in ("int", "float") or isinstance(value, bool)
+                                  or not isinstance(value, numbers.Real) or not math.isfinite(value)):
+            raise ValueError(f"{where}: {key} must be a finite number, on an int or float field only")
+        bounds[key] = None if value is None else float(value)
+    if bounds["min"] is not None and bounds["max"] is not None and bounds["min"] > bounds["max"]:
+        raise ValueError(f"{where}: min {bounds['min']} is above max {bounds['max']}")
+    unit = spec.get("unit")
+    if unit is not None and not isinstance(unit, str):
+        raise ValueError(f"{where}: unit must be a string")
+    return ModelField(kind, spec["required"], allowed, bounds["min"], bounds["max"], unit)
+
+
+def read_model_schema(path: Path, context: ReaderContext) -> ModelSchema:
+    """Team 6 outputs/ml/model_schema.json (plan 3B.5) -> ModelSchema.
+
+    `fields` must hold exactly the ten MODEL_FIELD_TYPES. Unlike the other artifacts, a
+    data_version other than the loaded parquet does not switch the capability off: Team 6 keeps
+    the current model when a retrain is not better (3B.5), so an older data_version is expected.
+    /predict reports it in `warnings`. Raises ValueError for any schema problem.
+    """
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"not valid JSON ({exc})") from None
+    if not isinstance(document, dict):
+        raise ValueError("expected a JSON object")
+    for key in ("model_version", "data_version", "trained_at"):
+        if not isinstance(document.get(key), str) or not document[key]:
+            raise ValueError(f"{key} must be a non-empty string")
+    if document.get("target") != MODEL_TARGET:
+        raise ValueError(f"target must be {MODEL_TARGET!r}, found {document.get('target')!r}")
+    if document.get("target_unit") != MODEL_TARGET_UNIT:
+        raise ValueError(f"target_unit must be {MODEL_TARGET_UNIT!r}, found {document.get('target_unit')!r}")
+    fields = document.get("fields")
+    if not isinstance(fields, dict):
+        raise ValueError("expected a 'fields' object")
+    if set(fields) != set(MODEL_FIELD_TYPES):
+        raise ValueError(f"fields must be exactly {sorted(MODEL_FIELD_TYPES)}: missing "
+                         f"{sorted(set(MODEL_FIELD_TYPES) - set(fields))}, unexpected {sorted(set(fields) - set(MODEL_FIELD_TYPES))}")
+    if document["data_version"] != context.data_fingerprint:
+        logger.warning("model_schema.json: model trained on data %s, traffic_clean.parquet is %s",
+                       document["data_version"], context.data_fingerprint)
+    return ModelSchema(model_version=document["model_version"], data_version=document["data_version"],
+                       trained_at=document["trained_at"],
+                       fields={name: _model_field(name, fields[name]) for name in MODEL_FIELD_TYPES},
+                       document=document)
+
+
+def read_model_pipeline(path: Path, context: ReaderContext) -> ModelBundle:
+    """Team 6 outputs/ml/model_pipeline.joblib -> ModelBundle.
+
+    The file is the dict that assets/train_traffic_model.py dumps: {"pipeline", "features",
+    "target_transform": "log10", "smearing_factor"}. joblib unpickles it, which runs code from the
+    file, so only the path declared in config.py is ever loaded. A file saved with another
+    scikit-learn version is rejected: scikit-learn does not support that and may predict wrongly.
+    Raises ValueError for any format problem.
+    """
+    import joblib  # imported here: unpickling pulls in scikit-learn, needed only when the file exists
+    from sklearn.exceptions import InconsistentVersionWarning
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", InconsistentVersionWarning)
+        try:
+            bundle = joblib.load(path)
+        except OSError:
+            raise
+        except Exception as exc:  # any unpickling failure: the file is not a model bundle
+            raise ValueError(f"cannot unpickle ({type(exc).__name__}: {exc})") from None
+    version_warnings = [str(w.message) for w in caught if issubclass(w.category, InconsistentVersionWarning)]
+    if version_warnings:
+        raise ValueError(f"saved with another scikit-learn version: {version_warnings[0]}")
+    if not isinstance(bundle, dict):
+        raise ValueError(f"expected the dict written by assets/train_traffic_model.py, found {type(bundle).__name__}")
+    missing = [key for key in MODEL_BUNDLE_KEYS if key not in bundle]
+    if missing:
+        raise ValueError(f"missing keys {missing}")
+    if not callable(getattr(bundle["pipeline"], "predict", None)):
+        raise ValueError("pipeline has no predict()")
+    features = bundle["features"]
+    if not isinstance(features, (list, tuple)) or not all(isinstance(f, str) for f in features) \
+            or sorted(features) != sorted(MODEL_FIELD_TYPES):
+        raise ValueError(f"features must be the ten model inputs {sorted(MODEL_FIELD_TYPES)}, found {features!r}")
+    if bundle["target_transform"] != MODEL_TARGET_TRANSFORM:
+        raise ValueError(f"target_transform must be {MODEL_TARGET_TRANSFORM!r}, found {bundle['target_transform']!r}")
+    smearing = bundle["smearing_factor"]
+    if isinstance(smearing, bool) or not isinstance(smearing, numbers.Real) \
+            or not math.isfinite(smearing) or smearing <= 0:
+        raise ValueError(f"smearing_factor must be a positive number, found {smearing!r}")
+    return ModelBundle(pipeline=bundle["pipeline"], features=tuple(features), smearing_factor=float(smearing))
+
+
+def check_model_pair(bundle: ModelBundle, schema: ModelSchema) -> None:
+    """Predict one row built from the schema, so a pipeline that cannot run here (missing column,
+    unfitted, incompatible pickle) fails at startup instead of on the first request.
+    Raises ValueError."""
+    from .services.prediction import model_input, predict_aadt  # services import loaders' types
+
+    values: dict[str, Any] = {}
+    for name, spec in schema.fields.items():
+        if spec.allowed:
+            values[name] = spec.allowed[0]
+        elif spec.min is not None and spec.max is not None:
+            values[name] = (spec.min + spec.max) / 2
+        else:
+            values[name] = None
+    try:
+        value = predict_aadt(bundle, model_input(values, schema, bundle.features))
+    except Exception as exc:  # whatever the pipeline raises, it cannot serve predictions
+        raise ValueError(f"test prediction failed ({type(exc).__name__}: {exc})") from None
+    if not math.isfinite(value):
+        raise ValueError(f"test prediction is not finite ({value})")
+
+
 # Readers of optional artifacts, by artifact name: reader(path, context) returns the parsed
 # artifact or raises ValueError for a schema problem (DataVersionMismatch for another data
-# version). An artifact that exists but has no reader yet is reported as "not_integrated".
-# The remaining readers (model_*) are added one artifact at a time.
+# version). An artifact that exists but has no reader is reported as "not_integrated".
 OPTIONAL_READERS: dict[str, Callable[[Path, ReaderContext], Any]] = {
     "eda_summary": read_eda_summary,
     "graph_features": read_graph_features,
@@ -454,7 +629,16 @@ OPTIONAL_READERS: dict[str, Callable[[Path, ReaderContext], Any]] = {
     "temporal_panel": read_temporal_panel,
     "temporal_summary": read_temporal_summary,
     "temporal_station_trends": read_temporal_station_trends,
+    "model_pipeline": read_model_pipeline,
+    "model_schema": read_model_schema,
 }
+
+
+def optional_readers() -> dict[str, Callable[[Path, ReaderContext], Any]]:
+    """OPTIONAL_READERS plus the readers of the stage 3 artifacts (backend/extension_readers.py)."""
+    from .extension_readers import EXTENSION_READERS  # imported here: that module imports this one
+
+    return {**OPTIONAL_READERS, **EXTENSION_READERS}
 
 
 class RequiredDataError(RuntimeError):
@@ -468,13 +652,17 @@ class RequiredDataError(RuntimeError):
 # ---------------------------------------------------------------- reading
 
 
-def file_fingerprint(path: Path) -> str:
-    """First 12 hex characters of the file SHA-256 (the data_version used by Teams 2 and 4)."""
+def file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
-    return digest.hexdigest()[:12]
+    return digest.hexdigest()
+
+
+def file_fingerprint(path: Path) -> str:
+    """First 12 hex characters of the file SHA-256 (the data_version used by Teams 2 and 4)."""
+    return file_sha256(path)[:12]
 
 
 def cast_traffic(frame: pd.DataFrame) -> pd.DataFrame:
@@ -493,12 +681,15 @@ def read_traffic_clean(path: Path) -> gpd.GeoDataFrame:
     return cast_traffic(gpd.read_parquet(path))
 
 
+# pandas' default C float parser can be off by one ULP on 17-digit values
+# (e.g. Manchester lat 53.479477115125746 -> 53.47947711512575), so API output
+# would depend on the machine/pandas build. "round_trip" matches Python float().
 def read_quality_by_city(path: Path) -> pd.DataFrame:
-    return pd.read_csv(path, encoding="utf-8")
+    return pd.read_csv(path, encoding="utf-8", float_precision="round_trip")
 
 
 def read_cities_metadata(path: Path) -> pd.DataFrame:
-    return pd.read_csv(path, encoding="utf-8")
+    return pd.read_csv(path, encoding="utf-8", float_precision="round_trip")
 
 
 # ---------------------------------------------------------------- validation
@@ -671,12 +862,17 @@ def load_optional(settings: Settings, context: ReaderContext
     """Load the optional artifacts; a capability is on only when all of its artifacts loaded."""
     loaded: dict[str, Any] = {}
     missing: list[MissingArtifact] = []
+    readers = optional_readers()
     for artifact in settings.optional:
         path = settings.path(artifact)
-        if not path.is_file():
+        if artifact.per_city:
+            if not (path.is_dir() and any(path.glob("*.parquet"))):
+                missing.append(_missing(artifact, "not_found", "no <city>.parquet delivered in this folder"))
+                continue
+        elif not path.is_file():
             missing.append(_missing(artifact, "not_found", "file not delivered"))
             continue
-        reader = OPTIONAL_READERS.get(artifact.name)
+        reader = readers.get(artifact.name)
         if reader is None:
             missing.append(_missing(artifact, "not_integrated", "file present, reader not integrated yet"))
             continue
@@ -688,6 +884,14 @@ def load_optional(settings: Settings, context: ReaderContext
             missing.append(_missing(artifact, "invalid_schema", str(exc)))
         except OSError as exc:
             missing.append(_missing(artifact, "unreadable", f"{type(exc).__name__}: {exc}"))
+    if "model_pipeline" in loaded and "model_schema" in loaded:
+        # The two Team 6 files are only usable together: the pipeline must run on schema inputs.
+        try:
+            check_model_pair(loaded["model_pipeline"], loaded["model_schema"])
+        except ValueError as exc:
+            del loaded["model_pipeline"]
+            missing.append(_missing(settings.artifact("model_pipeline"), "invalid_schema",
+                                    f"does not run on model_schema.json inputs: {exc}"))
     capabilities = {"traffic": True}
     for capability in CAPABILITIES:
         if capability != "traffic":
@@ -713,6 +917,7 @@ class DataStore:
     artifacts: dict[str, Any] = field(default_factory=dict)
     # Layer responses by (layer_type, city, year, bbox, limit, geometry_mode); see services/layers.py
     layer_cache: dict[tuple, Any] = field(default_factory=dict)
+    release: ReleasePointer | None = None  # plan v3.2: the bucket release being served; None on disk
 
     @property
     def model_loaded(self) -> bool:
@@ -745,14 +950,30 @@ def build_store(traffic: gpd.GeoDataFrame, quality: pd.DataFrame, metadata: pd.D
 
 
 def load_store(settings: Settings) -> DataStore:
-    """Load and validate everything at startup. Raises RequiredDataError when not ready."""
+    """Load and validate everything at startup. Raises RequiredDataError when not ready.
+
+    Under plan v3.2 (settings.s3) the release that current.json points to is downloaded first, and
+    its traffic_clean.parquet must have the dataset_version (full SHA-256) of the pointer.
+    """
     started = time.perf_counter()
-    traffic, quality, metadata, fingerprint = load_required(settings)
+    try:
+        local, release = resolve_release(settings)
+    except ReleaseError as exc:
+        raise RequiredDataError([str(exc)]) from None
+    traffic, quality, metadata, fingerprint = load_required(local)
+    if release is not None:
+        parquet = local.path(local.artifact("traffic_clean"))
+        if file_sha256(parquet) != release.dataset_version:
+            raise RequiredDataError([
+                f"traffic_clean: {parquet} (data {fingerprint}) is not the file current.json names "
+                f"(data {release.data_version}); delete {local.root} so that it is downloaded again"])
     store = build_store(traffic, quality, metadata, fingerprint)
+    store.release = release
     store.artifacts, store.missing_artifacts, store.capabilities = load_optional(
-        settings, ReaderContext(data_fingerprint=fingerprint))
-    logger.info("loaded %d rows, %d cities (data %s) in %.2fs; capabilities %s; missing %s",
-                store.rows_loaded, len(store.traffic_by_city), fingerprint, time.perf_counter() - started,
+        local, ReaderContext(data_fingerprint=fingerprint))
+    logger.info("loaded %d rows, %d cities (data %s%s) in %.2fs; capabilities %s; missing %s",
+                store.rows_loaded, len(store.traffic_by_city), fingerprint,
+                f", release {release.release_id}" if release else "", time.perf_counter() - started,
                 store.capabilities, [f"{m.name}:{m.reason}" for m in store.missing_artifacts] or "none")
     return store
 
@@ -760,6 +981,11 @@ def load_store(settings: Settings) -> DataStore:
 def get_settings(request: Request) -> Settings:
     """FastAPI dependency: the settings the app was created with."""
     return request.app.state.settings
+
+
+def get_pipeline_status(request: Request) -> Any:
+    """FastAPI dependency: the PipelineStatusReader created with the app (services/pipeline.py)."""
+    return request.app.state.pipeline
 
 
 def get_store(request: Request) -> DataStore:
