@@ -16,6 +16,10 @@ python -m assets.train_traffic_model `
   --output-dir outputs/ml
 ```
 
+`pipeline run` passes its run ID to this command; `model_version` is then
+`hgb-<pipeline_run_id>`. A standalone invocation without `--run-id` uses its UTC
+training start time as the run ID.
+
 The first split is grouped by `city + location_id`, with seed 42 and 20% held out
 for testing. `test_locations.csv` fixes the holdout; `train_locations.csv` records
 the original train side so later runs can identify genuinely new locations. New
@@ -53,6 +57,8 @@ On the fixed test set (12,249 rows), MAE with the actual `direction` values was
 5,875.15 vehicles/day; with `direction` set to `Unknown`, MAE was 5,875.87
 vehicles/day, an increase of 0.0123%. This is below the plan's 5% threshold for
 grouping direction values, so the feature and request schema remain unchanged.
+This measurement uses the active model after the promotion decision, including
+when a newly trained candidate is rejected.
 
 OSM attributes reflect the date of the OSM download, which may differ from the
 traffic count year. Predictions are associations learned from observed counts, not

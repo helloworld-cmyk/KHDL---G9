@@ -226,10 +226,11 @@ def _predict_bundle(bundle: dict, frame: pd.DataFrame) -> np.ndarray:
     return np.maximum(10 ** log_pred * bundle.get("smearing_factor", 1.0), 0)
 
 
-def train(data_path: Path, output_dir: Path, seed: int = 42, test_size: float = 0.2) -> dict:
+def train(data_path: Path, output_dir: Path, seed: int = 42, test_size: float = 0.2,
+          run_id: str | None = None) -> dict:
     df = load_training_data(data_path)
     started_at = datetime.now(timezone.utc).replace(microsecond=0)
-    run_id = started_at.strftime("%Y%m%dT%H%M%SZ")
+    run_id = run_id or started_at.strftime("%Y%m%dT%H%M%SZ")
     candidate_model_version = f"hgb-{run_id}"
     trained_at = started_at.isoformat().replace("+00:00", "Z")
     version = data_fingerprint(data_path)
@@ -281,6 +282,7 @@ def train(data_path: Path, output_dir: Path, seed: int = 42, test_size: float = 
         promoted, reason = False, "not_better"
 
     model_version = candidate_model_version if promoted else (current_version or candidate_model_version)
+    active_bundle = candidate_bundle if promoted else current_bundle
     active_predictions = (np.maximum(10 ** predictions * smearing_factor, 0)
                           if promoted else current_predictions)
     if promoted:
@@ -293,7 +295,8 @@ def train(data_path: Path, output_dir: Path, seed: int = 42, test_size: float = 
     x_test_no_direction = x_test.copy()
     x_test_no_direction["direction"] = "Unknown"
     no_direction_predictions = np.maximum(
-        10 ** model.predict(x_test_no_direction) * smearing_factor, 0)
+        10 ** active_bundle["pipeline"].predict(x_test_no_direction)
+        * active_bundle.get("smearing_factor", 1.0), 0)
     mae_direction_missing = float(mean_absolute_error(y_test, no_direction_predictions))
 
     prediction_columns = ["city", "location_id", "year", "direction", "metric_type"]
@@ -372,6 +375,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA, help="Input traffic_clean.parquet")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--run-id", help="Pipeline run ID used for model_version (defaults to UTC train start)")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--test-size", type=float, default=0.2)
     parser.add_argument("--predict-csv", type=Path, help="Predict rows in a CSV using a saved model")
@@ -384,7 +388,7 @@ def main() -> None:
         predict(args.model, args.predict_csv, args.prediction_output)
         print(f"Predictions saved to {args.prediction_output}")
     else:
-        report = train(args.data, args.output_dir, args.seed, args.test_size)
+        report = train(args.data, args.output_dir, args.seed, args.test_size, args.run_id)
         print(json.dumps(report, indent=2, ensure_ascii=False))
         print(f"\nArtifacts saved to {args.output_dir}")
 
