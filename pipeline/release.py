@@ -39,15 +39,27 @@ RUN_ID = re.compile(r"^\d{8}T\d{6}Z$")
 RELEASE_ID = re.compile(r"^\d{8}T\d{6}Z(?:-[1-9]\d*)?$")
 
 PARQUET = "harmonized_traffic_data/traffic_clean.parquet"
-# Without these three files the backend refuses to start, so a release must hold them.
-REQUIRED_ARTIFACTS = (PARQUET, "harmonized_traffic_data/quality_by_city.csv", "assets/cities_metadata.csv")
+METADATA = "assets/cities_metadata.csv"
 MANIFEST = "manifest.json"
 POINTER = "current.json"
 RUN_FILE = "pipeline_run.json"
 HISTORY_FILE = "pipeline_history.jsonl"
+# Field names, order and required files of contracts/release_manifest.json.
+MANIFEST_FIELDS = ("run_id", "release_id", "created_at", "status", "code_commit", "dataset_schema_version",
+                   "dataset_version", "data_version", "inputs", "required_artifacts", "artifacts", "quality")
+REQUIRED_ARTIFACTS = (PARQUET, "harmonized_traffic_data/quality_by_city.csv", METADATA,
+                      "outputs/ml/model_pipeline.joblib", "outputs/ml/model_schema.json",
+                      "outputs/ml/train_summary.json", RUN_FILE)
+# pipeline run writes pipeline_run.json after publish (3B.3) and push-status copies it into the
+# release, so the manifest, frozen before, cannot hold its SHA-256 and publish cannot require it.
+ADDED_AFTER_PUBLISH = (RUN_FILE,)
+RAW_INPUTS = ("sources.json", "crawl_report.json")  # traffic_crawl files of <D>/raw/<run_id>/
 DISK_ONLY = ("datasets",)  # 3B.1: datasets/ stays on disk, it is not pushed to bucket serve
 NOT_ARTIFACTS = (MANIFEST, RUN_FILE)  # written by publish and push-status, not by the run's steps
-DATASET_VERSION = "v2"  # version of the harmonized layers (traffic_paper_v2, traffic_clean)
+QUALITY_REPORT = "quality_report.json"
+QUALITY_KEYS = ("files_checked", "files_rejected", "problems")  # read by pipeline run (CT HU-1.1)
+DATASET_SCHEMA_VERSION = "2.0"  # schema of the harmonized layers (traffic_paper_v2, traffic_clean)
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class ReleaseError(RuntimeError):
@@ -73,10 +85,25 @@ def read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def load_json(path: Path) -> Any:
+    """read_json for files the command cannot do without: invalid JSON is a ReleaseError naming the file."""
+    try:
+        return read_json(path)
+    except ValueError as exc:  # JSONDecodeError and UnicodeDecodeError
+        raise ReleaseError(f"{path}: not valid JSON ({exc})") from None
+
+
 def write_json(path: Path, document: Any) -> None:
     """Written whole or not at all."""
     partial = path.with_name(path.name + ".part")
     partial.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(partial, path)
+
+
+def write_bytes(path: Path, body: bytes) -> None:
+    """Written whole or not at all."""
+    partial = path.with_name(path.name + ".part")
+    partial.write_bytes(body)
     os.replace(partial, path)
 
 
@@ -256,56 +283,71 @@ def open_bucket(client: Any = None) -> Bucket:
 
 
 def build_manifest(root: Path, data_dir: Path, run_id: str, release_id: str) -> dict:
-    """manifest.json of a release (3B.1): run, code commit, SHA-256 of the input and of every
-    artifact, dataset_version/data_version, quality part, run status, required artifacts."""
-    missing = [name for name in REQUIRED_ARTIFACTS if not (root / name).is_file()]
+    """manifest.json of a release (3B.1, contracts/release_manifest.json): run, code commit,
+    SHA-256 of the inputs and of every artifact, dataset_version/data_version, dataset schema
+    version, quality part, run status, required artifacts."""
+    missing = [name for name in REQUIRED_ARTIFACTS
+               if name not in ADDED_AFTER_PUBLISH and not (root / name).is_file()]
     if missing:
-        raise ReleaseError(f"{root} lacks {missing}: the backend cannot start on such a release")
-    artifacts = [{"path": name, "size": (root / name).stat().st_size, "sha256": sha256_file(root / name)}
-                 for name in release_files(root)]
-    dataset_version = next(a["sha256"] for a in artifacts if a["path"] == PARQUET)
+        raise ReleaseError(f"{root} lacks {missing}: a release must hold them (contracts/release_manifest.json)")
+    artifacts = {name: sha256_file(root / name) for name in release_files(root)}
     raw = data_dir / "raw" / run_id
-    raw_files = [{"path": name, "size": (raw / name).stat().st_size, "sha256": sha256_file(raw / name)}
-                 for name in ("sources.json", "crawl_report.json") if (raw / name).is_file()]
+    inputs = {f"raw/{run_id}/{name}": sha256_file(raw / name) for name in RAW_INPUTS if (raw / name).is_file()}
+    inputs[METADATA] = artifacts[METADATA]  # copied from the repository when the run starts (3B.3)
     quality = None
-    if (root / "quality_report.json").is_file():
-        quality = {k: v for k, v in read_json(root / "quality_report.json").items() if k != "run_id"}
+    report_path = root / QUALITY_REPORT
+    if report_path.is_file():
+        report = load_json(report_path)
+        if not isinstance(report, dict) or any(key not in report for key in QUALITY_KEYS):
+            raise ReleaseError(f"{report_path} must be a JSON object with {', '.join(QUALITY_KEYS)} "
+                               f"(plan 3B.4, written by the quality gate)")
+        quality = {k: v for k, v in report.items() if k != "run_id"}
     return {
-        "release_id": release_id,
         "run_id": run_id,
+        "release_id": release_id,
         "created_at": now_iso(),
-        "code_commit": code_commit(),
         "status": "success",  # publish runs only after every earlier step succeeded (3B.1)
-        "dataset": DATASET_VERSION,
-        "dataset_version": dataset_version,
-        "data_version": dataset_version[:12],
-        "input": {"path": PARQUET, "sha256": dataset_version},
-        "raw": {"path": f"raw/{run_id}", "files": raw_files} if raw_files else None,
-        "quality": quality,
+        "code_commit": code_commit(),
+        "dataset_schema_version": DATASET_SCHEMA_VERSION,
+        "dataset_version": artifacts[PARQUET],
+        "data_version": artifacts[PARQUET][:12],
+        "inputs": inputs,
         "required_artifacts": list(REQUIRED_ARTIFACTS),
         "artifacts": artifacts,
+        "quality": quality,
     }
+
+
+def is_sha_map(value: Any) -> bool:
+    """{path: SHA-256}, the form of `inputs` and `artifacts` in contracts/release_manifest.json."""
+    return isinstance(value, dict) and all(
+        isinstance(path, str) and isinstance(sha, str) and SHA256.match(sha) for path, sha in value.items())
 
 
 def check_manifest(manifest: Any, release_id: str, where: str) -> dict:
     """Raises ReleaseError unless the manifest describes release `release_id` consistently."""
     if not isinstance(manifest, dict):
         raise ReleaseError(f"{where}: not a JSON object")
-    if manifest.get("release_id") != release_id:
-        raise ReleaseError(f"{where}: release_id {manifest.get('release_id')!r}, expected {release_id!r}")
-    if not isinstance(manifest.get("run_id"), str) or not RUN_ID.match(manifest["run_id"]):
-        raise ReleaseError(f"{where}: run_id {manifest.get('run_id')!r} is not YYYYMMDDTHHMMSSZ")
-    artifacts = manifest.get("artifacts")
-    if not isinstance(artifacts, list) or not all(
-            isinstance(a, dict) and isinstance(a.get("path"), str) and isinstance(a.get("size"), int)
-            and isinstance(a.get("sha256"), str) and len(a["sha256"]) == 64 for a in artifacts):
-        raise ReleaseError(f"{where}: artifacts must be a list of {{path, size, sha256}}")
-    paths = {a["path"]: a for a in artifacts}
-    missing = [name for name in REQUIRED_ARTIFACTS if name not in paths]
+    absent = [name for name in MANIFEST_FIELDS if name not in manifest]
+    if absent:
+        raise ReleaseError(f"{where}: fields {absent} missing (contracts/release_manifest.json)")
+    if manifest["release_id"] != release_id:
+        raise ReleaseError(f"{where}: release_id {manifest['release_id']!r}, expected {release_id!r}")
+    if not isinstance(manifest["run_id"], str) or not RUN_ID.match(manifest["run_id"]):
+        raise ReleaseError(f"{where}: run_id {manifest['run_id']!r} is not YYYYMMDDTHHMMSSZ")
+    for name in ("inputs", "artifacts"):
+        if not is_sha_map(manifest[name]):
+            raise ReleaseError(f"{where}: {name} must map each path to its SHA-256")
+    required = manifest["required_artifacts"]
+    if not isinstance(required, list) or not all(isinstance(name, str) for name in required):
+        raise ReleaseError(f"{where}: required_artifacts must be a list of paths")
+    artifacts = manifest["artifacts"]
+    missing = [name for name in dict.fromkeys([*REQUIRED_ARTIFACTS, *required])
+               if name not in ADDED_AFTER_PUBLISH and name not in artifacts]
     if missing:
         raise ReleaseError(f"{where}: required artifacts {missing} are not listed")
-    sha = paths[PARQUET]["sha256"]
-    if manifest.get("dataset_version") != sha or manifest.get("data_version") != sha[:12]:
+    sha = artifacts[PARQUET]
+    if manifest["dataset_version"] != sha or manifest["data_version"] != sha[:12]:
         raise ReleaseError(f"{where}: dataset_version/data_version do not match {PARQUET}")
     return manifest
 
@@ -383,27 +425,34 @@ def freeze(data_dir: Path, run_id: str, bucket: Bucket | None) -> Path:
 
 
 def verify_local(folder: Path, manifest: dict) -> None:
-    """Every artifact on disk still has the size and SHA-256 of the manifest (releases are immutable)."""
-    for artifact in manifest["artifacts"]:
-        path = folder / artifact["path"]
+    """Every artifact on disk still has the SHA-256 of the manifest (releases are immutable)."""
+    for name, sha in manifest["artifacts"].items():
+        path = folder / name
         if not path.is_file():
             raise ReleaseError(f"{path} is listed in the manifest but missing")
-        if path.stat().st_size != artifact["size"] or sha256_file(path) != artifact["sha256"]:
+        if sha256_file(path) != sha:
             raise ReleaseError(f"{path} differs from the manifest: the release on disk was modified")
+
+
+def verify_bucket(bucket: Bucket, prefix: str, manifest: dict) -> None:
+    """Every artifact is on the bucket under `prefix` with the SHA-256 of the manifest."""
+    for name, sha in manifest["artifacts"].items():
+        key = f"{prefix}/{name}"
+        if bucket.size(key) is None:
+            raise ReleaseError(f"s3://{bucket.name}/{key} is listed in the manifest but missing")
+        if bucket.sha256(key) != sha:
+            raise ReleaseError(f"s3://{bucket.name}/{key}: SHA-256 differs from the manifest")
 
 
 def push_release(bucket: Bucket, folder: Path, manifest: dict) -> None:
     """Objects of the release, then manifest.json, then compare SHA-256 on the bucket.
     Pushing the same release again writes the same keys with the same content (3B.7)."""
     prefix = f"releases/{manifest['release_id']}"
-    for artifact in manifest["artifacts"]:
-        bucket.put_file(f"{prefix}/{artifact['path']}", folder / artifact["path"])
+    for name in manifest["artifacts"]:
+        bucket.put_file(f"{prefix}/{name}", folder / name)
     manifest_bytes = (folder / MANIFEST).read_bytes()
     bucket.put_bytes(f"{prefix}/{MANIFEST}", manifest_bytes)
-    for artifact in manifest["artifacts"]:
-        key = f"{prefix}/{artifact['path']}"
-        if bucket.sha256(key) != artifact["sha256"]:
-            raise ReleaseError(f"s3://{bucket.name}/{key}: SHA-256 differs from the manifest after upload")
+    verify_bucket(bucket, prefix, manifest)
     if bucket.sha256(f"{prefix}/{MANIFEST}") != hashlib.sha256(manifest_bytes).hexdigest():
         raise ReleaseError(f"s3://{bucket.name}/{prefix}/{MANIFEST}: SHA-256 differs after upload")
     logger.info("pushed %d objects and %s to s3://%s/%s/", len(manifest["artifacts"]), MANIFEST, bucket.name, prefix)
@@ -426,6 +475,61 @@ def run_ack(data_dir: Path, run_id: str) -> str | None:
     return None
 
 
+# ---------------------------------------------------------------- run records (3B.4)
+
+
+def parse_record(body: bytes) -> dict:
+    """A pipeline_run.json object, {} when the bytes are not one."""
+    try:
+        document = json.loads(body)
+    except ValueError:
+        return {}
+    return document if isinstance(document, dict) else {}
+
+
+def history_records(data_dir: Path) -> list[tuple[dict, bytes]]:
+    """(object, pipeline_run.json bytes) of every valid line of pipeline_history.jsonl, oldest first.
+    A line holds the same object as pipeline_run.json (3B.4); it is written back in that layout."""
+    history = data_dir / HISTORY_FILE
+    if not history.is_file():
+        return []
+    records = []
+    for line in history.read_bytes().splitlines():
+        record = parse_record(line)
+        if record:
+            records.append((record, encode(record)))
+    return records
+
+
+def run_record(data_dir: Path, run_id: str) -> bytes | None:
+    """pipeline_run.json of run `run_id`: <D>/pipeline_run.json as written when it is that run,
+    else the last line of pipeline_history.jsonl for that run; None when neither has it."""
+    current = data_dir / RUN_FILE
+    if current.is_file():
+        body = current.read_bytes()
+        if parse_record(body).get("run_id") == run_id:
+            return body
+    matches = [body for record, body in history_records(data_dir) if record.get("run_id") == run_id]
+    return matches[-1] if matches else None
+
+
+def attach_run_record(data_dir: Path, bucket: Bucket, release_id: str, body: bytes) -> bool:
+    """3B.1: each release keeps a copy of the pipeline_run.json of the run that made it. Adds the
+    copy to <D>/releases/<release_id>/ and to the bucket wherever it is missing, never replaces one
+    (releases are immutable) and adds it to the bucket only once manifest.json is there.
+    Returns True when a copy was added."""
+    added = False
+    local = data_dir / "releases" / release_id
+    if local.is_dir() and not (local / RUN_FILE).exists():
+        write_bytes(local / RUN_FILE, body)
+        added = True
+    key = f"releases/{release_id}/{RUN_FILE}"
+    if bucket.size(f"releases/{release_id}/{MANIFEST}") is not None and bucket.size(key) is None:
+        bucket.put_bytes(key, body)
+        added = True
+    return added
+
+
 # ---------------------------------------------------------------- retention (3B.1)
 
 
@@ -434,16 +538,22 @@ def folder_size(path: Path) -> int:
 
 
 def apply_retention(data_dir: Path, bucket: Bucket, serving: str) -> None:
-    """3B.1: keep the served release, the newest published, the baseline (first published) and
-    at least one successful release before the served one; remove older published releases from
-    disk and bucket alike. A release whose manifest.json is not on the bucket was never fully
-    published (it may wait for `push`), so it is left alone. Logs both sizes."""
+    """3B.1: keep the served release, the newest published, the baseline (release of `pipeline
+    init`, data up to 2024) and at least one successful release before the served one; remove older
+    published releases from disk and bucket alike. A release whose manifest.json is not on the bucket
+    was never fully published (it may wait for `push`), so it is left alone. Logs both sizes."""
     on_disk = disk_release_ids(data_dir)
     published = sorted(r for r in bucket.release_ids() if bucket.size(f"releases/{r}/{MANIFEST}") is not None)
     if not published:
         return
+    # The baseline is the first release of this data dir. Each release of <D> is frozen on its disk
+    # before it is pushed and retention never removes the baseline, so it is the oldest published
+    # release on disk. The bucket outlives <D> (MinIO volume): releases left there by an earlier
+    # data dir are not on this disk, and must not be taken for the baseline.
+    ours = [r for r in published if r in on_disk]
+    baseline = ours[0] if ours else published[0]
     earlier = [r for r in published if r < serving]
-    keep = {serving, published[0], published[-1], *earlier[-1:], bucket.served_release()}
+    keep = {serving, baseline, published[-1], *earlier[-1:], bucket.served_release()}
     for release_id in published:
         if release_id in keep:
             continue
@@ -473,8 +583,8 @@ def publish(data_dir: Path, run_id: str, *, client: Any = None,
     else:
         bucket_error = None
     folder = freeze(data_dir, run_id, bucket)  # frozen even without MinIO, so `push` can send it later
-    manifest = check_manifest(read_json(folder / MANIFEST), folder.name, str(folder / MANIFEST))
-    hint = (f"release {folder.name} is on disk; when MinIO works, run: "
+    manifest = check_manifest(load_json(folder / MANIFEST), folder.name, str(folder / MANIFEST))
+    hint =(f"release {folder.name} is on disk; when MinIO works, run: "
             f"python -m pipeline.release push --data-dir {data_dir} --release-id {folder.name}")
     if bucket is None:
         raise ReleaseError(f"{bucket_error}; {hint}")
@@ -501,25 +611,24 @@ def push_status(data_dir: Path, *, client: Any = None) -> tuple[int, str]:
     for name in files:  # history first: when pipeline_run.json says success, the history has it
         content_type = "application/x-ndjson" if name == HISTORY_FILE else "application/json"
         bucket.put_bytes(name, (data_dir / name).read_bytes(), content_type)
-    copied = ""
+    # 3B.1: each release keeps a copy of the pipeline_run.json of the run that published it. The run
+    # writes it after publish, so the copy is added here. A release whose copy is still missing (the
+    # push-status of its run failed, then a later run replaced <D>/pipeline_run.json) gets it from
+    # its line of pipeline_history.jsonl. A broken pipeline_run.json is pushed as written above;
+    # the backend reports the problem.
+    records = {}
+    for record, body in history_records(data_dir):
+        records[record.get("release_id")] = (record, body)
     if RUN_FILE in files:
-        try:
-            run = read_json(data_dir / RUN_FILE)
-        except (UnicodeDecodeError, ValueError):
-            run = None  # pushed as written; the backend reports the problem
-        run = run if isinstance(run, dict) else {}
-        release_id = run.get("release_id")
-        if run.get("status") == "success" and isinstance(release_id, str) and RELEASE_ID.match(release_id):
-            # 3B.1: each release keeps a copy of the pipeline_run.json of the run that published it.
-            # The run writes it after publish, so the copy is added here, once.
-            local = data_dir / "releases" / release_id
-            if local.is_dir() and not (local / RUN_FILE).exists():
-                shutil.copyfile(data_dir / RUN_FILE, local / RUN_FILE)
-            key = f"releases/{release_id}/{RUN_FILE}"
-            if bucket.size(f"releases/{release_id}/{MANIFEST}") is not None and bucket.size(key) is None:
-                bucket.put_bytes(key, (data_dir / RUN_FILE).read_bytes())
-                copied = f"; copied {RUN_FILE} into release {release_id}"
-    return EXIT_OK, f"pushed {', '.join(files)} to s3://{bucket.name}/{copied}"
+        body = (data_dir / RUN_FILE).read_bytes()
+        record = parse_record(body)
+        records[record.get("release_id")] = (record, body)  # as written, rather than its history line
+    on_bucket = bucket.release_ids() if records else set()
+    copied = [release_id for release_id, (record, body) in sorted(records.items(), key=lambda item: str(item[0]))
+              if record.get("status") == "success" and isinstance(release_id, str) and release_id in on_bucket
+              and attach_run_record(data_dir, bucket, release_id, body)]
+    tail = f"; copied {RUN_FILE} into release {', '.join(copied)}" if copied else ""
+    return EXIT_OK, f"pushed {', '.join(files)} to the root of s3://{bucket.name}{tail}"
 
 
 def rollback(release_id: str, *, client: Any = None) -> str:
@@ -536,14 +645,10 @@ def rollback(release_id: str, *, client: Any = None) -> str:
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ReleaseError(f"s3://{bucket.name}/{key}: not valid JSON ({exc})") from None
     manifest = check_manifest(document, release_id, f"s3://{bucket.name}/{key}")
-    for artifact in manifest["artifacts"]:
-        object_key = f"releases/{release_id}/{artifact['path']}"
-        size = bucket.size(object_key)
-        if size != artifact["size"]:
-            state = "missing" if size is None else f"{size} bytes, manifest says {artifact['size']}"
-            raise ReleaseError(f"s3://{bucket.name}/{object_key} is {state}; current.json is unchanged")
-    if bucket.sha256(f"releases/{release_id}/{PARQUET}") != manifest["dataset_version"]:
-        raise ReleaseError(f"releases/{release_id}/{PARQUET} does not match the manifest; current.json is unchanged")
+    try:
+        verify_bucket(bucket, f"releases/{release_id}", manifest)
+    except ReleaseError as exc:
+        raise ReleaseError(f"{exc}; current.json is unchanged") from None
     previous = bucket.served_release()
     bucket.put_bytes(POINTER, encode(pointer_for(manifest)))
     return (f"current.json -> {release_id} (data {manifest['data_version']}, was {previous}); "
@@ -557,10 +662,18 @@ def push(data_dir: Path, release_id: str, *, client: Any = None) -> str:
     folder = data_dir / "releases" / release_id
     if not (folder / MANIFEST).is_file():
         raise ReleaseError(f"{folder / MANIFEST} not found: release {release_id} is not on disk")
-    manifest = check_manifest(read_json(folder / MANIFEST), release_id, str(folder / MANIFEST))
+    manifest = check_manifest(load_json(folder / MANIFEST), release_id, str(folder / MANIFEST))
     verify_local(folder, manifest)
     bucket = open_bucket(client)
     push_release(bucket, folder, manifest)
+    # 3B.1: the release keeps a copy of the record of its run. push-status never adds it here: when
+    # publish failed, pipeline run recorded the run as failed, without release_id.
+    body = run_record(data_dir, manifest["run_id"])
+    if body is None:
+        logger.warning("no record of run %s in %s or %s: release %s has no copy of %s", manifest["run_id"],
+                       RUN_FILE, HISTORY_FILE, release_id, RUN_FILE)
+    else:
+        attach_run_record(data_dir, bucket, release_id, body)
     return (f"pushed release {release_id} (data {manifest['data_version']}); to serve it: "
             f"python -m pipeline.release rollback --release-id {release_id}")
 

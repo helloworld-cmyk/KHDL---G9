@@ -1,0 +1,20 @@
+# Pipeline service (`python -m pipeline run`) - runtime only.
+# Python 3.11; pandas is intentionally kept below 3 (plan 6.4 step 2).
+# The pipeline shells out to traffic_crawl and the assets/*.py modules, so this file
+# holds their union rather than the whole root requirements.txt (notebooks excluded).
+pandas>=2.2,<3
+numpy>=1.26,<3
+pyarrow>=19,<24
+geopandas>=1.0,<2
+shapely>=2.0,<3
+pyproj>=3.6,<4
+scipy>=1.15,<2
+# Same pin as backend/Dockerfile (HG-1.4): the backend refuses a model saved with another
+# scikit-learn version (backend/loaders.py), so a model trained here must match it.
+scikit-learn==1.7.0
+joblib>=1.4,<2
+networkx>=3.1,<4
+matplotlib>=3.8,<4
+folium==0.20.0
+requests>=2.32,<3
+boto3>=1.40,<2

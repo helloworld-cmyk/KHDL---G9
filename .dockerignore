@@ -1,0 +1,39 @@
+# Docker build context stays small: the images copy code only, never data or local
+# environments. Build from the repository root with -f docker/<service>.Dockerfile.
+.git
+.gitattributes
+.github
+.agents
+.dsh
+.kilo
+.venv
+.venv-*
+venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.ipynb_checkpoints
+
+# Local Node state; the frontend image runs `npm ci` and `npm run build` itself.
+**/node_modules
+**/dist
+**/.vite
+
+# Data, generated artifacts and scratch folders are mounted at runtime.
+datasets
+outputs
+figures
+harmonized_traffic_data
+stage
+data
+tmp
+docs
+assets/GHS_FUA_UCDB2015_GLOBE_R2019A_54009_1K_V1_0
+
+# Never send secrets or local reports into a build.
+.env
+.env.*
+*.log
+.DS_Store

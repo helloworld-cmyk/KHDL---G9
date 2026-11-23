@@ -2,9 +2,119 @@
   "_note": "MẪU MINH HỌA, CHƯA TỪ OUTPUT THẬT. Giá trị và location_id là bịa, chỉ để dựng giao diện; không dùng để phân tích hay demo. Thay bằng output thật của pipeline (pipeline_history.jsonl) khi có.",
   "api_version": "v1",
   "data_version": "v2",
-  "generated_at": "2026-11-20T12:37:18Z",
+  "generated_at": "2026-11-22T02:11:43Z",
   "unit": "vehicles_per_day",
   "data": [
+    {
+      "run_id": "20261117T020000Z",
+      "started_at": "2026-11-17T02:00:00Z",
+      "finished_at": "2026-11-17T02:01:15Z",
+      "status": "failed",
+      "release": 2,
+      "release_id": null,
+      "failed_step": "quality_gate",
+      "error": "London_AADT_2025.geojson: negative AADT in 3 rows",
+      "steps": [
+        {
+          "name": "fetch",
+          "status": "success",
+          "seconds": 52.0,
+          "message": null
+        },
+        {
+          "name": "lake_push",
+          "status": "skipped",
+          "seconds": 0.0,
+          "message": "S3_BUCKET not set"
+        },
+        {
+          "name": "parse",
+          "status": "success",
+          "seconds": 7.4,
+          "message": null
+        },
+        {
+          "name": "quality_gate",
+          "status": "failed",
+          "seconds": 2.2,
+          "message": "London_AADT_2025.geojson: negative AADT in 3 rows"
+        },
+        {
+          "name": "build",
+          "status": "not_run",
+          "seconds": 0.0,
+          "message": null
+        },
+        {
+          "name": "eda",
+          "status": "not_run",
+          "seconds": 0.0,
+          "message": null
+        },
+        {
+          "name": "temporal",
+          "status": "not_run",
+          "seconds": 0.0,
+          "message": null
+        },
+        {
+          "name": "graph",
+          "status": "not_run",
+          "seconds": 0.0,
+          "message": null
+        },
+        {
+          "name": "spatial",
+          "status": "not_run",
+          "seconds": 0.0,
+          "message": null
+        },
+        {
+          "name": "train",
+          "status": "not_run",
+          "seconds": 0.0,
+          "message": null
+        },
+        {
+          "name": "publish",
+          "status": "not_run",
+          "seconds": 0.0,
+          "message": null
+        },
+        {
+          "name": "reload",
+          "status": "not_run",
+          "seconds": 0.0,
+          "message": null
+        }
+      ],
+      "new_data": [
+        {
+          "city": "London",
+          "year": 2025,
+          "layer1_rows": 410
+        },
+        {
+          "city": "Madrid",
+          "year": 2025,
+          "layer1_rows": 380
+        }
+      ],
+      "quality": {
+        "files_checked": 2,
+        "files_rejected": 1,
+        "problems": [
+          {
+            "file": "datasets/United Kingdom/London/treated/London_AADT_2025.geojson",
+            "problems": [
+              "negative AADT in 3 rows"
+            ]
+          }
+        ]
+      },
+      "data": null,
+      "model": null
+    },
     {
       "run_id": "20261116T034000Z",
       "started_at": "2026-11-16T03:40:00Z",
@@ -207,7 +317,7 @@
       }
     }
   ],
-  "total": 2,
-  "returned": 2,
+  "total": 3,
+  "returned": 3,
   "truncated": false
 }

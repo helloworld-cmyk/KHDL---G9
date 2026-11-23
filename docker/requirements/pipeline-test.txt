@@ -1,0 +1,7 @@
+# Pipeline test environment (`python -m pytest pipeline/tests`), optional locally.
+# CI runs the two suites named in plan 6.4 step 3; this file keeps the pipeline
+# tests reproducible without installing the notebook stack.
+-r pipeline.txt
+
+pytest==9.2.0
+moto[s3]==5.2.5
