@@ -390,9 +390,9 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({ cities, health }
               <span>
                 Khoảng tham chiếu:{' '}
                 <strong>
-                  {predictionResult.reference_interval
-                    ? `[${predictionResult.reference_interval[0].toLocaleString()} – ${predictionResult.reference_interval[1].toLocaleString()}]`
-                    : 'N/A'}
+                  {predictionResult.reference_interval && (
+                    `[${predictionResult.reference_interval[0].toLocaleString()} – ${predictionResult.reference_interval[1].toLocaleString()}]`
+                  )}
                 </strong>
               </span>
             </div>
