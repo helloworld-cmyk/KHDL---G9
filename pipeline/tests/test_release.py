@@ -332,6 +332,60 @@ def test_rollback_rejects_a_path_like_release_id(client):
         release.rollback("../current")
 
 
+def test_backend_restarted_after_rollback_serves_that_release(client, data_dir, tmp_path, monkeypatch):
+    """HG-2.1, acceptance 13 of 2B: after rollback and a backend restart, /health has that release's data."""
+    from fastapi.testclient import TestClient
+
+    from backend import storage
+    from backend.config import S3Settings, Settings
+    from backend.main import create_app
+
+    first, second = two_releases(data_dir)
+    monkeypatch.setattr(storage, "make_client", lambda s3: client)
+    settings = Settings(s3=S3Settings(endpoint="http://minio.test:9000", access_key="test", secret_key="test",
+                                      cache_dir=tmp_path / "cache"), cors_origins=("http://localhost:8501",))
+
+    def served_fingerprint():  # one backend start
+        with TestClient(create_app(settings)) as api:
+            return api.get("/api/v1/health").json()["data_fingerprint"]
+
+    versions = {r: read(client, f"releases/{r}/manifest.json")["data_version"] for r in (first, second)}
+    assert versions[first] != versions[second]
+    assert served_fingerprint() == versions[second]
+    release.rollback(first)
+    assert served_fingerprint() == versions[first]
+
+
+def test_next_run_after_rollback_starts_from_the_newest_published_release(client, data_dir, tmp_path):
+    """HG-2.1, acceptance 13b of 2B: rollback only changes what is served; the next run still copies
+    datasets/ and outputs/ml/ of the newest published release (3B.1), so round 2 data is kept."""
+    from pipeline.core.context import RunContext
+    from pipeline.core.workspace import prepare_workspace
+
+    first, second = RUN, "20261117T031500Z"
+    make_workspace(data_dir, first)
+    publish(data_dir, first)
+    workspace = make_workspace(data_dir, second)
+    round_2 = workspace / "datasets" / "FakeCountry" / "FakeCityB" / "treated" / "FakeCityB_AADT_2025.geojson"
+    round_2.parent.mkdir(parents=True)
+    round_2.write_text('{"type": "FeatureCollection", "features": []}', encoding="utf-8")
+    (workspace / "outputs" / "ml" / "model_schema.json").write_text('{"model_version": "hgb-ROUND2"}',
+                                                                    encoding="utf-8")
+    publish(data_dir, second)
+    (data_dir / "pipeline_history.jsonl").write_text("".join(
+        json.dumps({"run_id": r, "status": "success", "release_id": r}) + "\n" for r in (first, second)),
+        encoding="utf-8")
+
+    release.rollback(first)
+    assert read(client, "current.json")["release_id"] == first
+    nxt = "20261118T031500Z"
+    prepare_workspace(RunContext(data_dir, nxt, data_dir / "workspace" / nxt, "http://127.0.0.1:8765"))
+    copied = data_dir / "workspace" / nxt
+    assert (copied / round_2.relative_to(workspace)).is_file()
+    assert json.loads((copied / "outputs" / "ml" / "model_schema.json").read_text(encoding="utf-8")) == {
+        "model_version": "hgb-ROUND2"}
+
+
 def test_push_status_pushes_both_files_and_copies_the_run_into_its_release(client, data_dir):
     make_workspace(data_dir, RUN)
     publish(data_dir, RUN)
