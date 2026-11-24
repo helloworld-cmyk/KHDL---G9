@@ -34,6 +34,41 @@ services:
       mc mb --ignore-existing myminio/serve
       "
 
+  # MLflow tracking server (2C). The backend store must be SQLite on its own volume:
+  # the installed MLflow refuses the plain ./mlruns directory store, and the train step
+  # then only prints "MLflow logging skipped" (LA-2.4). Artifacts stay on the same
+  # volume. Only the dashboard is published through the tunnel; this port is loopback.
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0
+    container_name: khdl-mlflow
+    command:
+      - mlflow
+      - server
+      - --backend-store-uri
+      - sqlite:////mlflow/mlflow.db
+      - --artifacts-destination
+      - /mlflow/artifacts
+      - --host
+      - 0.0.0.0
+      - --port
+      - "5000"
+      # MLflow 3 rejects a Host it does not know (DNS rebinding guard). The `train` step
+      # reaches this server as http://mlflow:5000, so the service name must be allowed,
+      # together with the loopback names used to open the UI and the health check.
+      - --allowed-hosts
+      - "localhost:*,127.0.0.1:*,[::1]:*,0.0.0.0:*,mlflow:*"
+    volumes:
+      - mlflow_data:/mlflow
+    ports:
+      - "127.0.0.1:${MLFLOW_PORT:-5000}:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
   # Mock web (MI-2.1): the fake_crawl package replays `datasets/<Country>/<City>/treated` on
   # 8765 so the pipeline's `fetch` step has a source to crawl. Same image as
   # fake_crawl/compose.local.yaml; the datasets folder is mounted read-only, never baked in.
