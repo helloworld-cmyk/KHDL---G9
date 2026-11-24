@@ -57,6 +57,7 @@ datasets/**/raw/osm/
 # Generated ML run reports and fixed split manifests (kept with each workspace/release).
 /outputs/ml/metrics.json
 /outputs/ml/test_predictions.csv
+/outputs/ml/predictions.parquet
 /outputs/ml/train_summary.json
 /outputs/ml/test_locations.csv
 /outputs/ml/train_locations.csv
