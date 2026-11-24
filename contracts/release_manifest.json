@@ -30,8 +30,7 @@
     "outputs/temporal/temporal_summary.json": "7777777777777777777777777777777777777777777777777777777777777777",
     "outputs/ml/model_pipeline.joblib": "8888888888888888888888888888888888888888888888888888888888888888",
     "outputs/ml/model_schema.json": "9999999999999999999999999999999999999999999999999999999999999999",
-    "outputs/ml/train_summary.json": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "pipeline_run.json": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    "outputs/ml/train_summary.json": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   },
   "quality": {"files_checked": 4, "files_rejected": 0, "problems": []}
 }
