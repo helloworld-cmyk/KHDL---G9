@@ -66,6 +66,8 @@ python -m assets.spatial_analysis \
 Mở [review bundle](outputs/demo/2025/view/index.html) để xem bản đồ,
 bảng kết quả và lớp nền OpenStreetMap trong bản đồ tương tác.
 
+Chưa có AADT của năm được hỏi cho một trong các thành phố (`--cities`, `--year`) thì lệnh in một dòng lý do và trả mã thoát `10` (bỏ qua có lý do), không làm pipeline dừng; dữ liệu đủ thì mới ghi `spatial_layers.geojson` cùng các file phân tích. Trong pipeline, bước `spatial` chạy đúng lệnh này với `--input`/`--output` trỏ vào workspace của lần chạy.
+
 ## Chạy bằng Docker
 
 Yêu cầu: Docker Engine và Docker Compose v2; không cần Python hay Node trên máy.
