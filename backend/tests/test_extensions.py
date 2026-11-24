@@ -257,6 +257,27 @@ def test_city_context_bad_scope_is_invalid_schema(fake_root):
     assert reason == "invalid_schema" and "pop_scope" in message
 
 
+def test_contract_sample_of_city_year_context_is_readable():
+    """contracts/city_year_context.csv (Long's sample of 3B.9) passes the reader; skipped until it exists."""
+    import pandas as pd
+
+    from backend.config import REPO_ROOT
+    from backend.extension_readers import read_city_year_context
+    from backend.loaders import ReaderContext
+
+    path = REPO_ROOT / "contracts" / "city_year_context.csv"
+    if not path.is_file():
+        pytest.skip("contracts/city_year_context.csv not delivered yet")
+    sample = pd.read_csv(path, dtype=str)
+    cities = read_city_year_context(path, ReaderContext(sample["data_version"].iloc[0]))
+    assert set(cities) == set(sample["city"])
+    for city, rows in sample.groupby("city"):
+        years = cities[city]["years"]
+        assert list(years["year"]) == sorted(int(y) for y in rows["year"])
+        # an empty cell stays empty, never 0
+        assert years["cars_stock"].isna().sum() == rows["cars_stock"].isna().sum()
+
+
 # ---------------------------------------------------------------- F8
 
 
