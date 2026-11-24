@@ -206,11 +206,12 @@ export interface PipelineRun {
   finished_at: string;
   status: 'success' | 'failed' | 'no_new_data' | string;
   release?: number | null;
+  release_id?: string | null;
   failed_step?: string | null;
   error?: string | null;
   steps?: PipelineStep[];
-  new_data?: NewDataItem[];
-  quality?: PipelineQuality;
+  new_data?: NewDataItem[] | null;
+  quality?: PipelineQuality | null;
   data?: PipelineRunData | null;
   model?: PipelineRunModel | null;
 }
