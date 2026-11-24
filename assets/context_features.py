@@ -1,4 +1,4 @@
-"""Download D1 source clips once and build station context from local inputs."""
+"""Prepare D1 source clips and build station or road-edge context offline."""
 
 from __future__ import annotations
 
@@ -10,13 +10,15 @@ import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
+import geopandas as gpd
 import numpy as np
 import pandas as pd
 import rasterio
 import requests
 import shapely
-from pyproj import Transformer
+from pyproj import CRS, Transformer
 from rasterio.mask import mask
 from rasterio.transform import rowcol
 from scipy.spatial import cKDTree
@@ -43,6 +45,8 @@ STATION_COLUMNS = [
     *STATION_KEYS, 'lon', 'lat', 'pop_500m', 'pop_1km', 'pop_density_1km',
     'poi_500m', 'dist_center_km', 'pop_year', 'data_version',
 ]
+EDGE_CITIES = ('Vienna', 'Zurich', 'Hamburg', 'Oslo')
+EDGE_COLUMNS = ['city', 'edge_id', *STATION_COLUMNS[2:]]
 TO_METRES = Transformer.from_crs(4326, 3035, always_xy=True)
 TO_WGS84 = Transformer.from_crs(3035, 4326, always_xy=True)
 USER_AGENT = 'HUST-G9-Traffic-Research/0.1'
@@ -348,9 +352,12 @@ def populations(path: Path, group: pd.DataFrame, points, region) -> tuple[np.nda
     for radius in (500, 1000):
         total = np.full(len(group), np.nan)
         indices = np.flatnonzero(centres & covered(points, region, radius))
-        for index, cells in zip(indices, tree.query_ball_point(xy[indices], radius)):
-            if cells and valid[cells].all():
-                total[index] = data[cells].sum()
+        # Process bounded batches so dense edge tables do not hold every neighbourhood at once.
+        for start in range(0, len(indices), 2048):
+            batch = indices[start:start + 2048]
+            for index, cells in zip(batch, tree.query_ball_point(xy[batch], radius)):
+                if cells and valid[cells].all():
+                    total[index] = data[cells].sum()
         sums.append(total)
     return sums[0], sums[1], int((~centres).sum())
 
@@ -416,6 +423,100 @@ def build(input_path: Path, external: Path, output: Path) -> dict:
     return report
 
 
+def edge_midpoints(path: Path, city: str) -> tuple[pd.DataFrame, str]:
+    """Read one GeoParquet row per directed edge and locate its half-length point."""
+    if not path.is_file():
+        raise MissingSources(f'missing N0 edge file {path.name}')
+    edges = gpd.read_parquet(path, columns=['edge_id', 'geometry', 'network_date'])
+    if edges.empty or edges.edge_id.isna().any() or edges.edge_id.duplicated().any():
+        raise ValueError(f'N0 {city} requires nonempty, unique edge_id values')
+    if edges.crs is None or not edges.crs.equals(CRS.from_epsg(4326), ignore_axis_order=True):
+        raise ValueError(f'N0 {city} requires EPSG:4326 geometries')
+    if edges.network_date.isna().any() or edges.network_date.nunique() != 1:
+        raise ValueError(f'N0 {city} requires one network_date')
+
+    edges = edges.sort_values('edge_id').reset_index(drop=True)
+    lines = shapely.line_merge(edges.geometry.to_crs(3035).array)
+    if (shapely.get_type_id(lines) != 1).any() or shapely.is_empty(lines).any():
+        raise ValueError(f'N0 {city} contains an edge without a continuous line geometry')
+    middle = shapely.line_interpolate_point(lines, 0.5, normalized=True)
+    lon, lat = TO_WGS84.transform(shapely.get_x(middle), shapely.get_y(middle))
+    if not (np.isfinite(lon).all() and np.isfinite(lat).all()):
+        raise ValueError(f'N0 {city} contains an invalid midpoint')
+    return pd.DataFrame({'city': city, 'edge_id': edges.edge_id, 'lon': lon, 'lat': lat}), str(edges.network_date.iat[0])
+
+
+def download_edges(network: Path, external: Path, cities: list[str]) -> None:
+    frames, regions = [], {}
+    for city in cities:
+        edges, _ = edge_midpoints(network / f'{city.casefold()}_edges.parquet', city)
+        frames.append(edges)
+        # Extra padding keeps the full 1 km radius inside the reprojected raster crop.
+        regions[city] = MultiPoint(shapely.get_coordinates(projected_points(edges))).convex_hull.buffer(1100)
+    manifest = read_manifest(external)
+    download_ghsl(external, manifest, regions)
+    download_slices(external, manifest, regions, pd.concat(frames, ignore_index=True))
+
+
+def build_edges(input_path: Path, network: Path, external: Path, output: Path, cities: list[str]) -> dict:
+    version = sha256(input_path)[:12]
+    sources = d1_sources(read_manifest(external))
+    files = {}
+    for city in cities:
+        for dataset in ('ghsl', 'osm_poi'):
+            key = (dataset, city)
+            if key not in sources:
+                raise MissingSources(f'missing {dataset} source for {city}; run download-edges')
+            files[key] = verify_file(external, sources[key]['files'][0])
+        if not (network / f'{city.casefold()}_edges.parquet').is_file():
+            raise MissingSources(f'missing N0 edge file for {city}')
+
+    centres = pd.read_csv(ROOT / 'assets' / 'cities_metadata.csv').set_index('city_name')
+    tables = output / 'edge_context'
+    results = []
+    output.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output, prefix='.edge_context-') as directory:
+        staging = Path(directory)
+        for city in cities:
+            path = network / f'{city.casefold()}_edges.parquet'
+            edges, network_date = edge_midpoints(path, city)
+            points = projected_points(edges)
+            ghsl, osm = ('ghsl', city), ('osm_poi', city)
+            ghsl_region, poi_region = coverage(sources[ghsl]), coverage(sources[osm])
+            pop500, pop1000, outside = populations(files[ghsl], edges, points, ghsl_region)
+            edges['pop_500m'] = pop500
+            edges['pop_1km'] = pop1000
+            edges['pop_density_1km'] = pop1000 / np.pi
+            edges['poi_500m'] = count_poi(files[osm], points, poi_region)
+            edges['dist_center_km'] = distance_to_centre(edges, centres.loc[city])
+            edges['pop_year'] = 2020
+            edges['data_version'] = version
+            missing = edges[['pop_500m', 'pop_1km', 'poi_500m']].isna()
+            table_path = staging / f'{city.casefold()}.parquet'
+            write_parquet(edges[EDGE_COLUMNS], table_path)
+            row = dict(city=city, edges=len(edges), network_date=network_date, network_sha256=sha256(path),
+                       output=file_record(staging, table_path), ghsl_center_missing=outside,
+                       outside_pop_500m=int((~covered(points, ghsl_region, 500)).sum()),
+                       outside_pop_1km=int((~covered(points, ghsl_region, 1000)).sum()),
+                       outside_poi_500m=int((~covered(points, poi_region, 500)).sum()),
+                       edges_missing_any=int(missing.any(axis=1).sum()),
+                       **{f'{column}_missing': int(count) for column, count in missing.sum().items()})
+            results.append(row)
+            print(f'D1 {city}: {len(edges):,} edges, {row["edges_missing_any"]:,} with missing values', flush=True)
+
+        totals = {column: sum(row[column] for row in results) for column in results[0]
+                  if isinstance(results[0][column], int)}
+        report = dict(data_version=version, pop_year=2020, poi_tags=POI_TAGS, cities=len(results),
+                      totals=totals, by_city=results, sources=[sources[key] for key in sorted(files)])
+        write_json(staging / 'sources.json', report)
+        tables.mkdir(exist_ok=True)
+        for row in results:
+            name = row['output']['path']
+            (staging / name).replace(tables / name)
+        (staging / 'sources.json').replace(tables / 'sources.json')
+    return report
+
+
 def baseline_input() -> Path:
     candidates = sorted(ROOT.glob('*/traffic_clean.parquet'))
     if len(candidates) != 1:
@@ -436,6 +537,14 @@ def main(argv=None) -> int:
     offline.add_argument('--input', type=Path, required=True)
     offline.add_argument('--external', type=Path, required=True)
     offline.add_argument('--output', type=Path, required=True)
+    edge_fetch = commands.add_parser('download-edges', help='Prepare D1 clips around N0 edge midpoints')
+    edge_build = commands.add_parser('build-edges', help='Build context for N0 edges offline')
+    for command in (edge_fetch, edge_build):
+        command.add_argument('--network', type=Path, required=True)
+        command.add_argument('--external', type=Path, required=True)
+        command.add_argument('--cities', nargs='+', choices=EDGE_CITIES, default=list(EDGE_CITIES))
+    edge_build.add_argument('--input', type=Path, required=True)
+    edge_build.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == 'download':
@@ -447,6 +556,12 @@ def main(argv=None) -> int:
             else:
                 download_osm(args.external, manifest, regions, stations, args.overpass_url)
             print(f'D1: source data ready for {len(regions)} cities')
+        elif args.command == 'download-edges':
+            download_edges(args.network, args.external / 'edge_context', list(dict.fromkeys(args.cities)))
+        elif args.command == 'build-edges':
+            report = build_edges(args.input, args.network, args.external / 'edge_context',
+                                 args.output, list(dict.fromkeys(args.cities)))
+            print(json.dumps({key: report[key] for key in ('data_version', 'cities', 'totals')}))
         else:
             report = build(args.input, args.external, args.output)
             print(json.dumps({key: report[key] for key in ('data_version', 'cities', 'totals')}, ensure_ascii=False))
