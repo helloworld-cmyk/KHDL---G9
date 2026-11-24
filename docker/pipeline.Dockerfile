@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # One-shot pipeline runner (plan 6.4 step 1: the service runs on demand, not always).
 #   docker build -f docker/pipeline.Dockerfile -t khdl-g9/pipeline .
-#   docker run --rm -v "$PWD/stage:/data" --env-file .env khdl-g9/pipeline run --data-dir /data
+#   docker run --rm -v "$PWD/data:/app/data" --env-file .env khdl-g9/pipeline run
 #
 # The pipeline shells out to `traffic_crawl` and `python -m assets.*`, so the union of
 # their dependencies is installed from docker/requirements/pipeline.txt (pandas<3).
@@ -11,7 +11,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1 \
-    DATA_DIR=/data
+    DATA_DIR=/app/data
 
 WORKDIR /app
 
@@ -23,8 +23,9 @@ COPY assets /app/assets
 COPY traffic_crawl /app/traffic_crawl
 COPY pipeline /app/pipeline
 
-# <stage> shared by the compose services and by pipeline runs.
-VOLUME ["/data"]
+# The pipeline working tree (plan 3B.1); Compose mounts the host `./data` here.
+VOLUME ["/app/data"]
 
 ENTRYPOINT ["python", "-m", "pipeline"]
-CMD ["run", "--data-dir", "/data"]
+# `--data-dir` comes from DATA_DIR, so the tier is the only per-run choice.
+CMD ["run"]

@@ -69,6 +69,8 @@ services:
     image: khdl-g9/backend:local
     container_name: khdl-backend
     depends_on:
+      minio:
+        condition: service_healthy
       minio-init:
         condition: service_completed_successfully
     environment:
@@ -76,6 +78,7 @@ services:
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
       S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
       S3_BUCKET_SERVE: ${S3_BUCKET_SERVE:-serve}
+      TEAM7_CACHE_DIR: /app/cache
       TEAM7_CORS_ORIGINS: ${TEAM7_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
@@ -103,26 +106,38 @@ services:
       dockerfile: docker/pipeline.Dockerfile
     image: khdl-g9/pipeline:local
     profiles: ["pipeline"]
+    # MLflow is deliberately NOT a dependency: it is optional for a run (section 10 cuts
+    # it first; with MLFLOW_TRACKING_URI unset or the server down, `train` logs nothing and
+    # continues). Start it with the stack so the 2C acceptance has a run to show.
     depends_on:
       minio-init:
         condition: service_completed_successfully
       mock-web:
         condition: service_healthy
     environment:
-      DATA_DIR: /data
-      MOCK_WEB_URL: ${MOCK_WEB_URL:-http://mock-web:8765}
+      DATA_DIR: /app/data
+      # Nấc của lần chạy (Q42). `2b` includes the four analysis steps; `2c` adds lake_push.
+      PIPELINE_TIER: ${PIPELINE_TIER:-2b}
+      # Fixed to the service name (plan 3B.1): `.env` holds the on-host 2A value
+      # http://127.0.0.1:8765 (Q41). To crawl a fake_crawl on the host instead, pass
+      # -e MOCK_WEB_URL=http://host.docker.internal:8765 to `docker compose run`.
+      MOCK_WEB_URL: http://mock-web:8765
       S3_ENDPOINT: http://minio:9000
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
       S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
       S3_BUCKET_SERVE: ${S3_BUCKET_SERVE:-serve}
       S3_BUCKET: ${S3_BUCKET:-raw}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
     # Only needed when MOCK_WEB_URL is overridden to a fake_crawl running on the host;
     # the default points at the `mock-web` service above.
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    # `./data` is the pipeline's own working tree and is mounted only here: the backend
+    # reads bucket `serve`, the dashboard reads the API (plan 3B.1).
     volumes:
-      - ${STAGE_DIR:-./stage}:/data
+      - ./data:/app/data
     restart: "no"
 
 volumes:
   minio_data:
+  mlflow_data:
