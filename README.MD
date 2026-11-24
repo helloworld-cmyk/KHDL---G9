@@ -16,11 +16,29 @@ Xem [notebook mẫu](notebooks/02_doc_du_lieu_35_thanh_pho.ipynb) và phần lư
 
 ## Chạy lại
 
-Tạo môi trường Python 3.11 và cài thư viện theo [assets/README.md](assets/README.md). Từ thư mục dự án, mở notebook của thành phố trong `datasets/<country>/<city>/`, chọn môi trường `.venv-311` rồi Run All:
+Môi trường Python 3.11 dùng `uv` (Q40, LA-2.1). `pyproject.toml` ghi phiên bản cố định theo `requirements-lock.txt`, `uv.lock` khóa toàn bộ cây phụ thuộc; `default-groups` gồm `backend`, `pipeline`, `frontend`, `dev` nên một lệnh cài đủ:
 
-```powershell
-py -3.11 -m venv .venv-311
-.\.venv-311\Scripts\python.exe -m notebook
+```bash
+uv sync
+# pytrack-lib cài riêng, không kéo phụ thuộc; uv sync dọn gói ngoài lock nên cài lại sau mỗi lần sync
+uv pip install --no-deps -r requirements-pytrack.txt
+```
+
+Các file `requirements*.txt` cũ vẫn giữ một tuần làm dự phòng (`requirements.txt`, `requirements-lock.txt`, `requirements-pytrack.txt`, `backend/requirements.txt`). Image pipeline dùng `docker/requirements/pipeline.txt` pin theo `uv.lock`.
+
+Test của các phần liên quan:
+
+```bash
+uv run python -m pytest backend/tests
+uv run python -m pytest pipeline/tests
+uv run python -m unittest discover -s fake_crawl/tests -v
+uv run python -m unittest discover -s traffic_crawl/tests -v
+```
+
+Từ thư mục dự án, mở notebook của thành phố trong `datasets/<country>/<city>/`, chọn môi trường `.venv` rồi Run All:
+
+```bash
+uv run python -m notebook
 ```
 
 Phần tải raw trong notebook mặc định tắt. Raw lớn hơn 100 MB không có trên Git, xem `raw/LARGE_FILES.md` của từng thành phố. OSM được tải lại ở mỗi lần chạy qua Overpass; nếu máy chủ quá tải thì chạy lại sau.
