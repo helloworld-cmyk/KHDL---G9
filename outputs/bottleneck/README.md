@@ -80,3 +80,51 @@ Tỷ lệ giờ cao điểm (ngày làm việc, 7–9h và 17–19h) có độ c
 | Madrid tháng 6/2025 | 4.754 | 0,0% | 2,8% | 20,3% | 43,2% | 480 (10,1%) |
 
 Với ngưỡng đang ghi trong kế hoạch (độ chiếm dụng trên 30% ở hơn 20% số giờ cao điểm), khoảng 10–17% số trạm được gắn nhãn "hay tắc". Mức này khớp với k = 10% và 20% của precision@k ở M4. Số Madrid mới tính trên một tháng; KH-3.1 tính lại trên cả năm.
+
+## Nhãn tắc và lưu lượng theo giờ ở nút Paris (KH-3.1, 26/11)
+
+Một lượt đọc raw: Paris cả năm 2023 (36 giây, đã bỏ 2.458.920 dòng trùng của tháng 12); Madrid 48 tháng 2022–2025 (10 phút). Hai file parquet không commit (`.gitignore`), đưa lên Drive của nhóm.
+
+### `nhan_tac.parquet`
+
+Một dòng mỗi trạm × năm.
+
+| Cột | Nghĩa |
+|---|---|
+| `city`, `location_id`, `year` | khóa, cùng mã với `traffic_clean` |
+| `don_vi` | `gio` (Paris) hoặc `15_phut` (Madrid): đơn vị đếm của `n_cao_diem` |
+| `n_cao_diem` | số khoảng thời gian giờ cao điểm có số đo độ chiếm dụng |
+| `ty_le_chiem_dung_cao` | tỷ lệ khoảng có độ chiếm dụng trên `nguong_chiem_dung` |
+| `nhan_chinh` | `True` ("hay tắc") khi tỷ lệ trên vượt `nguong_ty_le` |
+| `n_cao_diem_phu`, `ty_le_phu`, `nhan_phu` | như trên, theo `nhan_phu_dinh_nghia` |
+| `nhan_phu_dinh_nghia` | Paris: `etat_trafic>=3`; Madrid: `carga>=60`, chỉ trạm `URB` |
+| `co_trong_traffic_clean` | trạm × năm có trong `traffic_clean` |
+| `data_version` | 12 ký tự SHA-256 của `traffic_clean.parquet` dùng để ghép |
+
+- Giờ cao điểm: ngày thường (thứ Hai – thứ Sáu), 7–9h và 17–19h giờ địa phương. Chưa bỏ ngày lễ.
+- Ngưỡng nhãn chính: độ chiếm dụng trên 30%, ở hơn 20% số khoảng giờ cao điểm (theo kế hoạch; giữ nguyên sau M0).
+- Ngưỡng nhãn phụ của Madrid: `carga` ≥ 60, chốt ở M0. `carga` là chỉ số 0–100 của thành phố, nên ngưỡng không suy được từ khả năng thông qua.
+- Số khoảng tối thiểu để có nhãn: 100 giờ cao điểm (Paris), 400 khoảng 15 phút (Madrid). Ít hơn thì nhãn để trống.
+- Nhãn phụ của Paris trùng hoàn toàn với nhãn chính, vì `etat_trafic` là `k` chia theo ngưỡng (xem M0).
+
+| Thành phố, năm | Trạm | Có nhãn chính | "Hay tắc" | Nhãn phụ `True` |
+|---|---:|---:|---:|---:|
+| Paris 2023 | 3.308 | 1.819 | 294 | 295 |
+| Madrid 2022 | 4.532 | 4.494 | 339 | 226 |
+| Madrid 2023 | 4.713 | 4.679 | 370 | 253 |
+| Madrid 2024 | 4.784 | 4.722 | 410 | 248 |
+| Madrid 2025 | 4.813 | 4.790 | 440 | 264 |
+
+Madrid, mọi năm, trạm có cả hai nhãn: 459 trạm × năm cùng `True`, 975 chỉ nhãn chính `True`, 532 chỉ nhãn phụ `True`, 15.051 cùng `False`.
+
+### `paris_node_flows.parquet`
+
+Lưu lượng theo giờ trên các hướng vào của nút N0 ở Paris mà mọi hướng vào thuộc đường lớn đều có cảm biến; dùng cho M3 ở Paris (KH-3.3).
+
+- Cột: `node_id`, `edge_id` (cạnh N0 đi vào nút), `iu_ac` (arc dùng cho cạnh đó), `osm_type`, `bearing` (hướng của cạnh), `co_den` (có nút `traffic_signals` trong 30 m), `gio` (giờ cuối của khoảng một giờ), `q` (xe/giờ), `k` (%), `data_version`.
+- Gắn arc vào cạnh như M0 (trong 20 m, lệch hướng tối đa 45°). Một cạnh có nhiều arc thì giữ arc gần nút cuối nhất.
+- Chọn nút: có từ 3 nhánh, nằm trong bao lồi các arc, có ít nhất 2 hướng vào thuộc đường lớn, và mọi hướng vào đó đều có cảm biến.
+- Kết quả: 110 nút (23 nút có đèn), 223 hướng vào, 1.953.257 dòng; 39% giờ không có `q`. 108 nút chỉ có 2 hướng vào thuộc đường lớn, 1 nút có 3, 1 nút có 4. Với hai hướng gần ngược nhau, M3 gom vào một pha, nên Y chỉ là y lớn nhất. Số nút có từ 3 hướng vào đo được rất ít; `PREREG_F8.md` cần tính tới điều này.
+- Số nút lệch nhẹ so với M0 (96 nút, 29 nút có đèn), vì ở đây chỉ dùng arc có số đo độ chiếm dụng trong giờ cao điểm.
+
+Số đếm theo ngày của Madrid (cho N1b, dự phòng) lấy trong cùng lượt đọc. File này chưa đưa vào `outputs/`.
