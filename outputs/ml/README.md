@@ -45,6 +45,20 @@ to `train_summary.json`. A run without promotion keeps the current model and sch
 - `metrics.json`, `test_predictions.csv`, and `train_summary.json`: local training
   report, held-out predictions, and promotion decision. Do not commit generated run
   output. `test_predictions.csv` predictions correspond to the active model.
+- `predictions.parquet`: active-model predictions for every valid label row, keyed by
+  `city, location_id, year, direction, metric_type`, with `flow_scope`,
+  `actual_aadt`, `predicted_aadt` (smearing applied), `split` (`train`/`test` from the
+  fixed holdout), `model_version`, and `data_version`. Generated each run; do not commit.
+
+## MLflow
+
+When `MLFLOW_TRACKING_URI` is set, each training run logs its parameters, metrics
+(`mae_new`, `rmse_new`, `r2_log10_new`, `r2_original_new`, `baseline_mae`,
+`mae_current`), tags (`model_version`, `data_version`, `promoted`, `reason`), the
+candidate `model_pipeline.joblib`, and the active `model_schema.json` to the
+experiment `MLFLOW_EXPERIMENT_NAME` (default `aadt-model`). The run ID is written to
+`mlflow_run_id` in `train_summary.json`. Without the variable, or if the tracking
+server is unreachable, training continues and `mlflow_run_id` stays `null`.
 
 The model uses ten inputs: `city`, `year`, `direction`, `flow_scope`, `osm_type`,
 `osm_lanes`, `osm_maxspeed`, `osm_oneway_implied`, `lon`, and `lat`. Optional

@@ -5,6 +5,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -226,6 +229,60 @@ def _predict_bundle(bundle: dict, frame: pd.DataFrame) -> np.ndarray:
     return np.maximum(10 ** log_pred * bundle.get("smearing_factor", 1.0), 0)
 
 
+PREDICTION_KEYS = ["city", "location_id", "year", "direction", "metric_type"]
+
+
+def write_predictions(df: pd.DataFrame, test_mask: pd.Series, bundle: dict,
+                      model_version: str, version: str, output_dir: Path) -> Path:
+    """Batch predictions of the active model for every valid label row (3B.5)."""
+    frame = df[PREDICTION_KEYS + ["flow_scope", "value"]].rename(columns={"value": "actual_aadt"})
+    with threadpool_limits(limits=1):
+        frame["predicted_aadt"] = _predict_bundle(bundle, df)
+    frame["split"] = np.where(test_mask.to_numpy(), "test", "train")
+    frame["model_version"] = model_version
+    frame["data_version"] = version
+    path = output_dir / "predictions.parquet"
+    frame.reset_index(drop=True).to_parquet(path, index=False)
+    return path
+
+
+def log_to_mlflow(summary: dict, metrics: dict, params: dict, candidate_bundle: dict,
+                  schema_path: Path) -> str | None:
+    """Log one training run when MLFLOW_TRACKING_URI is set; otherwise skip (3B.1)."""
+    uri = os.environ.get("MLFLOW_TRACKING_URI")
+    if not uri:
+        return None
+    try:
+        import mlflow
+
+        mlflow.set_tracking_uri(uri)
+        mlflow.set_experiment(os.environ.get("MLFLOW_EXPERIMENT_NAME", "aadt-model"))
+        with mlflow.start_run(run_name=summary["model_version"]) as run:
+            mlflow.log_params(params)
+            values = {
+                "mae_new": summary["mae_new"],
+                "rmse_new": summary["rmse_new"],
+                "r2_log10_new": summary["r2_log10_new"],
+                "r2_original_new": metrics["r2_original_scale"],
+                "baseline_mae": summary["baseline_mae"],
+            }
+            if summary["mae_current"] is not None:
+                values["mae_current"] = summary["mae_current"]
+            mlflow.log_metrics(values)
+            mlflow.set_tags({key: str(summary[key]) for key in
+                             ("model_version", "data_version", "promoted", "reason")})
+            with tempfile.TemporaryDirectory() as tmp:
+                candidate_path = Path(tmp) / "model_pipeline.joblib"
+                joblib.dump(candidate_bundle, candidate_path)
+                mlflow.log_artifact(str(candidate_path), artifact_path="model")
+            if schema_path.exists():
+                mlflow.log_artifact(str(schema_path), artifact_path="model")
+            return run.info.run_id
+    except Exception as exc:  # MLflow is optional; a tracking failure must not block the release.
+        print(f"MLflow logging skipped: {exc}", file=sys.stderr)
+        return None
+
+
 def train(data_path: Path, output_dir: Path, seed: int = 42, test_size: float = 0.2,
           run_id: str | None = None) -> dict:
     df = load_training_data(data_path)
@@ -309,6 +366,7 @@ def train(data_path: Path, output_dir: Path, seed: int = 42, test_size: float = 
     prediction_frame["model_version"] = model_version
     prediction_frame["data_version"] = version
     prediction_frame.to_csv(output_dir / "test_predictions.csv", index=False)
+    write_predictions(df, test_mask, active_bundle, model_version, version, output_dir)
 
     report = {
         "target": "estimate observed AADT (vehicles/day) for a road/location-year record; not a future time-series forecast",
@@ -352,6 +410,12 @@ def train(data_path: Path, output_dir: Path, seed: int = 42, test_size: float = 
         "model_version": model_version,
         "mlflow_run_id": None,
     }
+    hgb = model.named_steps["model"]
+    params = {"seed": seed, "test_size": test_size, "max_iter": hgb.max_iter,
+              "max_leaf_nodes": hgb.max_leaf_nodes, "l2_regularization": hgb.l2_regularization,
+              "target_transform": "log10", "smearing_factor": smearing_factor}
+    summary["mlflow_run_id"] = log_to_mlflow(summary, metrics, params, candidate_bundle,
+                                             current_schema_path)
     (output_dir / "train_summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return report
