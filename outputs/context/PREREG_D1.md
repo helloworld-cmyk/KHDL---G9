@@ -4,7 +4,7 @@
 - Người quyết định: Mai
 - Commit/code lúc khóa: `2a57f71` (master sau PR #18; nhánh làm việc `team5-model`)
 - Trạng thái tiêu chí: đã khóa trước khi chạy M3; các tiêu chí tại thời điểm khóa được giữ nguyên.
-- Trạng thái thực thi cập nhật: đã chạy paired CV cho ba khối đặc trưng quanh trạm trên model HistGradientBoosting. Chưa hoàn tất toàn bộ phạm vi hai model và city-level package theo prereg.
+- Trạng thái thực thi cập nhật: đã hoàn thành paired CV cho ba khối đặc trưng quanh trạm trên cả hai model HistGradientBoosting và LightGBM. station_package đạt luật giữ đối với HistGradientBoosting nhưng không đạt đầy đủ luật giữ đối với LightGBM. city_package chưa đủ dữ liệu để kết luận.
 
 ## Những kết quả đã biết trước khi khóa
 
@@ -59,27 +59,39 @@ Các kết quả ở mục 7 là kết quả thực thi sau khi khóa, không đ
 
 ## 7. Kết quả thực thi sau khóa
 
-### 7.1. Phạm vi đã chạy
+### 7.1. Phạm vi đã chạy và file kết quả
 
-Đã chạy paired CV cho ba khối đặc trưng quanh trạm trên model pipeline HistGradientBoosting:
+Đã hoàn thành paired CV cho ba khối đặc trưng quanh trạm trên hai model:
+
+- HistGradientBoosting (model pipeline của Mai).
+- LightGBM (model sử dụng cấu hình đã chọn trong thí nghiệm Team 6).
+
+Các khối được đánh giá:
 
 - `population_station`
 - `poi_station`
 - `station_package`
 
-Kết quả được lưu tại:
+Mỗi model có hai file kết quả riêng:
+
+**HistGradientBoosting**
 
 - `outputs/context/d1_m3_folds.csv`
 - `outputs/context/d1_m3_summary.csv`
 
-Kiểm kê kết quả:
+**LightGBM**
 
-- `d1_m3_folds.csv`: 90 dòng, gồm 3 khối × (5 Spatial folds + 25 LOCO thành phố).
-- `d1_m3_summary.csv`: 6 dòng, gồm 3 khối × 2 phương pháp đánh giá.
+- `outputs/context/d1_m3_lgbm_folds.csv`
+- `outputs/context/d1_m3_lgbm_summary.csv`
+
+Mỗi cặp file gồm:
+
+- File `folds`: 90 dòng, tương ứng 3 khối × (5 Spatial folds + 25 LOCO thành phố).
+- File `summary`: 6 dòng, tương ứng 3 khối × 2 phương pháp đánh giá.
 - Mỗi fold/thành phố có kết quả baseline, candidate và `d_mae_log10`.
 - Mỗi so sánh dùng baseline và candidate trên cùng tập dòng hợp lệ của khối tương ứng.
 
-Số dòng và số location đủ điều kiện được ghi trong CSV:
+Số dòng và số location đủ điều kiện:
 
 | Khối | Dòng đủ điều kiện | Location đủ điều kiện |
 |---|---:|---:|
@@ -87,9 +99,9 @@ Số dòng và số location đủ điều kiện được ghi trong CSV:
 | `poi_station` | 49.633 | 16.247 |
 | `station_package` | 49.619 | 16.241 |
 
-### 7.2. Kết quả tổng hợp
+Quy ước trong các bảng kết quả: `d = MAE_candidate - MAE_baseline`; `d < 0` nghĩa là candidate tốt hơn baseline. Cột `-mean(d)` thể hiện mức cải thiện trung bình. SD là sample standard deviation (`ddof=1`).
 
-Quy ước `d = MAE_candidate - MAE_baseline`; `d < 0` nghĩa là candidate tốt hơn baseline. Cột `-mean(d)` thể hiện mức cải thiện trung bình.
+### 7.2. Kết quả HistGradientBoosting
 
 | Khối | Spatial `-mean(d)` | Spatial SD | LOCO `-mean(d)` | LOCO SD | LOCO thành phố candidate tốt hơn |
 |---|---:|---:|---:|---:|---:|
@@ -97,34 +109,73 @@ Quy ước `d = MAE_candidate - MAE_baseline`; `d < 0` nghĩa là candidate tố
 | `poi_station` | 0.001992 | 0.003269 | 0.002222 | 0.009132 | 13/25 |
 | `station_package` | 0.004319 | 0.003503 | 0.003067 | 0.013213 | 13/25 |
 
-### 7.3. Đối chiếu luật giữ `station_package`
+#### Đối chiếu luật giữ `station_package`
 
-Đối với model HistGradientBoosting:
+Đối với HistGradientBoosting:
 
 1. Điều kiện Spatial: `-mean(d) = 0.004319`, lớn hơn `SD(d) = 0.003503` → **đạt**.
-2. Điều kiện LOCO: candidate có MAE thấp hơn baseline ở 13/25 thành phố và cao hơn ở 12/25 thành phố. Số thành phố candidate kém hơn không vượt quá một nửa tổng số thành phố → **đạt**.
+2. Điều kiện LOCO: candidate tốt hơn baseline ở 13/25 thành phố và kém hơn ở 12/25 thành phố. Số thành phố candidate kém hơn không vượt quá một nửa tổng số thành phố → **đạt**.
 
-**Kết luận theo đúng luật đã khóa: `station_package` đạt điều kiện giữ đối với model HistGradientBoosting trong thí nghiệm này.**
+**Kết luận theo đúng luật đã khóa: `station_package` đạt điều kiện giữ đối với HistGradientBoosting trong thí nghiệm này.**
 
 Kết luận này chỉ áp dụng cho model và tập dữ liệu đã chạy. Đây chưa phải quyết định đưa đặc trưng vào pipeline triển khai; việc đó vẫn cần PR thay đổi hợp đồng 3B.5 theo mục 5.
 
-### 7.4. Kết quả các khối đơn
+#### Kết quả các khối đơn
 
 - `population_station`: Spatial đạt điều kiện `-mean(d) >= SD(d)`. Đây là kết quả phân tích đóng góp; không thay thế luật quyết định giữ `station_package`.
 - `poi_station`: Spatial không đạt điều kiện `-mean(d) >= SD(d)` vì `0.001992 < 0.003269`. Đây cũng là kết quả phân tích đóng góp, không phải căn cứ để thay đổi thành phần của `station_package` sau khi xem kết quả.
 - Cả hai khối đơn đều có 13/25 thành phố LOCO mà candidate tốt hơn baseline. Không suy rộng kết quả này thành kết luận giữ riêng từng khối.
 
+### 7.3. Kết quả LightGBM
+
+LightGBM được đánh giá bằng paired CV riêng, giữ cùng cách chia fold/thành phố và nguyên tắc so sánh baseline-candidate theo preregistration.
+
+| Khối | Spatial `-mean(d)` | Spatial SD | LOCO `-mean(d)` | LOCO SD | LOCO thành phố candidate tốt hơn |
+|---|---:|---:|---:|---:|---:|
+| `population_station` | 0.003352 | 0.001488 | 0.008622 | 0.027142 | 11/25 |
+| `poi_station` | 0.003780 | 0.002311 | 0.001758 | 0.019619 | 13/25 |
+| `station_package` | 0.003337 | 0.002147 | 0.006160 | 0.022807 | 12/25 |
+
+#### Đối chiếu luật giữ `station_package`
+
+Đối với LightGBM:
+
+1. Điều kiện Spatial: `-mean(d) = 0.003337`, lớn hơn `SD(d) = 0.002147` → **đạt**.
+2. Điều kiện LOCO: candidate tốt hơn baseline ở 12/25 thành phố và kém hơn ở 13/25 thành phố. Số thành phố candidate kém hơn vượt quá một nửa tổng số thành phố → **không đạt**.
+
+**Kết luận theo đúng luật đã khóa: `station_package` không đạt đầy đủ điều kiện giữ đối với LightGBM trong thí nghiệm này.**
+
+#### Kết quả các khối đơn
+
+- `population_station`: Spatial đạt điều kiện `-mean(d) >= SD(d)`, nhưng candidate kém hơn baseline ở 14/25 thành phố LOCO.
+- `poi_station`: các so sánh số liệu của khối này đạt điều kiện Spatial và candidate kém hơn baseline ở 12/25 thành phố LOCO. Đây là kết quả phân tích đóng góp của khối đơn.
+- Theo mục 4, hai khối đơn chỉ phục vụ phân tích đóng góp. Không dùng kết quả riêng của `poi_station` để thay thế quyết định đối với `station_package` hoặc chọn hậu nghiệm một khối để đưa vào pipeline.
+
+### 7.4. So sánh quyết định giữa hai model
+
+| Model | Spatial `station_package` | LOCO candidate kém hơn baseline | Kết luận theo luật giữ |
+|---|---|---:|---|
+| HistGradientBoosting | `0.004319 >= 0.003503` — đạt | 12/25 | **Đạt** |
+| LightGBM | `0.003337 >= 0.002147` — đạt | 13/25 | **Không đạt đầy đủ** |
+
+Hai model cho kết quả khác nhau đối với `station_package`:
+
+- HistGradientBoosting đạt cả điều kiện Spatial và LOCO.
+- LightGBM đạt điều kiện Spatial nhưng không đạt điều kiện LOCO.
+
+Không gộp kết quả hai model thành một kết luận chung và không dùng kết quả của model này để thay cho model còn lại. Theo đúng preregistration, kết luận giữ được áp dụng riêng cho từng model.
+
 ### 7.5. Phạm vi chưa hoàn tất và giới hạn kết luận
 
-Các nội dung sau chưa được thể hiện trong hai CSV kết quả hiện tại:
+Các nội dung sau chưa có kết quả đầy đủ:
 
-1. **LightGBM Team 6:** chưa có kết quả paired CV tương ứng trong hai CSV. Vì vậy chưa thể kết luận cho model LightGBM hoặc so sánh quyết định giữ giữa hai model.
-2. **`city_package`:** dữ liệu hiện ghép được 729 dòng ở 3 thành phố, thấp hơn ngưỡng tối thiểu 5 thành phố. Theo luật đã khóa, kết luận là **chưa đủ dữ liệu**; không được kết luận giữ hoặc loại.
-3. **Phân tích độ nhạy bán kính 250 m/2 km:** chưa có kết quả được ghi trong hai CSV hiện tại.
-4. **Metric bổ sung:** hai CSV hiện tại báo MAE log10 và số dòng/location; chưa thể hiện MAE xe/ngày hoặc permutation importance.
-5. Kết quả hiện tại không tự động cho phép đưa đặc trưng vào model pipeline. Việc thay đổi pipeline vẫn cần PR riêng và phải tuân thủ hợp đồng 3B.5.
+1. **`city_package`:** dữ liệu hiện ghép được 729 dòng ở 3 thành phố, thấp hơn ngưỡng tối thiểu 5 thành phố. Theo luật đã khóa, kết luận là **chưa đủ dữ liệu**; không được kết luận giữ hoặc loại.
+2. **Phân tích độ nhạy bán kính 250 m/2 km:** chưa có kết quả được ghi trong các CSV kết quả hiện tại. Kết quả bán kính chính không thay thế cho phân tích độ nhạy đã đăng ký.
+3. **Metric bổ sung:** các CSV hiện tại báo MAE log10 và số dòng/location; chưa thể hiện MAE xe/ngày hoặc permutation importance.
+4. **Phạm vi city-level:** chưa đủ số thành phố có covariate để áp dụng luật giữ `city_package`. Không suy rộng kết quả của các khối quanh trạm sang gói cấp thành phố.
+5. **Triển khai:** kết quả thực nghiệm không tự động cho phép đưa đặc trưng vào model pipeline. Việc thay đổi pipeline vẫn cần PR riêng và phải tuân thủ hợp đồng 3B.5.
 
-Do đó, trạng thái tổng thể của M3 D1 là: **đã hoàn thành paired CV cho ba khối quanh trạm trên HistGradientBoosting; `station_package` đạt luật giữ của prereg đối với model này; LightGBM Team 6 và city-level package chưa đủ kết quả để kết luận.**
+Do đó, trạng thái tổng thể của M3 D1 là: **đã hoàn thành paired CV cho ba khối quanh trạm trên cả HistGradientBoosting và LightGBM; `station_package` đạt luật giữ đối với HistGradientBoosting nhưng không đạt đầy đủ luật giữ đối với LightGBM; `city_package` chưa đủ dữ liệu để kết luận. Phân tích độ nhạy và metric bổ sung vẫn chưa hoàn tất.**
 
 ## 8. Sửa đổi sau khi xem kết quả
 
