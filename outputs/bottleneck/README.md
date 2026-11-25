@@ -152,3 +152,123 @@ Khả năng bão hòa mỗi làn `s_vph_per_lane` theo `osm_type`, kèm `default
 ## `PREREG_F8.md`
 
 Đăng ký trước luật đánh giá M1–M4 (7.3): khả năng thông qua, các cặp vùng, `g`, `L/C`; luật "có ích" của M4 (V/C hơn xếp hạng theo AADT ở cả Paris và Madrid, khoảng tin cậy bootstrap 95% của hiệu số không chứa 0); luật M3 ở Paris; và khoảng độ nhạy (`K ± 2` điểm phần trăm, `s ± 15%`, `g` 0,35–0,55).
+
+## `k_factor.csv` và `vc_stations.parquet` (DU-2.3, 25/11)
+
+Sinh bằng `python -m assets.bottleneck`:
+
+```bash
+python -m assets.bottleneck --input harmonized_traffic_data/traffic_clean.parquet \
+    --network data/network --output outputs/bottleneck
+```
+
+- `--capacity-table` mặc định là `outputs/bottleneck/capacity_table.csv`.
+- `--k-factor <file>` đọc K sẵn thay vì tính từ raw theo giờ. Không truyền và không có raw theo giờ thì module dùng `k_factor.csv` đã có trong thư mục đầu ra.
+- `data_version` của parquet = 12 ký tự đầu SHA-256 của `traffic_clean.parquet` lúc chạy; lần chạy này là `6c4f0875dc6d` (25/11).
+
+### Hệ số K
+
+- **Đơn vị:** phân số 0–1, không phải %. `peak_vph = k × AADT` (hoặc `AAWT`).
+- **Định nghĩa:** mỗi trạm, mỗi ngày lấy `giờ đông nhất / tổng lưu lượng ngày`; K trạm = trung vị qua các ngày; K nhóm = trung vị qua các trạm. `AADT` dùng mọi ngày; `AAWT` chỉ thứ Hai–thứ Sáu.
+- **Ngày dùng:** chỉ giữ ngày có ít nhất 22 số đo giờ. Oslo dùng mẫu 4 tuần 2023 (`hourly_sample.csv`, chỉ giờ có `coverage_percentage ≥ 90`); Zurich dùng cả năm 2024 trong `traffic_all_years.parquet`, chỉ dòng `Gemessen`. Mỗi trạm cần ít nhất 5 ngày (và 5 ngày làm việc).
+- **6 nhóm loại đường** như F2 (7.2): `motorway_trunk` (motorway/trunk và `_link`), `primary`, `secondary`, `tertiary` (kèm `_link`), `residential`, `unclassified_living_street` (unclassified, living_street và các loại OSM còn lại: service, road, busway, emergency_bay, link, F…).
+- **Nguồn:** `nguon = thanh_pho` cho Oslo, Zurich; `nguon = gop` với `city = ALL` là K gộp cho Vienna, Hamburg, Paris, Madrid (không có raw theo giờ).
+
+K AADT (trung vị, số trạm):
+
+| Nhóm | Oslo | Zurich | Gộp `ALL` |
+|---|---|---|---|
+| motorway_trunk | 0,0894 (222) | 0,0851 (8) | 0,0893 (230) |
+| primary | 0,0959 (99) | 0,0742 (53) | 0,0921 (152) |
+| secondary | 0,0973 (73) | 0,0844 (55) | 0,0931 (128) |
+| tertiary | 0,0815 (3) | 0,0828 (80) | 0,0827 (83) |
+| residential | 0,0980 (1) | 0,1081 (9) | 0,1031 (10) |
+| unclassified_living_street | 0,0855 (4) | — | 0,0855 (4) |
+
+K AAWT gần như trùng (chênh dưới 0,002); xem trực tiếp trong file. Nhóm `tertiary` của Oslo và `residential` của Oslo chỉ có 1–3 trạm nên K thành phố kém chắc; nhóm `residential` của Zurich 9 trạm.
+
+### V/C ở trạm (M1)
+
+- **Phạm vi:** Vienna, Zurich, Hamburg, Oslo, Paris, Madrid; mọi năm 2015–2025; chỉ `metric_type` tổng `AADT` và `AAWT`; 1 dòng mỗi `(city, location_id, year, direction, metric_type)`. Tổng **59.384 dòng**.
+- **Ghép trạm → cạnh N0:** cạnh gần nhất theo khoảng cách điểm–đoạn trong EPSG:3035, ngưỡng **20 m** (như M0 Paris). Tỷ lệ ghép 97,1–100% mỗi thành phố; 267 dòng không khớp (để trống `edge_id`, `capacity_vph`, V/C nhưng vẫn giữ dòng).
+- **Khả năng thông qua:** `s_vph_per_lane` theo `capacity_table.csv`, nhân số làn **theo hướng**. Nguồn số làn: N0; thiếu thì trung vị `lanes` của loại đường trong thành phố, rồi `default_lanes` của bảng; gắn `lanes_imputed = True` khi phải suy (5.849/59.117 dòng đã ghép; 267 dòng không ghép để trống).
+- **`flow_scope`:** `whole_road` và `both_on_oneway_way` so với khả năng cả hai chiều; `one_direction` so với khả năng **một chiều**, lấy trung bình số làn hai hướng khi `direction` không xác định được hướng trên cạnh N0; `unknown` không tính (132 dòng, `capacity_vph` và V/C để trống).
+- **`co_den`:** cạnh có ít nhất một đầu là nút `traffic_signals`; `vc_co_den = peak / (g × capacity)` với `g = 0,45` (`L/C = 0,1`, hai pha). 8.728 dòng có đèn.
+- **`vc_rank_city`:** hạng trong `(city, year, metric_type)`, xếp theo `vc_co_den` nếu `co_den` và `vc_doan` nếu không.
+- **Phân phối `vc_doan`:** trung vị 0,204; phân vị 90% 0,566; 99% 1,237; lớn nhất 5,019; 2,1% dòng > 1. V/C > 1 là trạm vượt khả năng giả định (máy đếm vẫn đếm được khi tắc), không phải lỗi.
+
+### Ghi chú và giới hạn
+
+- **Chưa lọc theo F5:** `outputs/quality/station_review.parquet` (HU-2.2) chưa có, nên chưa áp dụng "chỉ giữ trạm `tin_cay` hoặc `dung_duoc_co_ghi_chu`" (7.3). Lọc lại khi F5 xong.
+- **K mẫu nhỏ:** Oslo chỉ 4 tuần 2023, Zurich một năm 2024; các nhóm ít trạm (`tertiary` Oslo, `residential` Oslo) không đại diện.
+- **Số làn OSM thưa:** `lanes` phủ 11–36% cạnh; phần lớn cạnh dùng trung vị loại đường nên `capacity_vph` là giả định, không đo.
+- **Hướng một chiều:** N0 không lưu `osmid`, nên không ghép được `direction` của trạm với hướng cạnh; với `one_direction` dùng trung bình hai hướng (đã chốt 25/11). Hai chiều lệch làn lớn thì V/C ước lượng kém chính xác.
+- **`vc_stations.parquet` (1,9 MB) không commit** (`.gitignore`: `outputs/**/*.parquet`); cần đưa lên Drive nhóm và ghi đường dẫn vào đây.
+- `k_factor.csv` không có cột `data_version` vì cột của file đã cố định ở 7.3.
+
+## `cuts.parquet` và `cuts_summary.csv` (DU-2.4, 25/11)
+
+M2, M2b (7.3) cho 4 thành phố đợt 1. Cùng lệnh với DU-2.3; không gọi mạng lúc chạy:
+
+```bash
+python -m assets.bottleneck --input harmonized_traffic_data/traffic_clean.parquet \
+    --network data/network --output outputs/bottleneck
+```
+
+- Bỏ bước lát cắt: `--no-cuts`. Đổi thành phố: `--cut-cities ...` (mặc định Vienna, Zurich, Hamburg, Oslo).
+- `--rivers <geojson>`: đường sông; mặc định `<output>/sources/osm_rivers.geojson`. Thiếu file thì chỉ chạy cặp vành đai, cặp sông bị bỏ qua.
+
+### Cặp vùng (PREREG_F8 §8)
+
+- **`ring`** (mọi TP): trung tâm = nút trong **bán kính 2 km** quanh tâm thành phố (`cities_metadata.csv`); vành ngoài = nút trong **vành 8–10 km**. Khoảng cách tính trong EPSG:3035.
+- **`river`** (Vienna, Hamburg, Zurich): hai bờ sông. Mỗi nút gán bờ theo dấu tích có hướng của vectơ nút so với **đoạn sông gần nhất** (sông chiếu sang EPSG:3035). Đây là xấp xỉ nửa mặt phẳng theo đoạn gần nhất; ngoài hai đầu đoạn sông, nhãn bờ vẫn suy theo đoạn gần nhất.
+
+### Nguồn đường sông
+
+- Lấy **một lần** từ OpenStreetMap qua Overpass, lưu `sources/osm_rivers.geojson` + `sources/osm_rivers.geojson.metadata.json` (URL, giấy phép ODbL 1.0, ngày tải, mã way). Tải lại (chỉ khi cần):
+
+  ```bash
+  python -m assets.bottleneck --output outputs/bottleneck --fetch-rivers
+  ```
+
+- Ngày tải **2026-11-25**; lọc `waterway=river` theo tên: Vienna `Donau|Danube` (19 đoạn), Hamburg `Elbe` (6), Zurich `Limmat` (3). Lúc chạy F8 **chỉ đọc cache**, không gọi mạng; pipeline không phụ thuộc Overpass.
+- Ngoài pipeline, đúng tinh thần M0/F2 ("lấy một lần qua Overpass, ghi ngày tải").
+
+### Đồ thị và lát cắt
+
+- **Đồ thị có hướng** từ N0; khả năng mỗi hướng = số làn **theo hướng** × `s` (`capacity_table.csv`); cạnh song song cùng `(u, v)` **gộp, cộng khả năng**; giữ danh sách cạnh gốc để ghi `cuts.parquet`.
+- Thêm **nguồn giả** nối mọi nút vùng A và **đích giả** nhận từ mọi nút vùng B, cạnh giả khả năng vô hạn; `networkx.minimum_cut`.
+- **M2b (`co_nut`)**: tách mỗi nút có đèn `v` thành `v_in → v_out` với `c_v = g × tổng khả năng các đường dẫn vào` (`g = 0,45`); nút khác `v_in → v_out` khả năng vô hạn. Nguồn nối `A_out`, đích nhận từ `B_in` để nút đầu/cuối không bị chặn bởi `c_v`.
+
+### Kết quả (max flow, xe/giờ)
+
+| Thành phố | ring `chi_doan` | ring `co_nut` | river `chi_doan` | river `co_nut` |
+|---|---:|---:|---:|---:|
+| Vienna | 132.900 | 127.605 | 32.800 | 32.800 |
+| Zurich | 84.700 | 84.700 | 93.400 | 93.400 |
+| Hamburg | 120.100 | 118.830 | 170.900 | 170.900 |
+| Oslo | 67.200 | 65.760 | — | — |
+
+- Ở Vienna và Hamburg, `co_nut` < `chi_doan`: thêm giới hạn nút có đèn làm giảm lưu lượng tối đa → nút giao là nơi giới hạn một phần. Zurich/Oslo (và các cặp sông ở Zurich/Hamburg) hai biến thể bằng nhau: lát cắt vẫn nằm trên đoạn đường.
+- Cắt `river` rơi đúng vào cầu/hầm: Vienna 5 cạnh đều `bridge`; Hamburg 73 cạnh có 20 `bridge` + 4 `tunnel`; Zurich 43 cạnh có 36 `bridge` (khớp "lát cắt thường rơi vào `bridge`, `tunnel`" của 7.3).
+- **Kiểm nhất quán:** tổng `capacity_vph` của các phần tử = `max_flow_vph` cho cả 14 lát cắt (sai khác 0).
+
+### Cột đầu ra
+
+- `cuts.parquet` (có hình học): `city`, `cut_id`, `zone_pair` (`ring`/`river`), `bien_the` (`chi_doan`/`co_nut`), **`edge_id`** (cạnh đường) **hoặc `node_id`** (cung nút của M2b), `osm_type`, `bridge`, `tunnel`, `capacity_vph`, `has_counter`, `observed_peak_vph`, `data_version`, `geometry`.
+  - 7.3 ghi "`edge_id` hoặc `node_id`"; file có **cả hai cột**, mỗi dòng điền đúng một cột (cạnh → `edge_id`, cung nút → `node_id`). `geometry` là LineString (cạnh) hoặc Point (nút), EPSG:4326 (7.3: "có hình học").
+- `cuts_summary.csv`: `city`, `cut_id`, `bien_the`, `max_flow_vph`, `n_phan_tu`, `n_co_may`, `observed_peak_vph`, `ty_le_da_dem`.
+
+### So với số đo
+
+- `has_counter` / `observed_peak_vph` lấy từ `vc_stations.parquet`: cạnh có trạm ghép được thì `has_counter = True`; `observed_peak_vph` của cạnh = **peak_vph lớn nhất** qua các trạm × năm trên cạnh đó.
+- `observed_peak_vph` của lát cắt = **tổng** giá trị trên các phần tử có máy; `ty_le_da_dem = tổng đo được / max_flow_vph` (phần lưu lượng tối đa được máy đếm quy về).
+- Máy đếm thưa trên cạnh lát cắt nên tỷ lệ đã đếm thấp (0–11%); Vienna không có trạm nào trên cạnh lát cắt.
+
+### Ghi chú và giới hạn
+
+- **Bờ sông xấp xỉ:** nhãn bờ theo đoạn sông gần nhất là nửa mặt phẳng, không phải đường bờ thật; nút xa hai đầu sông có thể bị gán bờ theo đoạn gần nhất. Đối chiếu định tính với cầu/hầm cho kết quả hợp lý (mục trên).
+- **`c_v` của M2b:** dùng tổng khả năng các hướng vào × `g` (một pha hiệu dụng), không mô hình từng pha đèn; đúng công thức 7.3 nhưng là xấp xỉ.
+- **Chưa lọc F5:** `station_review.parquet` chưa có nên `has_counter`/`observed_peak_vph` chưa lọc trạm `tin_cay`.
+- **Không commit parquet:** `cuts.parquet` (~90 KB) bị `.gitignore` (`outputs/**/*.parquet`); cần đưa lên Drive nhóm và ghi đường dẫn. `cuts_summary.csv` và cache sông (`sources/`, ~16 KB) commit được.
+- Đường sông lấy theo tên trên OSM tại ngày tải; nếu OSM đổi hình học, tải lại `--fetch-rivers`.
