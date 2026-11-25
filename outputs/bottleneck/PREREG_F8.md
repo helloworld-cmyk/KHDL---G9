@@ -4,7 +4,7 @@
 
 - Ngày khóa: 2026-11-25
 - Người quyết định: Duy (F8, mục 7.3)
-- Commit code/dữ liệu lúc khóa: `Duy` — mốc khóa là commit đầu tiên chứa tài liệu này (sau khi commit, điền hash: `git log -1 --format=%h -- outputs/bottleneck/PREREG_F8.md`).
+- Commit code/dữ liệu lúc khóa: `60293a1` (nhánh `Duy`). Mốc khóa là commit đầu tiên chứa tài liệu này.
 - Lúc khóa đã thấy: khảo sát M0 trên N0 của 4 thành phố đợt 1 và thời gian max flow của London (mục 3); `capacity_table.csv` đã chốt; ghi chú M0 raw Paris/Madrid của Khanh (KH-2.5) trong `README.md`. **Chưa** có `k_factor.csv` (DU-2.3), chưa chạy M1–M4, chưa có nhãn tắc theo trạm.
 
 ## 1. Câu hỏi
