@@ -1,0 +1,326 @@
+city,location_id,year,tang,lon,lat,muc_tin_cay,can_kiem_tra,so_may_khac_cung_tang_1km,ly_do,edge_id_goi_y,dist_goi_y_km,data_version
+Zurich,Z004M002,2025,secondary,8.4947446,47.3676841,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.672247618048873,6c4f0875dc6d
+Zurich,Z005M001,2025,secondary,8.4829911,47.3745036,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.688243536013196,6c4f0875dc6d
+Zurich,Z005M002,2025,secondary,8.4829628,47.3744521,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.6934670376716494,6c4f0875dc6d
+Zurich,Z011M001,2025,secondary,8.5471406,47.4263074,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,21546414_256107797_0,1.6280332316159265,6c4f0875dc6d
+Zurich,Z011M002,2025,secondary,8.5464682,47.4269831,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,21546414_256107797_0,1.5466726568023383,6c4f0875dc6d
+Zurich,Z014M001,2025,secondary,8.5799386,47.4091087,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,11249182489_256031821_0,2.8915682189061767,6c4f0875dc6d
+Zurich,Z014M002,2025,secondary,8.5798175,47.4090968,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,11249182489_256031821_0,2.90078600460579,6c4f0875dc6d
+Zurich,Z015M001,2025,primary,8.5915638,47.4064156,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,11249182489_256031821_0,2.0696947679173623,6c4f0875dc6d
+Zurich,Z015M002,2025,primary,8.5914247,47.4064494,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,11249182489_256031821_0,2.0789601757676808,6c4f0875dc6d
+Zurich,Z016M003,2025,secondary,8.5913376,47.4056394,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,11249182489_256031821_0,2.108985089618023,6c4f0875dc6d
+Zurich,Z016M004,2025,secondary,8.5914021,47.4057352,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,11249182489_256031821_0,2.1013234318640897,6c4f0875dc6d
+Zurich,Z026M002,2025,primary,8.5239512,47.3922137,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.658184921504378,6c4f0875dc6d
+Zurich,Z027M001,2025,primary,8.5242267,47.3925753,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.6714676534679644,6c4f0875dc6d
+Zurich,Z028M001,2025,tertiary,8.5348025,47.3868695,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,4.594215750017901,6c4f0875dc6d
+Zurich,Z028M002,2025,tertiary,8.5346407,47.3868426,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,4.583297203973358,6c4f0875dc6d
+Zurich,Z029M001,2025,tertiary,8.5423522,47.3786224,tin_cay,False,16,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.444318375177484,6c4f0875dc6d
+Zurich,Z029M002,2025,tertiary,8.5416448,47.3786355,tin_cay,False,16,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.394808842786326,6c4f0875dc6d
+Zurich,Z030M001,2025,tertiary,8.5427374,47.374395,tin_cay,False,22,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.675215349174599,6c4f0875dc6d
+Zurich,Z030M002,2025,tertiary,8.5419299,47.3743778,tin_cay,False,25,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.622254879315389,6c4f0875dc6d
+Zurich,Z031M001,2025,secondary,8.5427537,47.3668702,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,6.112596750879181,6c4f0875dc6d
+Zurich,Z031M002,2025,secondary,8.5422499,47.3666723,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,6.094036270704863,6c4f0875dc6d
+Zurich,Z032M001,2025,tertiary,8.5505369,47.4142569,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,21546414_256107797_0,2.7278003579397865,6c4f0875dc6d
+Zurich,Z032M002,2025,tertiary,8.5505501,47.4141109,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,21546414_256107797_0,2.7412970267611056,6c4f0875dc6d
+Zurich,Z034M001,2025,tertiary,8.5044697,47.4056804,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.2767086467629976,6c4f0875dc6d
+Zurich,Z034M002,2025,tertiary,8.5046792,47.4056005,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.2883040560172168,6c4f0875dc6d
+Zurich,Z035M002,2025,secondary,8.5051551,47.3724619,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.60070941867507,6c4f0875dc6d
+Zurich,Z036M001,2025,secondary,8.5015281,47.3679743,tin_cay,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.867331979469346,6c4f0875dc6d
+Zurich,Z036M002,2025,secondary,8.5015196,47.3678839,tin_cay,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.875765713646069,6c4f0875dc6d
+Zurich,Z037M001,2025,secondary,8.5604742,47.3751591,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,11249182489_256031821_0,5.900450710309693,6c4f0875dc6d
+Zurich,Z037M002,2025,secondary,8.5604607,47.3752509,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,11249182489_256031821_0,5.8943254058855965,6c4f0875dc6d
+Zurich,Z038M001,2025,primary,8.5257351,47.394893,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.7490473772631923,6c4f0875dc6d
+Zurich,Z038M002,2025,primary,8.5256567,47.3949178,tin_cay,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.742876596749948,6c4f0875dc6d
+Zurich,Z039M004,2025,primary,8.5151171,47.3831854,tin_cay,False,13,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.374927663856059,6c4f0875dc6d
+Zurich,Z040M001,2025,primary,8.5195187,47.3738265,tin_cay,False,13,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,4.245246419091797,6c4f0875dc6d
+Zurich,Z040M002,2025,primary,8.5199026,47.3734117,tin_cay,False,13,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,4.2970890341149355,6c4f0875dc6d
+Zurich,Z041M001,2025,tertiary,8.535485,47.3758677,tin_cay,False,25,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.11538240078643,6c4f0875dc6d
+Zurich,Z041M002,2025,tertiary,8.536188,47.3758861,tin_cay,False,25,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.160862952081066,6c4f0875dc6d
+Zurich,Z042M002,2025,tertiary,8.5430018,47.374585,tin_cay,False,19,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.683057632238294,6c4f0875dc6d
+Zurich,Z043M001,2025,tertiary,8.5465379,47.3737628,tin_cay,False,19,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.962404779926158,6c4f0875dc6d
+Zurich,Z043M002,2025,tertiary,8.5460075,47.3745834,tin_cay,False,18,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.885361754817779,6c4f0875dc6d
+Zurich,Z044M001,2025,tertiary,8.5387061,47.3745826,tin_cay,False,25,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.397608239727594,6c4f0875dc6d
+Zurich,Z044M002,2025,tertiary,8.5386689,47.3744279,tin_cay,False,25,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.4035755539629875,6c4f0875dc6d
+Zurich,Z045M001,2025,tertiary,8.5353469,47.3706309,tin_cay,False,19,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.414265959356375,6c4f0875dc6d
+Zurich,Z045M002,2025,tertiary,8.5354024,47.3706917,tin_cay,False,19,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.413888380843278,6c4f0875dc6d
+Zurich,Z046M001,2025,tertiary,8.5534333,47.366733,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,152383337_152383785_0,6.277678980834171,6c4f0875dc6d
+Zurich,Z046M002,2025,tertiary,8.5532524,47.3670419,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,152383337_152383785_0,6.296358135860549,6c4f0875dc6d
+Zurich,Z047M001,2025,secondary,8.5559664,47.3691531,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,152383337_152383785_0,6.135109183983025,6c4f0875dc6d
+Zurich,Z047M002,2025,secondary,8.5557898,47.3692817,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,152383337_152383785_0,6.151000490327254,6c4f0875dc6d
+Zurich,Z048M001,2025,primary,8.5463551,47.3679666,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,6.271611759826632,6c4f0875dc6d
+Zurich,Z048M002,2025,primary,8.5459556,47.3678461,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,6.253404056243725,6c4f0875dc6d
+Zurich,Z049M001,2025,tertiary,8.5430943,47.3768081,tin_cay,False,18,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.579062938639484,6c4f0875dc6d
+Zurich,Z049M002,2025,tertiary,8.5421972,47.3770137,tin_cay,False,18,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.5080065679196935,6c4f0875dc6d
+Zurich,Z050M001,2025,tertiary,8.492942,47.3931291,khong_nen_dung,True,4,F5 cần kiểm tra và dồn cụm cùng tầng,3861631266_12796394478_0,1.377211132008453,6c4f0875dc6d
+Zurich,Z050M002,2025,tertiary,8.492835,47.3931428,khong_nen_dung,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,1.3692254753817732,6c4f0875dc6d
+Zurich,Z052M001,2025,primary,8.537913,47.3983848,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,21546414_256107797_0,3.99075581889462,6c4f0875dc6d
+Zurich,Z052M002,2025,primary,8.5378931,47.3984389,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,21546414_256107797_0,3.9845731685724326,6c4f0875dc6d
+Zurich,Z053M001,2025,secondary,8.5466988,47.4276027,dung_duoc_co_ghi_chu,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,21546414_256107797_0,1.5300166077469592,6c4f0875dc6d
+Zurich,Z053M002,2025,secondary,8.5462412,47.4275324,dung_duoc_co_ghi_chu,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,21546414_256107797_0,1.5027306778892984,6c4f0875dc6d
+Zurich,Z054M001,2025,primary,8.5502977,47.3727491,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,6.266746556879095,6c4f0875dc6d
+Zurich,Z054M002,2025,primary,8.5504271,47.3727987,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,6.27297357367765,6c4f0875dc6d
+Zurich,Z056M003,2025,tertiary,8.5580967,47.3590924,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6640901887_217277242_0,5.559980379506361,6c4f0875dc6d
+Zurich,Z056M004,2025,tertiary,8.5581697,47.3591276,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6640901887_217277242_0,5.557321997338171,6c4f0875dc6d
+Zurich,Z057M001,2025,tertiary,8.535047,47.3670514,tin_cay,False,13,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.631787687137498,6c4f0875dc6d
+Zurich,Z057M002,2025,tertiary,8.5349884,47.3670313,tin_cay,False,13,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.629678280692637,6c4f0875dc6d
+Zurich,Z058M001,2025,tertiary,8.5427824,47.3805241,tin_cay,False,18,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.393119974128263,6c4f0875dc6d
+Zurich,Z058M002,2025,tertiary,8.5426604,47.3804902,tin_cay,False,18,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.385925873112651,6c4f0875dc6d
+Zurich,Z059M001,2025,tertiary,8.5409345,47.3814559,tin_cay,False,18,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.225415370620958,6c4f0875dc6d
+Zurich,Z059M002,2025,tertiary,8.5404363,47.3820089,tin_cay,False,17,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.168422017523639,6c4f0875dc6d
+Zurich,Z061M001,2025,primary,8.5117377,47.3895776,tin_cay,False,12,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.8424925445074685,6c4f0875dc6d
+Zurich,Z061M002,2025,primary,8.5119904,47.3895488,tin_cay,False,13,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.861539058606544,6c4f0875dc6d
+Zurich,Z062M002,2025,tertiary,8.5258518,47.3543265,dung_duoc_co_ghi_chu,True,1,F5 cần kiểm tra,1507924293_1507924271_0,5.43695346688336,6c4f0875dc6d
+Zurich,Z063M001,2025,secondary,8.499435,47.3774703,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.895927760178551,6c4f0875dc6d
+Zurich,Z063M002,2025,secondary,8.4995355,47.3773315,tin_cay,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.9128192501878547,6c4f0875dc6d
+Zurich,Z064M003,2025,secondary,8.4999156,47.3765224,tin_cay,False,10,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.0021028909447875,6c4f0875dc6d
+Zurich,Z064M004,2025,secondary,8.4999197,47.3764309,tin_cay,False,10,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.0104798169058595,6c4f0875dc6d
+Zurich,Z065M001,2025,primary,8.5188971,47.3917091,tin_cay,False,13,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.29564372296742,6c4f0875dc6d
+Zurich,Z065M002,2025,primary,8.5189891,47.3916191,tin_cay,False,13,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.3046532445031107,6c4f0875dc6d
+Zurich,Z066M001,2025,tertiary,8.521977,47.3777023,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,4.13669918969977,6c4f0875dc6d
+Zurich,Z066M002,2025,tertiary,8.5221779,47.3776866,tin_cay,True,6,F5 cần kiểm tra và dồn cụm cùng tầng,3861631266_12796394478_0,4.150322181888075,6c4f0875dc6d
+Zurich,Z067M001,2025,primary,8.527265,47.3693055,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.016814180463695,6c4f0875dc6d
+Zurich,Z068M001,2025,primary,8.5257257,47.3695982,dung_duoc_co_ghi_chu,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,4.906956437565129,6c4f0875dc6d
+Zurich,Z068M002,2025,primary,8.5250127,47.3702432,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,4.819443522592531,6c4f0875dc6d
+Zurich,Z069M001,2025,primary,8.519671,47.3787855,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.9248963692470045,6c4f0875dc6d
+Zurich,Z069M002,2025,primary,8.5193282,47.378527,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.919344080668809,6c4f0875dc6d
+Zurich,Z070M001,2025,primary,8.5195951,47.3805402,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.8157545201105996,6c4f0875dc6d
+Zurich,Z070M002,2025,primary,8.5195972,47.3803907,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.8245052553279266,6c4f0875dc6d
+Zurich,Z071M001,2025,tertiary,8.5136233,47.3769222,khong_nen_dung,True,2,F5 cần kiểm tra,3861631266_12796394478_0,3.6826828311804767,6c4f0875dc6d
+Zurich,Z071M002,2025,tertiary,8.5135122,47.3768228,khong_nen_dung,True,2,F5 cần kiểm tra,3861631266_12796394478_0,3.683408606346678,6c4f0875dc6d
+Zurich,Z072M001,2025,primary,8.5249019,47.3689701,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,4.905857968664291,6c4f0875dc6d
+Zurich,Z072M002,2025,primary,8.5249986,47.3689031,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,4.916269059079697,6c4f0875dc6d
+Zurich,Z073M001,2025,tertiary,8.5305962,47.3711568,tin_cay,False,16,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.087823500172216,6c4f0875dc6d
+Zurich,Z073M002,2025,tertiary,8.5310586,47.3711129,tin_cay,False,16,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.118898126118653,6c4f0875dc6d
+Zurich,Z074M002,2025,tertiary,8.5305061,47.3714543,tin_cay,False,16,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.062790451502311,6c4f0875dc6d
+Zurich,Z075M001,2025,tertiary,8.5306152,47.3711511,tin_cay,False,16,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.089355890922298,6c4f0875dc6d
+Zurich,Z075M003,2025,tertiary,8.5301328,47.3715194,tin_cay,False,15,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.03573533935405,6c4f0875dc6d
+Zurich,Z076M001,2025,primary,8.5053156,47.3916731,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.30752958009346,6c4f0875dc6d
+Zurich,Z076M002,2025,primary,8.5036541,47.3920483,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.1752383447261203,6c4f0875dc6d
+Zurich,Z077M001,2025,primary,8.5286591,47.368827,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.131835262494746,6c4f0875dc6d
+Zurich,Z078M001,2025,secondary,8.5053461,47.3693741,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.8877521811685556,6c4f0875dc6d
+Zurich,Z078M002,2025,secondary,8.5061001,47.3693401,tin_cay,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.9232570383563705,6c4f0875dc6d
+Zurich,Z079M003,2025,motorway_trunk,8.5200023,47.3471149,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,355712612_353003478_0,4.672926532494321,6c4f0875dc6d
+Zurich,Z079M004,2025,motorway_trunk,8.5203528,47.346949,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,355712612_353003478_0,4.68121824609835,6c4f0875dc6d
+Zurich,Z080M005,2025,motorway_trunk,8.5201217,47.3470554,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,355712612_353003478_0,4.675513054881088,6c4f0875dc6d
+Zurich,Z080M006,2025,motorway_trunk,8.5202312,47.3470043,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,355712612_353003478_0,4.678156107308571,6c4f0875dc6d
+Zurich,Z081M001,2025,primary,8.5174446,47.3880549,tin_cay,False,15,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.3056305719886914,6c4f0875dc6d
+Zurich,Z081M002,2025,primary,8.5179334,47.3877235,tin_cay,False,15,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.3530596413954252,6c4f0875dc6d
+Zurich,Z082M002,2025,primary,8.5151171,47.3831854,tin_cay,False,13,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.374927663856059,6c4f0875dc6d
+Zurich,Z083M001,2025,primary,8.5156133,47.383457,tin_cay,False,13,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.3927506623559416,6c4f0875dc6d
+Zurich,Z083M003,2025,primary,8.5153348,47.3835114,tin_cay,False,13,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,3.3714186135324424,6c4f0875dc6d
+Zurich,Z084M001,2025,secondary,8.5318357,47.3665628,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.477472122580223,6c4f0875dc6d
+Zurich,Z084M002,2025,secondary,8.5315689,47.3664664,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.468972800117774,6c4f0875dc6d
+Zurich,Z085M003,2025,primary,8.5317428,47.3665547,dung_duoc_co_ghi_chu,True,9,F5 cần kiểm tra và dồn cụm cùng tầng,3861631266_12796394478_0,5.472678943350798,6c4f0875dc6d
+Zurich,Z085M004,2025,primary,8.5316623,47.3665014,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,5.471848987131797,6c4f0875dc6d
+Zurich,Z086M004,2025,tertiary,8.5205618,47.4145047,khong_nen_dung,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,4921337058_100031596_0,1.958948771006879,6c4f0875dc6d
+Zurich,Z090M001,2025,primary,8.5842115,47.4065514,tin_cay,True,3,F5 cần kiểm tra và dồn cụm cùng tầng,11249182489_256031821_0,2.608516003680249,6c4f0875dc6d
+Zurich,Z090M002,2025,primary,8.5840395,47.4065621,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,11249182489_256031821_0,2.6210470811252944,6c4f0875dc6d
+Zurich,Z092M001,2025,tertiary,8.5030328,47.3972384,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.018250170435316,6c4f0875dc6d
+Zurich,Z092M002,2025,tertiary,8.5030056,47.3972168,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.0163389354579437,6c4f0875dc6d
+Zurich,Z095M001,2025,tertiary,8.5510212,47.4067328,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,21546414_256107797_0,3.4470793725563893,6c4f0875dc6d
+Zurich,Z095M002,2025,tertiary,8.551042,47.406761,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,21546414_256107797_0,3.4451265970998772,6c4f0875dc6d
+Zurich,Z099M001,2025,secondary,8.4928266,47.3778954,dung_duoc_co_ghi_chu,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.584003801767781,6c4f0875dc6d
+Zurich,Z099M002,2025,secondary,8.4927507,47.3779557,tin_cay,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,2.575368099708431,6c4f0875dc6d
+Zurich,Z101M005,2025,tertiary,8.4836669,47.3819764,khong_nen_dung,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,1.8932120309378835,6c4f0875dc6d
+Zurich,Z101M006,2025,tertiary,8.4836272,47.3819768,khong_nen_dung,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,1.8922952623161464,6c4f0875dc6d
+Zurich,Z102M001,2025,tertiary,8.4801601,47.3902475,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,0.936905803871431,6c4f0875dc6d
+Zurich,Z102M002,2025,tertiary,8.4800919,47.3901492,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,0.9457560590656915,6c4f0875dc6d
+Zurich,Z103M001,2025,tertiary,8.4815117,47.3918514,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,0.8129210336397965,6c4f0875dc6d
+Zurich,Z103M002,2025,tertiary,8.4822278,47.3918985,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,0.8357516256694743,6c4f0875dc6d
+Zurich,Z109M002,2025,primary,8.5258098,47.3693713,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,4.928197333925313,6c4f0875dc6d
+Zurich,Z109M003,2025,primary,8.5256929,47.3695805,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3861631266_12796394478_0,4.906350529087448,6c4f0875dc6d
+Zurich,Z111M001,2025,tertiary,8.5592087,47.4145161,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,21546414_256107797_0,3.1497062232372866,6c4f0875dc6d
+Zurich,Z111M002,2025,tertiary,8.5585926,47.414551,khong_nen_dung,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,21546414_256107797_0,3.113008437946749,6c4f0875dc6d
+Hamburg,0107970,2025,primary,9.9552968,53.5699665,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2408604267_2384728075_0,12.630806479055538,6c4f0875dc6d
+Hamburg,0110970,2025,secondary,10.0037574,53.5464231,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2408604267_2384728075_0,16.262152137022,6c4f0875dc6d
+Hamburg,0113920,2025,secondary,10.0037667,53.5410745,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,26121148_82682318_0,16.256998013073563,6c4f0875dc6d
+Hamburg,0113940,2025,secondary,10.0047547,53.5407336,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,26121148_82682318_0,16.21057470179016,6c4f0875dc6d
+Hamburg,0221920,2025,secondary,10.0261814,53.6298211,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,8.955962951966224,6c4f0875dc6d
+Hamburg,0240920,2025,secondary,10.01616,53.6350573,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,8.790838695780568,6c4f0875dc6d
+Hamburg,0240940,2025,secondary,10.0168713,53.634449,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,8.821861554973566,6c4f0875dc6d
+Hamburg,0240960,2025,secondary,10.0159114,53.6341515,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,8.884187611316426,6c4f0875dc6d
+Hamburg,0268960,2025,secondary,9.9496363,53.5579395,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2408604267_2384728075_0,12.475826772140689,6c4f0875dc6d
+Hamburg,0279920,2025,tertiary,9.9939657,53.5845642,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,14.41341649702258,6c4f0875dc6d
+Hamburg,0280920,2025,tertiary,9.9882925,53.5848539,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,14.552839715794805,6c4f0875dc6d
+Hamburg,0282960,2025,tertiary,9.9797818,53.5819935,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2408604267_2384728075_0,14.180863879942638,6c4f0875dc6d
+Hamburg,0284980,2025,secondary,9.9681014,53.5461148,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2408604267_2384728075_0,13.99158836298857,6c4f0875dc6d
+Hamburg,0290980,2025,primary,9.932809,53.5924994,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2408604267_2384728075_0,11.13068972894774,6c4f0875dc6d
+Hamburg,0295970,2025,tertiary,9.9990982,53.5799281,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,14.738509769813362,6c4f0875dc6d
+Hamburg,0296950,2025,primary,9.9694507,53.5510028,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2408604267_2384728075_0,13.93245867956366,6c4f0875dc6d
+Hamburg,0308910,2025,secondary,10.0545472,53.5835511,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,13.274085429411121,6c4f0875dc6d
+Hamburg,0308930,2025,tertiary,10.0559487,53.5828106,dung_duoc_co_ghi_chu,True,3,F5 cần kiểm tra và dồn cụm cùng tầng,264582661_264582575_0,13.339612443949983,6c4f0875dc6d
+Hamburg,0313970,2025,tertiary,10.0579053,53.574056,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,14.281983384386724,6c4f0875dc6d
+Hamburg,0314920,2025,secondary,10.0569353,53.5805816,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,13.573872282579746,6c4f0875dc6d
+Hamburg,0314940,2025,secondary,10.0581056,53.5802657,dung_duoc_co_ghi_chu,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,13.596625470246966,6c4f0875dc6d
+Hamburg,0314960,2025,secondary,10.0574843,53.579579,dung_duoc_co_ghi_chu,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,13.678428911900136,6c4f0875dc6d
+Hamburg,0314980,2025,secondary,10.0562387,53.5799046,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,13.655579640450828,6c4f0875dc6d
+Hamburg,0318920,2025,secondary,10.1248904,53.5713864,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,12327395337_2600784423_0,10.801305468428957,6c4f0875dc6d
+Hamburg,0318940,2025,secondary,10.1255739,53.5709665,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,12327395337_2600784423_0,10.745610478179197,6c4f0875dc6d
+Hamburg,0318960,2025,secondary,10.1244172,53.5706268,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,1691648793_332537521_0,10.795739715083771,6c4f0875dc6d
+Hamburg,0318980,2025,secondary,10.1236716,53.5709844,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,1691648793_332537521_0,10.858062013809818,6c4f0875dc6d
+Hamburg,0338920,2025,tertiary,10.0485527,53.576943,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,14.069511921271241,6c4f0875dc6d
+Hamburg,0343930,2025,tertiary,10.0590306,53.5761765,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,14.037738826692959,6c4f0875dc6d
+Hamburg,0345930,2025,secondary,10.0469958,53.5836174,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,264582661_264582575_0,13.362424691789238,6c4f0875dc6d
+Hamburg,0408920,2025,secondary,9.9976423,53.5443888,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2408604267_2384728075_0,15.927541075677121,6c4f0875dc6d
+Hamburg,0408930,2025,secondary,9.9983343,53.5442931,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2408604267_2384728075_0,15.974603763051501,6c4f0875dc6d
+Hamburg,0408960,2025,secondary,9.9979767,53.5438467,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2408604267_2384728075_0,15.964918748245443,6c4f0875dc6d
+Hamburg,0408970,2025,secondary,9.9974071,53.5440132,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2408604267_2384728075_0,15.92358226144729,6c4f0875dc6d
+Hamburg,0409920,2025,secondary,9.9995957,53.54146,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2408604267_2384728075_0,16.140841475088713,6c4f0875dc6d
+Hamburg,0409940,2025,secondary,10.0001017,53.5411592,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2408604267_2384728075_0,16.18244682543769,6c4f0875dc6d
+Oslo,00222V444290,2025,primary,10.633392,59.952675,dung_duoc_co_ghi_chu,True,0,F5 cần kiểm tra,13806194243_409165988_0,2.292786534224247,6c4f0875dc6d
+Oslo,03375V625405,2025,motorway_trunk,10.807645,59.922586,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.27091549478863,6c4f0875dc6d
+Oslo,03481V1717871,2025,motorway_trunk,10.217159,59.727719,tin_cay,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,1029494516_452511148_0,3.2174202896000708,6c4f0875dc6d
+Oslo,04477V625649,2025,motorway_trunk,10.830461,59.923406,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,5.552690826555705,6c4f0875dc6d
+Oslo,04525V625637,2025,motorway_trunk,10.946888,59.948419,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,12.20244084176803,6c4f0875dc6d
+Oslo,04925V444232,2025,motorway_trunk,10.633088,59.911891,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,3.760189438030518,6c4f0875dc6d
+Oslo,05120V625649,2025,motorway_trunk,10.828349,59.922954,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,5.432516621097975,6c4f0875dc6d
+Oslo,06809V625280,2025,motorway_trunk,10.889292,59.937634,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,8.951945196482203,6c4f0875dc6d
+Oslo,07752V625591,2025,motorway_trunk,10.79661,59.911676,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,3.4923810630337346,6c4f0875dc6d
+Oslo,08201V625591,2025,motorway_trunk,10.796642,59.911687,dung_duoc_co_ghi_chu,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,3.4942026374188293,6c4f0875dc6d
+Oslo,08491V625275,2025,motorway_trunk,10.863712,59.929874,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,7.323544282388709,6c4f0875dc6d
+Oslo,08916V625376,2025,motorway_trunk,10.80877,59.942788,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.943473163953907,6c4f0875dc6d
+Oslo,09259V625604,2025,motorway_trunk,10.782982,59.902902,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,2.3209318396772685,6c4f0875dc6d
+Oslo,09932V443457,2025,motorway_trunk,11.093001,60.18465,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,35.54095601437876,6c4f0875dc6d
+Oslo,09988V1206753,2025,motorway_trunk,10.215306,59.730262,tin_cay,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,1029494516_452511148_0,3.131953313523208,6c4f0875dc6d
+Oslo,10287V2312216,2025,motorway_trunk,10.802217,59.930775,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.100414623709439,6c4f0875dc6d
+Oslo,11462V625377,2025,motorway_trunk,10.810458,59.942538,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,5.013437036388879,6c4f0875dc6d
+Oslo,12707V625214,2025,motorway_trunk,10.830181,59.923599,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,5.537920065276156,6c4f0875dc6d
+Oslo,12723V3243442,2025,motorway_trunk,10.71758,59.910087,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,1.4714564822112473,6c4f0875dc6d
+Oslo,13658V2659403,2025,motorway_trunk,10.629459,59.913965,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,3.459148110315986,6c4f0875dc6d
+Oslo,13751V2829582,2025,motorway_trunk,10.257113,59.766827,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,1029494516_452511148_0,7.027454682838369,6c4f0875dc6d
+Oslo,14231V2545190,2025,motorway_trunk,10.757176,59.895707,dung_duoc_co_ghi_chu,True,4,F5 cần kiểm tra và dồn cụm cùng tầng,6900006418_6900006538_0,1.6830545916533894,6c4f0875dc6d
+Oslo,14276V625329,2025,motorway_trunk,10.727028,59.911833,dung_duoc_co_ghi_chu,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,1.0825901679493928,6c4f0875dc6d
+Oslo,14598V625562,2025,motorway_trunk,10.920957,59.953294,dung_duoc_co_ghi_chu,True,4,F5 cần kiểm tra và dồn cụm cùng tầng,660468_79437_0,11.194598686515349,6c4f0875dc6d
+Oslo,16477V625646,2025,motorway_trunk,10.926731,59.939205,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,10.6864630124809,6c4f0875dc6d
+Oslo,17295V443166,2025,motorway_trunk,10.840188,59.784408,dung_duoc_co_ghi_chu,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,8310507712_7095441173_0,2.0075631938574836,6c4f0875dc6d
+Oslo,17544V1787893,2025,secondary,11.1706,60.180355,dung_duoc_co_ghi_chu,True,0,F5 cần kiểm tra,660468_79437_0,37.803975363989,6c4f0875dc6d
+Oslo,17566V180814,2025,motorway_trunk,10.259056,60.204258,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,5189420031_4385267723_0,2.4380203011109765,6c4f0875dc6d
+Oslo,17684V2460285,2025,motorway_trunk,10.754618,59.908734,dung_duoc_co_ghi_chu,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,1.906099128319831,6c4f0875dc6d
+Oslo,18034V180816,2025,motorway_trunk,10.260193,60.201841,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,5189420031_4385267723_0,2.69645058869241,6c4f0875dc6d
+Oslo,18934V625464,2025,motorway_trunk,10.634152,59.919283,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,3.114146085344896,6c4f0875dc6d
+Oslo,20680V625530,2025,motorway_trunk,10.828154,59.932857,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,5.566993337629683,6c4f0875dc6d
+Oslo,20690V625530,2025,motorway_trunk,10.828167,59.932864,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,5.567880898809037,6c4f0875dc6d
+Oslo,20927V625367,2025,motorway_trunk,10.809335,59.942606,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.96157271071883,6c4f0875dc6d
+Oslo,20937V625367,2025,motorway_trunk,10.809353,59.942608,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.962565316619473,6c4f0875dc6d
+Oslo,21412V180970,2025,motorway_trunk,10.219168,59.738117,dung_duoc_co_ghi_chu,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,1029494516_452511148_0,3.547838380592311,6c4f0875dc6d
+Oslo,22325V625540,2025,motorway_trunk,10.82696,59.933057,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,5.50707576263068,6c4f0875dc6d
+Oslo,22761V443202,2025,motorway_trunk,10.841583,59.793317,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,8310507712_7095441173_0,2.0642434779706353,6c4f0875dc6d
+Oslo,23235V625215,2025,motorway_trunk,10.864686,59.929408,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,7.325053676519219,6c4f0875dc6d
+Oslo,23369V625215,2025,motorway_trunk,10.864814,59.929484,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,7.336097273092097,6c4f0875dc6d
+Oslo,23392V625266,2025,motorway_trunk,10.809383,59.923027,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.37012735030277,6c4f0875dc6d
+Oslo,23620V443607,2025,primary,10.522917,59.906282,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,5.780216157562972,6c4f0875dc6d
+Oslo,23911V625586,2025,motorway_trunk,10.797814,59.912265,dung_duoc_co_ghi_chu,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,3.5790420247452532,6c4f0875dc6d
+Oslo,24006V1206756,2025,motorway_trunk,10.214918,59.730266,tin_cay,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,1029494516_452511148_0,3.1102636397546206,6c4f0875dc6d
+Oslo,25219V1773688,2025,motorway_trunk,10.454047,59.927827,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,8.282429180569329,6c4f0875dc6d
+Oslo,26026V2518736,2025,motorway_trunk,11.116957,60.167339,dung_duoc_co_ghi_chu,True,2,F5 cần kiểm tra,660468_79437_0,34.789917433213624,6c4f0875dc6d
+Oslo,26182V625276,2025,motorway_trunk,10.865232,59.929392,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,7.3454406615411045,6c4f0875dc6d
+Oslo,27193V2516106,2025,motorway_trunk,10.807012,59.888731,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,2.0494119548818386,6c4f0875dc6d
+Oslo,28122V180843,2025,motorway_trunk,10.249066,59.6954,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2989121881_2989121874_0,2.383144651859124,6c4f0875dc6d
+Oslo,28387V444290,2025,primary,10.614069,59.949328,dung_duoc_co_ghi_chu,True,0,F5 cần kiểm tra,13806194243_409165988_0,1.2234801455765278,6c4f0875dc6d
+Oslo,29852V2460300,2025,motorway_trunk,10.761306,59.905927,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,2.3908927906597763,6c4f0875dc6d
+Oslo,29861V1832531,2025,motorway_trunk,10.941506,59.940465,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,11.445148032790192,6c4f0875dc6d
+Oslo,31429V2791530,2025,motorway_trunk,10.631222,59.91967,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,2.979580656174245,6c4f0875dc6d
+Oslo,33220V625649,2025,motorway_trunk,10.797197,59.911952,dung_duoc_co_ghi_chu,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,3.533443850865142,6c4f0875dc6d
+Oslo,33431V625542,2025,motorway_trunk,10.828038,59.932918,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,5.5622249575720835,6c4f0875dc6d
+Oslo,33612V625649,2025,motorway_trunk,10.797127,59.91193,dung_duoc_co_ghi_chu,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,3.529657957529701,6c4f0875dc6d
+Oslo,33808V625649,2025,motorway_trunk,10.796519,59.91174,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,3.4969709494744268,6c4f0875dc6d
+Oslo,34157V2312145,2025,motorway_trunk,10.803621,59.929388,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.140580041401325,6c4f0875dc6d
+Oslo,34934V1773715,2025,motorway_trunk,10.462444,59.922886,dung_duoc_co_ghi_chu,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,7.942407016394443,6c4f0875dc6d
+Oslo,36449V625237,2025,motorway_trunk,10.830539,59.862809,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,3.9386531087721157,6c4f0875dc6d
+Oslo,36944V2664207,2025,motorway_trunk,11.153762,60.160397,tin_cay,True,2,F5 cần kiểm tra,660468_79437_0,35.518842652261064,6c4f0875dc6d
+Oslo,37530V625530,2025,motorway_trunk,10.852117,59.940097,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,7.074428042760304,6c4f0875dc6d
+Oslo,37754V1773669,2025,motorway_trunk,10.464378,59.922794,dung_duoc_co_ghi_chu,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,7.840300950496506,6c4f0875dc6d
+Oslo,37866V625564,2025,motorway_trunk,10.921487,59.952425,dung_duoc_co_ghi_chu,True,4,F5 cần kiểm tra và dồn cụm cùng tầng,660468_79437_0,11.192747844970857,6c4f0875dc6d
+Oslo,37932V3306450,2025,motorway_trunk,10.38778,60.222594,tin_cay,True,2,F5 cần kiểm tra,7890620364_7890620364_0,2.1487657617233547,6c4f0875dc6d
+Oslo,38023V625278,2025,motorway_trunk,10.884342,59.935652,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,8.598956363752755,6c4f0875dc6d
+Oslo,39940V625245,2025,motorway_trunk,10.80755,59.88792,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,2.0507296040614995,6c4f0875dc6d
+Oslo,40889V625215,2025,motorway_trunk,10.884202,59.935806,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,8.604943504479081,6c4f0875dc6d
+Oslo,42070V1761604,2025,motorway_trunk,10.214514,59.732242,tin_cay,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,1029494516_452511148_0,3.12028786748979,6c4f0875dc6d
+Oslo,42546V625326,2025,motorway_trunk,10.71745,59.910219,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,1.46296462226792,6c4f0875dc6d
+Oslo,42754V444240,2025,motorway_trunk,10.908219,60.020184,tin_cay,True,0,F5 cần kiểm tra,660468_79437_0,14.781048468814088,6c4f0875dc6d
+Oslo,44417V1717891,2025,motorway_trunk,10.215905,59.72907,tin_cay,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,1029494516_452511148_0,3.153568563752698,6c4f0875dc6d
+Oslo,44756V1863949,2025,motorway_trunk,10.753126,59.905511,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,2.133828422897353,6c4f0875dc6d
+Oslo,45176V3306408,2025,motorway_trunk,10.38779,60.222464,tin_cay,True,2,F5 cần kiểm tra,7890620364_7890620364_0,2.162715570785443,6c4f0875dc6d
+Oslo,45557V625215,2025,motorway_trunk,10.889752,59.937219,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,8.939560394174125,6c4f0875dc6d
+Oslo,47408V625213,2025,motorway_trunk,10.814306,59.915057,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,4.292406657006076,6c4f0875dc6d
+Oslo,49763V2367192,2025,motorway_trunk,10.859414,59.934836,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,7.3251790385759925,6c4f0875dc6d
+Oslo,49769V443454,2025,motorway_trunk,11.093677,60.184493,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,35.54807407077652,6c4f0875dc6d
+Oslo,51368V625246,2025,motorway_trunk,10.807295,59.887795,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,2.0331009314022674,6c4f0875dc6d
+Oslo,52030V443626,2025,primary,10.525725,59.89916,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,6.232675376005423,6c4f0875dc6d
+Oslo,52671V180841,2025,motorway_trunk,10.248251,59.695592,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2989121881_2989121874_0,2.3350779895550686,6c4f0875dc6d
+Oslo,53771V1204217,2025,motorway_trunk,11.212693,60.091898,tin_cay,True,2,F5 cần kiểm tra,660468_79437_0,32.90764903677647,6c4f0875dc6d
+Oslo,53995V443452,2025,motorway_trunk,11.09342,60.184601,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,35.54976984778905,6c4f0875dc6d
+Oslo,54208V3106349,2025,motorway_trunk,10.797841,59.912435,dung_duoc_co_ghi_chu,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,3.5969872678181813,6c4f0875dc6d
+Oslo,54588V625325,2025,motorway_trunk,10.71757,59.909743,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,1.504274432214295,6c4f0875dc6d
+Oslo,54688V625212,2025,motorway_trunk,10.830739,59.862806,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,3.9481414874991914,6c4f0875dc6d
+Oslo,55569V181254,2025,motorway_trunk,10.259976,60.202032,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,5189420031_4385267723_0,2.6766929066759433,6c4f0875dc6d
+Oslo,57234V2491268,2025,motorway_trunk,10.756877,59.895639,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,1.6852471685579369,6c4f0875dc6d
+Oslo,57355V180847,2025,motorway_trunk,10.216306,59.729118,tin_cay,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,1029494516_452511148_0,3.176499341585841,6c4f0875dc6d
+Oslo,57782V443152,2025,motorway_trunk,10.841326,59.793319,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,8310507712_7095441173_0,2.0501877334417578,6c4f0875dc6d
+Oslo,58701V181254,2025,motorway_trunk,10.259257,60.204454,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,5189420031_4385267723_0,2.414862763634047,6c4f0875dc6d
+Oslo,59192V1878201,2025,motorway_trunk,10.75322,59.905621,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,2.1267926140216513,6c4f0875dc6d
+Oslo,60107V181259,2025,motorway_trunk,10.227946,59.722666,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2989121881_2989121874_0,3.001745291463789,6c4f0875dc6d
+Oslo,60172V180989,2025,primary,10.206178,59.750883,dung_duoc_co_ghi_chu,True,0,F5 cần kiểm tra,1029494516_452511148_0,3.7060515816317565,6c4f0875dc6d
+Oslo,60871V180969,2025,motorway_trunk,10.210922,59.735818,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,1029494516_452511148_0,3.0243908675035818,6c4f0875dc6d
+Oslo,61416V625236,2025,motorway_trunk,10.831038,59.862445,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,3.984620340546244,6c4f0875dc6d
+Oslo,62363V625649,2025,motorway_trunk,10.771227,59.899665,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,1.8872570853738013,6c4f0875dc6d
+Oslo,62500V2791531,2025,motorway_trunk,10.631368,59.919676,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,2.983951871643396,6c4f0875dc6d
+Oslo,62753V444229,2025,primary,10.450028,59.926976,dung_duoc_co_ghi_chu,True,0,F5 cần kiểm tra,13806194243_409165988_0,8.521214921429776,6c4f0875dc6d
+Oslo,62991V604777,2025,secondary,10.750323,59.925009,dung_duoc_co_ghi_chu,True,0,F5 cần kiểm tra,660468_79437_0,1.131505135632972,6c4f0875dc6d
+Oslo,64557V625518,2025,motorway_trunk,10.725752,59.911418,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,1.1455669950363239,6c4f0875dc6d
+Oslo,66346V625214,2025,motorway_trunk,10.809402,59.922925,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.370724522309873,6c4f0875dc6d
+Oslo,66549V625612,2025,motorway_trunk,10.861643,59.931429,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,7.3688860505403,6c4f0875dc6d
+Oslo,66755V625539,2025,motorway_trunk,10.828141,59.932099,tin_cay,False,7,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,5.547577316840584,6c4f0875dc6d
+Oslo,66888V625327,2025,motorway_trunk,10.727188,59.911802,dung_duoc_co_ghi_chu,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,1.0838999793584032,6c4f0875dc6d
+Oslo,67570V625213,2025,motorway_trunk,10.809039,59.922709,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.349490548742695,6c4f0875dc6d
+Oslo,68234V443152,2025,motorway_trunk,10.843085,59.798917,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,8310507712_7095441173_0,2.358424993703573,6c4f0875dc6d
+Oslo,68282V625239,2025,motorway_trunk,10.82999,59.863114,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,3.8941010626360257,6c4f0875dc6d
+Oslo,68441V625561,2025,motorway_trunk,10.921578,59.951725,dung_duoc_co_ghi_chu,True,4,F5 cần kiểm tra và dồn cụm cùng tầng,660468_79437_0,11.173974061619278,6c4f0875dc6d
+Oslo,68539V625646,2025,motorway_trunk,10.92596,59.939972,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,10.701854992635615,6c4f0875dc6d
+Oslo,69037V625235,2025,motorway_trunk,10.830928,59.862816,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,3.95631850047878,6c4f0875dc6d
+Oslo,69931V443604,2025,primary,10.591151,59.918372,dung_duoc_co_ghi_chu,True,1,F5 cần kiểm tra,13806194243_409165988_0,2.5735912779696,6c4f0875dc6d
+Oslo,71241V2460301,2025,motorway_trunk,10.761556,59.905907,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,2.4023018359018535,6c4f0875dc6d
+Oslo,71608V603756,2025,secondary,10.696369,59.919245,dung_duoc_co_ghi_chu,True,0,F5 cần kiểm tra,660468_79437_0,1.984233223454634,6c4f0875dc6d
+Oslo,71701V443203,2025,motorway_trunk,10.841114,59.793391,dung_duoc_co_ghi_chu,True,4,F5 cần kiểm tra và dồn cụm cùng tầng,8310507712_7095441173_0,2.0403582869599655,6c4f0875dc6d
+Oslo,71728V443308,2025,motorway_trunk,10.633233,59.9118,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,3.7730212949670303,6c4f0875dc6d
+Oslo,72406V625599,2025,motorway_trunk,10.782418,59.903089,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,2.3333111086336276,6c4f0875dc6d
+Oslo,73125V3145673,2025,motorway_trunk,10.814465,59.915089,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,4.300258245373219,6c4f0875dc6d
+Oslo,73166V2312244,2025,motorway_trunk,10.80358,59.929288,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.135951478155084,6c4f0875dc6d
+Oslo,73388V3243445,2025,motorway_trunk,10.717489,59.909941,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,1.4879183866828876,6c4f0875dc6d
+Oslo,73840V2041694,2025,motorway_trunk,10.7608,59.910065,dung_duoc_co_ghi_chu,True,6,F5 cần kiểm tra và dồn cụm cùng tầng,660468_79437_0,2.0640829403529355,6c4f0875dc6d
+Oslo,74031V1857387,2025,motorway_trunk,10.632959,59.911971,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,3.7488665676608894,6c4f0875dc6d
+Oslo,78233V444025,2025,secondary,10.907869,60.020015,tin_cay,True,0,F5 cần kiểm tra,660468_79437_0,14.75400538717809,6c4f0875dc6d
+Oslo,78505V2312159,2025,motorway_trunk,10.802358,59.930774,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.108027500810553,6c4f0875dc6d
+Oslo,79854V625215,2025,motorway_trunk,10.933964,59.940023,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,11.069220699028829,6c4f0875dc6d
+Oslo,80669V444288,2025,primary,10.513971,59.905322,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,6.229264641964898,6c4f0875dc6d
+Oslo,80769V2460281,2025,motorway_trunk,10.754458,59.908574,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,1.913131918584972,6c4f0875dc6d
+Oslo,80890V625375,2025,motorway_trunk,10.808963,59.94232,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.928150239975848,6c4f0875dc6d
+Oslo,81446V625466,2025,motorway_trunk,10.633984,59.919288,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,3.107831104441482,6c4f0875dc6d
+Oslo,81732V625378,2025,motorway_trunk,10.810088,59.94293,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,5.015821826379141,6c4f0875dc6d
+Oslo,83468V625530,2025,motorway_trunk,10.921426,59.952343,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,11.186701398804601,6c4f0875dc6d
+Oslo,83502V625530,2025,motorway_trunk,10.921478,59.952343,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,11.18947391959311,6c4f0875dc6d
+Oslo,83528V1773686,2025,motorway_trunk,10.464098,59.922537,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,7.862939455401764,6c4f0875dc6d
+Oslo,84967V625637,2025,motorway_trunk,10.946843,59.948869,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,12.230343776815063,6c4f0875dc6d
+Oslo,85531V141906,2025,tertiary,10.216939,59.740446,tin_cay,True,0,F5 cần kiểm tra,1029494516_452511148_0,3.530838127108823,6c4f0875dc6d
+Oslo,86983V180927,2025,motorway_trunk,10.263399,60.198039,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,5189420031_4385267723_0,3.105192552532004,6c4f0875dc6d
+Oslo,87161V2659404,2025,motorway_trunk,10.628967,59.913863,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,13806194243_409165988_0,3.455746216962053,6c4f0875dc6d
+Oslo,87255V443880,2025,secondary,10.436519,59.842113,tin_cay,True,0,F5 cần kiểm tra,3687057539_6943044588_0,9.902137397560768,6c4f0875dc6d
+Oslo,87424V625212,2025,motorway_trunk,10.807435,59.887855,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,2.042505599801024,6c4f0875dc6d
+Oslo,87434V625212,2025,motorway_trunk,10.807332,59.887929,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,2.0392803762524405,6c4f0875dc6d
+Oslo,87734V2312218,2025,motorway_trunk,10.801888,59.93075,tin_cay,False,9,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.08187704307025,6c4f0875dc6d
+Oslo,87863V625272,2025,motorway_trunk,10.865522,59.928565,tin_cay,False,6,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,7.2925149600247074,6c4f0875dc6d
+Oslo,88187V625613,2025,motorway_trunk,10.858312,59.940815,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,7.42971298474492,6c4f0875dc6d
+Oslo,89040V2545188,2025,motorway_trunk,10.756999,59.895688,tin_cay,False,4,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,1.6863511145089718,6c4f0875dc6d
+Oslo,89041V625265,2025,motorway_trunk,10.809022,59.922799,tin_cay,False,11,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,4.348895602439649,6c4f0875dc6d
+Oslo,89862V443455,2025,motorway_trunk,11.094435,60.184281,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,35.55283591809222,6c4f0875dc6d
+Oslo,90310V625649,2025,motorway_trunk,10.771394,59.899473,tin_cay,False,8,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,1.865593153572448,6c4f0875dc6d
+Oslo,90697V625213,2025,motorway_trunk,10.828958,59.922795,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,5.465576507420764,6c4f0875dc6d
+Oslo,91158V625541,2025,motorway_trunk,10.82807,59.932714,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,660468_79437_0,5.5587864240372165,6c4f0875dc6d
+Oslo,91334V625635,2025,motorway_trunk,10.806104,59.888159,tin_cay,False,5,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,1.980972894229997,6c4f0875dc6d
+Oslo,93315V181259,2025,motorway_trunk,10.248569,59.695669,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2989121881_2989121874_0,2.352041912216096,6c4f0875dc6d
+Oslo,93577V181259,2025,motorway_trunk,10.248687,59.69543,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,2989121881_2989121874_0,2.361511041564241,6c4f0875dc6d
+Oslo,93753V180832,2025,motorway_trunk,10.257831,59.768459,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3687057539_6943044588_0,7.1224302106835555,6c4f0875dc6d
+Oslo,97858V180819,2025,motorway_trunk,10.256637,59.76695,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,1029494516_452511148_0,7.015223744268147,6c4f0875dc6d
+Oslo,98040V180819,2025,motorway_trunk,10.25831,59.768163,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,3687057539_6943044588_0,7.154616289997601,6c4f0875dc6d
+Oslo,99246V443317,2025,motorway_trunk,10.633037,59.911744,dung_duoc_co_ghi_chu,True,9,F5 cần kiểm tra và dồn cụm cùng tầng,13806194243_409165988_0,3.7729017476784037,6c4f0875dc6d
+Oslo,99353V625530,2025,motorway_trunk,10.947038,59.948418,tin_cay,False,3,Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km,6900006418_6900006538_0,12.209114343096598,6c4f0875dc6d

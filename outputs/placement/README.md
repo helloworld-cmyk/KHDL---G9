@@ -35,3 +35,44 @@ Nếu bỏ `--station-review`, chương trình tìm `station_review.parquet` tro
 | Oslo | 505 | 0 | 0 | 0 | 0 | 13 | 12 | 25 |
 
 Cả bốn thành phố dùng AADT năm 2025. Có thể kiểm lại cấu trúc bảng, việc lọc F5 và các trường hợp thiếu dữ liệu bằng `python -m unittest assets.tests.test_placement -v`.
+
+## MI-3.1 · Chọn đoạn đặt máy và danh sách máy nên dời
+
+Đặt bốn bảng F1 của Mai trong `data/mi31_inputs/f1/`. Dùng cùng bảng lưu lượng,
+N0, D1 và F5 của MI-2.3 và MI-2.4. Thư mục `edge_context` cần kèm
+`sources.json` để kiểm checksum của N0. Chạy từ gốc repo khi đã có dữ liệu.
+[Bộ F1 của Mai trên Drive](https://drive.google.com/drive/folders/1WUpwMv_7C-MonkIwIj9t-r2ITdPZHVsS)
+
+```powershell
+python -m assets.placement_candidates --input harmonized_traffic_data/traffic_clean.parquet --network data/network --allocation outputs/placement/allocation.csv --station-context data/d1_handoff/station_context.parquet --edge-context outputs/context/edge_context --station-review data/mi23_inputs/station_review.parquet --f1 data/mi31_inputs/f1 --output outputs/placement
+```
+
+- Giữ các cạnh N0 thuộc sáu tầng, dài từ 100 m, có trung điểm cách mọi máy hiện có ít nhất 200 m và loại đường khác nhóm `_link`. Tính khoảng cách bằng tọa độ EPSG:3035.
+- Chuẩn hóa đặc trưng theo các máy đáng tin trong thành phố. Điền giá trị thiếu bằng trung vị của nhóm máy đó. Đặc trưng gồm `betweenness_pct`, số làn, giới hạn tốc độ, mật độ đường, khoảng cách trung tâm, mật độ dân số và số POI. Tính mật độ đường bằng tổng chiều dài cạnh N0 vô hướng nằm trong vòng 1 km chia cho diện tích vòng. Gán `betweenness_pct` cho máy theo cạnh gần nhất cùng tầng trong 50 m. Hai điểm khoảng trống lấy khoảng cách tới máy đáng tin gần nhất cùng tầng. Tầng trống dùng các máy đáng tin của cả thành phố làm mốc.
+- Tính `q90 − q10` khi F1 cùng `data_version`, cạnh khớp mã và loại đường, nằm trong phạm vi F1 và cả hai cận hợp lệ. Đổi từng điểm thành hạng phần trăm trong thành phố trên thang 0–1. `diem` là trung bình đều của các điểm có dữ liệu. Bỏ `--f1` để chạy với hai điểm khoảng trống cho tất cả ứng viên.
+- Chọn tham lam theo `diem`, phá hòa bằng `edge_id` tăng dần. Mỗi tầng dùng số máy được cấp trong `allocation.csv`. Trung điểm của mọi cặp cạnh đã chọn trong thành phố cách nhau ít nhất 2 km. Báo cáo tổng hợp ghi suất còn thiếu theo từng tầng.
+- `relocate.csv` liệt kê máy F5 gắn `can_kiem_tra` hoặc có ít nhất ba máy đáng tin **khác** cùng tầng trong vòng 1 km. Mỗi máy được ghép đoạn đã chọn gần nhất trong cùng thành phố. Nhiều máy có thể cùng nhận đề xuất một đoạn.
+
+`candidates.parquet` là GeoParquet EPSG:4326. Trong mỗi thành phố, `hang` bắt
+đầu từ 1 cho các đoạn đã chọn theo ngân sách mặc định, tiếp theo là tối đa
+100 ứng viên dự phòng mỗi tầng để xếp lại theo trọng số. Lấy `sites_selected`
+của từng thành phố trong `candidates_summary.json` để xác định số dòng đầu
+đã chọn. File tổng hợp cũng ghi số suất thiếu, độ phủ CQR và checksum của N0
+và F1.
+
+### Kết quả đợt 1
+
+Lần chạy offline với `data_version=6c4f0875dc6d` chấm 114.723 cạnh đủ điều kiện
+và lưu 2.500 cạnh. Cả bốn thành phố đều dùng đủ ngân sách từng tầng theo MI-2.3.
+
+| Thành phố | Vị trí chọn / ngân sách | Vị trí chọn có CQR | Khoảng cách gần nhất giữa hai vị trí đã chọn (m) | Máy nên xem xét dời |
+|---|---:|---:|---:|---:|
+| Vienna | 25/25 | 21 | 2.026,33 | 0 |
+| Zurich | 25/25 | 24 | 2.012,04 | 132 |
+| Hamburg | 25/25 | 7 | 2.030,63 | 36 |
+| Oslo | 25/25 | 7 | 2.211,18 | 157 |
+| **Tổng** | **100/100** | **59** | | **325** |
+
+113.048 cạnh đủ điều kiện có CQR hợp lệ (98,5%). Trong 100 đoạn được chọn,
+41 đoạn dùng hai điểm khoảng trống vì thiếu CQR hợp lệ. Danh sách nên dời
+gồm các máy cần được xem xét tại hiện trường.
