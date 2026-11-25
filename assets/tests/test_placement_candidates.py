@@ -45,21 +45,26 @@ class PlacementCandidateTests(unittest.TestCase):
         self.assertEqual(f2.select_sites(ranked, coords, {'primary': 1, 'residential': 2}), [0, 3, 4])
         self.assertEqual(f2.select_sites(ranked, coords, {'primary': 1, 'residential': 3}), [0, 3, 4])
 
-    def test_relocate_keeps_review_flags_and_counts_other_trusted_stations(self):
+    def test_relocate_keeps_review_flags_and_assigns_only_nearby_unique_targets(self):
         x, y = 5_000_000, 2_800_000
-        lon, lat = TO_WGS84.transform([x, x + 100, x + 200, x + 300, x + 5000], [y] * 5)
+        lon, lat = TO_WGS84.transform([x, x + 100, x + 200, x + 300, x + 5000, x + 9000], [y] * 6)
         stations = pd.DataFrame({
-            'city': ['Vienna'] * 5, 'location_id': list('abcde'), 'year': [2025] * 5,
-            'tang': ['primary'] * 5, 'lon': lon, 'lat': lat,
-            'muc_tin_cay': ['tin_cay'] * 4 + ['khong_nen_dung'],
-            'can_kiem_tra': [False] * 4 + [True],
+            'city': ['Vienna'] * 6, 'location_id': list('abcdef'), 'year': [2025] * 6,
+            'tang': ['primary'] * 6, 'lon': lon, 'lat': lat,
+            'muc_tin_cay': ['tin_cay'] * 4 + ['khong_nen_dung'] * 2,
+            'can_kiem_tra': [False] * 4 + [True] * 2,
         })
-        chosen = pd.DataFrame({'edge_id': ['target'], 'lon': [lon[-1]], 'lat': [lat[-1]]})
+        target_lon, target_lat = TO_WGS84.transform([x + 1300, x + 6500], [y, y])
+        chosen = pd.DataFrame({'edge_id': ['first', 'second'], 'lon': target_lon, 'lat': target_lat})
         result = f2.relocate(stations, stations.iloc[:4], chosen, 'version').set_index('location_id')
-        self.assertEqual(result.so_may_khac_cung_tang_1km.to_list(), [3, 3, 3, 3, 0])
-        self.assertTrue(result.edge_id_goi_y.eq('target').all())
-        self.assertTrue(result.at['e', 'can_kiem_tra'])
-        self.assertAlmostEqual(result.at['e', 'dist_goi_y_km'], 0)
+        self.assertEqual(result.so_may_khac_cung_tang_1km.to_list(), [3, 3, 3, 3, 0, 0])
+        self.assertEqual(result.edge_id_goi_y.dropna().to_dict(), {'d': 'first', 'e': 'second'})
+        self.assertAlmostEqual(result.at['d', 'dist_goi_y_km'], 1.0, places=5)
+        self.assertAlmostEqual(result.at['e', 'dist_goi_y_km'], 1.5, places=5)
+        self.assertTrue(result.loc[list('abcf'), 'dist_goi_y_km'].isna().all())
+        self.assertTrue(result.at['f', 'can_kiem_tra'])
+        self.assertIn('2 km', result.at['f', 'ly_do'])
+        self.assertIn('máy khác', result.at['a', 'ly_do'])
 
     def test_cli_missing_inputs_returns_skip_without_outputs(self):
         with tempfile.TemporaryDirectory() as directory:

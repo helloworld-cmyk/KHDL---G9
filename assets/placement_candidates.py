@@ -23,6 +23,7 @@ from .network import write_json
 
 SITE_GAP_M = 2000
 EXISTING_GAP_M = 200
+MAX_RELOCATION_M = 2000
 MIN_LENGTH_M = 100
 DENSITY_RADIUS_M = 1000
 STATION_ROAD_MATCH_M = 50
@@ -203,10 +204,22 @@ def relocate(stations: pd.DataFrame, trusted: pd.DataFrame, selected: gpd.GeoDat
                                default='Có ít nhất 3 máy đáng tin khác cùng tầng trong 1 km')
     result['edge_id_goi_y'] = pd.NA
     result['dist_goi_y_km'] = np.nan
+    no_target = pd.Series(True, index=result.index)
     if len(result) and len(selected):
-        dist, index = cKDTree(xy(selected)).query(all_points[keep])
-        result['edge_id_goi_y'] = selected.edge_id.to_numpy()[index]
-        result['dist_goi_y_km'] = dist / 1000
+        ordered_sites = selected.sort_values('edge_id')
+        distances, indices = cKDTree(xy(ordered_sites)).query(all_points[keep])
+        no_target = pd.Series(distances > MAX_RELOCATION_M, index=result.index)
+        eligible = result.loc[~no_target, ['location_id']].assign(
+            edge_id_goi_y=ordered_sites.edge_id.to_numpy()[indices[~no_target]],
+            dist_goi_y_km=distances[~no_target] / 1000,
+        )
+        assigned = eligible.sort_values(['dist_goi_y_km', 'location_id']).drop_duplicates('edge_id_goi_y')
+        result.loc[assigned.index, ['edge_id_goi_y', 'dist_goi_y_km']] = assigned[
+            ['edge_id_goi_y', 'dist_goi_y_km']
+        ]
+        occupied = ~no_target & result.edge_id_goi_y.isna()
+        result.loc[occupied, 'ly_do'] += '. Đoạn gần nhất đã được gợi ý cho máy khác'
+    result.loc[no_target, 'ly_do'] += '. Không có đoạn đã chọn trong 2 km'
     result['data_version'] = version
     return result[RELOCATE_COLUMNS].sort_values('location_id')
 
@@ -283,7 +296,8 @@ def build_city(city: str, n0: Path, edge_context: Path, expected_sha: str, obser
     moves = relocate(observed, trusted, chosen, version)
     assigned = chosen.groupby('tang').size().reindex(quotas, fill_value=0)
     summary = dict(city=city, candidates_scored=len(ranked), candidates_saved=len(saved), sites_selected=len(chosen),
-                   stations_to_move=len(moves), network_sha256=expected_sha,
+                   stations_to_review=len(moves), stations_to_move=int(moves.edge_id_goi_y.notna().sum()),
+                   network_sha256=expected_sha,
                    saved_cqr=int(saved.bat_dinh.notna().sum()), selected_cqr=int(chosen.bat_dinh.notna().sum()),
                    budget_by_tier=quotas, selected_by_tier={tier: int(assigned[tier]) for tier in quotas},
                    unfilled_by_tier={tier: quotas[tier] - int(assigned[tier]) for tier in quotas}, **cqr)
@@ -331,11 +345,13 @@ def build(args: argparse.Namespace) -> dict:
         tables.append(table)
         moves.append(relocation)
         summaries.append(summary)
-        print(f'F2 {city}: {summary["sites_selected"]}/{sum(quotas.values())} sites, {len(relocation)} relocation reviews', flush=True)
+        print(f'F2 {city}: {summary["sites_selected"]}/{sum(quotas.values())} sites, '
+              f'{summary["stations_to_move"]}/{len(relocation)} reviewed stations with a relocation target', flush=True)
 
     artifact = gpd.GeoDataFrame(pd.concat(tables, ignore_index=True), geometry='geometry', crs=4326)
     relocate_table = pd.concat(moves, ignore_index=True)
-    result = {'data_version': version, 'minimum_spacing_m': SITE_GAP_M, 'reserve_per_tier': SAVE_PER_TIER,
+    result = {'data_version': version, 'minimum_spacing_m': SITE_GAP_M,
+              'maximum_relocation_distance_m': MAX_RELOCATION_M, 'reserve_per_tier': SAVE_PER_TIER,
               'by_city': summaries}
     args.output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=args.output, prefix='.placement-') as directory:
