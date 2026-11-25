@@ -7,7 +7,7 @@ interface HeaderProps {
   health: HealthResponse | null;
   useMock: boolean;
   onToggleMock: () => void;
-  onRefresh: () => void;
+  onRefresh: (city: string | null) => void;
   isLoading: boolean;
 }
 
@@ -64,17 +64,6 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <span className={`w-2 h-2 rounded-full ${useMock ? 'bg-amber-500' : 'bg-emerald-500'}`} />
               <span>{useMock ? 'Mock Data (Bật)' : 'Backend Thật'}</span>
-            </button>
-
-            {/* Refresh Button */}
-            <button
-              onClick={onRefresh}
-              disabled={isLoading}
-              className="flex items-center space-x-1.5 text-xs font-medium bg-blue-600 text-white px-3.5 py-1.5 rounded-lg hover:bg-blue-700 transition disabled:opacity-60 shadow-sm"
-              title="Làm mới toàn bộ dữ liệu từ API"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">Làm mới</span>
             </button>
           </div>
         </div>

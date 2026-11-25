@@ -21,8 +21,8 @@ interface SidebarProps {
   health: HealthResponse | null;
   filters: FilterState;
   onChangeFilters: (f: FilterState) => void;
-  onResetFilters: () => void;
-  onRefreshData: () => void;
+  onResetFilters: (city: string | null) => void;
+  onRefreshData: (city: string | null) => void;
   isLoading: boolean;
 }
 
@@ -261,7 +261,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Reset Filter Button */}
         <button
-          onClick={onResetFilters}
+          onClick={(e) => onResetFilters(null)}
           className="mt-4 w-full flex items-center justify-center space-x-1.5 text-xs text-slate-600 bg-slate-100 hover:bg-slate-200 py-1.5 px-3 rounded-md transition font-medium"
         >
           <RotateCcw className="w-3.5 h-3.5" />
@@ -342,7 +342,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
 
         <button
-          onClick={onRefreshData}
+          onClick={(e) => onRefreshData(filters.city)}
           disabled={isLoading}
           className="mt-2 w-full flex items-center justify-center space-x-1.5 text-xs text-blue-700 bg-blue-50 hover:bg-blue-100 py-1 px-2 rounded transition font-medium border border-blue-200"
         >
