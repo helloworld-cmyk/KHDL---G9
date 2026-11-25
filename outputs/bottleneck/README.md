@@ -128,3 +128,27 @@ Lưu lượng theo giờ trên các hướng vào của nút N0 ở Paris mà m�
 - Số nút lệch nhẹ so với M0 (96 nút, 29 nút có đèn), vì ở đây chỉ dùng arc có số đo độ chiếm dụng trong giờ cao điểm.
 
 Số đếm theo ngày của Madrid (cho N1b, dự phòng) lấy trong cùng lượt đọc. File này chưa đưa vào `outputs/`.
+
+## Khảo sát M0 của DU-2.1 trên N0 (25/11)
+
+Đọc `data/network/<city>_{edges,nodes}.parquet` (N0, 3B.9; ghi chú M0 raw Paris/Madrid ở mục đầu trang). `osm_type` = thẻ `highway`; đơn vị là cạnh.
+
+| Thành phố | Cạnh | Nút | có `lanes` | có `maxspeed` | có `lanes:forward` | Nút có đèn | Vòng xuyến | Cạnh vòng xuyến |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Vienna | 51.161 | 22.393 | 32,4% | 89,8% | 4,6% | 384 | 161 | 884 |
+| Zurich | 24.558 | 10.675 | 35,9% | 83,9% | 10,4% | 35 | 90 | 389 |
+| Hamburg | 76.572 | 32.030 | 35,9% | 80,1% | 6,4% | 137 | 142 | 754 |
+| Oslo | 104.389 | 47.905 | 11,4% | 47,3% | 0,5% | 337 | 684 | 4.251 |
+
+- "Vòng xuyến" = số cụm liên thông của các cạnh `junction ∈ {roundabout, circular}`; "Cạnh vòng xuyến" là số cạnh trong các cụm đó. "Nút có đèn" = `highway == traffic_signals`.
+- `lanes` phủ 11–36% cạnh nên phần lớn cạnh phải suy số làn; `lanes:forward/backward` phủ 0,5–10,4%.
+
+**Thời gian max flow cho London** (`networkx.minimum_cut`, đồ thị có hướng gộp cạnh song song, nguồn giả = bán kính 2 km quanh tâm, đích giả = vành 8–10 km): 384.551 cạnh / 167.287 nút, 380.294 cạnh có hướng khả năng > 0, vùng trong 2.171 nút, vành 12.006 nút; lát cắt nhỏ nhất **103.100 xe/h** (36 cạnh), **8,2 giây** cho bước min-cut (16,6 giây cả dựng đồ thị). Đủ nhanh để chạy cả 4 thành phố đợt 1 và London.
+
+## `capacity_table.csv`
+
+Khả năng bão hòa mỗi làn `s_vph_per_lane` theo `osm_type`, kèm `default_lanes` (trung vị số làn tổng của loại đó trên N0 4 thành phố đợt 1) và `nguon` từng dòng (HCM 6th ed. 2016 hoặc HBS 2015 của Đức; đối chiếu dải 7.3). Cột cố định theo 7.3, không thêm `data_version`. Luật dùng bảng ở `PREREG_F8.md` mục 4 (khả năng giữa đoạn = số làn **theo hướng** × `s`; thiếu làn thì suy theo trung vị loại và đánh dấu `lanes_imputed`).
+
+## `PREREG_F8.md`
+
+Đăng ký trước luật đánh giá M1–M4 (7.3): khả năng thông qua, các cặp vùng, `g`, `L/C`; luật "có ích" của M4 (V/C hơn xếp hạng theo AADT ở cả Paris và Madrid, khoảng tin cậy bootstrap 95% của hiệu số không chứa 0); luật M3 ở Paris; và khoảng độ nhạy (`K ± 2` điểm phần trăm, `s ± 15%`, `g` 0,35–0,55).
