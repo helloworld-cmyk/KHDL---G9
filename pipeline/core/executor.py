@@ -1,4 +1,5 @@
-"""Chạy một bước: lệnh ngoài qua ``subprocess`` hoặc hàm ``builtin`` trong tiến trình.
+"""Chạy một bước: lệnh ngoài qua ``subprocess``, hàm ``builtin`` trong tiến trình,
+hoặc notebook qua ``nbclient``.
 
 ``execute_step`` nhận ``CommandRunner`` để thay được khi test; mặc định là
 ``run_command`` chạy trong gốc repo và đo thời gian (3B.3).
@@ -12,6 +13,7 @@ import time
 from ..config.settings import REPO_ROOT
 from ..utils import child_env, module_available, step_timeout
 from .context import RunContext
+from .notebook import notebook_path, run_notebook
 from .protocols import CommandRunner, StepOutcome
 from .steps import Step
 
@@ -59,10 +61,26 @@ def run_command(command: list[str]) -> StepOutcome:
     )
 
 
+def step_skip_reason(step: Step) -> str | None:
+    """Lý do bước chưa chạy được (chưa có code); ``None`` nếu bước có thể chạy."""
+    if step.notebook is not None:
+        if not notebook_path(step.notebook).is_file():
+            return f"chưa có notebook {step.notebook}"
+        return None
+    if step.module is not None and not module_available(step.module):
+        return f"chưa có module {step.module}"
+    return None
+
+
 def execute_step(
     step: Step, ctx: RunContext, run: CommandRunner = run_command
 ) -> StepOutcome | None:
     """Chạy ``step``; trả ``None`` nếu bước chưa có code (để ghi ``skipped``)."""
+    if step.notebook is not None:
+        if not notebook_path(step.notebook).is_file():
+            return None
+        out_dir = ctx.workspace / (step.notebook_output or "outputs")
+        return run_notebook(step.notebook, ctx.parquet, out_dir)
     if step.module is not None and not module_available(step.module):
         return None
     if step.builtin is not None:
