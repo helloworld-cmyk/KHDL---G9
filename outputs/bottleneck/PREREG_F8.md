@@ -123,4 +123,5 @@ M2b **bắt buộc** kèm bảng độ nhạy.
 
 ## Sửa đổi
 
-<!-- - YYYY-MM-DD: đổi ... vì ... ; đã/chưa thấy kết quả -->
+- 2026-11-25: Mục 7 (M4) — nhãn phụ Paris `etat_trafic` **không độc lập**: giá trị này chính là độ chiếm dụng `k` chia theo ngưỡng (`etat_trafic`) nên trùng với nhãn chính (độ chiếm dụng > 30% quá 20% giờ cao điểm), không phải nguồn kiểm chứng độc lập. Cách xử lý đăng ký trước khi chạy M4: Paris chỉ dùng **nhãn chính** để so precision@k; `etat_trafic` chỉ báo như kiểm tra đồng nhất (không tính là nhãn phụ độc lập). Madrid giữ `carga ≥ 60` (đại lượng khác `k`, vẫn độc lập). Chưa chạy M4 nên **chưa** thấy kết quả.
+- 2026-11-25: Mục 6 (M3 Paris) — trong 110 nút `KH-3.1` có cảm biến đủ, **108 nút chỉ có 2 hướng vào**. Cách xử lý đăng ký trước: giữ đúng luật gom pha ở mục 6 — hai hướng vào gần ngược nhau (`bearing` lệch ≥ 135°) gom **một pha** nên `Y = max(y₁, y₂)`; hai hướng không gần ngược (`< 135°`) là **hai pha xung đột** nên `Y = y₁ + y₂`; nút chỉ 1 hướng vào đo được thì một pha, `Y = y`. Không vì "ít hướng vào" mà hạ `Y`: nút 2 hướng vẫn chỉ là cổ chai ẩn khi `Y > 1 − L/C` và mọi đoạn dẫn vào có `vc_doan < 1`. Chưa chạy M3 nên **chưa** thấy kết quả.

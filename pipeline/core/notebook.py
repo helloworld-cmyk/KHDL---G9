@@ -76,7 +76,11 @@ def run_notebook(notebook: str, input_path: Path, output_path: Path) -> StepOutc
         "PIPELINE_OUTPUT": str(output_path),
         "PYTHONIOENCODING": "utf-8",
     }
-    timeout = step_timeout()
+    # ``nbclient`` 0.11.0 khai báo ``timeout`` bằng traitlets ``Int``; ``step_timeout``
+    # trả ``float`` nên truyền thẳng làm ``NotebookClient`` báo ``TraitError`` khiến
+    # bước ``eda`` luôn lỗi. Ép về ``int``; ``None`` giữ nguyên nghĩa "không giới hạn".
+    raw_timeout = step_timeout()
+    timeout = None if raw_timeout is None else int(raw_timeout)
     start = time.monotonic()
     try:
         with _temporary_env(overrides):

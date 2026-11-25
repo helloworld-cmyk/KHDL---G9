@@ -1,16 +1,10 @@
 city,osm_type_group,metric_type,k,n_stations,nguon
 Oslo,motorway_trunk,AADT,0.089391,222,thanh_pho
 Oslo,primary,AADT,0.095904,99,thanh_pho
-Oslo,residential,AADT,0.098043,1,thanh_pho
 Oslo,secondary,AADT,0.097323,73,thanh_pho
-Oslo,tertiary,AADT,0.081517,3,thanh_pho
-Oslo,unclassified_living_street,AADT,0.085500,4,thanh_pho
 Oslo,motorway_trunk,AAWT,0.089384,222,thanh_pho
 Oslo,primary,AAWT,0.095354,99,thanh_pho
-Oslo,residential,AAWT,0.098689,1,thanh_pho
 Oslo,secondary,AAWT,0.096039,73,thanh_pho
-Oslo,tertiary,AAWT,0.080995,3,thanh_pho
-Oslo,unclassified_living_street,AAWT,0.085352,4,thanh_pho
 Zurich,motorway_trunk,AADT,0.085115,8,thanh_pho
 Zurich,primary,AADT,0.074220,53,thanh_pho
 Zurich,residential,AADT,0.108066,9,thanh_pho

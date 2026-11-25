@@ -99,6 +99,8 @@ DEFAULT_S_VPH = 1500.0
 DEFAULT_LANES = 2.0
 MIN_HOURS_PER_DAY = 22
 MIN_DAYS_PER_STATION = 5
+# Dưới mức này K theo thành phố không đại diện, trạm/nhóm đó dùng K gộp (`gop`).
+MIN_K_STATIONS = 5
 OSLO_MIN_HOURLY_COVERAGE = 90.0
 G_GREEN = 0.45
 MAX_DISTANCE_M = 20.0
@@ -416,6 +418,8 @@ def compute_k_table(oslo_day, zurich_day, network_dir: Path, max_distance: float
                 continue
             grouped = subset.groupby("osm_type_group")[kcol].agg(["median", "size"])
             for group, record in grouped.iterrows():
+                if record["size"] < MIN_K_STATIONS:
+                    continue
                 rows.append({
                     "city": city, "osm_type_group": group, "metric_type": metric,
                     "k": float(record["median"]), "n_stations": int(record["size"]),

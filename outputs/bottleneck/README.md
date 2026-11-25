@@ -172,7 +172,7 @@ python -m assets.bottleneck --input harmonized_traffic_data/traffic_clean.parque
 - **Định nghĩa:** mỗi trạm, mỗi ngày lấy `giờ đông nhất / tổng lưu lượng ngày`; K trạm = trung vị qua các ngày; K nhóm = trung vị qua các trạm. `AADT` dùng mọi ngày; `AAWT` chỉ thứ Hai–thứ Sáu.
 - **Ngày dùng:** chỉ giữ ngày có ít nhất 22 số đo giờ. Oslo dùng mẫu 4 tuần 2023 (`hourly_sample.csv`, chỉ giờ có `coverage_percentage ≥ 90`); Zurich dùng cả năm 2024 trong `traffic_all_years.parquet`, chỉ dòng `Gemessen`. Mỗi trạm cần ít nhất 5 ngày (và 5 ngày làm việc).
 - **6 nhóm loại đường** như F2 (7.2): `motorway_trunk` (motorway/trunk và `_link`), `primary`, `secondary`, `tertiary` (kèm `_link`), `residential`, `unclassified_living_street` (unclassified, living_street và các loại OSM còn lại: service, road, busway, emergency_bay, link, F…).
-- **Nguồn:** `nguon = thanh_pho` cho Oslo, Zurich; `nguon = gop` với `city = ALL` là K gộp cho Vienna, Hamburg, Paris, Madrid (không có raw theo giờ).
+- **Nguồn:** `nguon = thanh_pho` cho Oslo, Zurich khi nhóm có **≥ 5 trạm**; nhóm dưới 5 trạm, hoặc thành phố không có raw theo giờ (Vienna, Hamburg, Paris, Madrid), dùng `nguon = gop` với `city = ALL` (K gộp).
 
 K AADT (trung vị, số trạm):
 
@@ -181,11 +181,11 @@ K AADT (trung vị, số trạm):
 | motorway_trunk | 0,0894 (222) | 0,0851 (8) | 0,0893 (230) |
 | primary | 0,0959 (99) | 0,0742 (53) | 0,0921 (152) |
 | secondary | 0,0973 (73) | 0,0844 (55) | 0,0931 (128) |
-| tertiary | 0,0815 (3) | 0,0828 (80) | 0,0827 (83) |
-| residential | 0,0980 (1) | 0,1081 (9) | 0,1031 (10) |
-| unclassified_living_street | 0,0855 (4) | — | 0,0855 (4) |
+| tertiary | — (dùng gộp) | 0,0828 (80) | 0,0827 (83) |
+| residential | — (dùng gộp) | 0,1081 (9) | 0,1031 (10) |
+| unclassified_living_street | — (dùng gộp) | — | 0,0855 (4) |
 
-K AAWT gần như trùng (chênh dưới 0,002); xem trực tiếp trong file. Nhóm `tertiary` của Oslo và `residential` của Oslo chỉ có 1–3 trạm nên K thành phố kém chắc; nhóm `residential` của Zurich 9 trạm.
+K AAWT gần như trùng (chênh dưới 0,002); xem trực tiếp trong file. Nhóm dưới 5 trạm không ghi K thành phố mà dùng K gộp: Oslo `tertiary` (3 trạm), `residential` (1 trạm), `unclassified_living_street` (4 trạm); nhóm `residential` của Zurich 9 trạm vẫn dùng K thành phố. Lưu ý K gộp của `unclassified_living_street` cũng chỉ 4 trạm (chỉ Oslo có nhóm này) nên vẫn là mẫu nhỏ.
 
 ### V/C ở trạm (M1)
 
@@ -200,7 +200,7 @@ K AAWT gần như trùng (chênh dưới 0,002); xem trực tiếp trong file. N
 ### Ghi chú và giới hạn
 
 - **Chưa lọc theo F5:** `outputs/quality/station_review.parquet` (HU-2.2) chưa có, nên chưa áp dụng "chỉ giữ trạm `tin_cay` hoặc `dung_duoc_co_ghi_chu`" (7.3). Lọc lại khi F5 xong.
-- **K mẫu nhỏ:** Oslo chỉ 4 tuần 2023, Zurich một năm 2024; các nhóm ít trạm (`tertiary` Oslo, `residential` Oslo) không đại diện.
+- **K mẫu nhỏ:** Oslo chỉ 4 tuần 2023, Zurich một năm 2024; nhóm dưới 5 trạm không dùng K thành phố mà lấy K gộp, nên K gộp dựa phần lớn vào Zurich.
 - **Số làn OSM thưa:** `lanes` phủ 11–36% cạnh; phần lớn cạnh dùng trung vị loại đường nên `capacity_vph` là giả định, không đo.
 - **Hướng một chiều:** N0 không lưu `osmid`, nên không ghép được `direction` của trạm với hướng cạnh; với `one_direction` dùng trung bình hai hướng (đã chốt 25/11). Hai chiều lệch làn lớn thì V/C ước lượng kém chính xác.
 - **`vc_stations.parquet` (1,9 MB) không commit** (`.gitignore`: `outputs/**/*.parquet`); cần đưa lên Drive nhóm và ghi đường dẫn vào đây.
