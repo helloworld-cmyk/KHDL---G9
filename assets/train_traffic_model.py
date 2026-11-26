@@ -247,7 +247,7 @@ def write_predictions(df: pd.DataFrame, test_mask: pd.Series, bundle: dict,
 
 
 def log_to_mlflow(summary: dict, metrics: dict, params: dict, candidate_bundle: dict,
-                  schema_path: Path) -> str | None:
+                  candidate_schema: dict, active_schema: dict | None) -> str | None:
     """Log one training run when MLFLOW_TRACKING_URI is set; otherwise skip (3B.1)."""
     uri = os.environ.get("MLFLOW_TRACKING_URI")
     if not uri:
@@ -257,7 +257,9 @@ def log_to_mlflow(summary: dict, metrics: dict, params: dict, candidate_bundle: 
 
         mlflow.set_tracking_uri(uri)
         mlflow.set_experiment(os.environ.get("MLFLOW_EXPERIMENT_NAME", "aadt-model"))
-        with mlflow.start_run(run_name=summary["model_version"]) as run:
+        # A run describes the candidate trained in this invocation. The active
+        # model can differ when this candidate is rejected by the promotion rule.
+        with mlflow.start_run(run_name=candidate_schema["model_version"]) as run:
             mlflow.log_params(params)
             values = {
                 "mae_new": summary["mae_new"],
@@ -269,14 +271,30 @@ def log_to_mlflow(summary: dict, metrics: dict, params: dict, candidate_bundle: 
             if summary["mae_current"] is not None:
                 values["mae_current"] = summary["mae_current"]
             mlflow.log_metrics(values)
-            mlflow.set_tags({key: str(summary[key]) for key in
-                             ("model_version", "data_version", "promoted", "reason")})
+            mlflow.set_tags({
+                "candidate_model_version": candidate_schema["model_version"],
+                "active_model_version": summary["model_version"],
+                "candidate_data_version": candidate_schema["data_version"],
+                "promoted": str(summary["promoted"]),
+                "reason": summary["reason"],
+            })
             with tempfile.TemporaryDirectory() as tmp:
                 candidate_path = Path(tmp) / "model_pipeline.joblib"
                 joblib.dump(candidate_bundle, candidate_path)
                 mlflow.log_artifact(str(candidate_path), artifact_path="model")
-            if schema_path.exists():
-                mlflow.log_artifact(str(schema_path), artifact_path="model")
+                candidate_schema_path = Path(tmp) / "model_schema.json"
+                candidate_schema_path.write_text(
+                    json.dumps(candidate_schema, indent=2, ensure_ascii=False) + "\n",
+                    encoding="utf-8",
+                )
+                mlflow.log_artifact(str(candidate_schema_path), artifact_path="candidate")
+                if active_schema is not None:
+                    active_schema_path = Path(tmp) / "active_model_schema.json"
+                    active_schema_path.write_text(
+                        json.dumps(active_schema, indent=2, ensure_ascii=False) + "\n",
+                        encoding="utf-8",
+                    )
+                    mlflow.log_artifact(str(active_schema_path), artifact_path="active")
             return run.info.run_id
     except Exception as exc:  # MLflow is optional; a tracking failure must not block the release.
         print(f"MLflow logging skipped: {exc}", file=sys.stderr)
@@ -342,11 +360,14 @@ def train(data_path: Path, output_dir: Path, seed: int = 42, test_size: float = 
     active_bundle = candidate_bundle if promoted else current_bundle
     active_predictions = (np.maximum(10 ** predictions * smearing_factor, 0)
                           if promoted else current_predictions)
+    candidate_schema = make_model_schema(train_df, candidate_model_version, version, trained_at)
+    active_schema = candidate_schema
     if promoted:
         joblib.dump(candidate_bundle, model_path)
-        schema = make_model_schema(train_df, model_version, version, trained_at)
         current_schema_path.write_text(
-            json.dumps(schema, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            json.dumps(candidate_schema, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    elif current_schema_path.exists():
+        active_schema = json.loads(current_schema_path.read_text(encoding="utf-8"))
 
     # Q39: measure the same held-out locations with direction omitted as the UI does.
     x_test_no_direction = x_test.copy()
@@ -415,7 +436,7 @@ def train(data_path: Path, output_dir: Path, seed: int = 42, test_size: float = 
               "max_leaf_nodes": hgb.max_leaf_nodes, "l2_regularization": hgb.l2_regularization,
               "target_transform": "log10", "smearing_factor": smearing_factor}
     summary["mlflow_run_id"] = log_to_mlflow(summary, metrics, params, candidate_bundle,
-                                             current_schema_path)
+                                             candidate_schema, active_schema)
     (output_dir / "train_summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return report
