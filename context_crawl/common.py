@@ -99,7 +99,7 @@ def download_file(url, dest_path, *, timeout=180, retries=3, headers=None):
                     idx, s, e = item
                     return idx, _fetch_range_bytes(final_url, s, e, req_headers)
 
-                with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
                     for idx, data in pool.map(_job, [(i, s, e) for i, (s, e) in enumerate(ranges)]):
                         chunks[idx] = data
                 with dest_path.open('wb') as handle:

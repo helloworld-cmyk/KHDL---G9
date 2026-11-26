@@ -14,7 +14,7 @@ INTERMEDIATE_COLUMNS = ("gdp_eur_hab_nominal", "gdp_gbp_m", "gdp_gbp_hab_nominal
 
 
 def derive_macro(table: pd.DataFrame) -> pd.DataFrame:
-    """Compute real GDP per capita (2015 EUR), UK GDP in MEUR, and UK cars_per_1000."""
+    """Compute real GDP per capita (2015 EUR), UK GDP in MEUR, and same-scope cars_per_1000."""
     table = table.copy()
     for column in (
         *INTERMEDIATE_COLUMNS,
@@ -58,10 +58,23 @@ def derive_macro(table: pd.DataFrame) -> pd.DataFrame:
         gdp_real_cur.combine_first(real_from_eur).combine_first(real_from_gbp).round(2)
     )
 
-    # Derive cars_per_1000 for UK cities from DfT stock / ONS population.
+    # Derive cars_per_1000 only when both stock and population share the same boundary scope.
     cars_stock = pd.to_numeric(table["cars_stock"], errors="coerce")
     pop = pd.to_numeric(table["population"], errors="coerce")
-    derived_rate = (cars_stock / pop.where(pop > 0)) * 1000.0
+    v_scope = (
+        table["vehicles_scope"]
+        if "vehicles_scope" in table
+        else pd.Series("", index=table.index, dtype=object)
+    )
+    p_scope = (
+        table["pop_scope"]
+        if "pop_scope" in table
+        else pd.Series("", index=table.index, dtype=object)
+    )
+    v_scope = v_scope.fillna("").astype(str).str.strip()
+    p_scope = p_scope.fillna("").astype(str).str.strip()
+    same_scope = (v_scope != "") & (v_scope == p_scope)
+    derived_rate = ((cars_stock / pop.where(pop > 0)) * 1000.0).where(same_scope)
     rate_cur = pd.to_numeric(table["cars_per_1000"], errors="coerce")
     table["cars_per_1000"] = rate_cur.combine_first(derived_rate).round(2)
 

@@ -94,26 +94,36 @@ class LongSourcesTest(unittest.TestCase):
 
     def test_derive_macro_uk_and_eur(self):
         idx = pd.MultiIndex.from_tuples(
-            [('Vienna', 2015), ('Vienna', 2016), ('London', 2015), ('London', 2016)],
+            [
+                ('Vienna', 2015),
+                ('Vienna', 2016),
+                ('Geneva', 2025),
+                ('London', 2015),
+                ('London', 2016),
+            ],
             names=['city', 'year'],
         )
         df = pd.DataFrame(
             {
-                'fx_per_eur': [1.0, 1.0, 0.72, 0.80],
-                'hicp': [100.0, 102.0, 100.0, 101.0],
-                'gdp_meur': [80000.0, 82000.0, np.nan, np.nan],
-                'gdp_eur_hab_nominal': [45000.0, 45900.0, np.nan, np.nan],
-                'gdp_gbp_m': [np.nan, np.nan, 400000.0, 416000.0],
-                'gdp_gbp_hab_nominal': [np.nan, np.nan, 45000.0, 46460.0],
-                'cars_stock': [np.nan, np.nan, 2500000.0, 2600000.0],
-                'population': [np.nan, np.nan, 8500000.0, 8600000.0],
-                'cars_per_1000': [390.0, 392.0, np.nan, np.nan],
+                'fx_per_eur': [1.0, 1.0, 0.95, 0.72, 0.80],
+                'hicp': [100.0, 102.0, 105.0, 100.0, 101.0],
+                'gdp_meur': [80000.0, 82000.0, np.nan, np.nan, np.nan],
+                'gdp_eur_hab_nominal': [45000.0, 45900.0, np.nan, np.nan, np.nan],
+                'gdp_gbp_m': [np.nan, np.nan, np.nan, 400000.0, 416000.0],
+                'gdp_gbp_hab_nominal': [np.nan, np.nan, np.nan, 45000.0, 46460.0],
+                'cars_stock': [np.nan, np.nan, 420000.0, 2500000.0, 2600000.0],
+                'population': [np.nan, np.nan, 520000.0, 8500000.0, 8600000.0],
+                'vehicles_scope': ['nuts2', 'nuts2', 'nuts2', 'city', 'city'],
+                'pop_scope': ['nuts3', 'nuts3', 'nuts3', 'city', 'city'],
+                'cars_per_1000': [390.0, 392.0, np.nan, np.nan, np.nan],
             },
             index=idx,
         )
         out = derive_macro(df)
         self.assertNotIn('gdp_gbp_m', out.columns)
         self.assertAlmostEqual(out.loc[('Vienna', 2016), 'gdp_per_capita_real'], 45000.0)
+        # Mismatched boundaries (nuts2 stock vs nuts3 population) must NOT derive cars_per_1000
+        self.assertTrue(pd.isna(out.loc[('Geneva', 2025), 'cars_per_1000']))
         self.assertAlmostEqual(out.loc[('London', 2016), 'gdp_meur'], round(416000.0 / 0.80, 2))
         self.assertAlmostEqual(
             out.loc[('London', 2016), 'gdp_per_capita_real'],
@@ -170,23 +180,33 @@ class LongSourcesTest(unittest.TestCase):
         self.assertNotIn(('London', 2020), out.index)  # Q1 ignored, only Q4 kept
 
     def test_eurostat_pop_consistent_scope_and_aliases(self):
-        # Paris has 5 Urban Audit years -> keeps city; Amsterdam has only 2 Urban Audit years -> uses NL32B nuts3
-        urb = _jsonstat(
-            {'cities': ['FR001C', 'NL001C'], 'time': ['2015', '2016', '2017', '2018', '2019']},
-            [2200000, 2190000, 2180000, 2170000, 2160000, 850000, 860000, np.nan, np.nan, np.nan],
-        )
+        # All non-UK cities use uniform NUTS3 scope; NUTS 2024 aliases (NL32B, PT1A0) preferred over NUTS 2021
         n3 = _jsonstat(
-            {'geo': ['FR101', 'NL32B'], 'time': ['2015', '2016', '2017', '2018', '2019', '2020']},
-            [2200000] * 6 + [1300000, 1310000, 1320000, 1330000, 1340000, 1350000],
+            {'geo': ['FR101', 'NL329', 'NL32B', 'PT170', 'PT1A0'], 'time': ['2015', '2023', '2024']},
+            [
+                2200000, 2120000, 2110000,
+                1300000, 1400000, np.nan,
+                1310000, 1410000, 1420000,
+                2800000, 2900000, np.nan,
+                2300000, 2350000, 2360000,
+            ],
         )
-        (self.dir / eurostat_pop.URB_FILE).write_text(json.dumps(urb), encoding='utf-8')
         (self.dir / eurostat_pop.NUTS3_FILE).write_text(json.dumps(n3), encoding='utf-8')
         out = eurostat_pop.to_city_year(self.dir, self.cities)
 
-        self.assertEqual(out.loc[out['city'] == 'Paris', 'pop_scope'].unique().tolist(), ['city'])
+        paris = out[out['city'] == 'Paris'].set_index('year')
+        self.assertEqual(paris['pop_scope'].unique().tolist(), ['nuts3'])
+        self.assertEqual(paris.loc[2015, 'population'], 2200000)
+
         ams = out[out['city'] == 'Amsterdam'].set_index('year')
         self.assertEqual(ams['pop_scope'].unique().tolist(), ['nuts3'])
-        self.assertEqual(ams.loc[2015, 'population'], 1300000)
+        self.assertEqual(ams.loc[2015, 'population'], 1310000)
+        self.assertEqual(ams.loc[2024, 'population'], 1420000)
+
+        lis = out[out['city'] == 'Lisbon'].set_index('year')
+        self.assertEqual(lis['pop_scope'].unique().tolist(), ['nuts3'])
+        self.assertEqual(lis.loc[2015, 'population'], 2300000)
+        self.assertEqual(lis.loc[2024, 'population'], 2360000)
 
     def test_uk_ons_pop_and_gdp_with_itl_aliases(self):
         (self.dir / uk_ons_pop.FILE).write_text(
