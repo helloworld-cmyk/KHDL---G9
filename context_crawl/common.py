@@ -1,3 +1,6 @@
+import concurrent.futures
+import shutil
+import subprocess
 import time
 from itertools import product
 from pathlib import Path
@@ -49,6 +52,88 @@ def request(url, *, method='GET', params=None, json=None, timeout=120, retries=4
         if attempt < retries:
             time.sleep(wait)
     raise error
+
+
+def _fetch_range_bytes(url, start, end, headers, retries=4, timeout=(10, 45)):
+    last_err = None
+    expected = end - start + 1
+    req_headers = {**headers, 'Range': f'bytes={start}-{end}'}
+    for attempt in range(retries + 1):
+        try:
+            resp = requests.get(url, headers=req_headers, timeout=timeout)
+            if resp.status_code in (429, 500, 502, 503, 504):
+                last_err = requests.HTTPError(f'{resp.status_code} for {url}')
+            elif resp.status_code in (200, 206):
+                data = resp.content[start:end + 1] if resp.status_code == 200 else resp.content
+                if len(data) == expected:
+                    return data
+                last_err = OSError(f'short range read: {len(data)}/{expected}')
+            else:
+                resp.raise_for_status()
+        except (requests.RequestException, OSError) as exc:
+            last_err = exc
+        if attempt < retries:
+            time.sleep(min(2 ** attempt, 10))
+    raise RuntimeError(f'Range fetch failed [{start}-{end}] for {url}: {last_err}')
+
+
+def download_file(url, dest_path, *, timeout=180, retries=3, headers=None):
+    """Download a binary file using parallel 256 KB Range requests when supported, else stream/curl."""
+    dest_path = Path(dest_path)
+    req_headers = {'User-Agent': USER_AGENT, **(headers or {})}
+
+    # Probe Range support for files > 512 KB: multi-stream Range avoids per-connection throttling
+    # on GOV.UK / ONS CDNs (which cap single streams around ~20 KB/s in our environment).
+    try:
+        head = requests.head(url, allow_redirects=True, headers=req_headers, timeout=(10, 20))
+        if head.ok:
+            size = int(head.headers.get('Content-Length') or 0)
+            accept_ranges = str(head.headers.get('Accept-Ranges') or '').lower()
+            if accept_ranges == 'bytes' and size > 524288:
+                final_url = head.url or url
+                chunk_size = 262144
+                ranges = [(off, min(off + chunk_size - 1, size - 1)) for off in range(0, size, chunk_size)]
+                chunks = [None] * len(ranges)
+
+                def _job(item):
+                    idx, s, e = item
+                    return idx, _fetch_range_bytes(final_url, s, e, req_headers)
+
+                with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                    for idx, data in pool.map(_job, [(i, s, e) for i, (s, e) in enumerate(ranges)]):
+                        chunks[idx] = data
+                with dest_path.open('wb') as handle:
+                    for block in chunks:
+                        handle.write(block)
+                return dest_path
+    except Exception:
+        pass
+
+    last_err = None
+    curl_bin = shutil.which('curl.exe') or shutil.which('curl')
+    req_attempts = 1 if curl_bin else retries
+    req_timeout = (10, min(30, timeout)) if curl_bin else timeout
+    for attempt in range(req_attempts):
+        try:
+            with requests.get(url, stream=True, timeout=req_timeout, headers=req_headers) as resp:
+                resp.raise_for_status()
+                with dest_path.open('wb') as handle:
+                    for chunk in resp.iter_content(chunk_size=1 << 16):
+                        if chunk:
+                            handle.write(chunk)
+            return dest_path
+        except (requests.RequestException, OSError) as exc:
+            last_err = exc
+            if attempt + 1 < req_attempts:
+                time.sleep(2 ** attempt)
+    cmd = [curl_bin or 'curl', '-sSL', '--connect-timeout', '15', '--retry', str(retries), '--max-time', str(timeout)]
+    if req_headers.get('User-Agent'):
+        cmd += ['-A', str(req_headers['User-Agent'])]
+    cmd += ['-o', str(dest_path), url]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if res.returncode == 0 and dest_path.is_file() and dest_path.stat().st_size > 0:
+        return dest_path
+    raise RuntimeError(f'Failed to download {url}: {last_err}; curl rc={res.returncode} {res.stderr}')
 
 
 def load_cities(cities_csv, codes_csv):
