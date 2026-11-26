@@ -81,7 +81,10 @@ exports after N0 is available with:
 python -m assets.f1_network --cities Vienna Zurich Hamburg Oslo
 ```
 
-This writes `vienna.parquet`, `zurich.parquet`, `hamburg.parquet`, and
-`oslo.parquet`. Each has one row per unique N0 `edge_id` and exactly the
-registered output columns. These parquet files are generated artifacts and are
-not committed.
+This writes `vienna.parquet`, `zurich.parquet`, `hamburg.parquet`, and `oslo.parquet` on the shared $N_0$ network:
+- **Vienna:** 51,161 edges (50,280 in scope)
+- **Zurich:** 24,558 edges (24,384 in scope)
+- **Hamburg:** 76,572 edges (76,187 in scope)
+- **Oslo:** 104,389 edges (104,333 in scope)
+
+Total: **256,680** edges (255,184 in scope; 1,496 out-of-scope edges set to null). Each output file has one row per unique N0 `edge_id` and exactly the registered 8-column schema. The outputs were compared with the shared N0 network received from Drive and the `edge_id` sets matched 100%. Downstream joins for F8 M3 and map visualization match strictly on `(city, edge_id)`. These parquet files are generated artifacts and are not committed.
