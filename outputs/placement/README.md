@@ -78,3 +78,43 @@ và lưu 2.500 cạnh. Cả bốn thành phố đều dùng đủ ngân sách t�
 soát, 294 máy có đoạn gần nhất xa hơn 2 km, 25 máy trùng điểm đến với máy gần
 hơn. Sáu gợi ý còn lại có khoảng cách dài nhất 1,96 km. Tầng đường của điểm
 đến xem trong `candidates.parquet` theo `city` và `edge_id_goi_y`.
+
+## MI-3.2 · Đánh giá F2 trên trạm có số đo
+
+Dùng ba bảng N0 `madrid_edges.parquet`, `london_edges.parquet`,
+`rennes_edges.parquet` trong `data/network/`. Các bảng có ngày mạng đường
+23/11/2026. Chạy offline từ gốc repo. [Bộ N0 của nhóm trên Drive](https://drive.google.com/drive/folders/14PX9yRZJiYguxBguNuKtpHXSVzf4yZHl)
+
+```powershell
+python -m assets.placement_evaluation --input harmonized_traffic_data/traffic_clean.parquet --network data/network --road-lengths outputs/buoc_08/km_theo_tp_loai.csv --station-context data/d1_handoff/station_context.parquet --station-review data/mi23_inputs/station_review.parquet --output outputs/placement
+```
+
+- Chia theo ô 5 km và nhóm `osmid` của Bước 4. Mỗi thành phố và seed dùng chung nhóm máy có sẵn, vị trí ứng viên và tập đánh giá cho cả bốn cách. Nhãn F5 lọc nhóm máy có sẵn.
+- F2 dùng hai điểm khoảng trống với trọng số đều theo phương án đã đăng ký. SD gộp dùng các thành phố tham chiếu của Bước 8 và phần máy có sẵn của ba thành phố thử. Giữ ngân sách từng tầng và khoảng cách ít nhất 2 km giữa các điểm F2.
+- Mỗi lượt chọn đủ 25 máy huấn luyện mới HistGradientBoosting bằng `make_pipeline(seed=42)`. Thước đo chính chấm trực tiếp sai số `log10(AADT)` có trọng số theo loại đường. Thước đo phụ là sai số tuyệt đối của AADT bình quân theo chiều dài đường.
+- `danh_gia.csv` có 240 dòng `luot` cho 120 tổ hợp, mỗi tổ hợp có hai thước đo. Các dòng `chenh_lech` dùng cùng seed và tập đánh giá. Các dòng `tong_hop` ghi số cặp hợp lệ, trung bình, SD mẫu, khoảng bootstrap 95% và kết luận. Điểm thiếu để trống, `ly_do` ghi nguyên nhân. Các dòng lượt lưu ngày N0 và checksum của nguồn vào.
+- [Hình so sánh MAE và số lượt chọn đủ 25](fig/mae_f2.png).
+
+### Kết quả theo PREREG_F2
+
+Chạy trên AADT năm 2025 với `data_version=6c4f0875dc6d` và seed 42–51.
+Sau khi lọc nhãn và tầng đường, tập trạm có 4.494 máy ở Madrid, 643 ở
+London và 340 ở Rennes. Ba phương pháp đối chứng chọn đủ 25 trong 90/90 lượt.
+
+| Thành phố | Số ứng viên sau lọc mỗi lượt | Số vị trí F2 chọn được mỗi lượt | Lượt F2 chọn đủ 25 |
+|---|---:|---:|---:|
+| Madrid | 1.014–1.121 | 7–12 | 0/10 |
+| London | 163–183 | 19–25 | 3/10 |
+| Rennes | 89–106 | 13–21 | 0/10 |
+
+Kiểm tra lại cho thấy cả 30 lượt F2 đều được phân bổ đủ 25 suất. Các lượt
+chọn thiếu xảy ra khi áp dụng giãn cách 2 km trong hạn mức đã cấp cho từng
+tầng đường. London chọn đủ ở các seed 43, 44 và 46. Cả 120 tổ hợp đã được
+ghi nhận, với 93 giá trị MAE hợp lệ và 89 giá trị ở thước đo phụ. Ba cặp
+hợp lệ ở London có chênh lệch MAE
+trung bình `ngẫu nhiên − F2` là 0,0167 trên thang log10. Khoảng bootstrap 95%
+là [−0,0061, 0,0327]. Số liệu này dùng để mô tả ba lượt London.
+
+**Kết luận chung là `chua_du_du_lieu`.** Có 0/10 seed có cặp F2–ngẫu nhiên
+hợp lệ ở cả ba thành phố. Theo PREREG, giữ phần phân bổ theo tầng làm kết quả
+có cơ sở và báo tình trạng thiếu lượt hợp lệ khi xét tích hợp phần gợi ý vị trí.
