@@ -23,6 +23,10 @@ Design constraints from the spec:
   from Silhouette alone;
 * ``cluster_id``/``lisa_*`` labels are analysis outputs only and never enter
   the Team 6 feature contract.
+
+Exit codes follow the pipeline convention (plan 3B.3): ``0`` written, ``10``
+skipped because the input has no AADT rows for the requested cities in
+``--year`` (one reason line on stdout), anything else is an error.
 """
 
 from __future__ import annotations
@@ -35,6 +39,7 @@ import math
 import platform
 import shutil
 import subprocess
+import sys
 import warnings
 from datetime import datetime, timezone
 from pathlib import Path
@@ -3032,6 +3037,16 @@ def run(
     }
 
 
+def cities_without_aadt(input_path: Path, cities: tuple[str, ...], year: int) -> list[str]:
+    """Cities in ``cities`` that have no AADT row for ``year`` in the input parquet."""
+    frame = pd.read_parquet(input_path, columns=["city", "year", "metric_type"])
+    selected = frame.loc[
+        frame["year"].eq(year) & frame["metric_type"].eq("AADT"), "city"
+    ]
+    present = set(selected.astype(str))
+    return [city for city in cities if city not in present]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
@@ -3061,9 +3076,17 @@ def main(argv: list[str] | None = None) -> int:
         help="feature handling of missing OSM attributes",
     )
     args = parser.parse_args(argv)
+    input_path = Path(args.input).resolve()
+    if not input_path.is_file():
+        print(f"input parquet not found: {input_path}", file=sys.stderr)
+        return 1
+    missing = cities_without_aadt(input_path, tuple(args.cities), args.year)
+    if missing:
+        print(f"no {args.year} data for {', '.join(missing)}; spatial analysis skipped")
+        return 10
     warnings.filterwarnings("ignore", category=FutureWarning)
     result = run(
-        input_path=args.input,
+        input_path=input_path,
         output=args.output,
         cities=tuple(args.cities),
         year=args.year,
