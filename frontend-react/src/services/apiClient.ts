@@ -127,7 +127,7 @@ async function sendRequest<T = any>(
     method === 'GET' && currentFingerprint && !NO_CACHE_PATHS.includes(path)
       ? `${currentFingerprint}|${url}`
       : null;
-  // console.log('Cache hit')
+
   if (cacheKey && responseCache.has(cacheKey)) {
 
     return responseCache.get(cacheKey) as T;

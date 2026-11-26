@@ -234,15 +234,15 @@ function getLayerTables(city: string, year: number) {
 // Pipeline history
 function getPipelineHistory(): PipelineRun[] {
   const specs = [
-    { status: 'success', release: 1, startText: '2026-11-16T03:15:00Z' },
-    { status: 'no_new_data', release: 1, startText: '2026-11-16T03:40:00Z' },
-    { status: 'success', release: 2, startText: '2026-11-17T03:15:00Z' }
+    { status: 'success', release: 1, release_id: '20261116T031500Z', startText: '2026-11-16T03:15:00Z' },
+    { status: 'no_new_data', release: 1, release_id: null, startText: '2026-11-16T03:40:00Z' },
+    { status: 'success', release: 2, release_id: '20261117T031500Z', startText: '2026-11-17T03:15:00Z' }
   ];
 
   if (currentScenario === 'acceptance') {
-    specs.push({ status: 'failed', release: 2, startText: '2026-11-17T03:50:00Z' });
+    specs.push({ status: 'failed', release: 2, release_id: null, startText: '2026-11-17T03:50:00Z' });
   } else if (currentScenario === 'no_new_data') {
-    specs.push({ status: 'no_new_data', release: 2, startText: '2026-11-17T03:50:00Z' });
+    specs.push({ status: 'no_new_data', release: 2, release_id: null, startText: '2026-11-17T03:50:00Z' });
   }
 
   let rowsClean = 330000;
@@ -255,7 +255,7 @@ function getPipelineHistory(): PipelineRun[] {
     2: [['London', 2045], ['Madrid', 5055]]
   };
 
-  for (const { status, release, startText } of specs) {
+  for (const { status, release, release_id, startText } of specs) {
     const start = new Date(startText);
     const runId = startText.replace(/[-:]/g, '').replace('Z', 'Z');
     const rng = createRng(`pipeline_${runId}`);
@@ -351,6 +351,7 @@ function getPipelineHistory(): PipelineRun[] {
       finished_at: finish.toISOString(),
       status,
       release,
+      release_id,
       failed_step: failedStep,
       error,
       steps,
@@ -361,7 +362,12 @@ function getPipelineHistory(): PipelineRun[] {
     });
   }
 
-  return runs;
+  const samples: PipelineRun[] = []
+  samples.push({ "run_id": "20261116T031500Z", "started_at": "2026-11-16T03:15:00Z", "finished_at": "2026-11-16T03:21:42Z", "status": "success", "release": 1, "release_id": "20261116T031500Z", "failed_step": null, "error": null, "steps": [{ "name": "fetch", "status": "success", "seconds": 41.2, "message": null }, { "name": "lake_push", "status": "skipped", "seconds": 0.0, "message": "S3_BUCKET not set" }, { "name": "parse", "status": "success", "seconds": 6.3, "message": null }, { "name": "quality_gate", "status": "success", "seconds": 3.1, "message": null }, { "name": "build", "status": "success", "seconds": 58.7, "message": null }, { "name": "eda", "status": "success", "seconds": 12.4, "message": null }, { "name": "temporal", "status": "success", "seconds": 9.8, "message": null }, { "name": "graph", "status": "skipped", "seconds": 0.5, "message": "no graph for any city" }, { "name": "spatial", "status": "skipped", "seconds": 0.8, "message": "no 2025 data for London, Madrid" }, { "name": "train", "status": "success", "seconds": 95.0, "message": null }, { "name": "publish", "status": "success", "seconds": 14.6, "message": null }, { "name": "reload", "status": "skipped", "seconds": 0.1, "message": "restart backend: uvicorn backend.app.main:app" }], "new_data": [{ "city": "Vienna", "year": 2025, "layer1_rows": 70 }], "quality": { "files_checked": 4, "files_rejected": 0, "problems": [] }, "data": { "fingerprint": "0123456789ab", "rows_clean": 0, "cities": 35, "year_max": 2025 }, "model": { "trained": true, "promoted": true, "model_version": "hgb-20261116T031500Z", "mae_new": 0.0, "mae_current": null } })
+  samples.push({ "run_id": "20261116T050000Z", "started_at": "2026-11-16T05:00:00Z", "finished_at": "2026-11-16T05:00:04Z", "status": "no_new_data", "release": 1, "release_id": null, "failed_step": null, "error": null, "steps": [{ "name": "fetch", "status": "success", "seconds": 3.9, "message": "no_new_data: no new source revisions" }, { "name": "lake_push", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "parse", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "quality_gate", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "build", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "eda", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "temporal", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "graph", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "spatial", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "train", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "publish", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "reload", "status": "not_run", "seconds": 0.0, "message": null }], "new_data": [], "quality": null, "data": null, "model": null })
+  samples.push({ "run_id": "20261117T020000Z", "started_at": "2026-11-17T02:00:00Z", "finished_at": "2026-11-17T02:01:15Z", "status": "failed", "release": 2, "release_id": null, "failed_step": "quality_gate", "error": "London_AADT_2025.geojson: negative AADT in 3 rows", "steps": [{ "name": "fetch", "status": "success", "seconds": 52.0, "message": null }, { "name": "lake_push", "status": "skipped", "seconds": 0.0, "message": "S3_BUCKET not set" }, { "name": "parse", "status": "success", "seconds": 7.4, "message": null }, { "name": "quality_gate", "status": "failed", "seconds": 2.2, "message": "London_AADT_2025.geojson: negative AADT in 3 rows" }, { "name": "build", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "eda", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "temporal", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "graph", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "spatial", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "train", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "publish", "status": "not_run", "seconds": 0.0, "message": null }, { "name": "reload", "status": "not_run", "seconds": 0.0, "message": null }], "new_data": [{ "city": "London", "year": 2025, "layer1_rows": 410 }, { "city": "Madrid", "year": 2025, "layer1_rows": 380 }], "quality": { "files_checked": 2, "files_rejected": 1, "problems": [{ "file": "datasets/United Kingdom/London/treated/London_AADT_2025.geojson", "problems": ["negative AADT in 3 rows"] }] }, "data": null, "model": null })
+
+  return samples;
 }
 
 export const MockApi = {
