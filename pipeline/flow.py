@@ -39,7 +39,9 @@ from .core import (
     execute_step,
     prepare_workspace,
     run_command,
+    run_notebook,
     run_reload_step,
+    step_skip_reason,
 )
 from .storage import (
     data_object,
@@ -89,6 +91,8 @@ __all__ = [
     "CommandRunner",
     "build_steps",
     "run_reload_step",
+    "run_notebook",
+    "step_skip_reason",
     "PipelineRunner",
     "execute_step",
     "run_command",
@@ -116,12 +120,27 @@ __all__ = [
 ]
 
 
-def run(data_dir: str | Path, run_id: str | None = None, *, tier: Tier | str | None = None) -> dict:
+def run(
+    data_dir: str | Path,
+    run_id: str | None = None,
+    *,
+    tier: Tier | str | None = None,
+    from_step: str | None = None,
+    to_step: str | None = None,
+) -> dict:
     """Chạy một lần pipeline; giữ nguyên chữ ký cũ của ``flow.run``.
 
     ``tier`` là nấc đang làm (mặc định theo ``PIPELINE_TIER`` hoặc 2A); chỉ các
     bước bật ở nấc đó mới chạy, bước ngoài danh sách ghi ``skipped`` (Q42).
+
+    ``from_step``/``to_step`` giới hạn khoảng bước chạy để gỡ lỗi (6.2 bước A);
+    bước ngoài khoảng ghi ``not_run``.
     """
     return PipelineRunner(
-        data_dir, run_id=run_id, step_factory=build_steps, tier=tier
+        data_dir,
+        run_id=run_id,
+        step_factory=build_steps,
+        tier=tier,
+        from_step=from_step,
+        to_step=to_step,
     ).run()

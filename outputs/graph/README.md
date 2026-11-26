@@ -13,6 +13,31 @@ Mã nguồn notebook/script nằm trong `outputs/graph/notebooks/`. Cache trung 
 
 File này ghi tham số, thời gian chạy và cách tái lập cho `outputs/graph/`. Nội dung được notebook `outputs/graph/notebooks/gd1.ipynb` cập nhật tự động.
 
+## Bước pipeline `graph` — `assets/graph_features.py` (DU-2.2, 6.2 bước B)
+
+Bước `graph` của `python -m pipeline run` **chỉ nối** đặc trưng cạnh đã tính
+offline với `traffic_clean.parquet` mới rồi ghi lại `data_version`; không dựng đồ
+thị, không tính betweenness (làm offline). Lệnh:
+
+```bash
+python -m assets.graph_features --input <traffic_clean.parquet> --output <W>/outputs/graph
+```
+
+Nguồn đặc trưng cạnh là bảng `edges_<slug>.parquet` (cột `u`, `v`, `key`,
+`osmids`, `length`, `travel_time`, `geometry` + 7 cột đặc trưng), mặc định ở
+`outputs/graph/cache/gd2/`, đổi bằng `--graph-source`. Thành phố chưa có đồ thị thì
+không có dòng nào trong đầu ra và không làm pipeline dừng; nếu không thành phố nào
+có đồ thị thì lệnh trả mã 10 kèm một dòng lý do.
+
+**Vùng tải N0 khác Team 4.** Đồ thị N0 (`data/network/`, do Thái xuất) dùng vùng
+GHSL FUA 2015 + 2 km giao bao lồi trạm AADT + 5 km (`assets/network_n0.py`), còn
+các file ở đây (gd1/gd2) dùng FUA + buffer 2 km. Vùng khác nhau nên khi tính lại
+đặc trưng trên N0, số nút/cạnh, betweenness, mật độ giao lộ và tỷ lệ khớp sẽ **khác
+bản Team 4** đang có; ghi rõ số liệu mới vào README của thư mục đầu ra mỗi lần chạy.
+Đồ thị N0 hiện chưa kèm `osmid` (mã way OSM) của từng cạnh nên chưa nối trực tiếp
+theo `osmid` được; cần bổ sung cột này khi xuất N0 để sinh `edges_<slug>.parquet`
+trên vùng N0.
+
 <!-- GD1:START -->
 ## GĐ 1 — Khởi động trên Zurich, Oslo, Hamburg
 
