@@ -1,6 +1,13 @@
 services:
+  # Built from the pinned upstream source tag, not pulled: upstream moved to
+  # "source-only distribution" in 2025-10, so `minio/minio:*` and `minio/mc:*` no
+  # longer exist on Docker Hub. See docker/minio.Dockerfile for the tag it pins
+  # and the AGPL-3.0 note (internal use only, no licence to buy).
   minio:
-    image: noname12346767/my-minio:latest
+    build:
+      context: .
+      dockerfile: docker/minio.Dockerfile
+    image: khdl-g9/minio:local
     container_name: minio
     ports:
       - "127.0.0.1:9000:9000"
@@ -12,27 +19,30 @@ services:
     volumes:
       - minio_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000'"]
+      # The old check needed bash and /dev/tcp; the runtime image is Alpine, so
+      # ask MinIO's own readiness endpoint with curl instead.
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/live"]
       interval: 5s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+      timeout: 3s
+      retries: 20
+      start_period: 15s
     restart: unless-stopped
 
+  # Creates the two buckets (3B.1) with boto3, the client the backend and the
+  # pipeline already use. Replaces the `mc mb` call that needed a `minio/mc`
+  # image; runs on every `docker compose up` and leaves existing buckets alone.
   minio-init:
-    image: noname12346767/mc-allos:latest
+    build:
+      context: .
+      dockerfile: docker/minio-init.Dockerfile
+    image: khdl-g9/minio-init:local
     depends_on:
       minio:
         condition: service_healthy
     environment:
+      S3_ENDPOINT: http://minio:9000
       S3_ACCESS_KEY: ${S3_ACCESS_KEY}
       S3_SECRET_KEY: ${S3_SECRET_KEY}
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set myminio http://minio:9000 \"$$S3_ACCESS_KEY\" \"$$S3_SECRET_KEY\" &&
-      mc mb --ignore-existing myminio/raw &&
-      mc mb --ignore-existing myminio/serve
-      "
 
   # MLflow tracking server (2C). The backend store must be SQLite on its own volume:
   # the installed MLflow refuses the plain ./mlruns directory store, and the train step
