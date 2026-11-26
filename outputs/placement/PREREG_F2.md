@@ -43,7 +43,7 @@ Nếu ứng viên hợp lệ hoặc ràng buộc phân bổ, giãn cách khiến
 
 ## 5. Hai thước đo
 
-1. **Chính — MAE có trọng số trên `log10(AADT)`.** Với mỗi cách, huấn luyện lại LightGBM nấc 3 theo cấu hình cố định trong [Bước 9 của Thái](../buoc_09/model_chot.json), trên máy đang có cộng 25 máy vừa chọn. Dùng cùng đặc trưng, tham số và seed model 42 cho mọi cách. Dự đoán trên cùng tập đánh giá. Áp dụng [trọng số của Bước 8](../../src/team6/co_cau.py) theo loại đường của từng máy. Tỷ lệ km lấy trong thành phố và tỷ lệ máy lấy trên tập đánh giá, chỉ tính trên các loại có mặt ở cả hai, chặn trọng số ở 10. Dùng cùng trọng số cho cả bốn cách của lượt đó. MAE là tổng sai số tuyệt đối nhân trọng số chia tổng trọng số.
+1. **Chính — MAE có trọng số trên `log10(AADT)`.** Với mỗi cách và mỗi cặp thành phố–seed, khởi tạo model pipeline của Mai bằng `make_pipeline(seed=42)` trong [`assets/train_traffic_model.py`](../../assets/train_traffic_model.py). Dùng danh sách `FEATURES`, bộ tiền xử lý và cấu hình `HistGradientBoostingRegressor` của hàm này cho cả bốn cách. Fit bộ tiền xử lý và model trên máy đang có cộng 25 máy vừa chọn, với mục tiêu `log10(AADT)`. Dự đoán trực tiếp trên thang log cho cùng tập đánh giá đã tách ở mục 3. Áp dụng [trọng số của Bước 8](../../src/team6/co_cau.py) theo loại đường của từng máy. Tỷ lệ km lấy trong thành phố và tỷ lệ máy lấy trên tập đánh giá, chỉ tính trên các loại có mặt ở cả hai, chặn trọng số ở 10. Dùng cùng trọng số cho cả bốn cách của lượt đó. MAE là tổng sai số tuyệt đối nhân trọng số chia tổng trọng số.
 2. **Phụ — sai số tuyệt đối của lưu lượng trung bình trên mỗi km đường**, báo theo xe/ngày. Ước lượng theo `Σ W_h × AADT trung bình của tầng h`. Tính một giá trị từ máy đang có cộng 25 máy đã chọn và giá trị tham chiếu từ toàn bộ máy có nhãn hợp lệ của thành phố trong năm đánh giá. Hai vế dùng cùng tỷ lệ km, chuẩn hóa trên những tầng có máy trong tập tham chiếu. Báo tỷ lệ km được đại diện. Nếu tập huấn luyện thiếu máy ở tầng cần tính, ghi thước đo phụ là thiếu kèm tên tầng.
 
 ## 6. Luật kết luận và báo cáo
@@ -56,3 +56,5 @@ Nếu ứng viên hợp lệ hoặc ràng buộc phân bổ, giãn cách khiến
 ## Sửa đổi
 
 Sau khi khóa, ghi bổ sung ngày, nội dung đổi, lý do và các kết quả đã xem trước khi đổi. Báo lead nhóm khi cần sửa luật.
+
+- **26/11/2026** · Theo góp ý của Khanh, đổi model chấm thước đo chính từ LightGBM nấc 3 của Thái sang HistGradientBoosting của pipeline Mai để kết quả phản ánh model nhóm dùng trong hệ thống. Thước đo vẫn là MAE có trọng số trên `log10(AADT)`. Cách chia dữ liệu, bốn cách chọn vị trí, thước đo phụ và luật kết luận áp dụng như bản đăng ký ban đầu. Ghi sửa đổi và commit trước khi chạy MI-3.2. Tại thời điểm sửa, chưa chạy và chưa xem kết quả đánh giá MI-3.2.

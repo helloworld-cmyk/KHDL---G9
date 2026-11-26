@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -20,6 +21,14 @@ def select(ids):
     if unknown:
         raise ValueError(f'unknown source {unknown}; known: {sorted(known)}')
     return [known[i] for i in ids]
+
+
+def file_fingerprint(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b''):
+            digest.update(chunk)
+    return digest.hexdigest()[:12]
 
 
 def run_fetch(args, sources):
@@ -44,6 +53,9 @@ def run_build(args, sources):
         return SKIPPED
     cities = load_cities(args.cities, args.codes)
     table, missing = build_table(external, sources, cities)
+    if args.input:
+        # quy ước 3: backend so data_version với fingerprint của traffic_clean đang phục vụ
+        table['data_version'] = file_fingerprint(args.input)
     series = series_cities_from(args.series) if args.series else None
     coverage_path = write(table, coverage(table, series), args.output)
     print(json.dumps({'output': str(args.output), 'coverage': str(coverage_path), 'rows': len(table),
@@ -63,6 +75,8 @@ def main(argv=None):
     build = commands.add_parser('build', help='write city_year_context.csv and do_phu.csv (offline)')
     build.add_argument('--external', type=Path, required=True)
     build.add_argument('--output', type=Path, required=True)
+    build.add_argument('--input', type=Path,
+                       help='traffic_clean.parquet; data_version = its fingerprint (default: hash of the snapshots)')
     build.add_argument('--series', type=Path, help='chi_so_thanh_pho_nam.csv: cities with a multi-year series (G1)')
     build.add_argument('--source', action='append', help='only this source id (repeatable)')
     args = parser.parse_args(argv)

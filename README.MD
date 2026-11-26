@@ -78,6 +78,12 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
+Lần đầu chạy lệnh trên, Docker build cả MinIO từ mã nguồn nên cần mạng tới
+`github.com` và thêm vài phút. MinIO không còn phát hành image chính thức
+(`minio/minio`, `minio/mc` trên Docker Hub đã bị gỡ từ 10/2025), nên
+`docker/minio.Dockerfile` build từ đúng tag nguồn đã ghim, còn bucket
+`serve`/`raw` do container `minio-init` tạo bằng `boto3` thay cho `mc`.
+
 - Dashboard: <http://localhost:5173> (nginx phục vụ bundle đã build bằng Node).
 - Dịch vụ dài hạn: `minio` (9000 API, 9001 trang quản trị), `mlflow` (5000), `mock-web` (8765), `backend` (8000), `frontend` (5173); `pipeline` chạy theo lệnh.
 - Mọi cổng publish đều bind `127.0.0.1`. Chỉ dashboard (cổng 5173) mở ra ngoài, bằng đường hầm chạy trên máy host lúc demo; MinIO, MLflow, mock web và API chỉ nghe trong máy.
@@ -118,6 +124,7 @@ curl -sI http://127.0.0.1:5173 | head -1
 
 Dockerfile và requirements theo dịch vụ:
 
+- `docker/minio.Dockerfile` (MinIO build từ tag nguồn ghim `RELEASE.2025-10-15T17-29-55Z`, AGPL-3.0; `docker/minio-init.Dockerfile` + `docker/minio_init.py` tạo hai bucket bằng `boto3==1.44.5`);
 - `backend/Dockerfile` + `requirements.txt` + `backend/requirements.txt` (Python 3.11, `pandas<3`, `scikit-learn==1.7.0`);
 - `fake_crawl/Dockerfile` (mock web 8765, `datasets/` read-only);
 - `docker/frontend.Dockerfile` + `docker/frontend.nginx.conf` (Node build, nginx cổng 5173, proxy `/api/` sang `backend:8000`);

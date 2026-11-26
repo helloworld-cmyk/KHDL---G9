@@ -1,0 +1,26 @@
+{
+  "model_version": "hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1",
+  "base_model_version": "hgb-20261121T072608Z",
+  "data_version": "6c4f0875dc6d",
+  "alpha": 0.2,
+  "q_hat_log10": 0.020421785472217735,
+  "calibration_rule": "int(SHA256(\"<city>::<location_id>::cqr-cal-v1\"), 16) % 5 == 0",
+  "n_fit_locations": 13095,
+  "n_calibration_locations": 3152,
+  "n_test_locations": 4062,
+  "n_fit_rows": 40055,
+  "n_calibration_rows": 9578,
+  "n_test_rows": 12249,
+  "quantile_model": "HistGradientBoostingRegressor",
+  "quantile_parameters": {
+    "loss": "quantile",
+    "quantiles": [
+      0.1,
+      0.9
+    ],
+    "max_iter": 80,
+    "max_leaf_nodes": 15,
+    "l2_regularization": 1.0,
+    "seed": 42
+  }
+}

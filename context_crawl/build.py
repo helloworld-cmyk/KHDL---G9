@@ -7,6 +7,7 @@ from traffic_crawl.common import canonical
 
 from .common import FIRST_YEAR, YEARS, years_frame
 from .fuel import derive_fuel
+from .macro import derive_macro
 from .snapshot import file_hashes, latest
 
 # 3B.9, same order as contracts/city_year_context.csv
@@ -61,6 +62,7 @@ def collect(external, sources, cities):
 
 def build_table(external, sources, cities):
     table, used, dates, missing = collect(external, sources, cities)
+    table = derive_macro(table)
     table = derive_fuel(table).reset_index()
     table = cities[['city', 'country', 'nuts2', 'nuts3', 'uk_lad', 'uk_itl3']].merge(table, on='city')
     for column in COLUMNS:

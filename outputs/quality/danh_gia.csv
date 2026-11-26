@@ -1,0 +1,31 @@
+﻿nhom_danh_gia,ten_chi_so,tham_so,n_mau,gia_tri,don_vi,nguong_prereg,dat_nguong,ghi_chu,data_version
+1_cai_loi_gia,recall_lech_nam_truoc,x0.5,500,98.0,%,>= 85%,dat,"Chạy trên bản sao bộ nhớ (<=5%/cặp năm, seed=42); spillover=0.2019%.",6c4f0875dc6d
+1_cai_loi_gia,unmodified_flagged_rate,x0.5,66365,8.07,%,<= 12%,dat,Tỷ lệ gắn lech_nam_truoc trên các cặp trạm-năm không bị sửa (đã trừ năm t và t+1 của trạm bị cài lỗi); spillover=0.2019%.,6c4f0875dc6d
+1_cai_loi_gia,spillover_rate,x0.5,66365,0.2019,%,theo_doi,thong_tin,Tỷ lệ dòng không sửa bị đổi nhãn lech_nam_truoc so với chạy gốc.,6c4f0875dc6d
+1_cai_loi_gia,recall_lech_nam_truoc,x0.7,500,88.4,%,>= 60%,dat,"Chạy trên bản sao bộ nhớ (<=5%/cặp năm, seed=42); spillover=0.2004%.",6c4f0875dc6d
+1_cai_loi_gia,unmodified_flagged_rate,x0.7,66365,8.08,%,<= 12%,dat,Tỷ lệ gắn lech_nam_truoc trên các cặp trạm-năm không bị sửa (đã trừ năm t và t+1 của trạm bị cài lỗi); spillover=0.2004%.,6c4f0875dc6d
+1_cai_loi_gia,spillover_rate,x0.7,66365,0.2004,%,theo_doi,thong_tin,Tỷ lệ dòng không sửa bị đổi nhãn lech_nam_truoc so với chạy gốc.,6c4f0875dc6d
+1_cai_loi_gia,recall_lech_nam_truoc,x1.5,500,90.6,%,>= 60%,dat,"Chạy trên bản sao bộ nhớ (<=5%/cặp năm, seed=42); spillover=0.2381%.",6c4f0875dc6d
+1_cai_loi_gia,unmodified_flagged_rate,x1.5,66365,8.07,%,<= 12%,dat,Tỷ lệ gắn lech_nam_truoc trên các cặp trạm-năm không bị sửa (đã trừ năm t và t+1 của trạm bị cài lỗi); spillover=0.2381%.,6c4f0875dc6d
+1_cai_loi_gia,spillover_rate,x1.5,66365,0.2381,%,theo_doi,thong_tin,Tỷ lệ dòng không sửa bị đổi nhãn lech_nam_truoc so với chạy gốc.,6c4f0875dc6d
+1_cai_loi_gia,recall_lech_nam_truoc,x2.0,500,98.2,%,>= 85%,dat,"Chạy trên bản sao bộ nhớ (<=5%/cặp năm, seed=42); spillover=0.2321%.",6c4f0875dc6d
+1_cai_loi_gia,unmodified_flagged_rate,x2.0,66365,8.07,%,<= 12%,dat,Tỷ lệ gắn lech_nam_truoc trên các cặp trạm-năm không bị sửa (đã trừ năm t và t+1 của trạm bị cài lỗi); spillover=0.2321%.,6c4f0875dc6d
+1_cai_loi_gia,spillover_rate,x2.0,66365,0.2321,%,theo_doi,thong_tin,Tỷ lệ dòng không sửa bị đổi nhãn lech_nam_truoc so với chạy gốc.,6c4f0875dc6d
+2_nam_covid,ty_le_lech_cap_nam,2015-2016 (thuong),4956,11.3,%,theo_doi,thong_tin,Số cặp bị gắn: 560/4956.,6c4f0875dc6d
+2_nam_covid,ty_le_lech_cap_nam,2016-2017 (thuong),5157,5.93,%,theo_doi,thong_tin,Số cặp bị gắn: 306/5157.,6c4f0875dc6d
+2_nam_covid,ty_le_lech_cap_nam,2017-2018 (thuong),5647,11.51,%,theo_doi,thong_tin,Số cặp bị gắn: 650/5647.,6c4f0875dc6d
+2_nam_covid,ty_le_lech_cap_nam,2018-2019 (thuong),6011,10.83,%,theo_doi,thong_tin,Số cặp bị gắn: 651/6011.,6c4f0875dc6d
+2_nam_covid,ty_le_lech_cap_nam,2019-2020 (COVID),5873,7.07,%,theo_doi,thong_tin,Số cặp bị gắn: 415/5873.,6c4f0875dc6d
+2_nam_covid,ty_le_lech_cap_nam,2020-2021 (COVID),5460,9.19,%,theo_doi,thong_tin,Số cặp bị gắn: 502/5460.,6c4f0875dc6d
+2_nam_covid,ty_le_lech_cap_nam,2021-2022 (thuong),5598,5.95,%,theo_doi,thong_tin,Số cặp bị gắn: 333/5598.,6c4f0875dc6d
+2_nam_covid,ty_le_lech_cap_nam,2022-2023 (thuong),9570,7.02,%,theo_doi,thong_tin,Số cặp bị gắn: 672/9570.,6c4f0875dc6d
+2_nam_covid,ty_le_lech_cap_nam,2023-2024 (thuong),9694,6.65,%,theo_doi,thong_tin,Số cặp bị gắn: 645/9694.,6c4f0875dc6d
+2_nam_covid,ty_le_lech_cap_nam,2024-2025 (thuong),9297,8.95,%,theo_doi,thong_tin,Số cặp bị gắn: 832/9297.,6c4f0875dc6d
+2_nam_covid,ty_le_lech_covid_gop,2019-2020 + 2020-2021,11333,8.09,%,so_sanh,thong_tin,Gộp 2 cặp năm COVID; năm thường=8.31% (n=55930).,6c4f0875dc6d
+2_nam_covid,chenh_lech_covid_vs_thuong,rate_covid - rate_normal,67263,-0.22,diem_phan_tram,<= +3.0 pp,dat,"CI bootstrap 95% theo 26 thành phố (1000 lần): [-1.48, 2.13] pp. D2 chua co (outputs/context/covid_stringency.csv chưa có trên nhánh).",6c4f0875dc6d
+3_xem_doc_lap_30_mau,ty_le_hop_ly_trung_binh,mau_30_tham_dinh.csv,30,,%,>= 70%,cho_2_nguoi_cham,"Chưa đủ nhãn 2 người xem độc lập (người 1: 0/30, người 2: 0/30). Điền 'hop_ly' hoặc 'khong_hop_ly' vào mau_30_tham_dinh.csv rồi chạy lại.",6c4f0875dc6d
+3_xem_doc_lap_30_mau,muc_dong_thuan_2_nguoi,mau_30_tham_dinh.csv,30,,%,>= 75% (hoac kappa >= 0.40),cho_2_nguoi_cham,Chờ 2 thành viên xem độc lập 30 mẫu trên mau_30_tham_dinh.csv.,6c4f0875dc6d
+4_train_lai_bo_khong_nen_dung,mae_goc_tren_test_sach,train=49633,11550,6050.28,xe/ngay,tham_chieu,thong_tin,"MAE log10=0.2387, R2_log10=0.6845; test sạch bỏ 699/12249 dòng khong_nen_dung.",6c4f0875dc6d
+4_train_lai_bo_khong_nen_dung,mae_bo_khong_nen_dung,train=46619 (-3014),11550,6077.08,xe/ngay,so_voi_mae_goc,thong_tin,"MAE log10=0.2389, R2_log10=0.6843; chạy độc lập trong bộ nhớ (không sửa outputs/ml/).",6c4f0875dc6d
+4_train_lai_bo_khong_nen_dung,chenh_lech_mae_xe_ngay,mae_f5 - mae_goc,11550,26.8,xe/ngay,< 0 la cai thien,thong_tin,Chênh lệch MAE log10 = +0.00023; nhóm AI (Mai) dựa vào kết quả này để quyết định có lọc khong_nen_dung khi train hay không.,6c4f0875dc6d
+tong_hop_g2,ket_luan_cong_g2,PREREG_F5.md,127830,,trang_thai,dat ca 4 dieu kien,cho_2_nguoi_cham,Các tiêu chí tự động (Cách 1 & Cách 2) đều ĐẠT; đang chờ 2 người xem độc lập 30 mẫu để chốt G2.,6c4f0875dc6d
