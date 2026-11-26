@@ -11,6 +11,7 @@
 - [point_types_latest.json](raw/point_types_latest.json): loại của mọi điểm đo
 - [fua_boundary.geojson](raw/fua_boundary.geojson): ranh giới vùng đô thị chức năng (FUA, GHSL)
 - `raw/api_pages/`: các trang trả về của API, giữ để truy nguyên
+- [hourly_sample.csv](raw/hourly_sample.csv): lưu lượng theo giờ của một mẫu điểm đo, chỉ dùng tính hệ số giờ cao điểm K (`assets/bottleneck.py`), không đi vào `treated`. File khoảng 20 MB, lớn hơn mức 10 MB của nhóm nhưng dưới 100 MiB nên vẫn giữ trong git để chạy lại K không cần tải lại từ API
 
 | Trường | Ý nghĩa |
 |---|---|
