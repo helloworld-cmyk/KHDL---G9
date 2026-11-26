@@ -1,0 +1,17 @@
+{
+  "retrieved_at_utc": "2026-11-25T07:58:19.989685+00:00",
+  "source_url": "https://trafikkdata-api.atlas.vegvesen.no/",
+  "sha256": "cedfadeac57d00ea9f6520395d394dca26f16f7bd96d2753f8c522317c3e9c1d",
+  "bytes": 20656119,
+  "method": "VEHICLE_byHour_total_sample",
+  "weeks_monday_local": [
+    "2023-03-06",
+    "2023-06-05",
+    "2023-09-11",
+    "2023-11-06"
+  ],
+  "points": 421,
+  "rows": 271722,
+  "graphql_errors": 0,
+  "truncated_windows": 0
+}
