@@ -44,6 +44,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const spatialOk = capabilityOk(caps, 'spatial');
   const graphOk = capabilityOk(caps, 'graph');
+  const networkOk = capabilityOk(caps, 'network_aadt', false);
 
   // Available years for current city
   const years: number[] = [];
@@ -190,6 +191,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 h-3.5 w-3.5"
             />
             <span className="font-medium">Traffic points</span>
+          </label>
+
+          <label
+            className={`flex items-center space-x-2 ${networkOk ? 'text-slate-700 cursor-pointer' : 'text-slate-400 cursor-not-allowed'
+              }`}
+            title={networkOk ? 'F1: dự báo AADT cho mọi cạnh của mạng drive' : 'capability network_aadt: unavailable'}
+          >
+            <input
+              type="checkbox"
+              checked={filters.show_network && networkOk}
+              disabled={!networkOk}
+              onChange={(e) => onChangeFilters({ ...filters, show_network: e.target.checked })}
+              className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 h-3.5 w-3.5"
+            />
+            <span className="font-medium">
+              AADT toàn mạng <span className="font-mono text-[10px] text-slate-400">F1</span>
+            </span>
           </label>
 
           <label

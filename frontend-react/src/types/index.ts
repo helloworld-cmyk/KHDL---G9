@@ -5,6 +5,12 @@ export interface Capabilities {
   spatial?: boolean | { available?: boolean; enabled?: boolean; reason?: string };
   graph?: boolean | { available?: boolean; enabled?: boolean; reason?: string };
   predict?: boolean | { available?: boolean; enabled?: boolean; reason?: string };
+  quality?: boolean | { available?: boolean; enabled?: boolean; reason?: string };
+  network_aadt?: boolean | { available?: boolean; enabled?: boolean; reason?: string };
+  context?: boolean | { available?: boolean; enabled?: boolean; reason?: string };
+  bottleneck?: boolean | { available?: boolean; enabled?: boolean; reason?: string };
+  bottleneck_nodes?: boolean | { available?: boolean; enabled?: boolean; reason?: string };
+  placement?: boolean | { available?: boolean; enabled?: boolean; reason?: string };
   [key: string]: any;
 }
 
@@ -232,5 +238,84 @@ export interface FilterState {
   show_cluster: boolean;
   show_lisa: boolean;
   show_graph: boolean;
+  /** F1: lớp "AADT toàn mạng" trên tab Bản đồ (7.8). */
+  show_network: boolean;
   limit: number;
 }
+
+// ---- GeoJSON dùng chung cho các lớp mở rộng (F1, F8) ----
+
+export interface GeoJsonGeometry {
+  type: string;
+  coordinates: any;
+}
+
+export interface GeoFeature<P = Record<string, any>> {
+  type: 'Feature';
+  geometry: GeoJsonGeometry | null;
+  properties: P;
+}
+
+/** F1 /layers/network-aadt: một cạnh của outputs/network_aadt/<city>.parquet (7.8). */
+export interface NetworkAadtProperties {
+  edge_id: string;
+  osm_type: string | null;
+  /** false = loại đường dưới ngưỡng số máy đếm: không dự báo, tô xám. */
+  trong_pham_vi: boolean;
+  predicted_aadt: number | null;
+  q10: number | null;
+  q90: number | null;
+  model_version: string | null;
+}
+
+export type NetworkAadtFeature = GeoFeature<NetworkAadtProperties>;
+
+/** Trả về của /layers/network-aadt: trang đầu có thể bị cắt theo `limit` của backend. */
+export interface NetworkAadtResult {
+  features: NetworkAadtFeature[];
+  total: number;
+  truncated: boolean;
+}
+
+/** F8 /bottleneck/stations: một dòng của vc_stations.parquet (7.3 M1). */
+export interface BottleneckStationProperties {
+  city: string;
+  location_id: string;
+  year: number;
+  metric_type: string;
+  direction: string;
+  flow_scope: string;
+  osm_type: string | null;
+  edge_id: string | null;
+  lanes_used: number | null;
+  lanes_imputed: boolean | null;
+  capacity_vph: number | null;
+  k: number | null;
+  peak_vph: number | null;
+  vc_doan: number | null;
+  co_den: boolean | null;
+  vc_co_den: number | null;
+  vc_rank_city: number | null;
+  lon: number | null;
+  lat: number | null;
+}
+
+export type BottleneckStationFeature = GeoFeature<BottleneckStationProperties>;
+
+/** F8 /bottleneck/cuts: một phần tử (cạnh hoặc nút) của lát cắt nhỏ nhất (7.3 M2/M2b). */
+export interface BottleneckCutProperties {
+  city: string;
+  cut_id: string;
+  zone_pair: string;
+  bien_the: 'chi_doan' | 'co_nut';
+  edge_id: string | null;
+  node_id: string | null;
+  osm_type: string | null;
+  bridge: boolean | null;
+  tunnel: boolean | null;
+  capacity_vph: number | null;
+  has_counter: boolean | null;
+  observed_peak_vph: number | null;
+}
+
+export type BottleneckCutFeature = GeoFeature<BottleneckCutProperties>;
