@@ -43,7 +43,7 @@ class StepTableTests(unittest.TestCase):
         ctx = flow.RunContext(Path("/tmp/D"), "20261120T000000Z", Path("/tmp/D/workspace/ID"), "http://x")
         names = [step.name for step in flow.build_steps()]
         self.assertEqual(names, [
-            "fetch", "lake_push", "parse", "quality_gate", "build",
+            "fetch", "lake_push", "parse", "quality_gate", "build", "station_review",
             "eda", "temporal", "graph", "spatial", "train", "publish", "reload",
         ])
         # Bước cuối là builtin reload (không phải module).
@@ -61,6 +61,16 @@ class StepTableTests(unittest.TestCase):
         self.assertEqual(command[command.index("--base-url") + 1], "http://mw:8765")
         self.assertIn("--no-ack", next(s for s in flow.build_steps() if s.name == "parse").command(ctx))
 
+    def test_station_review_command_uses_workspace_paths(self):
+        ctx = flow.RunContext(Path("/tmp/D"), "ID", Path("/tmp/D/workspace/ID"), "u")
+        step = next(s for s in flow.build_steps() if s.name == "station_review")
+        self.assertEqual(step.module, "assets.station_review")
+        self.assertEqual(step.command(ctx), [
+            sys.executable, "-m", "assets.station_review",
+            "--input", str(ctx.parquet),
+            "--output", str(ctx.workspace / "outputs" / "quality"),
+        ])
+
     def test_spatial_command_matches_plan(self):
         ctx = flow.RunContext(Path("/tmp/D"), "ID", Path("/tmp/D/workspace/ID"), "u")
         spatial = next(s for s in flow.build_steps() if s.name == "spatial")
@@ -71,7 +81,9 @@ class StepTableTests(unittest.TestCase):
     def test_graph_command_default_and_env_source(self):
         ctx = flow.RunContext(Path("/tmp/D"), "ID", Path("/tmp/D/workspace/ID"), "u")
         graph = next(s for s in flow.build_steps() if s.name == "graph")
-        self.assertNotIn("--graph-source", graph.command(ctx))
+        with mock.patch.dict(os.environ, {"PIPELINE_GRAPH_SOURCE": ""}):
+            command = graph.command(ctx)
+        self.assertEqual(command[command.index("--graph-source") + 1], str(ctx.data_dir / "network" / "graph"))
         with mock.patch.dict(os.environ, {"PIPELINE_GRAPH_SOURCE": "data/network/features"}):
             command = graph.command(ctx)
         self.assertEqual(command[command.index("--graph-source") + 1], "data/network/features")
@@ -90,7 +102,7 @@ class TierSelectionTests(unittest.TestCase):
     def test_2a_list_matches_plan(self):
         self.assertEqual(
             set(flow.enabled_steps(flow.Tier.A2)),
-            {"fetch", "parse", "quality_gate", "build", "train", "publish", "reload"},
+            {"fetch", "parse", "quality_gate", "build", "station_review", "train", "publish", "reload"},
         )
 
     def test_analysis_steps_start_at_2b(self):
@@ -228,6 +240,25 @@ class ExitCodeTests(unittest.TestCase):
         self.assertEqual(summary["steps"][0]["status"], flow.StepStatus.SKIPPED)
         self.assertEqual(summary["steps"][0]["message"], "lý do bỏ qua")
         self.assertEqual(summary["steps"][1]["status"], flow.StepStatus.SUCCESS)
+
+    def test_empty_station_review_is_skipped_and_train_runs(self):
+        import pandas as pd
+
+        from assets.station_review import REQUIRED_COLUMNS
+
+        def build(ctx):
+            ctx.parquet.parent.mkdir(parents=True)
+            pd.DataFrame(columns=REQUIRED_COLUMNS).to_parquet(ctx.parquet, index=False)
+            return 0, "", "", 0.0
+
+        review = next(s for s in flow.build_steps() if s.name == "station_review")
+        steps = [flow.Step("build", None, builtin=build), review, fake_step("train", 0, "trained")]
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = run_with_steps(steps, Path(tmp), "R0")
+        self.assertEqual(summary["status"], flow.RunStatus.SUCCESS)
+        self.assertEqual(summary["steps"][1]["status"], flow.StepStatus.SKIPPED)
+        self.assertIn("Input parquet has 0 rows", summary["steps"][1]["message"])
+        self.assertEqual(summary["steps"][2]["status"], flow.StepStatus.SUCCESS)
 
     def test_other_code_stops_and_marks_not_run(self):
         steps = [fake_step("parse", 1, "boom"), fake_step("build", 0, "ok")]

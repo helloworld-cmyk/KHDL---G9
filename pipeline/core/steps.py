@@ -1,4 +1,4 @@
-"""Bảng 12 bước của pipeline (3B.3) và bước ``reload`` dựng sẵn.
+"""Bảng bước của pipeline (3B.3), gồm bước ``reload`` dựng sẵn.
 
 Bảng bước là *dữ liệu* (danh sách ``Step``); thêm, bớt hay đổi bước chỉ sửa ở đây,
 bộ chạy (``runner``) không phải đổi — đóng với sửa đổi, mở với mở rộng.
@@ -148,18 +148,16 @@ def run_reload_step(ctx: RunContext) -> StepOutcome:
 
 
 def _graph_command(py: str) -> CommandFactory:
-    """Lệnh bước ``graph``; ``PIPELINE_GRAPH_SOURCE`` trỏ nguồn đặc trưng cạnh offline."""
+    """Đọc bảng GD2 đã tính sẵn từ thư mục dữ liệu của lần chạy."""
 
     def command(c: RunContext) -> list[str]:
-        args = [
+        source = os.environ.get("PIPELINE_GRAPH_SOURCE") or str(c.data_dir / "network" / "graph")
+        return [
             py, "-m", "assets.graph_features",
             "--input", str(c.parquet),
             "--output", str(c.workspace / "outputs" / "graph"),
+            "--graph-source", source,
         ]
-        source = os.environ.get("PIPELINE_GRAPH_SOURCE")
-        if source:
-            args += ["--graph-source", source]
-        return args
 
     return command
 
@@ -178,7 +176,7 @@ def _analysis_step(name: str, module: str, input_arg: str, output_rel: str) -> S
 
 
 def build_steps() -> list[Step]:
-    """12 bước theo đúng thứ tự và lệnh ở 3B.3 (bước 0 ``init`` là lệnh riêng)."""
+    """Các bước theo thứ tự ở 3B.3 (bước 0 ``init`` là lệnh riêng)."""
     py = sys.executable
     return [
         Step(
@@ -230,6 +228,7 @@ def build_steps() -> list[Step]:
                 "--run-id", c.run_id,
             ],
         ),
+        _analysis_step("station_review", "assets.station_review", "--input", "outputs/quality"),
         _analysis_step("eda", "assets.eda", "--input", "outputs/eda"),
         _analysis_step("temporal", "assets.temporal", "--input", "outputs/temporal"),
         Step("graph", "assets.graph_features", command=_graph_command(py)),

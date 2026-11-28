@@ -22,6 +22,7 @@ from . import placement, placement_candidates as f2, train_traffic_model as mode
 
 CITIES = ('Madrid', 'London', 'Rennes')
 METHODS = ('f2', 'ngau_nhien', 'duong_lon_truoc', 'trai_deu_dia_ly')
+SAME_COUNT = 'cung_so_may'
 SEEDS = range(42, 52)
 K = placement.DEFAULT_BUDGET
 PRIMARY = 'mae_log10_co_trong_so'
@@ -168,13 +169,13 @@ def tier_quotas(current: pd.DataFrame, pool: pd.DataFrame, km: pd.Series, pooled
     return dict(zip(TIERS, added.tolist()))
 
 
-def spread(current: np.ndarray, pool: np.ndarray, points: np.ndarray) -> np.ndarray:
+def spread(current: np.ndarray, pool: np.ndarray, points: np.ndarray, budget: int) -> np.ndarray:
     if not len(current) or not len(pool):
         return np.array([], dtype=int)
     coords = points[pool]
     nearest = cKDTree(points[current]).query(coords)[0]
     picked = []
-    for _ in range(min(K, len(pool))):
+    for _ in range(min(budget, len(pool))):
         best = nearest.argmax()  # pool đã sắp theo location_id.
         picked.append(best)
         nearest = np.minimum(nearest, np.linalg.norm(coords - coords[best], axis=1))
@@ -182,12 +183,9 @@ def spread(current: np.ndarray, pool: np.ndarray, points: np.ndarray) -> np.ndar
     return pool[picked]
 
 
-def pick_sites(city: CityData, split: Split, pooled_sd: pd.Series, seed: int) -> dict[str, np.ndarray]:
+def pick_sites(city: CityData, split: Split, pooled_sd: pd.Series, seed: int,
+               *, same_count: bool = False) -> dict[str, np.ndarray]:
     current, pool = city.stations.iloc[split.current], city.stations.iloc[split.pool]
-    size = min(K, len(pool))
-    random = np.random.default_rng(np.random.SeedSequence([seed, 1])).choice(split.pool, size, replace=False)
-    road_first = pool.sort_values('tang', key=lambda col: col.map(dict(zip(TIERS, range(len(TIERS))))),
-                                 kind='stable').index.to_numpy()[:K]
     f2_positions = np.array([], dtype=int)
     if len(current) and len(pool):
         # Chỉ current đi vào tính SD và chuẩn hoá. Pool chỉ cung cấp đặc trưng vị trí.
@@ -197,8 +195,14 @@ def pick_sites(city: CityData, split: Split, pooled_sd: pd.Series, seed: int) ->
         ranked = pool.assign(diem=scores).sort_values(['diem', 'location_id'], ascending=[False, True])
         order = ranked.index.to_numpy()
         f2_positions = order[f2.select_sites(ranked, city.points[order], quotas)]
+    budget = len(f2_positions) if same_count else K
+    random = np.random.default_rng(np.random.SeedSequence([seed, 1])).choice(
+        split.pool, min(budget, len(pool)), replace=False,
+    )
+    road_first = pool.sort_values('tang', key=lambda col: col.map(dict(zip(TIERS, range(len(TIERS))))),
+                                 kind='stable').index.to_numpy()[:budget]
     return {'f2': f2_positions, 'ngau_nhien': random, 'duong_lon_truoc': road_first,
-            'trai_deu_dia_ly': spread(split.current, split.pool, city.points)}
+            'trai_deu_dia_ly': spread(split.current, split.pool, city.points, budget)}
 
 
 def fit_mae(stations: pd.DataFrame, train: np.ndarray, test: np.ndarray, weights: np.ndarray) -> float:
@@ -226,21 +230,25 @@ def estimate_flow(stations: pd.DataFrame, train: np.ndarray, km: pd.Series) -> t
     return abs(float(error)), coverage, ''
 
 
-def score_split(city: CityData, split: Split, seed: int, pooled_sd: pd.Series) -> list[dict]:
-    choices = pick_sites(city, split, pooled_sd, seed)
+def score_split(city: CityData, split: Split, seed: int, pooled_sd: pd.Series,
+                *, same_count: bool = False) -> list[dict]:
+    choices = pick_sites(city, split, pooled_sd, seed, same_count=same_count)
+    budget = len(choices['f2']) if same_count else K
     stations = city.stations
     test_types = stations.iloc[split.test].osm_type
     weights = co_cau.gan_trong_so(test_types, co_cau.trong_so_theo_loai(test_types, co_cau.ty_le_mang(city.road_km)))
     rows = []
     for method, picks in choices.items():
-        run = dict(city.metadata, chuc_nang='F2', loai_dong='luot', seed=seed, k=K,
+        run = dict(city.metadata, chuc_nang='F2', loai_dong='luot', seed=seed, k=budget,
                    phuong_phap=method, so_may_chon=len(picks), so_may_hien_co=len(split.current),
                    so_ung_vien=len(split.pool), so_may_danh_gia=len(split.test))
         reason = ''
         if not len(split.current):
             reason = 'khong_co_may_hien_co'
-        elif len(picks) != K:
-            reason = 'thieu_ung_vien' if len(split.pool) < K else 'gioi_han_tang_hoac_2km'
+        elif budget == 0:
+            reason = 'f2_khong_chon_duoc_may'
+        elif len(picks) != budget:
+            reason = 'thieu_ung_vien' if len(split.pool) < budget else 'gioi_han_tang_hoac_2km'
         elif not weights.sum() > 0:
             reason = 'khong_co_trong_so_danh_gia'
         if reason:
@@ -255,10 +263,14 @@ def score_split(city: CityData, split: Split, seed: int, pooled_sd: pd.Series) -
     return rows
 
 
-def summarize(runs: pd.DataFrame, version: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+def summarize(runs: pd.DataFrame, version: str, *, same_count: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
     common = dict(chuc_nang='F2', phuong_phap='f2_so_voi_ngau_nhien', thuoc_do=DIFFERENCE,
                   k=K, che_do_cqr='hai_diem_khoang_trong', data_version=version)
     primary = runs.loc[runs.thuoc_do.eq(PRIMARY) & runs.phuong_phap.isin(['f2', 'ngau_nhien'])]
+    if same_count:
+        common['phuong_phap'] = SAME_COUNT
+        del common['k']
+        budget_by_split = primary.loc[primary.phuong_phap.eq('f2')].set_index(['city', 'seed']).k
     mae = primary.pivot(index=['city', 'seed'], columns='phuong_phap', values='gia_tri')
     differences = (mae.ngau_nhien - mae.f2).unstack('city').reindex(index=SEEDS, columns=CITIES)
     # Chỉ tạo chênh lệch của một seed khi có đủ cả ba thành phố.
@@ -266,7 +278,8 @@ def summarize(runs: pd.DataFrame, version: str) -> tuple[pd.DataFrame, pd.DataFr
     pairs, summaries = [], []
     for city, series in differences.items():
         for seed, value in series.items():
-            pairs.append(dict(common, loai_dong='chenh_lech', city=city, seed=seed, gia_tri=value,
+            budget = budget_by_split.get((city, seed)) if same_count else K
+            pairs.append(dict(common, loai_dong='chenh_lech', city=city, seed=seed, gia_tri=value, k=budget,
                               ket_luan='hop_le' if pd.notna(value) else 'chua_du_du_lieu'))
         valid = series.dropna().to_numpy()
         mean = valid.mean() if len(valid) else np.nan
@@ -287,7 +300,7 @@ def summarize(runs: pd.DataFrame, version: str) -> tuple[pd.DataFrame, pd.DataFr
     return pd.DataFrame.from_records(pairs), pd.DataFrame.from_records(summaries)
 
 
-def plot_results(runs: pd.DataFrame, pairs: pd.DataFrame, path: Path) -> None:
+def plot_results(runs: pd.DataFrame, pairs: pd.DataFrame, path: Path, *, same_count: bool = False) -> None:
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
 
@@ -310,23 +323,59 @@ def plot_results(runs: pd.DataFrame, pairs: pd.DataFrame, path: Path) -> None:
     differences.set_title('MAE ngẫu nhiên trừ MAE F2 trên cùng tập đánh giá')
 
     primary = runs.loc[runs.thuoc_do.eq(PRIMARY)]
-    method_names = ('F2', 'Ngẫu nhiên', 'Đường lớn trước', 'Trải đều địa lý')
-    for i, city in enumerate(CITIES):
-        chosen = primary.loc[primary.city.eq(city)]
-        full = chosen.so_may_chon.eq(K).groupby(chosen.phuong_phap).sum().reindex(METHODS)
-        counts.bar(np.arange(len(METHODS)) + (i-1) * 0.24, full, 0.23, label=city,
-                   color=['#29678d', '#bf7b32', '#4e8570'][i])
-    counts.set_xticks(np.arange(len(METHODS)), method_names)
-    counts.set_ylim(0, 11.5)
-    counts.set_ylabel('Số lượt chọn đủ 25')
+    colors = ['#29678d', '#bf7b32', '#4e8570']
+    if same_count:
+        for city, color in zip(CITIES, colors):
+            chosen = primary.loc[primary.city.eq(city) & primary.phuong_phap.eq('f2')]
+            counts.plot(chosen.seed, chosen.k, marker='o', color=color, label=city)
+        counts.set_xticks(list(SEEDS))
+        counts.set_ylim(0, K + 4)
+        counts.set_xlabel('Seed')
+        counts.set_ylabel('Số máy thêm (k_f2)')
+        differences.set_title('MAE ngẫu nhiên trừ MAE F2 khi chọn cùng số máy')
+    else:
+        method_names = ('F2', 'Ngẫu nhiên', 'Đường lớn trước', 'Trải đều địa lý')
+        for i, (city, color) in enumerate(zip(CITIES, colors)):
+            chosen = primary.loc[primary.city.eq(city)]
+            full = chosen.so_may_chon.eq(K).groupby(chosen.phuong_phap).sum().reindex(METHODS)
+            counts.bar(np.arange(len(METHODS)) + (i-1) * 0.24, full, 0.23, label=city, color=color)
+        counts.set_xticks(np.arange(len(METHODS)), method_names)
+        counts.set_ylim(0, 11.5)
+        counts.set_ylabel('Số lượt chọn đủ 25')
     counts.legend(ncol=3, loc='upper center', frameon=False)
     figure.savefig(path, dpi=160)
+
+
+def check_registered_baseline(baseline: pd.DataFrame, runs: pd.DataFrame) -> None:
+    key = ['city', 'seed']
+    fields = ['year', 'so_may_hien_co', 'so_ung_vien', 'so_may_chon', 'so_may_danh_gia',
+              'che_do_f5', 'che_do_cqr', 'ngay_n0', 'sha256_n0', 'sha256_d1', 'sha256_f5', 'sha256_km', 'data_version']
+    old_f2 = baseline.loc[baseline.loai_dong.eq('luot') & baseline.thuoc_do.eq(PRIMARY)
+                          & baseline.phuong_phap.eq('f2'), key + fields]
+    new_f2 = runs.loc[runs.thuoc_do.eq(PRIMARY) & runs.phuong_phap.eq('f2'), key + fields]
+    old_f2 = old_f2.astype('string').set_index(key, verify_integrity=True).sort_index()
+    new_f2 = new_f2.astype('string').fillna('').set_index(key, verify_integrity=True).sort_index()
+    if len(old_f2) != len(CITIES) * len(SEEDS) or not old_f2.equals(new_f2):
+        raise ValueError('The matched-count analysis must use the registered inputs, splits and F2 counts')
 
 
 def build(args: argparse.Namespace) -> pd.DataFrame:
     network = {city: args.network / f'{city.casefold()}_edges.parquet' for city in CITIES}
     for path in (args.input, args.road_lengths, args.station_context, *network.values()):
         f2.require_file(path)
+    csv_path = args.output / 'danh_gia.csv'
+    baseline = None
+    if args.same_count:
+        f2.require_file(csv_path)
+    if csv_path.is_file():
+        existing = pd.read_csv(csv_path, dtype=str, keep_default_na=False)
+        if existing.columns.to_list() != OUTPUT_COLUMNS:
+            raise ValueError('Unexpected columns in the existing F2 evaluation CSV')
+        supplementary = existing.phuong_phap.eq(SAME_COUNT)
+        if args.same_count:
+            baseline = existing.loc[~supplementary]
+        elif supplementary.any():
+            raise ValueError('Use another output directory to replay the registered K=25 analysis')
     version = f2.file_fingerprint(args.input)
     lengths = pd.read_csv(args.road_lengths, usecols=['city', 'loai', 'km'])
     if (lengths.duplicated(['city', 'loai']).any() or lengths[['city', 'loai']].isna().any().any()
@@ -382,22 +431,30 @@ def build(args: argparse.Namespace) -> pd.DataFrame:
             references = [data.stations.iloc[splits[city].current][['tang', 'aadt']] for city, data in cities.items()]
             pooled_sd = pd.concat([background, *references]).groupby('tang').aadt.std()
             for city, data in cities.items():
-                records.extend(score_split(data, splits[city], seed, pooled_sd))
+                records.extend(score_split(data, splits[city], seed, pooled_sd, same_count=args.same_count))
             print(f'F2 evaluation seed {seed}: finished {len(CITIES) * len(METHODS)} runs', flush=True)
     runs = pd.DataFrame.from_records(records)
-    pairs, summaries = summarize(runs, version)
-    result = pd.concat([runs, pairs, summaries], ignore_index=True).reindex(columns=OUTPUT_COLUMNS)
-    for column in ('year', 'seed', 'so_may_hien_co', 'so_ung_vien', 'so_may_chon', 'so_may_danh_gia',
+    pairs, summaries = summarize(runs, version, same_count=args.same_count)
+    output_runs = runs
+    if baseline is not None:
+        check_registered_baseline(baseline, runs)
+        output_runs = runs.assign(loai_dong='luot_' + runs.phuong_phap, phuong_phap=SAME_COUNT)
+    result = pd.concat([output_runs, pairs, summaries], ignore_index=True).reindex(columns=OUTPUT_COLUMNS)
+    for column in ('year', 'seed', 'k', 'so_may_hien_co', 'so_ung_vien', 'so_may_chon', 'so_may_danh_gia',
                    'so_luot_hop_le', 'so_nhom_loai'):
         result[column] = result[column].astype('Int64')
     figures = args.output / 'fig'
     figures.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=args.output, prefix='.placement-eval-') as directory:
         staging = Path(directory)
-        result.to_csv(staging / 'danh_gia.csv', index=False, lineterminator='\n')
-        plot_results(runs, pairs, staging / 'mae_f2.png')
-        (staging / 'danh_gia.csv').replace(args.output / 'danh_gia.csv')
-        (staging / 'mae_f2.png').replace(figures / 'mae_f2.png')
+        staged_csv = staging / csv_path.name
+        if baseline is not None:
+            baseline.to_csv(staged_csv, index=False, lineterminator='\n')
+        result.to_csv(staged_csv, index=False, lineterminator='\n', mode='a', header=baseline is None)
+        figure = 'mae_f2_cung_so_may.png' if args.same_count else 'mae_f2.png'
+        plot_results(runs, pairs, staging / figure, same_count=args.same_count)
+        staged_csv.replace(csv_path)
+        (staging / figure).replace(figures / figure)
     return summaries
 
 
@@ -406,6 +463,7 @@ def main(argv: list[str] | None = None) -> int:
     for name in ('input', 'network', 'road-lengths', 'station-context', 'output'):
         parser.add_argument(f'--{name}', type=Path, required=True)
     parser.add_argument('--station-review', type=Path)
+    parser.add_argument('--same-count', action='store_true', help='Append the matched-count follow-up to the existing CSV')
     try:
         summary = build(parser.parse_args(argv))
     except placement.MissingInputs as exc:
