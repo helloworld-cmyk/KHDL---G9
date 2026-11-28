@@ -95,14 +95,88 @@ Lần đầu chạy lệnh trên, Docker build cả MinIO từ mã nguồn nên 
 Chạy pipeline một lần (dịch vụ không thường trực, nằm sau profile `pipeline`):
 
 ```bash
-# mock-web phục vụ đợt 1 (ghi đè RELEASE_NAME trong .env), rồi chạy pipeline.
-RELEASE_NAME=release_1.json docker compose up -d mock-web
+# Đổi đợt bằng cách sửa RELEASE_NAME trong .env (release_0 … release_3), KHÔNG đặt
+# RELEASE_NAME=... trước docker compose: PowerShell/Windows không truyền biến đó vào Compose.
+#   RELEASE_NAME=release_1.json
+docker compose up -d --wait --force-recreate mock-web
 docker compose --profile pipeline run --rm pipeline
 ```
 
+Trên Windows, sửa `.env` bằng Notepad/VS Code rồi lưu, sau đó chạy hai lệnh trên trong PowerShell. Cú pháp bash `RELEASE_NAME=release_1.json docker compose up` không chạy trong PowerShell (và dễ quên khi mở phiên mới); sửa `.env` là cách chắc chắn. Kiểm nhãn đợt trên <http://127.0.0.1:8765> sau khi tạo lại `mock-web`.
+
 Nấc của lần chạy lấy từ `PIPELINE_TIER` trong `.env` (mặc định `2b`, đủ bốn bước phân tích; đặt `2c` khi cần bước `lake_push`), có thể ghi đè ngay trong lệnh: `docker compose --profile pipeline run --rm -e PIPELINE_TIER=2c pipeline`.
 
-`mock-web` nằm trong cùng stack: cổng 8765, `datasets/` mount read-only, đổi đợt bằng `RELEASE_NAME` (`release_0` … `release_3`). Pipeline chờ `mock-web` healthy và luôn crawl `http://mock-web:8765`; chỉ khi muốn crawl một `fake_crawl` chạy trực tiếp trên máy host thay cho service thì thêm `-e MOCK_WEB_URL=http://host.docker.internal:8765` vào lệnh `docker compose run` (đừng chạy đồng thời với `fake_crawl/compose.local.yaml` vì cùng cổng 8765). Sau khi pipeline publish, backend nạp release mới ở lần khởi động kế tiếp: `docker compose restart backend`.
+`mock-web` nằm trong cùng stack: cổng 8765, `datasets/` mount read-only, đổi đợt bằng `RELEASE_NAME` (`release_0` … `release_3`). Pipeline chờ `mock-web` healthy và luôn crawl `http://mock-web:8765`; chỉ khi muốn crawl một `fake_crawl` chạy trực tiếp trên máy host thay cho service thì thêm `-e MOCK_WEB_URL=http://host.docker.internal:8765` vào lệnh `docker compose run` (đừng chạy đồng thời với `fake_crawl/compose.local.yaml` vì cùng cổng 8765).
+
+**Sau mỗi lần xuất bản, tự khởi động lại backend.** Trong container bước `reload` luôn `skipped`, nên backend chỉ nạp release mới ở lần khởi động kế tiếp:
+
+```bash
+docker compose restart backend
+```
+
+### Windows: chạy `pipeline init` trên máy
+
+Trên Windows, `pipeline init` chạy trong Docker rất chậm vì `./datasets` và `./data` là thư mục gắn từ máy (bind mount); bước `fetch` của `init` có thể quá 3.600 giây và bị timeout. Chạy `init` một lần trên máy host (đo được khoảng 27 phút), sau đó mới dùng Compose cho các đợt sau.
+
+Điều kiện: đã cài Docker Desktop, Python 3.11 và [`uv`](https://docs.astral.sh/uv/). MinIO và `mock-web` phải đang chạy ở đợt nền `release_0`:
+
+```powershell
+# 1) Trong .env: đặt RELEASE_NAME=release_0.json, giữ S3_ACCESS_KEY/S3_SECRET_KEY của bạn.
+# 2) Dựng MinIO + bucket + mock web đợt nền (chưa cần backend/frontend).
+docker compose up -d --wait minio
+docker compose up minio-init          # chạy một lần tạo bucket rồi thoát
+docker compose up -d --wait mock-web
+
+# 3) Cài môi trường Python trên máy.
+uv sync
+uv pip install --no-deps -r requirements-pytrack.txt
+```
+
+Nạp `.env` vào phiên PowerShell hiện tại (Compose tự đọc `.env`, còn lệnh Python trên máy thì không):
+
+```powershell
+Get-Content .env | Where-Object { $_ -match '^\s*[^#][^=]*=' } | ForEach-Object {
+  $key, $value = $_ -split '=', 2
+  Set-Item "Env:$($key.Trim())" ($value.Trim().Trim('"'))
+}
+```
+
+Chạy `init` trên máy, rồi bật backend/dashboard:
+
+```powershell
+uv run python -m pipeline init --data-dir data --max-year 2024
+
+# Release nền đã publish lên MinIO; bật backend + dashboard (hoặc restart backend nếu đang chạy).
+docker compose up -d backend frontend
+docker compose restart backend
+```
+
+`init` tạo `data/`, kiểm `mock-web` đang ở `release_0`, rồi gọi pipeline lần đầu; đây là release nền có dữ liệu tới 2024 của cả 35 thành phố. Sau `init`, các đợt 1–3 chạy bằng Compose như mục trên; **không** chạy lại `init` trong container.
+
+### Cài lỗi (fault injection) trên Windows
+
+Cài lỗi cần một file override để truyền `--fault` vào lệnh `serve` của `mock-web`. Lưu file `tmp/mi21-fault.compose.yaml`:
+
+```yaml
+services:
+  mock-web:
+    command: ["python", "-m", "fake_crawl", "serve", "--host", "0.0.0.0", "--datasets", "/datasets", "--fault", "${MI21_FAULT:?choose a fault}"]
+```
+
+Phải truyền **cả hai** file Compose cho **cả** lệnh `up` và lệnh `run`. Nếu chỉ truyền cho `up`, `docker compose run` sẽ dựng lại `mock-web` theo `docker-compose.yml` gốc và mất `--fault`:
+
+```powershell
+$env:MI21_FAULT = 'negative-aadt'
+docker compose -f docker-compose.yml -f tmp/mi21-fault.compose.yaml up -d --wait --force-recreate mock-web
+docker compose -f docker-compose.yml -f tmp/mi21-fault.compose.yaml --profile pipeline run --rm pipeline
+```
+
+Lặp lại với `$env:MI21_FAULT = 'missing-column'`. Mỗi ca lỗi phải trả mã khác 0, `failed_step` là `quality_gate`, `publish` là `not_run` và `current.json` vẫn trỏ tới release cũ. Sau khi thử, tạo lại `mock-web` chỉ với `docker-compose.yml` để trở về phục vụ bình thường:
+
+```powershell
+docker compose up -d --wait --force-recreate mock-web
+```
+
 
 Mở dashboard ra ngoài lúc demo — chỉ cổng 5173, không mở cổng trên router. Dashboard không có đăng nhập nên chỉ bật đường hầm trong buổi demo rồi tắt:
 
