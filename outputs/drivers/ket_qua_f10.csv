@@ -1,0 +1,17 @@
+khoi,bien,mo_hinh,loai,n_dong,n_thanh_pho,n_nuoc,r2_adj_nen,r2_adj_khoi,muc_tang,muc_tang_hoan_vi_q95,p_hoan_vi,he_so,se_cr1,ci95_thap,ci95_cao,ket_luan,data_version
+gia_nhien_lieu,log_fuel_real,M-chinh,phep_thu,193,25,11,0.0,0.134588,0.134588,0.017078,0.000999,-0.183363,0.060454,-0.338791,-0.032367,giai_thich_duoc,6c4f0875dc6d
+gia_nhien_lieu,log_fuel_real,M-nam,phep_thu,193,25,11,0.374786,0.393606,0.01882,0.010246,0.016983,-0.157505,0.115374,-0.414331,0.096122,khong_du_chac,6c4f0875dc6d
+kinh_te,log_gdp_per_capita_real,M-chinh,phep_thu,162,24,11,0.0,0.001448,0.001448,0.011368,0.1998,-0.137419,0.126857,-0.335063,0.061298,khong_du_chac,6c4f0875dc6d
+kinh_te,log_gdp_per_capita_real,M-nam,phep_thu,162,24,11,0.36435,0.411724,0.047373,0.010859,0.000999,0.409292,0.102248,0.255913,0.562347,khong_du_chac,6c4f0875dc6d
+so_xe,log_cars_per_1000,M-chinh,phep_thu,181,25,11,0.0,-0.004281,-0.004281,0.001927,0.354645,-0.038904,0.069915,-0.143298,0.064606,khong_du_chac,6c4f0875dc6d
+so_xe,log_cars_per_1000,M-nam,phep_thu,181,25,11,0.370266,0.382076,0.01181,0.009765,0.034965,-0.10529,0.063103,-0.196,-0.015467,khong_du_chac,6c4f0875dc6d
+dan_so,log_population,M-chinh,phep_thu,193,25,11,0.0,0.208072,0.208072,0.015537,0.000999,-0.699337,0.279951,-1.275159,-0.134482,giai_thich_duoc,6c4f0875dc6d
+dan_so,log_population,M-nam,phep_thu,193,25,11,0.374786,0.395006,0.02022,0.017501,0.036963,0.508034,0.523048,-0.910341,1.914377,khong_du_chac,6c4f0875dc6d
+gia_nhien_lieu,log_fuel_real,M-chinh,mo_ta_4_khoi,160,24,11,0.0,0.315284,0.315284,,,-0.177728,0.04005,-0.266824,-0.093703,chi_mo_ta,6c4f0875dc6d
+kinh_te,log_gdp_per_capita_real,M-chinh,mo_ta_4_khoi,160,24,11,0.0,0.315284,0.315284,,,0.294038,0.131673,-0.010656,0.606489,chi_mo_ta,6c4f0875dc6d
+so_xe,log_cars_per_1000,M-chinh,mo_ta_4_khoi,160,24,11,0.0,0.315284,0.315284,,,-0.061425,0.046098,-0.183661,0.057837,chi_mo_ta,6c4f0875dc6d
+dan_so,log_population,M-chinh,mo_ta_4_khoi,160,24,11,0.0,0.315284,0.315284,,,-0.63958,0.386914,-1.723659,0.407153,chi_mo_ta,6c4f0875dc6d
+gia_nhien_lieu,log_fuel_real,M-nam,mo_ta_4_khoi,160,24,11,0.372628,0.475353,0.102725,,,-0.201066,0.126713,-0.654654,0.241695,chi_mo_ta,6c4f0875dc6d
+kinh_te,log_gdp_per_capita_real,M-nam,mo_ta_4_khoi,160,24,11,0.372628,0.475353,0.102725,,,0.309217,0.09444,0.164536,0.453872,chi_mo_ta,6c4f0875dc6d
+so_xe,log_cars_per_1000,M-nam,mo_ta_4_khoi,160,24,11,0.372628,0.475353,0.102725,,,-0.130099,0.055368,-0.277891,0.020647,chi_mo_ta,6c4f0875dc6d
+dan_so,log_population,M-nam,mo_ta_4_khoi,160,24,11,0.372628,0.475353,0.102725,,,0.568493,0.681472,-2.105424,3.165982,chi_mo_ta,6c4f0875dc6d
