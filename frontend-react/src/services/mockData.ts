@@ -11,7 +11,8 @@ import {
   PipelineStep,
   NetworkAadtFeature,
   BottleneckStationFeature,
-  BottleneckCutFeature
+  BottleneckCutFeature,
+  BottleneckNodeFeature
 } from '../types';
 import { FLOW_SCOPES } from '../config';
 
@@ -126,10 +127,13 @@ const OSM_TYPES = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'res
 const BASE_AADT: Record<string, number> = {
   motorway: 60000,
   trunk: 30000,
+  trunk_link: 14000,
   primary: 22000,
+  primary_link: 9000,
   secondary: 11000,
   tertiary: 6000,
-  residential: 1500
+  residential: 1500,
+  service: 3000
 };
 const POINT_COUNT = 400;
 const STEPS = ['fetch', 'lake_push', 'parse', 'quality_gate', 'build', 'eda', 'temporal', 'graph', 'spatial', 'train', 'reload'];
@@ -404,10 +408,10 @@ function getNetworkEdges(city: string, m: CityDef): NetworkAadtFeature[] {
   const pushEdge = (coords: [number, number][], roadClass: 'ring' | 'spoke' | 'local') => {
     const osm =
       roadClass === 'ring'
-        ? rng.choiceWeighted(['trunk', 'primary', 'secondary'], [0.2, 0.45, 0.35])
+        ? rng.choiceWeighted(['trunk', 'primary', 'secondary', 'trunk_link'], [0.25, 0.4, 0.25, 0.1])
         : roadClass === 'spoke'
-          ? rng.choiceWeighted(['primary', 'secondary', 'tertiary'], [0.35, 0.4, 0.25])
-          : rng.choiceWeighted(['tertiary', 'secondary', 'residential'], [0.35, 0.2, 0.45]);
+          ? rng.choiceWeighted(['primary', 'secondary', 'tertiary', 'primary_link'], [0.35, 0.35, 0.2, 0.1])
+          : rng.choiceWeighted(['tertiary', 'secondary', 'residential', 'service'], [0.35, 0.15, 0.35, 0.15]);
 
     // Loại đường nhỏ thường dưới ngưỡng số máy đếm → ngoài phạm vi model.
     const major = osm !== 'residential';
@@ -659,6 +663,58 @@ function getBottleneckCuts(city: string, m: CityDef): BottleneckCutFeature[] {
   }
 
   cutCache.set(city, features);
+  return features;
+}
+
+const nodeCache = new Map<string, BottleneckNodeFeature[]>();
+
+/**
+ * F8 M3: nút có đèn quanh tâm thành phố. Nút cổ chai ẩn là nút quá tải
+ * (Y > 1 − L/C) trong khi mọi đoạn dẫn vào đều có V/C < 1.
+ */
+function getBottleneckNodes(city: string, m: CityDef): BottleneckNodeFeature[] {
+  const cached = nodeCache.get(city);
+  if (cached) return cached;
+
+  const rng = createRng(`nodes_${city}`);
+  const cx = m.center ? m.center[0] : 24.94;
+  const cy = m.center ? m.center[1] : 60.17;
+  const prefix = city.slice(0, 3).toUpperCase();
+  const features: BottleneckNodeFeature[] = [];
+
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * 2 * Math.PI + rng.next() * 0.25;
+    const radius = 0.01 + rng.next() * 0.028;
+    const lon = cx + radius * Math.cos(angle);
+    const lat = cy + radius * 0.72 * Math.sin(angle);
+    // 0, 1: nút cổ chai ẩn; 2, 3: chỉ "có thể"; còn lại: nút bình thường.
+    const hidden = i === 0 || i === 1 ? 'chac' : i === 2 || i === 3 ? 'co_the' : null;
+    const y = hidden === 'chac' ? 0.96 + rng.next() * 0.22 : hidden === 'co_the' ? 0.9 + rng.next() * 0.06 : 0.55 + rng.next() * 0.3;
+    const measured = i === 0 || i === 4;
+
+    features.push({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [lon, lat] },
+      properties: {
+        city,
+        node_id: `${prefix}-HN${i + 1}`,
+        node_type: i % 3 === 0 ? 'signalised' : 'roundabout',
+        n_pha: 2 + Math.floor(rng.next() * 3),
+        y_critical: Number(y.toFixed(3)),
+        y_critical_q10: measured ? null : Number((y * (0.86 + rng.next() * 0.08)).toFixed(3)),
+        max_vc_doan_vao: Number((0.55 + rng.next() * 0.4).toFixed(3)),
+        nguon_luu_luong: measured ? 'do_that' : 'f1',
+        nut_co_chai_an: hidden,
+        lon,
+        lat
+      }
+    });
+  }
+
+  features.sort(
+    (a, b) => (b.properties.y_critical ?? -Infinity) - (a.properties.y_critical ?? -Infinity)
+  );
+  nodeCache.set(city, features);
   return features;
 }
 
@@ -946,6 +1002,14 @@ export const MockApi = {
     const all = getBottleneckCuts(city, m);
     const rows = bien_the ? all.filter((f) => f.properties.bien_the === bien_the) : all;
     return { features: rows.slice(0, limit), total: rows.length };
+  },
+
+  bottleneckNodes(params: { city: string; limit?: number }) {
+    const { city, limit = 5000 } = params;
+    const m = CITIES[city];
+    if (!m) throw new MockHttpError(404, 'city_not_found', `city ${city} not found`);
+    const features = getBottleneckNodes(city, m);
+    return { features: features.slice(0, limit), total: features.length };
   },
 
   modelSchema(): ModelSchema {

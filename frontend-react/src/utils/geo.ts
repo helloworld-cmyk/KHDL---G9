@@ -41,6 +41,41 @@ export function geometryPoint(geometry: GeoJsonGeometry | null | undefined): [nu
 /** Màu cạnh nằm ngoài phạm vi model (7.8): tô xám, không dự báo. */
 export const NETWORK_OUT_OF_SCOPE_COLOR = '#94a3b8';
 
+/**
+ * F1: độ phủ thực của khoảng 80% khi chia theo ô không gian 5 km (spatial CV,
+ * `outputs/network_aadt/danh_gia.csv`). G2 28/11 đặt ngưỡng 75–85% → 78,45% đạt.
+ */
+export const NETWORK_COVERAGE_PCT = 78.45;
+/** Ngưỡng G2: loại đường có độ phủ spatial dưới 75% bị đánh dấu "khoảng kém tin cậy". */
+export const NETWORK_COVERAGE_THRESHOLD_PCT = 75;
+/** Màu viền của loại đường kém tin cậy; khác màu xám của cạnh ngoài phạm vi. */
+export const NETWORK_LOW_CONFIDENCE_COLOR = '#7c3aed';
+
+/**
+ * Loại đường có độ phủ spatial dưới 75% (quyết định G2 của F1 ngày 28/11):
+ * service 60,50%, trunk_link 68,25%, primary_link 70,99%. Vẫn trong phạm vi model
+ * (có dự báo) nhưng khoảng 80% kém tin cậy hơn phần còn lại.
+ */
+export const NETWORK_LOW_CONFIDENCE_COVERAGE: Record<string, number> = {
+  service: 60.5,
+  trunk_link: 68.25,
+  primary_link: 70.99
+};
+
+export const NETWORK_LOW_CONFIDENCE_TYPES = Object.keys(NETWORK_LOW_CONFIDENCE_COVERAGE);
+
+/** true khi loại đường của cạnh F1 nằm trong nhóm "khoảng kém tin cậy". */
+export function isNetworkLowConfidenceType(osmType: string | null | undefined): boolean {
+  return osmType != null && osmType in NETWORK_LOW_CONFIDENCE_COVERAGE;
+}
+
+/** Độ phủ spatial của một loại đường kém tin cậy; null nếu loại đường không thuộc nhóm. */
+export function networkLowConfidenceCoverage(osmType: string | null | undefined): number | null {
+  if (osmType == null) return null;
+  const value = NETWORK_LOW_CONFIDENCE_COVERAGE[osmType];
+  return value ?? null;
+}
+
 const STOPS: [number, number, number][] = [
   [37, 99, 235], // xanh dương: AADT thấp
   [245, 158, 11], // hổ phách
@@ -86,6 +121,8 @@ export interface NetworkStats {
   total: number;
   inScope: number;
   outOfScope: number;
+  /** Cạnh trong phạm vi thuộc loại đường có độ phủ spatial < 75% ("khoảng kém tin cậy"). */
+  lowConfidence: number;
   withoutGeometry: number;
   min: number;
   max: number;
@@ -96,6 +133,7 @@ export interface NetworkStats {
 export function networkStats(features: NetworkAadtFeature[]): NetworkStats {
   const [min, max] = networkDomain(features);
   let inScope = 0;
+  let lowConfidence = 0;
   let withoutGeometry = 0;
   const widths: number[] = [];
 
@@ -103,6 +141,7 @@ export function networkStats(features: NetworkAadtFeature[]): NetworkStats {
     const p = f.properties;
     if (p.trong_pham_vi) {
       inScope += 1;
+      if (isNetworkLowConfidenceType(p.osm_type)) lowConfidence += 1;
       if (p.q10 != null && p.q90 != null) widths.push(Number(p.q90) - Number(p.q10));
     }
     if (!geometryLines(f.geometry).length) withoutGeometry += 1;
@@ -113,6 +152,7 @@ export function networkStats(features: NetworkAadtFeature[]): NetworkStats {
     total: features.length,
     inScope,
     outOfScope: features.length - inScope,
+    lowConfidence,
     withoutGeometry,
     min,
     max,

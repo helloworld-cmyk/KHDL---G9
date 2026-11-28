@@ -3,10 +3,13 @@ import { TrafficRow, FilterState, CityMeta, NetworkAadtFeature } from '../../typ
 import { MapLegend, NetworkAadtLegend, LISA_COLORS, CLUSTER_PAL } from './MapLegend';
 import { apiClient } from '../../services/apiClient';
 import {
+  NETWORK_LOW_CONFIDENCE_COLOR,
   NETWORK_OUT_OF_SCOPE_COLOR,
   geometryLines,
+  isNetworkLowConfidenceType,
   networkColor,
   networkDomain,
+  networkLowConfidenceCoverage,
   networkStats
 } from '../../utils/geo';
 import { RotateCcw, AlertTriangle, Info, X } from 'lucide-react';
@@ -99,9 +102,15 @@ const networkTooltip = (p: NetworkAadtFeature['properties']): string => {
   if (!p.trong_pham_vi || p.predicted_aadt === null) {
     return `${head}<br/><span style="color:#b45309">Ngoài phạm vi model</span> — loại đường chưa đủ máy đếm`;
   }
+  const coverage = networkLowConfidenceCoverage(p.osm_type);
+  const lowConfidence =
+    coverage !== null
+      ? `<br/><span style="color:#6d28d9">Khoảng kém tin cậy</span> — độ phủ spatial loại đường ${coverage.toFixed(1).replace('.', ',')}% &lt; 75%`
+      : '';
   return (
     `${head}<br/>Dự báo: <strong>${fmtNum(p.predicted_aadt)}</strong> xe/ngày` +
-    `<br/>Khoảng 80%: ${fmtNum(p.q10)} – ${fmtNum(p.q90)}`
+    `<br/>Khoảng 80%: ${fmtNum(p.q10)} – ${fmtNum(p.q90)}` +
+    lowConfidence
   );
 };
 
@@ -132,6 +141,9 @@ export const MapView: React.FC<MapViewProps> = ({
     () => (networkEdges ? networkStats(networkEdges) : null),
     [networkEdges]
   );
+  const selectedEdgeCoverage = selectedEdge
+    ? networkLowConfidenceCoverage(selectedEdge.properties.osm_type)
+    : null;
 
   // Available color modes based on filter checkboxes
   const activeModes = useMemo(() => {
@@ -483,8 +495,24 @@ export const MapView: React.FC<MapViewProps> = ({
       const inScope = p.trong_pham_vi && p.predicted_aadt != null;
       const color = inScope ? networkColor(p.predicted_aadt, domain) : NETWORK_OUT_OF_SCOPE_COLOR;
       const selected = selectedEdge?.properties.edge_id === p.edge_id;
+      // Loại đường có độ phủ spatial < 75% vẫn có dự báo nhưng khoảng kém tin cậy:
+      // vẽ viền tím đứt nét dưới cạnh để khác cả cạnh thường lẫn cạnh xám ngoài phạm vi.
+      const lowConfidence = inScope && isNetworkLowConfidenceType(p.osm_type);
 
       for (const positions of lines) {
+        if (lowConfidence) {
+          const casing = L.polyline(positions, {
+            color: NETWORK_LOW_CONFIDENCE_COLOR,
+            weight: selected ? 9 : 7,
+            opacity: 0.85,
+            dashArray: '6 4',
+            lineCap: 'round'
+          });
+          casing.bindTooltip(networkTooltip(p), { sticky: true });
+          casing.on('click', () => setSelectedEdge(feature));
+          group.addLayer(casing);
+        }
+
         const line = L.polyline(positions, {
           color: selected ? '#0f172a' : color,
           weight: selected ? 6 : inScope ? 3.5 : 2,
@@ -700,34 +728,44 @@ export const MapView: React.FC<MapViewProps> = ({
             </div>
 
             {selectedEdge.properties.trong_pham_vi && selectedEdge.properties.predicted_aadt != null ? (
-              <dl className="mt-2 space-y-1 text-[11px]">
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Dự báo</dt>
-                  <dd className="font-mono font-semibold text-slate-900">
-                    {fmtNum(selectedEdge.properties.predicted_aadt)} xe/ngày
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Khoảng 80%</dt>
-                  <dd className="font-mono text-slate-800">
-                    {fmtNum(selectedEdge.properties.q10)} – {fmtNum(selectedEdge.properties.q90)}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Độ rộng khoảng</dt>
-                  <dd className="font-mono text-slate-800">
-                    {selectedEdge.properties.q90 != null && selectedEdge.properties.q10 != null
-                      ? fmtNum(selectedEdge.properties.q90 - selectedEdge.properties.q10)
-                      : '—'}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">model_version</dt>
-                  <dd className="truncate font-mono text-slate-600">
-                    {selectedEdge.properties.model_version || '—'}
-                  </dd>
-                </div>
-              </dl>
+              <>
+                <dl className="mt-2 space-y-1 text-[11px]">
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-500">Dự báo</dt>
+                    <dd className="font-mono font-semibold text-slate-900">
+                      {fmtNum(selectedEdge.properties.predicted_aadt)} xe/ngày
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-500">Khoảng 80%</dt>
+                    <dd className="font-mono text-slate-800">
+                      {fmtNum(selectedEdge.properties.q10)} – {fmtNum(selectedEdge.properties.q90)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-500">Độ rộng khoảng</dt>
+                    <dd className="font-mono text-slate-800">
+                      {selectedEdge.properties.q90 != null && selectedEdge.properties.q10 != null
+                        ? fmtNum(selectedEdge.properties.q90 - selectedEdge.properties.q10)
+                        : '—'}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-500">model_version</dt>
+                    <dd className="truncate font-mono text-slate-600">
+                      {selectedEdge.properties.model_version || '—'}
+                    </dd>
+                  </div>
+                </dl>
+                {selectedEdgeCoverage !== null && (
+                  <p className="mt-2 rounded-md border border-violet-200 bg-violet-50 px-2 py-1.5 text-[10px] leading-snug text-violet-900">
+                    <strong>Khoảng kém tin cậy:</strong> loại đường{' '}
+                    <code>{selectedEdge.properties.osm_type}</code> có độ phủ spatial{' '}
+                    {selectedEdgeCoverage.toFixed(1).replace('.', ',')}% &lt; 75%. Dự báo vẫn dùng được
+                    nhưng khoảng 80% rộng hơn mặt bằng chung.
+                  </p>
+                )}
+              </>
             ) : (
               <p className="mt-2 text-[11px] font-semibold text-amber-700">
                 Ngoài phạm vi model — loại đường này chưa đủ máy đếm nên không dự báo.
@@ -747,7 +785,7 @@ export const MapView: React.FC<MapViewProps> = ({
 
       <div className="text-[11px] text-slate-500">
         Nền bản đồ: <strong>{BASEMAPS[selectedBasemap]?.name || 'OpenStreetMap'}</strong> (Miễn phí 100%, không yêu cầu API key). Click một điểm để xem popup chi tiết.
-        {networkOn && ' Lớp F1 vẽ mọi cạnh của mạng drive: cạnh xám nằm ngoài phạm vi model, không có dự báo.'}
+        {networkOn && ' Lớp F1 vẽ mọi cạnh của mạng drive: cạnh xám nằm ngoài phạm vi model, không có dự báo; viền tím đứt nét là loại đường có độ phủ spatial dưới 75% (khoảng kém tin cậy).'}
       </div>
     </div>
   );

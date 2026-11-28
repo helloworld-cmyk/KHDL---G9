@@ -319,3 +319,23 @@ export interface BottleneckCutProperties {
 }
 
 export type BottleneckCutFeature = GeoFeature<BottleneckCutProperties>;
+
+/** F8 M3 /bottleneck/nodes: một nút có đèn của outputs/bottleneck/nodes.parquet (7.3). */
+export interface BottleneckNodeProperties {
+  city: string;
+  node_id: string;
+  node_type: string | null;
+  n_pha: number | null;
+  /** Tổng tỷ số lưu lượng tới hạn Y của các pha; quá tải khi Y > 1 − L/C. */
+  y_critical: number | null;
+  /** Y tính bằng biên dưới q10 của F1 (lọc nhiễu); null khi nguồn là lưu lượng đo thật. */
+  y_critical_q10: number | null;
+  max_vc_doan_vao: number | null;
+  nguon_luu_luong: 'do_that' | 'f1';
+  /** 'chac' = quá tải cả theo q10; 'co_the' = chỉ quá tải theo dự báo trung tâm. */
+  nut_co_chai_an: 'chac' | 'co_the' | null;
+  lon: number | null;
+  lat: number | null;
+}
+
+export type BottleneckNodeFeature = GeoFeature<BottleneckNodeProperties>;

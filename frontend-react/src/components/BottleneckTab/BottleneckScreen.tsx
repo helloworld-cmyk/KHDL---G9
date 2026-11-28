@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Gauge, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import type {
   BottleneckCutFeature,
+  BottleneckNodeFeature,
+  BottleneckNodeProperties,
   BottleneckStationFeature,
   CityMeta,
   FilterState,
@@ -65,6 +67,24 @@ const cutTooltip = (f: BottleneckCutFeature): string => {
   );
 };
 
+/** Nhãn mức của nút cổ chai ẩn (F8 M3): 'chac' theo q10, 'co_the' theo dự báo trung tâm. */
+const hiddenClassLabel = (value: BottleneckNodeFeature['properties']['nut_co_chai_an']): string =>
+  value === 'chac' ? 'Chắc (q10 vẫn quá tải)' : value === 'co_the' ? 'Có thể (dự báo trung tâm)' : '—';
+
+const nodeSourceLabel = (value: BottleneckNodeProperties['nguon_luu_luong']): string =>
+  value === 'do_that' ? 'Lưu lượng đo thật' : 'Dự báo F1';
+
+const nodeTooltip = (f: BottleneckNodeFeature): string => {
+  const p = f.properties;
+  return (
+    `<strong>Nút ${p.node_id}</strong> · ${p.node_type || '—'} (${p.n_pha ?? '—'} pha)` +
+    `<br/>Y: <strong>${fmtVc(p.y_critical)}</strong>` +
+    (p.y_critical_q10 !== null ? ` · Y(q10): ${fmtVc(p.y_critical_q10)}` : '') +
+    `<br/>V/C đoạn vào lớn nhất: ${fmtVc(p.max_vc_doan_vao)}` +
+    `<br/>Nguồn: ${nodeSourceLabel(p.nguon_luu_luong)}`
+  );
+};
+
 /**
  * LA-3.3 — Màn hình F8 "Điểm nghẽn tiềm năng" (7.3):
  * bản đồ trạm tô theo V/C, cạnh/nút của lát cắt tô đậm, thanh trượt K và g,
@@ -89,9 +109,16 @@ export const BottleneckScreen: React.FC<BottleneckScreenProps> = ({
   const [cutsLoading, setCutsLoading] = useState(false);
   const [cutsError, setCutsError] = useState<string | null>(null);
 
+  const [nodes, setNodes] = useState<BottleneckNodeFeature[] | null>(null);
+  const [nodesLoading, setNodesLoading] = useState(false);
+  const [nodesError, setNodesError] = useState<string | null>(null);
+  const [showHiddenNodes, setShowHiddenNodes] = useState(true);
+
   const caps = health?.capabilities;
   const capabilityKnown = !!caps && 'bottleneck' in caps;
   const capOk = !capabilityKnown || capabilityOk(caps, 'bottleneck', false);
+  // LA-4.1: chỉ hiện khối nút cổ chai ẩn khi release có artifact nodes.parquet.
+  const nodesOk = capabilityOk(caps, 'bottleneck_nodes', false);
 
   const { city, year } = filters;
 
@@ -104,6 +131,12 @@ export const BottleneckScreen: React.FC<BottleneckScreenProps> = ({
   // Lát cắt không phụ thuộc năm nên chỉ bỏ khi đổi thành phố.
   useEffect(() => {
     setCuts(null);
+  }, [city]);
+
+  // Nút giao (M3) cũng không phụ thuộc năm.
+  useEffect(() => {
+    setNodes(null);
+    setNodesError(null);
   }, [city]);
 
   // V/C ở trạm: K là query param để backend tính lại; đổi K thì gọi lại sau 250 ms.
@@ -171,10 +204,58 @@ export const BottleneckScreen: React.FC<BottleneckScreenProps> = ({
     };
   }, [city, refreshKey, capOk]);
 
+  // Nút giao M3: chỉ gọi khi capability bottleneck_nodes bật; thiếu artifact thì ẩn khối.
+  useEffect(() => {
+    if (!capOk || !nodesOk) {
+      setNodes(null);
+      setNodesError(null);
+      return;
+    }
+    let cancelled = false;
+    setNodesLoading(true);
+    setNodesError(null);
+
+    apiClient
+      .bottleneckNodes({ city })
+      .then((res) => {
+        if (!cancelled) setNodes(res.features);
+      })
+      .catch((err: any) => {
+        if (!cancelled) {
+          setNodes([]);
+          setNodesError(
+            err instanceof ApiError ? err.message : err?.message || 'Không tải được nút giao M3'
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setNodesLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [city, refreshKey, capOk, nodesOk]);
+
   const summary = useMemo(() => vcSummary(stations ?? [], g), [stations, g]);
   const ranked = useMemo(
     () => rankStations(stations ?? [], g, TOP_BOTTLENECKS),
     [stations, g]
+  );
+
+  const hiddenNodes = useMemo(
+    () =>
+      (nodes ?? [])
+        .filter((f) => f.properties.nut_co_chai_an !== null)
+        .sort(
+          (a, b) =>
+            (b.properties.y_critical ?? -Infinity) - (a.properties.y_critical ?? -Infinity)
+        ),
+    [nodes]
+  );
+  const hiddenCertain = useMemo(
+    () => hiddenNodes.filter((f) => f.properties.nut_co_chai_an === 'chac').length,
+    [hiddenNodes]
   );
 
   const cutCounts = useMemo(() => {
@@ -228,6 +309,27 @@ export const BottleneckScreen: React.FC<BottleneckScreenProps> = ({
       });
     }
 
+    // LA-4.1: nút cổ chai ẩn (M3) đánh dấu riêng bằng màu tím; 'chắc' tô đặc,
+    // 'có thể' chỉ viền để không lẫn với trạm V/C và nút của lát cắt.
+    if (showHiddenNodes) {
+      for (const f of hiddenNodes) {
+        const p = f.properties;
+        if (p.lon === null || p.lat === null) continue;
+        const certain = p.nut_co_chai_an === 'chac';
+        points.push({
+          id: `hidden-${p.node_id}`,
+          lat: Number(p.lat),
+          lon: Number(p.lon),
+          color: certain ? '#6d28d9' : '#ede9fe',
+          radius: certain ? 9 : 7,
+          stroke: certain ? '#ffffff' : '#6d28d9',
+          weight: certain ? 3 : 2.5,
+          fillOpacity: certain ? 0.95 : 0.9,
+          tooltip: nodeTooltip(f)
+        });
+      }
+    }
+
     // Cạnh của lát cắt tô đậm; nút giao vẽ đè lên trên.
     for (const f of visibleCuts) {
       const p = f.properties;
@@ -261,7 +363,7 @@ export const BottleneckScreen: React.FC<BottleneckScreenProps> = ({
     }
 
     return { points, lines };
-  }, [stations, visibleCuts, g, selectedId]);
+  }, [stations, visibleCuts, hiddenNodes, showHiddenNodes, g, selectedId]);
 
   const resetSliders = () => {
     setK(K_DEFAULT);
@@ -444,12 +546,119 @@ export const BottleneckScreen: React.FC<BottleneckScreenProps> = ({
                   chiDoan={displayedCuts.chiDoan}
                   coNut={displayedCuts.coNut}
                   coNutNodes={displayedCuts.coNutNodes}
+                  hiddenNodes={showHiddenNodes ? hiddenNodes.length : 0}
+                  hiddenNodesCertain={showHiddenNodes ? hiddenCertain : 0}
                 />
               }
               minimalControls
               height={500}
             />
           </div>
+
+          {/* LA-4.1: nút cổ chai ẩn (M3) — chỉ hiện khi release có /bottleneck/nodes */}
+          {nodesOk && (
+            <div className="overflow-hidden rounded-xl border border-violet-200 bg-white shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-violet-100 bg-violet-50/60 px-4 py-3">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-800">
+                    Nút cổ chai ẩn (M3)
+                    <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 font-mono text-[11px] font-bold text-violet-800">
+                      {hiddenNodes.length}
+                    </span>
+                  </h3>
+                  <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-500">
+                    Nút quá tải Y &gt; 1 − L/C trong khi mọi đoạn dẫn vào đều có V/C &lt; 1. Chỉ nút
+                    <strong> chắc</strong> (quá tải cả khi tính bằng q10) mới vào danh sách chính; nút
+                    <strong> có thể</strong> chỉ quá tải theo dự báo trung tâm.
+                  </p>
+                </div>
+                <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={showHiddenNodes}
+                    onChange={(e) => setShowHiddenNodes(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-slate-300 text-violet-600 focus:ring-violet-500"
+                  />
+                  Hiện trên bản đồ
+                </label>
+              </div>
+
+              {nodesLoading && (
+                <p className="px-4 py-4 text-xs text-slate-500">Đang tải nút giao M3…</p>
+              )}
+
+              {nodesError && (
+                <div className="m-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600" />
+                  <span>Nút giao M3: {nodesError}</span>
+                </div>
+              )}
+
+              {!nodesLoading && !nodesError && hiddenNodes.length === 0 && (
+                <p className="px-4 py-4 text-xs text-slate-500">
+                  Release này có <code>nodes.parquet</code> nhưng chưa có nút cổ chai ẩn cho {city}.
+                </p>
+              )}
+
+              {hiddenNodes.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+                      <tr>
+                        <th className="px-3 py-2 font-semibold">Nút</th>
+                        <th className="px-3 py-2 font-semibold">Loại · pha</th>
+                        <th className="px-3 py-2 text-right font-semibold">Y</th>
+                        <th className="px-3 py-2 text-right font-semibold">Y(q10)</th>
+                        <th className="px-3 py-2 text-right font-semibold">V/C vào lớn nhất</th>
+                        <th className="px-3 py-2 font-semibold">Nguồn</th>
+                        <th className="px-3 py-2 font-semibold">Mức</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {hiddenNodes.map((f) => {
+                        const p = f.properties;
+                        const certain = p.nut_co_chai_an === 'chac';
+                        return (
+                          <tr key={p.node_id} className={certain ? 'bg-violet-50/40' : undefined}>
+                            <td className="px-3 py-2 font-mono font-semibold text-slate-900">{p.node_id}</td>
+                            <td className="px-3 py-2 text-slate-700">
+                              {p.node_type || '—'} · {p.n_pha ?? '—'} pha
+                            </td>
+                            <td className="px-3 py-2 text-right font-mono font-bold text-slate-800">
+                              {fmtVc(p.y_critical)}
+                            </td>
+                            <td className="px-3 py-2 text-right font-mono text-slate-600">
+                              {fmtVc(p.y_critical_q10)}
+                            </td>
+                            <td className="px-3 py-2 text-right font-mono text-slate-600">
+                              {fmtVc(p.max_vc_doan_vao)}
+                            </td>
+                            <td className="px-3 py-2 text-slate-600">{nodeSourceLabel(p.nguon_luu_luong)}</td>
+                            <td className="px-3 py-2">
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                  certain
+                                    ? 'bg-violet-100 text-violet-800'
+                                    : 'bg-amber-100 text-amber-800'
+                                }`}
+                              >
+                                {hiddenClassLabel(p.nut_co_chai_an)}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              <p className="border-t border-slate-100 px-4 py-2 text-[10px] leading-relaxed text-slate-400">
+                Nút không có cờ <code>nut_co_chai_an</code> (không quá tải hoặc không có Y) không nằm trong bảng.
+                Nút tím đậm trên bản đồ là nút <strong>chắc</strong>; nút chỉ viền tím là <strong>có thể</strong>.
+              </p>
+            </div>
+          )}
 
           {/* Bảng 20 điểm nghẽn đầu kèm lý do */}
           <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
@@ -544,7 +753,10 @@ export const BottleneckScreen: React.FC<BottleneckScreenProps> = ({
           <p className="flex items-start gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] leading-relaxed text-slate-500">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-amber-500" />
             Giới hạn: K và g là giả định (chưa có chu kỳ đèn thật); V/C suy từ AADT và chỉ xét trạm có máy đếm,
-            cạnh chưa có máy chưa được đối chiếu; nút cổ chai ẩn chưa hiển thị ở bước này.
+            cạnh chưa có máy chưa được đối chiếu;{' '}
+            {nodesOk
+              ? 'nút cổ chai ẩn lấy từ nodes.parquet (M3), chỉ hiện khi release có artifact.'
+              : 'nút cổ chai ẩn chưa có trong release này (thiếu nodes.parquet).'}
           </p>
         </>
       )}

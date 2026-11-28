@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { NetworkAadtFeature } from '../types';
 import {
+  NETWORK_LOW_CONFIDENCE_COLOR,
   NETWORK_OUT_OF_SCOPE_COLOR,
   geometryLines,
   geometryPoint,
+  isNetworkLowConfidenceType,
   networkColor,
   networkDomain,
+  networkLowConfidenceCoverage,
   networkStats
 } from './geo';
 
@@ -89,7 +92,30 @@ describe('thang màu F1', () => {
     expect(stats.total).toBe(3);
     expect(stats.inScope).toBe(2);
     expect(stats.outOfScope).toBe(1);
+    expect(stats.lowConfidence).toBe(0);
     expect(stats.withoutGeometry).toBe(1);
     expect(stats.medianInterval).toBe(3500);
+  });
+
+  it('đánh dấu loại đường có độ phủ spatial dưới 75% (khoảng kém tin cậy)', () => {
+    expect(isNetworkLowConfidenceType('service')).toBe(true);
+    expect(isNetworkLowConfidenceType('trunk_link')).toBe(true);
+    expect(isNetworkLowConfidenceType('primary_link')).toBe(true);
+    expect(isNetworkLowConfidenceType('primary')).toBe(false);
+    expect(isNetworkLowConfidenceType(null)).toBe(false);
+    expect(networkLowConfidenceCoverage('service')).toBeCloseTo(60.5, 5);
+    expect(networkLowConfidenceCoverage('primary')).toBeNull();
+    expect(NETWORK_LOW_CONFIDENCE_COLOR).not.toBe(NETWORK_OUT_OF_SCOPE_COLOR);
+
+    const stats = networkStats([
+      edge({ osm_type: 'service' }),
+      edge({ osm_type: 'primary_link' }),
+      edge({ osm_type: 'primary' }),
+      edge({ osm_type: 'service', trong_pham_vi: false, predicted_aadt: null, q10: null, q90: null })
+    ]);
+    expect(stats.inScope).toBe(3);
+    expect(stats.outOfScope).toBe(1);
+    // Cạnh service ngoài phạm vi đã tô xám, không tính vào nhóm kém tin cậy.
+    expect(stats.lowConfidence).toBe(2);
   });
 });

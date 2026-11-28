@@ -24,7 +24,7 @@ Giao diện giám sát, phân tích lưu lượng giao thông Web GIS và dự b
      - **Cluster (Team 5)**: Bảng màu phân cụm không gian.
      - **LISA (Team 5)**: Phân loại không gian Moran địa phương (HH: đỏ, LL: xanh, HL: cam, LH: xanh nhạt, Not Significant: xám).
      - **Graph (Team 4)**: Dải màu theo chỉ số đồ thị mạng lưới (`betweenness`, `degree`, `closeness`, `density`).
-   - **Lớp AADT toàn mạng (F1)**: dự báo AADT cho mọi cạnh của mạng `drive` kèm khoảng 80% (CQR); cạnh ngoài phạm vi model tô xám và ghi rõ "ngoài phạm vi model".
+   - **Lớp AADT toàn mạng (F1)**: dự báo AADT cho mọi cạnh của mạng `drive` kèm khoảng 80% (CQR); chú giải ghi độ phủ thực 78,5% (spatial CV, ngưỡng G2 75–85%); cạnh ngoài phạm vi model tô xám, ghi rõ "ngoài phạm vi model"; loại đường có độ phủ spatial dưới 75% (`service`, `trunk_link`, `primary_link`) có viền tím đứt nét và nhãn "khoảng kém tin cậy".
    - Tooltip hover hiển thị nhanh `location_id` và giá trị AADT.
    - Click chọn điểm/cạnh để mở chi tiết; cạnh F1 hiện thêm q10–q90 và độ rộng khoảng.
    - Nút "Reset view" tự động căn chỉnh lại góc nhìn về trung tâm thành phố.
@@ -45,7 +45,7 @@ Giao diện giám sát, phân tích lưu lượng giao thông Web GIS và dự b
 5. **Màn hình quy hoạch (giai đoạn 3)**:
    - **Rà soát chất lượng trạm (F5)**: khung chung cho màn hình F5, giữ nguyên phần so sánh hai năm.
    - **Bối cảnh thành phố**: route và khung chung; các khối chỉ số lưu lượng, giá nhiên liệu, số xe/1000 dân, dân số, GDP, NO2 chờ nối API.
-   - **Điểm nghẽn tiềm năng (F8)**: bản đồ trạm tô theo V/C, cạnh/nút của lát cắt nhỏ nhất tô đậm, thanh trượt K và g, bảng 20 điểm nghẽn đầu kèm lý do.
+   - **Điểm nghẽn tiềm năng (F8)**: bản đồ trạm tô theo V/C, cạnh/nút của lát cắt nhỏ nhất tô đậm, nút cổ chai ẩn (M3) đánh dấu tím khi release có `/bottleneck/nodes`, thanh trượt K và g, bảng 20 điểm nghẽn đầu kèm lý do.
    - **Gợi ý đặt máy đếm (F2)**: route và khung chung; phần bản đồ dùng lại `MapView`.
    - Điều hướng bằng hash (`#/quality`, `#/context`, `#/bottleneck`, `#/placement`) để link chia sẻ được và nút Back hoạt động.
 

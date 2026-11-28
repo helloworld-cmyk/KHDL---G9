@@ -13,7 +13,8 @@ import {
   NetworkAadtFeature,
   NetworkAadtResult,
   BottleneckStationFeature,
-  BottleneckCutFeature
+  BottleneckCutFeature,
+  BottleneckNodeFeature
 } from '../types';
 import { API_URL, HARD_LIMIT, DEFAULT_POINT_LIMIT } from '../config';
 import { MockApi, MockHttpError } from './mockData';
@@ -125,6 +126,15 @@ async function sendRequest<T = any>(
       }
       if (path === '/bottleneck/cuts') {
         const res = MockApi.bottleneckCuts(params as any);
+        return {
+          data: { features: res.features },
+          total: res.total,
+          returned: res.features.length,
+          truncated: res.total > res.features.length
+        } as any;
+      }
+      if (path === '/bottleneck/nodes') {
+        const res = MockApi.bottleneckNodes(params as any);
         return {
           data: { features: res.features },
           total: res.total,
@@ -385,5 +395,21 @@ export const apiClient = {
       limit: Math.min(params.limit ?? DEFAULT_POINT_LIMIT, HARD_LIMIT)
     });
     return { features: extractFeatures(payload), total: payload.total ?? 0 };
+  },
+
+  /** F8 M3 (7.3): nút có đèn, xếp theo Y giảm dần; gồm cả nút cổ chai ẩn. */
+  async bottleneckNodes(params: {
+    city: string;
+    limit?: number;
+  }): Promise<{ features: BottleneckNodeFeature[]; total: number; truncated: boolean }> {
+    const payload = await sendRequest('GET', '/bottleneck/nodes', {
+      city: params.city,
+      limit: Math.min(params.limit ?? DEFAULT_POINT_LIMIT, HARD_LIMIT)
+    });
+    return {
+      features: extractFeatures(payload),
+      total: payload.total ?? 0,
+      truncated: Boolean(payload.truncated)
+    };
   }
 };
