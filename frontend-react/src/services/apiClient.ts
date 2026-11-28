@@ -8,7 +8,13 @@ import {
   ModelSchema,
   PredictionRequest,
   PredictionResponse,
-  PipelineRunsResponse
+  PipelineRunsResponse,
+  GeoFeature,
+  NetworkAadtFeature,
+  NetworkAadtResult,
+  BottleneckStationFeature,
+  BottleneckCutFeature,
+  BottleneckNodeFeature
 } from '../types';
 import { API_URL, HARD_LIMIT, DEFAULT_POINT_LIMIT } from '../config';
 import { MockApi, MockHttpError } from './mockData';
@@ -42,7 +48,7 @@ export function setUseMock(val: boolean) {
 const responseCache = new Map<string, any>();
 let currentFingerprint: string | null = null;
 // /health phải luôn tươi (nơi lấy fingerprint); predict/pipeline thay đổi theo thời gian
-const NO_CACHE_PATHS = ['/health', '/predict', '/pipeline/runs'];
+const NO_CACHE_PATHS = ['/health', '/predict', '/pipeline/runs', '/bottleneck/stations'];
 
 export function setFingerprint(fp: string | null) {
   if (fp !== currentFingerprint) {
@@ -99,6 +105,43 @@ async function sendRequest<T = any>(
       }
       if (path === '/stats/eda') return { data: MockApi.eda(params as any) } as any;
       if (path === '/stats/temporal') return { data: MockApi.temporal(params as any) } as any;
+      if (path === '/layers/network-aadt') {
+        const res = MockApi.networkAadt(params as any);
+        return {
+          data: { features: res.features },
+          total: res.total,
+          returned: res.features.length,
+          truncated: res.total > res.features.length
+        } as any;
+      }
+      if (path === '/bottleneck/stations') {
+        const res = MockApi.bottleneckStations(params as any);
+        return {
+          data: { features: res.features },
+          total: res.total,
+          returned: res.features.length,
+          truncated: res.total > res.features.length,
+          k: res.k
+        } as any;
+      }
+      if (path === '/bottleneck/cuts') {
+        const res = MockApi.bottleneckCuts(params as any);
+        return {
+          data: { features: res.features },
+          total: res.total,
+          returned: res.features.length,
+          truncated: res.total > res.features.length
+        } as any;
+      }
+      if (path === '/bottleneck/nodes') {
+        const res = MockApi.bottleneckNodes(params as any);
+        return {
+          data: { features: res.features },
+          total: res.total,
+          returned: res.features.length,
+          truncated: res.total > res.features.length
+        } as any;
+      }
       if (path.startsWith('/layers/')) {
         const name = path.split('/')[2] as 'clusters' | 'lisa' | 'graph';
         const feats = MockApi.layer(name, params as any);
@@ -181,6 +224,19 @@ function extractData<T = any>(payload: any): { data: T; meta: Record<string, any
   }
   const { data, ...meta } = payload;
   return { data, meta };
+}
+
+/** Đọc GeoJSON FeatureCollection trong `data.features`; giữ nguyên geometry (có thể null). */
+function extractFeatures<P = Record<string, any>>(payload: any): GeoFeature<P>[] {
+  const { data } = extractData<any>(payload);
+  const features = data && Array.isArray(data.features) ? data.features : Array.isArray(data) ? data : [];
+  return features
+    .filter((f: any) => f && f.type === 'Feature')
+    .map((f: any) => ({
+      type: 'Feature' as const,
+      geometry: f.geometry ?? null,
+      properties: (f.properties ?? {}) as P
+    }));
 }
 
 export const apiClient = {
@@ -290,6 +346,70 @@ export const apiClient = {
       runs: data,
       total: payload.total ?? data.length,
       returned: payload.returned ?? data.length
+    };
+  },
+
+  /** F1 (7.8): mọi cạnh của mạng `drive`, kèm dự báo và khoảng 80% (CQR). */
+  async networkAadt(city: string, limit = DEFAULT_POINT_LIMIT): Promise<NetworkAadtResult> {
+    const payload = await sendRequest('GET', '/layers/network-aadt', {
+      city,
+      limit: Math.min(limit, HARD_LIMIT)
+    });
+    const features = extractFeatures<NetworkAadtFeature['properties']>(payload);
+    return {
+      features,
+      total: typeof payload?.total === 'number' ? payload.total : features.length,
+      truncated: Boolean(payload?.truncated)
+    };
+  },
+
+  /** F8 M1 (7.3): V/C ở trạm; `k` do người dùng chọn thì backend tính lại V/C và xếp hạng. */
+  async bottleneckStations(params: {
+    city: string;
+    year?: number | null;
+    k?: number | null;
+    limit?: number;
+  }): Promise<{ features: BottleneckStationFeature[]; total: number; k: number | null }> {
+    const payload = await sendRequest('GET', '/bottleneck/stations', {
+      city: params.city,
+      year: params.year ?? undefined,
+      k: params.k ?? undefined,
+      limit: Math.min(params.limit ?? DEFAULT_POINT_LIMIT, HARD_LIMIT)
+    });
+    return {
+      features: extractFeatures(payload),
+      total: payload.total ?? 0,
+      k: payload.k ?? params.k ?? null
+    };
+  },
+
+  /** F8 M2/M2b (7.3): các phần tử của lát cắt nhỏ nhất, kèm hình học khi artifact có. */
+  async bottleneckCuts(params: {
+    city: string;
+    bien_the?: 'chi_doan' | 'co_nut' | null;
+    limit?: number;
+  }): Promise<{ features: BottleneckCutFeature[]; total: number }> {
+    const payload = await sendRequest('GET', '/bottleneck/cuts', {
+      city: params.city,
+      bien_the: params.bien_the ?? undefined,
+      limit: Math.min(params.limit ?? DEFAULT_POINT_LIMIT, HARD_LIMIT)
+    });
+    return { features: extractFeatures(payload), total: payload.total ?? 0 };
+  },
+
+  /** F8 M3 (7.3): nút có đèn, xếp theo Y giảm dần; gồm cả nút cổ chai ẩn. */
+  async bottleneckNodes(params: {
+    city: string;
+    limit?: number;
+  }): Promise<{ features: BottleneckNodeFeature[]; total: number; truncated: boolean }> {
+    const payload = await sendRequest('GET', '/bottleneck/nodes', {
+      city: params.city,
+      limit: Math.min(params.limit ?? DEFAULT_POINT_LIMIT, HARD_LIMIT)
+    });
+    return {
+      features: extractFeatures(payload),
+      total: payload.total ?? 0,
+      truncated: Boolean(payload.truncated)
     };
   }
 };

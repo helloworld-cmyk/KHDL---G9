@@ -1,16 +1,68 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { TrafficRow, FilterState, CityMeta } from '../../types';
-import { MapLegend, LISA_COLORS, CLUSTER_PAL } from './MapLegend';
+import { TrafficRow, FilterState, CityMeta, NetworkAadtFeature } from '../../types';
+import { MapLegend, NetworkAadtLegend, LISA_COLORS, CLUSTER_PAL } from './MapLegend';
 import { apiClient } from '../../services/apiClient';
-import { RotateCcw, AlertTriangle, Info } from 'lucide-react';
+import {
+  NETWORK_LOW_CONFIDENCE_COLOR,
+  NETWORK_OUT_OF_SCOPE_COLOR,
+  geometryLines,
+  isNetworkLowConfidenceType,
+  networkColor,
+  networkDomain,
+  networkLowConfidenceCoverage,
+  networkStats
+} from '../../utils/geo';
+import { RotateCcw, AlertTriangle, Info, X } from 'lucide-react';
+
+/** Một điểm phủ lên bản đồ (màn hình F8: trạm tô theo V/C, nút của lát cắt). */
+export interface MapOverlayPoint {
+  id: string;
+  lat: number;
+  lon: number;
+  color: string;
+  radius?: number;
+  stroke?: string;
+  weight?: number;
+  fillOpacity?: number;
+  tooltip?: string;
+  onClick?: () => void;
+}
+
+/** Một đường phủ lên bản đồ (F8: cạnh của lát cắt tô đậm). */
+export interface MapOverlayLine {
+  id: string;
+  positions: [number, number][];
+  color: string;
+  weight?: number;
+  opacity?: number;
+  dashArray?: string;
+  tooltip?: string;
+}
+
+export interface MapOverlay {
+  points?: MapOverlayPoint[];
+  lines?: MapOverlayLine[];
+}
 
 interface MapViewProps {
-  rows: TrafficRow[];
-  filters: FilterState;
+  rows?: TrafficRow[];
+  filters?: FilterState;
   cityMeta: CityMeta;
-  onSelectPoint: (point: TrafficRow) => void;
-  selectedPoint: TrafficRow | null;
+  onSelectPoint?: (point: TrafficRow) => void;
+  selectedPoint?: TrafficRow | null;
+  /** Lớp do màn hình tự dựng (F8). Đã có màu và tooltip, MapView chỉ vẽ. */
+  overlay?: MapOverlay;
+  /** Chú giải thay cho chú giải mặc định của tab Bản đồ. */
+  legend?: React.ReactNode;
+  /** true: chỉ giữ chọn nền bản đồ + reset view (dùng cho màn hình F8). */
+  minimalControls?: boolean;
+  height?: number;
 }
+
+const fmtNum = (v: number | null | undefined): string =>
+  v === null || v === undefined || !Number.isFinite(Number(v))
+    ? '—'
+    : Math.round(Number(v)).toLocaleString('en-US');
 
 const GRAPH_COLS = ['betweenness', 'degree', 'closeness', 'density'] as const;
 
@@ -45,25 +97,62 @@ export const BASEMAPS: Record<
   }
 };
 
+const networkTooltip = (p: NetworkAadtFeature['properties']): string => {
+  const head = `<strong>${p.edge_id}</strong> · ${p.osm_type || '—'}`;
+  if (!p.trong_pham_vi || p.predicted_aadt === null) {
+    return `${head}<br/><span style="color:#b45309">Ngoài phạm vi model</span> — loại đường chưa đủ máy đếm`;
+  }
+  const coverage = networkLowConfidenceCoverage(p.osm_type);
+  const lowConfidence =
+    coverage !== null
+      ? `<br/><span style="color:#6d28d9">Khoảng kém tin cậy</span> — độ phủ spatial loại đường ${coverage.toFixed(1).replace('.', ',')}% &lt; 75%`
+      : '';
+  return (
+    `${head}<br/>Dự báo: <strong>${fmtNum(p.predicted_aadt)}</strong> xe/ngày` +
+    `<br/>Khoảng 80%: ${fmtNum(p.q10)} – ${fmtNum(p.q90)}` +
+    lowConfidence
+  );
+};
+
 export const MapView: React.FC<MapViewProps> = ({
-  rows,
+  rows = [],
   filters,
   cityMeta,
   onSelectPoint,
-  selectedPoint
+  selectedPoint = null,
+  overlay,
+  legend,
+  minimalControls = false,
+  height = 540
 }) => {
   const [enrichedRows, setEnrichedRows] = useState<TrafficRow[]>(rows);
   const [isLoadingLayers, setIsLoadingLayers] = useState(false);
   const [layerError, setLayerError] = useState<string | null>(null);
 
+  // ---- F1: lớp AADT toàn mạng (7.8) ----
+  const [networkEdges, setNetworkEdges] = useState<NetworkAadtFeature[] | null>(null);
+  const [networkMeta, setNetworkMeta] = useState<{ total: number; truncated: boolean } | null>(null);
+  const [isLoadingNetwork, setIsLoadingNetwork] = useState(false);
+  const [networkError, setNetworkError] = useState<string | null>(null);
+  const [selectedEdge, setSelectedEdge] = useState<NetworkAadtFeature | null>(null);
+
+  const networkOn = Boolean(filters?.show_network);
+  const networkStatsValue = useMemo(
+    () => (networkEdges ? networkStats(networkEdges) : null),
+    [networkEdges]
+  );
+  const selectedEdgeCoverage = selectedEdge
+    ? networkLowConfidenceCoverage(selectedEdge.properties.osm_type)
+    : null;
+
   // Available color modes based on filter checkboxes
   const activeModes = useMemo(() => {
     const list = ['Traffic (AADT)'];
-    if (filters.show_cluster) list.push('Cluster');
-    if (filters.show_lisa) list.push('LISA');
-    if (filters.show_graph) list.push('Graph');
+    if (filters?.show_cluster) list.push('Cluster');
+    if (filters?.show_lisa) list.push('LISA');
+    if (filters?.show_graph) list.push('Graph');
     return list;
-  }, [filters.show_cluster, filters.show_lisa, filters.show_graph]);
+  }, [filters?.show_cluster, filters?.show_lisa, filters?.show_graph]);
 
   const [colorMode, setColorMode] = useState<string>('Traffic (AADT)');
   const [graphCol, setGraphCol] = useState<'betweenness' | 'degree' | 'closeness' | 'density'>('betweenness');
@@ -83,7 +172,7 @@ export const MapView: React.FC<MapViewProps> = ({
     let cancelled = false;
 
     async function loadLayers() {
-      if (!filters.show_cluster && !filters.show_lisa && !filters.show_graph) {
+      if (!filters || (!filters.show_cluster && !filters.show_lisa && !filters.show_graph)) {
         setEnrichedRows(rows);
         return;
       }
@@ -141,13 +230,80 @@ export const MapView: React.FC<MapViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [rows, filters.city, filters.year, filters.show_cluster, filters.show_lisa, filters.show_graph, filters.limit]);
+  }, [
+    rows,
+    filters?.city,
+    filters?.year,
+    filters?.show_cluster,
+    filters?.show_lisa,
+    filters?.show_graph,
+    filters?.limit
+  ]);
+
+  // F1: tải mọi cạnh của mạng drive, kèm dự báo + khoảng 80% (CQR).
+  useEffect(() => {
+    if (!networkOn || !filters) {
+      setNetworkEdges(null);
+      setNetworkMeta(null);
+      setNetworkError(null);
+      setIsLoadingNetwork(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsLoadingNetwork(true);
+    setNetworkError(null);
+    setSelectedEdge(null);
+
+    apiClient
+      .networkAadt(filters.city, filters.limit)
+      .then((res) => {
+        if (!cancelled) {
+          setNetworkEdges(res.features);
+          setNetworkMeta({ total: res.total, truncated: res.truncated });
+        }
+      })
+      .catch((err: any) => {
+        if (!cancelled) {
+          setNetworkEdges([]);
+          setNetworkMeta(null);
+          setNetworkError(`Không tải được lớp AADT toàn mạng (F1): ${err.message || 'Lỗi mạng'}`);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingNetwork(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [networkOn, filters?.city, filters?.limit]);
 
   // Map DOM container
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const leafletMapRef = useRef<any>(null);
   const markersLayerRef = useRef<any>(null);
+  const networkLayerRef = useRef<any>(null);
+  const overlayLayerRef = useRef<any>(null);
   const tileLayerRef = useRef<any>(null);
+  const lastCenterKeyRef = useRef<string>('');
+
+  // Màn hình chỉ có lớp phủ (F8) và thành phố thiếu center (cities_metadata.csv):
+  // lấy trung bình toạ độ các điểm của lớp phủ làm tâm. Trung bình ổn định khi
+  // danh sách trạm bị sắp lại vì đổi K.
+  const overlayCenter = useMemo((): [number, number] | null => {
+    const points = (overlay?.points ?? []).filter(
+      (p) => Number.isFinite(p.lat) && Number.isFinite(p.lon)
+    );
+    if (points.length > 0) {
+      return [
+        points.reduce((sum, p) => sum + p.lat, 0) / points.length,
+        points.reduce((sum, p) => sum + p.lon, 0) / points.length
+      ];
+    }
+    const line = overlay?.lines?.find((l) => l.positions?.length > 0);
+    return line ? [line.positions[0][0], line.positions[0][1]] : null;
+  }, [overlay]);
 
   // Default Center
   const defaultCenter = useMemo((): [number, number] => {
@@ -159,13 +315,16 @@ export const MapView: React.FC<MapViewProps> = ({
       const lons = rows.map((r) => r.lon).sort((a, b) => a - b);
       return [lats[Math.floor(lats.length / 2)], lons[Math.floor(lons.length / 2)]];
     }
+    if (overlayCenter) return overlayCenter;
     return [51.5072, -0.1276];
-  }, [cityMeta.center, rows]);
+  }, [cityMeta.center, rows, overlayCenter]);
 
   // Initialize Leaflet map
   useEffect(() => {
     const L = (window as any).L;
     if (!L || !mapContainerRef.current) return;
+
+    const centerKey = `${defaultCenter[0].toFixed(4)},${defaultCenter[1].toFixed(4)}`;
 
     if (!leafletMapRef.current) {
       const map = L.map(mapContainerRef.current, {
@@ -173,6 +332,7 @@ export const MapView: React.FC<MapViewProps> = ({
         zoom: 11,
         zoomControl: true
       });
+      lastCenterKeyRef.current = centerKey;
 
       const provider = BASEMAPS[selectedBasemap] || BASEMAPS.osm;
       const tileLayer = L.tileLayer(provider.url, {
@@ -183,13 +343,32 @@ export const MapView: React.FC<MapViewProps> = ({
 
       tileLayerRef.current = tileLayer;
 
-      const markersGroup = L.layerGroup().addTo(map);
+      // Thứ tự chồng lớp: mạng đường F1 (dưới) → điểm trạm → lớp của màn hình (trên).
+      networkLayerRef.current = L.layerGroup().addTo(map);
+      markersLayerRef.current = L.layerGroup().addTo(map);
+      overlayLayerRef.current = L.layerGroup().addTo(map);
       leafletMapRef.current = map;
-      markersLayerRef.current = markersGroup;
-    } else {
+    } else if (lastCenterKeyRef.current !== centerKey) {
+      // Chỉ đổi tâm khi toạ độ thật sự đổi: đổi K/sắp lại trạm không làm bản đồ nhảy.
       leafletMapRef.current.setView(defaultCenter, 11);
+      lastCenterKeyRef.current = centerKey;
     }
   }, [defaultCenter]);
+
+  // Route đổi → component unmount: hủy map để không rò rỉ DOM/lắng nghe.
+  useEffect(
+    () => () => {
+      if (leafletMapRef.current) {
+        leafletMapRef.current.remove();
+        leafletMapRef.current = null;
+        markersLayerRef.current = null;
+        networkLayerRef.current = null;
+        overlayLayerRef.current = null;
+        tileLayerRef.current = null;
+      }
+    },
+    []
+  );
 
   // Handle basemap tile layer change
   useEffect(() => {
@@ -264,6 +443,7 @@ export const MapView: React.FC<MapViewProps> = ({
     if (!leafletMapRef.current || !markersLayerRef.current || !L) return;
 
     markersLayerRef.current.clearLayers();
+    if (!filters) return;
 
     // Check if points should be drawn
     const hasActiveLayer = filters.show_cluster || filters.show_lisa || filters.show_graph;
@@ -291,12 +471,99 @@ export const MapView: React.FC<MapViewProps> = ({
       });
 
       marker.on('click', () => {
-        onSelectPoint(r);
+        onSelectPoint?.(r);
       });
 
       markersLayerRef.current.addLayer(marker);
     }
-  }, [enrichedRows, colorMode, graphCol, selectedPoint, filters.show_points, filters.show_cluster, filters.show_lisa, filters.show_graph]);
+  }, [enrichedRows, colorMode, graphCol, selectedPoint, filters, onSelectPoint]);
+
+  // Vẽ lớp F1: cạnh trong phạm vi tô theo AADT, cạnh ngoài phạm vi tô xám.
+  useEffect(() => {
+    const L = (window as any).L;
+    const group = networkLayerRef.current;
+    if (!L || !group) return;
+
+    group.clearLayers();
+    if (!networkEdges || networkEdges.length === 0) return;
+
+    const domain = networkDomain(networkEdges);
+
+    for (const feature of networkEdges) {
+      const p = feature.properties;
+      const lines = geometryLines(feature.geometry);
+      const inScope = p.trong_pham_vi && p.predicted_aadt != null;
+      const color = inScope ? networkColor(p.predicted_aadt, domain) : NETWORK_OUT_OF_SCOPE_COLOR;
+      const selected = selectedEdge?.properties.edge_id === p.edge_id;
+      // Loại đường có độ phủ spatial < 75% vẫn có dự báo nhưng khoảng kém tin cậy:
+      // vẽ viền tím đứt nét dưới cạnh để khác cả cạnh thường lẫn cạnh xám ngoài phạm vi.
+      const lowConfidence = inScope && isNetworkLowConfidenceType(p.osm_type);
+
+      for (const positions of lines) {
+        if (lowConfidence) {
+          const casing = L.polyline(positions, {
+            color: NETWORK_LOW_CONFIDENCE_COLOR,
+            weight: selected ? 9 : 7,
+            opacity: 0.85,
+            dashArray: '6 4',
+            lineCap: 'round'
+          });
+          casing.bindTooltip(networkTooltip(p), { sticky: true });
+          casing.on('click', () => setSelectedEdge(feature));
+          group.addLayer(casing);
+        }
+
+        const line = L.polyline(positions, {
+          color: selected ? '#0f172a' : color,
+          weight: selected ? 6 : inScope ? 3.5 : 2,
+          opacity: inScope ? 0.9 : 0.7,
+          dashArray: inScope ? undefined : '5 5',
+          lineCap: 'round'
+        });
+        line.bindTooltip(networkTooltip(p), { sticky: true });
+        line.on('click', () => setSelectedEdge(feature));
+        group.addLayer(line);
+      }
+    }
+  }, [networkEdges, selectedEdge?.properties.edge_id]);
+
+  // Vẽ lớp do màn hình tự dựng (F8): cạnh lát cắt trước, điểm ở trên.
+  useEffect(() => {
+    const L = (window as any).L;
+    const group = overlayLayerRef.current;
+    if (!L || !group) return;
+
+    group.clearLayers();
+    if (!overlay) return;
+
+    for (const line of overlay.lines || []) {
+      if (!line.positions || line.positions.length < 2) continue;
+      const polyline = L.polyline(line.positions, {
+        color: line.color,
+        weight: line.weight ?? 5,
+        opacity: line.opacity ?? 0.95,
+        dashArray: line.dashArray,
+        lineCap: 'round'
+      });
+      if (line.tooltip) polyline.bindTooltip(line.tooltip, { sticky: true });
+      group.addLayer(polyline);
+    }
+
+    for (const point of overlay.points || []) {
+      if (!Number.isFinite(point.lat) || !Number.isFinite(point.lon)) continue;
+      const marker = L.circleMarker([point.lat, point.lon], {
+        radius: point.radius ?? 6,
+        fillColor: point.color,
+        color: point.stroke ?? '#ffffff',
+        weight: point.weight ?? 1.5,
+        opacity: 0.95,
+        fillOpacity: point.fillOpacity ?? 0.85
+      });
+      if (point.tooltip) marker.bindTooltip(point.tooltip, { direction: 'top', offset: [0, -4] });
+      if (point.onClick) marker.on('click', point.onClick);
+      group.addLayer(marker);
+    }
+  }, [overlay]);
 
   const handleResetView = () => {
     if (leafletMapRef.current) {
@@ -304,34 +571,47 @@ export const MapView: React.FC<MapViewProps> = ({
     }
   };
 
-  const noLayerActive = !filters.show_points && !filters.show_cluster && !filters.show_lisa && !filters.show_graph;
+  const noLayerActive =
+    !!filters &&
+    !filters.show_points &&
+    !filters.show_cluster &&
+    !filters.show_lisa &&
+    !filters.show_graph &&
+    !filters.show_network;
+
+  const noNetworkGeometry =
+    networkOn &&
+    !!networkEdges &&
+    networkEdges.length > 0 &&
+    networkStatsValue?.withoutGeometry === networkEdges.length;
 
   return (
     <div className="space-y-4">
       {/* Control Bar */}
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
-        {/* Color Mode Radio */}
-        <div className="flex items-center space-x-3 text-xs">
-          <span className="font-bold text-slate-700">Tô màu theo:</span>
-          <div className="flex flex-wrap gap-1.5">
-            {activeModes.map((m) => (
-              <button
-                key={m}
-                onClick={() => setColorMode(m)}
-                className={`px-3 py-1.5 rounded-lg font-medium transition ${
-                  colorMode === m
-                    ? 'bg-blue-600 text-white shadow-2xs'
-                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                }`}
-              >
-                {m}
-              </button>
-            ))}
+        {!minimalControls && (
+          <div className="flex items-center space-x-3 text-xs">
+            <span className="font-bold text-slate-700">Tô màu theo:</span>
+            <div className="flex flex-wrap gap-1.5">
+              {activeModes.map((m) => (
+                <button
+                  key={m}
+                  onClick={() => setColorMode(m)}
+                  className={`px-3 py-1.5 rounded-lg font-medium transition ${
+                    colorMode === m
+                      ? 'bg-blue-600 text-white shadow-2xs'
+                      : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                  }`}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Graph metric dropdown if Graph mode */}
-        {colorMode === 'Graph' && (
+        {!minimalControls && colorMode === 'Graph' && (
           <div className="flex items-center space-x-2 text-xs">
             <span className="font-semibold text-slate-600">Chỉ số graph:</span>
             <select
@@ -381,35 +661,131 @@ export const MapView: React.FC<MapViewProps> = ({
         </div>
       )}
 
+      {networkError && (
+        <div className="bg-amber-50 border border-amber-200 text-amber-900 p-3 rounded-lg text-xs flex items-center space-x-2">
+          <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+          <span>{networkError}</span>
+        </div>
+      )}
+
+      {noNetworkGeometry && (
+        <div className="bg-amber-50 border border-amber-200 text-amber-900 p-3 rounded-lg text-xs flex items-center space-x-2">
+          <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+          <span>
+            Artifact <code>network_aadt</code> không có cột <code>geometry</code> nên chưa vẽ được cạnh
+            trên bản đồ; số liệu vẫn tải được nhưng chỉ xem trong bảng.
+          </span>
+        </div>
+      )}
+
       {noLayerActive && (
         <div className="bg-blue-50 border border-blue-200 text-blue-900 p-3 rounded-lg text-xs flex items-center space-x-2">
           <Info className="w-4 h-4 text-blue-600 flex-shrink-0" />
           <span>
-            Chưa bật layer nào. Hãy bật <strong>Traffic points</strong> hoặc một lớp phân tích ở thanh bên.
+            Chưa bật layer nào. Hãy bật <strong>Traffic points</strong>,{' '}
+            <strong>AADT toàn mạng (F1)</strong> hoặc một lớp phân tích ở thanh bên.
           </span>
         </div>
       )}
 
       {/* Map Canvas Card */}
-      <div className="relative bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden h-[540px]">
+      <div
+        className="relative bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden"
+        style={{ height: `${height}px` }}
+      >
         <div ref={mapContainerRef} className="w-full h-full z-0" />
 
         {/* Legend Overlay at bottom left */}
-        <div className="absolute bottom-4 left-4 z-10 max-w-sm">
-          <MapLegend mode={colorMode} />
+        <div className="absolute bottom-4 left-4 z-10 max-w-sm space-y-2">
+          {legend ?? <MapLegend mode={colorMode} />}
+          {networkOn && networkStatsValue && (
+            <NetworkAadtLegend
+              stats={networkStatsValue}
+              total={networkMeta?.total}
+              truncated={networkMeta?.truncated}
+              loading={isLoadingNetwork}
+            />
+          )}
         </div>
 
+        {/* Chi tiết cạnh F1 đang chọn: dự báo kèm khoảng 80% */}
+        {networkOn && selectedEdge && (
+          <div className="absolute bottom-4 right-4 z-10 w-64 rounded-lg border border-slate-200 bg-white/95 p-3 text-xs shadow-md backdrop-blur-xs">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="font-bold text-slate-800">{selectedEdge.properties.edge_id}</div>
+                <div className="text-[11px] text-slate-500">
+                  {selectedEdge.properties.osm_type || '—'}
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedEdge(null)}
+                className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Đóng chi tiết cạnh"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {selectedEdge.properties.trong_pham_vi && selectedEdge.properties.predicted_aadt != null ? (
+              <>
+                <dl className="mt-2 space-y-1 text-[11px]">
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-500">Dự báo</dt>
+                    <dd className="font-mono font-semibold text-slate-900">
+                      {fmtNum(selectedEdge.properties.predicted_aadt)} xe/ngày
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-500">Khoảng 80%</dt>
+                    <dd className="font-mono text-slate-800">
+                      {fmtNum(selectedEdge.properties.q10)} – {fmtNum(selectedEdge.properties.q90)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-500">Độ rộng khoảng</dt>
+                    <dd className="font-mono text-slate-800">
+                      {selectedEdge.properties.q90 != null && selectedEdge.properties.q10 != null
+                        ? fmtNum(selectedEdge.properties.q90 - selectedEdge.properties.q10)
+                        : '—'}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-slate-500">model_version</dt>
+                    <dd className="truncate font-mono text-slate-600">
+                      {selectedEdge.properties.model_version || '—'}
+                    </dd>
+                  </div>
+                </dl>
+                {selectedEdgeCoverage !== null && (
+                  <p className="mt-2 rounded-md border border-violet-200 bg-violet-50 px-2 py-1.5 text-[10px] leading-snug text-violet-900">
+                    <strong>Khoảng kém tin cậy:</strong> loại đường{' '}
+                    <code>{selectedEdge.properties.osm_type}</code> có độ phủ spatial{' '}
+                    {selectedEdgeCoverage.toFixed(1).replace('.', ',')}% &lt; 75%. Dự báo vẫn dùng được
+                    nhưng khoảng 80% rộng hơn mặt bằng chung.
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="mt-2 text-[11px] font-semibold text-amber-700">
+                Ngoài phạm vi model — loại đường này chưa đủ máy đếm nên không dự báo.
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Loading overlay if loading layers */}
-        {isLoadingLayers && (
+        {(isLoadingLayers || isLoadingNetwork) && (
           <div className="absolute top-4 right-4 z-10 bg-white/90 backdrop-blur-xs px-3 py-1.5 rounded-md border border-slate-200 text-xs text-slate-600 font-medium shadow-sm flex items-center space-x-2">
             <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
-            <span>Đang nạp dữ liệu layer...</span>
+            <span>{isLoadingNetwork ? 'Đang nạp lớp AADT toàn mạng…' : 'Đang nạp dữ liệu layer...'}</span>
           </div>
         )}
       </div>
 
       <div className="text-[11px] text-slate-500">
         Nền bản đồ: <strong>{BASEMAPS[selectedBasemap]?.name || 'OpenStreetMap'}</strong> (Miễn phí 100%, không yêu cầu API key). Click một điểm để xem popup chi tiết.
+        {networkOn && ' Lớp F1 vẽ mọi cạnh của mạng drive: cạnh xám nằm ngoài phạm vi model, không có dự báo; viền tím đứt nét là loại đường có độ phủ spatial dưới 75% (khoảng kém tin cậy).'}
       </div>
     </div>
   );
