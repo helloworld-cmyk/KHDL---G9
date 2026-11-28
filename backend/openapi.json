@@ -3,7 +3,7 @@
   "info": {
     "title": "KHDL Team 7 Traffic API",
     "description": "Read-only API over the harmonized traffic data (Team 1) and the outputs of Teams 2-6, served from the release that current.json of MinIO bucket `serve` points to (plan v3.2) or from a folder on disk. Every traffic value is in vehicles_per_day; missing values are null, never 0. Endpoints marked PROVISIONAL follow the Team 7 spec until the owning team delivers its format.",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -4685,6 +4685,11 @@
             "title": "Trong Pham Vi",
             "description": "false: road type with too few counters, no prediction (shown grey as outside the model scope)"
           },
+          "khoang_kem_tin_cay": {
+            "type": "boolean",
+            "title": "Khoang Kem Tin Cay",
+            "description": "true: in-scope edge of a road type whose 80% interval covers under 75% in the spatial check (service, trunk_link, primary_link; PREREG_F1 amendment 2026-11-28), shown as a less reliable interval. Always false outside the model scope"
+          },
           "predicted_aadt": {
             "anyOf": [
               {
@@ -4739,6 +4744,7 @@
           "edge_id",
           "osm_type",
           "trong_pham_vi",
+          "khoang_kem_tin_cay",
           "predicted_aadt",
           "q10",
           "q90",

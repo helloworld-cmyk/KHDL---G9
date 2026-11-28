@@ -4,14 +4,18 @@ Each endpoint has a success test and error tests (400, 404, 503), as backend con
 """
 import json
 
+import geopandas as gpd
+import pandas as pd
 import pytest
+import shapely
 from fastapi.testclient import TestClient
 
-from backend.config import ALL_OPTIONAL_ARTIFACTS, EXTENSION_CAPABILITIES, Settings
+from backend.config import ALL_OPTIONAL_ARTIFACTS, EXTENSION_CAPABILITIES, INTEGRATED_EXTENSIONS, Settings
 from backend.loaders import file_fingerprint, load_store
 from backend.main import create_app
 from backend.services.placement import allocate
-from backend.tests.fake_extensions import A, B, allocation, station_review, write_extensions
+from backend.tests.fake_extensions import A, B, allocation, cuts, network_aadt, station_review, vc_stations, \
+    write_extensions
 
 API = "/api/v1"
 ORIGINS = ("http://localhost:8501",)
@@ -54,16 +58,28 @@ ENDPOINTS = [("/quality/stations", {"city": A}, "quality"), ("/quality/cities", 
              ("/placement/candidates", {"city": A}, "placement_candidates")]
 
 
-# ---------------------------------------------------------------- not integrated by default
+# ---------------------------------------------------------------- integrated or not (config.INTEGRATED_EXTENSIONS)
+
+
+def test_f5_f1_context_f8_are_integrated():
+    assert INTEGRATED_EXTENSIONS == ("quality", "network_aadt", "context", "bottleneck")
 
 
 @pytest.mark.parametrize("path,params,capability", ENDPOINTS)
-def test_not_integrated_features_answer_503_and_keep_health_ok(client, path, params, capability):
+def test_extension_without_artifact_answers_503(client, path, params, capability):
+    """Integrated: the absent artifacts are named (not_found) and listed in /health. Not integrated:
+    503 not_integrated and nothing listed."""
     error = _error(client.get(f"{API}{path}", params=params), 503, "artifact_unavailable")
-    assert error["details"] == {"capability": capability, "reason": "not_integrated", "artifacts": []}
     health = client.get(f"{API}/health").json()
     assert health["capabilities"][capability] is False
-    assert not [m for m in health["missing_artifacts"] if m["capability"] in EXTENSION_CAPABILITIES]
+    listed = {m["name"]: m["reason"] for m in health["missing_artifacts"] if m["capability"] == capability}
+    if capability in INTEGRATED_EXTENSIONS:
+        names = {a.name for a in ALL_OPTIONAL_ARTIFACTS if a.capability == capability}
+        assert {a["name"]: a["reason"] for a in error["details"]["artifacts"]} == dict.fromkeys(names, "not_found")
+        assert listed == dict.fromkeys(names, "not_found") and health["status"] == "degraded"
+    else:
+        assert error["details"] == {"capability": capability, "reason": "not_integrated", "artifacts": []}
+        assert listed == {}
 
 
 def test_all_stage3_artifacts_load_when_integrated(ext_root):
@@ -185,6 +201,8 @@ def test_network_aadt_serves_edges_with_geometry_and_scope(ext_client):
     assert [f["properties"]["edge_id"] for f in features] == ["1", "2", "3"]
     outside = features[2]["properties"]
     assert outside["trong_pham_vi"] is False and outside["predicted_aadt"] is None and outside["q10"] is None
+    # primary_link: interval flagged as less reliable (PREREG_F1, 28/11); never outside the scope
+    assert [f["properties"]["khoang_kem_tin_cay"] for f in features] == [False, True, False]
     assert features[0]["geometry"] == {"type": "LineString", "coordinates": [[10.0, 50.0], [10.01, 50.01]]}
     boxed = ext_client.get(f"{API}/layers/network-aadt", params={"city": A, "bbox": "9.9,49.9,10.015,50.015"}).json()
     assert [f["properties"]["edge_id"] for f in boxed["data"]["features"]] == ["1"]
@@ -199,6 +217,32 @@ def test_network_aadt_file_name_is_matched_without_case(ext_root):
         assert client.get(f"{API}/layers/network-aadt", params={"city": A}).json()["total"] == 3
         error = _error(client.get(f"{API}/layers/network-aadt", params={"city": B}), 404, "not_found")
     assert error["details"]["available"] == [A]
+
+
+def test_weak_interval_flag_follows_the_road_type(ext_root):
+    version = _version(ext_root)
+    frame = network_aadt(version).iloc[:0]
+    rows = [(10, "service", True), (11, "trunk_link", True), (12, "primary_link", True), (13, "service", False),
+            (14, "trunk", True), (15, None, False)]
+    frame = pd.DataFrame({"edge_id": [r[0] for r in rows], "osm_type": [r[1] for r in rows],
+                          "trong_pham_vi": [r[2] for r in rows], "predicted_aadt": 1000.0, "q10": 500.0, "q90": 2000.0,
+                          "model_version": "hgb-FAKE", "data_version": version})
+    frame.to_parquet(ext_root / "outputs" / "network_aadt" / f"{A}.parquet", index=False)
+    edges = _store(ext_root).artifacts["network_aadt"][A.casefold()]
+    assert dict(zip(edges["edge_id"], edges["khoang_kem_tin_cay"])) == {
+        "10": True, "11": True, "12": True, "13": False, "14": False, "15": False}
+
+
+def test_network_aadt_skips_parquet_not_named_after_a_city(ext_root):
+    """assets.f1_cqr writes cqr_fixed_test_predictions.parquet (other columns) next to <city>.parquet."""
+    folder = ext_root / "outputs" / "network_aadt"
+    pd.DataFrame({"city": [A], "location_id": ["L1"], "actual_aadt": [1.0],
+                  "data_version": [_version(ext_root)]}).to_parquet(folder / "cqr_fixed_test_predictions.parquet")
+    store = _store(ext_root)
+    assert store.capabilities["network_aadt"] and set(store.artifacts["network_aadt"]) == {A.casefold()}
+    (folder / f"{A}.parquet").unlink()
+    reason, message = _reason(ext_root, "network_aadt")
+    assert reason == "not_found" and "cqr_fixed_test_predictions.parquet" in message
 
 
 @pytest.mark.parametrize("params,status,code", [
@@ -322,6 +366,34 @@ def test_bottleneck_cuts_and_variant_filter(ext_client):
     viaduct = ext_client.get(f"{API}/bottleneck/cuts", params={"city": B}).json()["data"]["features"][0]
     assert viaduct["properties"]["bridge"] is True  # OSM bridge=viaduct is a bridge
     _error(ext_client.get(f"{API}/bottleneck/cuts", params={"city": A, "bien_the": "x"}), 400, "invalid_filter")
+
+
+def test_vc_stations_rows_may_share_a_key(ext_root):
+    """Layer 2 keeps duplicate_key rows (Madrid) and assets.bottleneck writes one row per traffic row."""
+    frame = vc_stations(_version(ext_root))
+    pd.concat([frame, frame.iloc[:1]]).to_parquet(ext_root / "outputs" / "bottleneck" / "vc_stations.parquet")
+    store = _store(ext_root)
+    assert store.capabilities["bottleneck"]
+    rows = store.artifacts["bottleneck_stations"][A]
+    assert ((rows["location_id"] == "L1") & (rows["year"] == 2024)).sum() == 2
+
+
+def test_cut_node_ids_written_as_float_are_served_as_integers(ext_root):
+    """As assets.bottleneck writes cuts.parquet: rows built from dicts, an int node_id next to None
+    becomes float64, and the geometry is GeoParquet."""
+    frame = cuts(_version(ext_root))
+    frame["node_id"] = [None, 1234567890123, None]
+    frame["geometry"] = shapely.from_wkb(frame["geometry"])
+    written = gpd.GeoDataFrame(frame.to_dict("records"), geometry="geometry", crs=4326)
+    assert written["node_id"].dtype == "float64"
+    written.to_parquet(ext_root / "outputs" / "bottleneck" / "cuts.parquet", index=False)
+    store = _store(ext_root)
+    assert store.capabilities["bottleneck"]
+    assert list(store.artifacts["bottleneck_cuts"][A]["node_id"]) == [None, "1234567890123"]
+    frame = cuts(_version(ext_root)).assign(node_id=[None, 12.5, None])
+    frame.to_parquet(ext_root / "outputs" / "bottleneck" / "cuts.parquet", index=False)
+    reason, message = _reason(ext_root, "bottleneck_cuts")
+    assert reason == "invalid_schema" and "node_id" in message
 
 
 def test_bottleneck_nodes_highest_y_first(ext_client):
