@@ -231,3 +231,4 @@ D1,ALL (5 folds),D1_M3_HGB_spatial_station_package,mean_d_mae_log10,-0.004319,sd
 D1,ALL (25 folds),D1_M3_HGB_loco_station_package,mean_d_mae_log10,-0.003067,sd=0.013213; worse=12/25,dat_luat_giu,6c4f0875dc6d
 D1,ALL (5 folds),D1_M3_HGB_spatial_city_package,mean_d_mae_log10,0.001331,sd=0.002601; worse=15/25,khong_dat,6c4f0875dc6d
 D1,ALL (25 folds),D1_M3_HGB_loco_city_package,mean_d_mae_log10,0.002688,sd=0.041672; worse=15/25,khong_dat,6c4f0875dc6d
+D1,ALL,tich_hop_station_package,quyet_dinh_tich_hop,,,Gói quanh trạm đạt G2 với HistGradientBoosting. Hoãn tích hợp trước 30/11/2026 vì pipeline chưa dựng edge_context từ GHSL và SliceOSM cho mọi cạnh N0 khi chạy F1.,6c4f0875dc6d

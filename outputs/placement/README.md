@@ -118,3 +118,41 @@ là [−0,0061, 0,0327]. Số liệu này dùng để mô tả ba lượt London
 **Kết luận chung là `chua_du_du_lieu`.** Có 0/10 seed có cặp F2–ngẫu nhiên
 hợp lệ ở cả ba thành phố. Theo PREREG, giữ phần phân bổ theo tầng làm kết quả
 có cơ sở và báo tình trạng thiếu lượt hợp lệ khi xét tích hợp phần gợi ý vị trí.
+
+## MI-3.2b · Phân tích bổ sung với cùng số máy
+
+Chạy trên cùng dữ liệu, cách chia không gian, seed, model và thước đo của
+MI-3.2. F2 vẫn phân bổ tối đa 25 suất theo tầng và chọn với giãn cách 2 km.
+Trong mỗi cặp thành phố–seed, `k_f2` là số máy F2 thực sự chọn được. Ngẫu
+nhiên, đường lớn trước và trải đều địa lý đều chọn đúng `k_f2` từ cùng tập
+ứng viên. Sau đó cả bốn cách được chấm trên cùng tập giữ riêng. Dòng sửa
+đổi ngày 28/11 được ghi trong [PREREG_F2.md](PREREG_F2.md) trước khi chạy.
+
+Lệnh dưới đây dùng `danh_gia.csv` của bản khóa trong thư mục đầu ra.
+
+```powershell
+python -m assets.placement_evaluation --input harmonized_traffic_data/traffic_clean.parquet --network data/network --road-lengths outputs/buoc_08/km_theo_tp_loai.csv --station-context data/d1_handoff/station_context.parquet --station-review data/mi23_inputs/station_review.parquet --output outputs/placement --same-count
+```
+
+- Các dòng bổ sung có `phuong_phap = cung_so_may`. Cột `loai_dong` ghi `luot_f2`, `luot_ngau_nhien`, `luot_duong_lon_truoc` hoặc `luot_trai_deu_dia_ly` cho từng cách chọn. Cột `k` ghi `k_f2` cho từng lượt và từng cặp chênh lệch theo thành phố. Cột này để trống ở dòng gộp nhiều lượt hoặc thành phố có số máy khác nhau.
+- Chạy lại `--same-count` cập nhật các dòng bổ sung. Để tái chạy riêng bản khóa, dùng một thư mục đầu ra khác. [Biểu đồ phân tích bổ sung](fig/mae_f2_cung_so_may.png)
+
+### Kết quả phân tích bổ sung
+
+Cả 120 lượt có MAE hợp lệ. Thước đo phụ có 115/120 giá trị. Năm lượt Madrid
+thiếu máy ở tầng `unclassified_living_street` trong tập huấn luyện.
+
+| Thành phố | Số máy thêm mỗi lượt | Cặp F2–ngẫu nhiên | MAE ngẫu nhiên trừ MAE F2 (trung bình) |
+|---|---:|---:|---:|
+| Madrid | 7–12 | 10/10 | −0,004906 |
+| London | 19–25 | 10/10 | +0,014823 |
+| Rennes | 13–21 | 10/10 | +0,000894 |
+
+Gộp đều ba thành phố trong từng seed cho đủ **10/10 seed hợp lệ**. Trung bình
+`MAE ngẫu nhiên − MAE F2` là **+0,003604**, SD mẫu là **0,018363**, khoảng
+bootstrap 95% là **[−0,006170, +0,015189]** trên thang log10.
+
+**Kết luận `khong_dat`.** Mức giảm MAE trung bình nhỏ hơn một SD theo luật
+đã chốt. Với kết quả này, MI-4.1 đưa phần phân bổ theo tầng
+(`allocation.csv`) lên màn hình. Kết luận `chua_du_du_lieu` của bản khóa
+vẫn nằm trong `danh_gia.csv` và áp dụng riêng cho phép thử K = 25.

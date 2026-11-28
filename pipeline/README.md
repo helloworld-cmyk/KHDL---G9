@@ -1,4 +1,4 @@
-# Gói `pipeline` — điều phối 12 bước (Duy, 6.2)
+# Gói `pipeline` — điều phối các bước (6.2)
 
 `python -m pipeline` nối các bước của pipeline thành một lệnh, ghi lịch sử chạy và
 xuất bản release. Hợp đồng chi tiết ở `docs/KE_HOACH_V4_0.md` phần 3B.3–3B.4.
@@ -16,9 +16,10 @@ python -m pipeline run --data-dir data
 python -m pipeline run --data-dir data --tier 2b
 ```
 
-`pipeline run` chạy đúng 12 bước ở 3B.3. Bước chưa có code hoặc ngoài nấc đang làm
-thì ghi `skipped` và chạy tiếp; bước lỗi thì dừng, không có release mới. Cuối mỗi
-lần chạy (kể cả lỗi) ghi `data/pipeline_run.json`, nối một dòng vào
+`pipeline run` chạy theo thứ tự ở 3B.3. Từ nấc 2A, `station_review` chạy sau
+`build` và ghi bảng F5 vào `<W>/outputs/quality/`. Bước chưa có code hoặc ngoài
+nấc đang làm thì ghi `skipped` và chạy tiếp. Bước lỗi thì dừng, không có release
+mới. Cuối mỗi lần chạy (kể cả lỗi) ghi `data/pipeline_run.json`, nối một dòng vào
 `data/pipeline_history.jsonl`, rồi `push-status` lên bucket `serve`.
 
 ## Chạy từ một bước bất kỳ để gỡ lỗi (6.2 bước A)
@@ -57,16 +58,16 @@ sau; thiếu file notebook thì bước ghi `skipped`.
 
 ## Bước `graph` và nguồn đặc trưng offline
 
-Bước `graph` chỉ nối đặc trưng cạnh đã tính offline với `traffic_clean.parquet` mới
-(`assets/graph_features.py`), mặc định đọc `outputs/graph/cache/gd2/`. Đổi nguồn
-bằng biến môi trường (ví dụ khi đã sinh đặc trưng trên vùng N0):
+Bước `graph` ghép đặc trưng cạnh GD2 của Team 4 với `traffic_clean.parquet` trong
+workspace qua `assets.graph_features`. Đặt `edges_hamburg.parquet`,
+`edges_oslo.parquet` và `edges_zurich.parquet` vào `<D>/network/graph/`, với `<D>`
+là thư mục `--data-dir`. Pipeline truyền `--graph-source <D>/network/graph`.
+[Tải bộ GD2 trên Drive](https://drive.google.com/drive/folders/1lBji8SDbq2TpX7qsglH2ee8rTdi47pYW)
 
-```bash
-PIPELINE_GRAPH_SOURCE=data/network/features python -m pipeline run --data-dir data --tier 2b
-```
-
-Nguồn phải chứa `edges_<slug>.parquet` mỗi thành phố. Thành phố không có đồ thị thì
-không có dòng trong `graph_features.parquet` và pipeline vẫn chạy tiếp.
+Khi cần trỏ tới bộ GD2 ở thư mục khác, đặt `PIPELINE_GRAPH_SOURCE`. Pipeline
+xuất `outputs/graph/graph_features.parquet` trong workspace cho các thành phố có
+bảng cạnh. Khi thiếu nguồn cho tất cả thành phố, bước trả mã 10 kèm lý do và
+pipeline chạy tiếp.
 
 ## Bước `reload`
 

@@ -39,6 +39,32 @@ class PlacementEvaluationTests(unittest.TestCase):
         self.assertEqual(len(results), 8)
         self.assertTrue(results.gia_tri.notna().all())
 
+    def test_same_count_uses_the_actual_f2_size_and_keeps_its_sites(self):
+        city = city_data()
+        city.points[:, 0] /= 4
+        split = evaluation.Split(np.arange(20), np.arange(20, 55), np.arange(55, 75))
+        pooled = pd.Series(dtype=float)
+        baseline = evaluation.pick_sites(city, split, pooled, 43)
+        choices = evaluation.pick_sites(city, split, pooled, 43, same_count=True)
+        count = len(choices['f2'])
+        self.assertGreater(count, 0)
+        self.assertLess(count, evaluation.K)
+        np.testing.assert_array_equal(choices['f2'], baseline['f2'])
+        for method in evaluation.METHODS:
+            self.assertEqual(len(set(choices[method])), count)
+            self.assertTrue(set(choices[method]) <= set(split.pool))
+        expected_random = np.random.default_rng(np.random.SeedSequence([43, 1])).choice(
+            split.pool, count, replace=False,
+        )
+        np.testing.assert_array_equal(choices['ngau_nhien'], expected_random)
+        for method in ('duong_lon_truoc', 'trai_deu_dia_ly'):
+            np.testing.assert_array_equal(choices[method], baseline[method][:count])
+        with threadpool_limits(limits=1):
+            rows = pd.DataFrame(evaluation.score_split(city, split, 43, pooled, same_count=True))
+        self.assertEqual(len(rows), 8)
+        self.assertTrue(rows.k.eq(count).all())
+        self.assertTrue(rows.gia_tri.notna().all())
+
     def test_conclusion_requires_all_paired_seeds(self):
         rows = [dict(city=city, seed=seed, phuong_phap=method, thuoc_do=evaluation.PRIMARY, gia_tri=value)
                 for city in evaluation.CITIES for seed in evaluation.SEEDS

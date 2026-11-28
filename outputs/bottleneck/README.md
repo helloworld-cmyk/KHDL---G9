@@ -272,3 +272,29 @@ python -m assets.bottleneck --input harmonized_traffic_data/traffic_clean.parque
 - **Chưa lọc F5:** `station_review.parquet` chưa có nên `has_counter`/`observed_peak_vph` chưa lọc trạm `tin_cay`.
 - **Không commit parquet:** `cuts.parquet` (~90 KB) bị `.gitignore` (`outputs/**/*.parquet`); cần đưa lên Drive nhóm và ghi đường dẫn. `cuts_summary.csv` và cache sông (`sources/`, ~16 KB) commit được.
 - Đường sông lấy theo tên trên OSM tại ngày tải; nếu OSM đổi hình học, tải lại `--fetch-rivers`.
+
+## M3 ở Paris (KH-3.3, 29/11)
+
+Lệnh (chạy khoảng 12 giây, chạy lại cho kết quả giống từng byte):
+
+```
+python -m assets.f8_m3 --flows outputs/bottleneck/paris_node_flows.parquet --network data/network --capacity outputs/bottleneck/capacity_table.csv --output outputs/bottleneck
+```
+
+Theo `PREREG_F8.md` mục 6 và phần Sửa đổi 25/11, 29/11:
+- giờ cao điểm là ngày thường 7–9h, 17–19h;
+- `y` = `q` / khả năng bão hòa theo hướng của cạnh N0;
+- pha gom theo `bearing` (lệch từ 135° là cùng pha);
+- `Y` là trung vị qua các giờ mà mọi hướng vào cùng có `q`;
+- một giờ là giờ tắc khi ít nhất một hướng vào có `k > 30%`.
+
+File:
+- `nodes.parquet`: 110 nút, mỗi nút một dòng (`Y`, `qua_tai`, `vc_doan_max`, `co_chai_an`, `ty_le_gio_tac`).
+- `danh_gia_m3.csv`: dòng kết luận chính (`g = 0,45`) và bảng độ nhạy `g` từ 0,35 tới 0,55. Để riêng file, không ghi vào `danh_gia.csv` của M4.
+
+Kết quả:
+- 62/110 nút tính được `Y` (16/23 nút có đèn). 48 nút không có giờ nào mà mọi hướng vào cùng có `q`.
+- `Y` trung vị 0,21; lớn nhất ở nút có đèn là 0,44.
+- Không nút có đèn nào có `Y > 1 − L/C`, kể cả khi hạ ngưỡng xuống 0,7 (`g = 0,35`). Vì vậy luật mục 6 không so được: **chưa kiểm chứng được**.
+- Nút cổ chai ẩn: 1 nút (`206094656`). Nút này không có đèn, hai pha xung đột, `Y = 1,18`, mọi đoạn dẫn vào có `vc_doan` < 0,64, tỷ lệ giờ tắc 42%. Với `g = 0,35` có 4 nút cổ chai ẩn. Danh sách vẫn giữ.
+- Giới hạn: phần lớn nút chỉ có 2 hướng vào đo được, và hai hướng ngược nhau nên `Y` chỉ là `y` lớn nhất. Khả năng bão hòa lấy theo loại đường và số làn, không có chu kỳ đèn thật.
