@@ -114,10 +114,10 @@ def test_three_sample_runs_are_served_newest_first_as_written(fake_store, data_r
 
 def test_history_written_by_pipeline_run_is_served_as_written(fake_store, data_root):
     """HG-2.2: the three runs of plan 6.2 as the real `pipeline run` writes them (step bodies are fake)."""
-    pytest.importorskip("pipeline.flow", reason="pipeline/ is not in the backend image")
-    from backend.config import PIPELINE_STEPS
+    flow = pytest.importorskip("pipeline.flow", reason="pipeline/ is not in the backend image")
     from backend.tests.fake_pipeline import pipeline_run_history
 
+    step_names = [step.name for step in flow.build_steps()]
     runs = pipeline_run_history(data_root)
     with _client(data_root, fake_store) as client:
         body = client.get(f"{API}/pipeline/runs").json()
@@ -126,7 +126,7 @@ def test_history_written_by_pipeline_run_is_served_as_written(fake_store, data_r
         ("success", None), ("no_new_data", None), ("failed", "quality_gate")]
     assert body["data"] == list(reversed(runs))
     assert (body["total"], body["returned"], body["truncated"]) == (3, 3, False)
-    assert all([step["name"] for step in run["steps"]] == list(PIPELINE_STEPS) for run in body["data"])
+    assert all([step["name"] for step in run["steps"]] == step_names for run in body["data"])
     success = runs[0]
     assert success["release_id"] == success["run_id"] and success["data"]["fingerprint"]
     assert fields == {"last_updated": success["finished_at"], "pipeline_status": "failed",

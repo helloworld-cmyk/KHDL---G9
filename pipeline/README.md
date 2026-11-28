@@ -1,4 +1,4 @@
-# Gói `pipeline` — điều phối 12 bước (Duy, 6.2)
+# Gói `pipeline` — điều phối các bước (6.2)
 
 `python -m pipeline` nối các bước của pipeline thành một lệnh, ghi lịch sử chạy và
 xuất bản release. Hợp đồng chi tiết ở `docs/KE_HOACH_V4_0.md` phần 3B.3–3B.4.
@@ -16,9 +16,10 @@ python -m pipeline run --data-dir data
 python -m pipeline run --data-dir data --tier 2b
 ```
 
-`pipeline run` chạy đúng 12 bước ở 3B.3. Bước chưa có code hoặc ngoài nấc đang làm
-thì ghi `skipped` và chạy tiếp; bước lỗi thì dừng, không có release mới. Cuối mỗi
-lần chạy (kể cả lỗi) ghi `data/pipeline_run.json`, nối một dòng vào
+`pipeline run` chạy theo thứ tự ở 3B.3. Từ nấc 2A, `station_review` chạy sau
+`build` và ghi bảng F5 vào `<W>/outputs/quality/`. Bước chưa có code hoặc ngoài
+nấc đang làm thì ghi `skipped` và chạy tiếp. Bước lỗi thì dừng, không có release
+mới. Cuối mỗi lần chạy (kể cả lỗi) ghi `data/pipeline_run.json`, nối một dòng vào
 `data/pipeline_history.jsonl`, rồi `push-status` lên bucket `serve`.
 
 ## Chạy từ một bước bất kỳ để gỡ lỗi (6.2 bước A)
