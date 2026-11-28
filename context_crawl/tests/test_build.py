@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import io
 import json
 import tempfile
@@ -133,6 +134,23 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(cover.loc['D3', 'so_thanh_pho_xet'], 1)
         self.assertEqual(cover.loc['D3', 'ket_luan_g1'], 'khong_dat')
         self.assertEqual(cover.loc['D7', 'ket_luan_g1'], 'khong_xet')
+
+    def test_input_sets_traffic_fingerprint(self):
+        traffic = Path(self.tmp.name) / 'traffic_clean.parquet'
+        traffic.write_bytes(b'not really parquet')
+        expected = hashlib.sha256(b'not really parquet').hexdigest()[:12]
+        code, out = self.build('--input', str(traffic))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(out)['data_version'], expected)
+        table = pd.read_csv(self.output)
+        self.assertEqual(table['data_version'].unique().tolist(), [expected])
+        cover = pd.read_csv(self.output.parent / 'do_phu.csv')
+        self.assertEqual(cover['data_version'].unique().tolist(), [expected])
+
+    def test_missing_input_fails(self):
+        code, _ = self.build('--input', str(Path(self.tmp.name) / 'none.parquet'))
+        self.assertEqual(code, 1)
+        self.assertFalse(self.output.exists())
 
     def test_missing_external_is_skipped(self):
         code, out = run(['build', '--external', str(Path(self.tmp.name) / 'none'), '--output', str(self.output)])

@@ -1,20 +1,22 @@
 # Pipeline service (`python -m pipeline run`) - runtime only.
-# Python 3.11; pandas is intentionally kept below 3 (plan 6.4 step 2).
-# The pipeline shells out to traffic_crawl and the assets/*.py modules, so this file
-# holds their union rather than the whole root requirements.txt (notebooks excluded).
-pandas>=2.2,<3
-numpy>=1.26,<3
-pyarrow>=19,<24
-geopandas>=1.0,<2
-shapely>=2.0,<3
-pyproj>=3.6,<4
-scipy>=1.15,<2
-# Same pin as backend/Dockerfile (HG-1.4): the backend refuses a model saved with another
+# Python 3.11; pandas stays below 3 (plan 6.4 step 2). Versions follow uv.lock (LA-2.1)
+# so a Compose run reproduces the numbers of the uv environment instead of pulling a
+# newer numpy at build time.
+numpy==1.26.4
+pandas==2.2.3
+pyarrow==23.0.1
+geopandas==1.1.3
+shapely==2.0.1
+pyproj==3.7.2
+scipy==1.15.3
+# Same pin as the backend (HG-1.4): the backend refuses a model saved with another
 # scikit-learn version (backend/loaders.py), so a model trained here must match it.
 scikit-learn==1.7.0
-joblib>=1.4,<2
-networkx>=3.1,<4
-matplotlib>=3.8,<4
+joblib==1.5.1
+networkx==3.1
+matplotlib==3.10.3
 folium==0.20.0
-requests>=2.32,<3
-boto3>=1.40,<2
+requests==2.32.3
+boto3==1.44.5
+# MLflow tracking client for the `train` step (2C); the server is the `mlflow` service.
+mlflow-skinny==3.18.0

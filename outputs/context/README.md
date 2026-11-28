@@ -51,6 +51,51 @@ và báo nguồn cần bổ sung.
 python -m unittest discover -s assets/tests -p test_context_features.py -v
 ```
 
+## D1 tại trung điểm cạnh N0 (MI-2.4)
+
+Lấy `vienna_edges.parquet`, `zurich_edges.parquet`, `hamburg_edges.parquet` và
+`oslo_edges.parquet` từ bàn giao N0 của Khanh vào `data/network/`.
+[Bộ N0 trên Drive nhóm](https://drive.google.com/drive/folders/14PX9yRZJiYguxBguNuKtpHXSVzf4yZHl)
+
+```powershell
+python -m assets.context_features download-edges --network data/network --external data/external
+python -m assets.context_features build-edges --input harmonized_traffic_data/traffic_clean.parquet --network data/network --external data/external --output outputs/context
+```
+
+Lệnh `download-edges` chuẩn bị GHSL 2020 và POI SliceOSM cho bao lồi các
+trung điểm cạnh cộng 1.100 m, đủ cho vòng tính lớn nhất 1 km. Bản cắt và
+manifest nằm trong `data/external/edge_context/`, tách khỏi bộ nguồn quanh
+trạm. Dùng manifest và các bản cắt đã bàn giao để tái lập đúng ảnh chụp OSM.
+
+Lệnh `build-edges` chạy offline. Mỗi cạnh được lấy điểm ở nửa chiều dài hình
+học trong EPSG:3035 và chuyển về `lon`, `lat` theo EPSG:4326. Mỗi thành phố
+có một file `outputs/context/edge_context/<city>.parquet`, ghép với N0 bằng
+`city`, `edge_id`. Các trường dân số, mật độ, POI, khoảng cách tới tâm thành
+phố và `data_version` dùng cùng quy ước trong bảng cột ở trên. `sources.json`
+trong thư mục kết quả ghi phiên bản nguồn, SHA-256 của N0 và của từng đầu ra,
+cùng số cạnh thiếu dữ liệu theo thành phố. Vòng thiếu độ phủ hoặc có ô GHSL
+NoData được để trống tại bán kính tương ứng.
+
+### Kết quả MI-2.4 ngày 24/11/2026
+
+Kết quả dùng N0 ngày 23/11/2026, GHSL 2020 và ảnh chụp SliceOSM
+`2026-11-24T10:34:51Z` cho cả bốn thành phố. `data_version` là `6c4f0875dc6d`.
+
+| Thành phố | Số cạnh N0 và số dòng đầu ra | Thiếu dân số 500 m | Thiếu dân số 1 km | Thiếu POI 500 m |
+|---|---:|---:|---:|---:|
+| Vienna | 51.161 | 0 | 0 | 0 |
+| Zurich | 24.558 | 0 | 0 | 0 |
+| Hamburg | 76.572 | 0 | 0 | 0 |
+| Oslo | 104.389 | 0 | 0 | 0 |
+| **Tổng** | **256.680** | **0** | **0** | **0** |
+
+So khớp toàn bộ `edge_id` với từng bảng N0 và kiểm phép tính trực tiếp cho
+một cạnh mẫu ở mỗi thành phố. Gói bàn giao `edge_context_6c4f0875dc6d.zip`
+chứa bốn bảng kết quả, `sources.json` và bản cắt nguồn kèm manifest. Giải
+nén ở gốc repo để giữ đúng đường dẫn. Bốn bảng N0 dùng bản trên Drive nhóm.
+Các file Parquet bàn giao qua Drive theo kế hoạch.
+[Gói bàn giao MI-2.4 trên Drive](https://drive.google.com/file/d/1j0lDfz0ldAVhJ8gePZGR2MQuWjP9rYYi/view)
+
 ## Kết quả MI-3.1 trên bộ dữ liệu đã chốt
 
 `station_context.parquet` có **48.565 dòng của 35 thành phố**, phiên bản

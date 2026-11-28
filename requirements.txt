@@ -59,3 +59,7 @@ fastapi==0.162.2
 pydantic==2.14.3
 pytest==9.2.0
 httpx==0.28.1
+# pipeline.release đọc/ghi bucket serve trên MinIO; moto chỉ dùng cho test (S3 giả lập trong bộ nhớ).
+# Trùng backend/requirements.txt (bản dành cho backend); thêm ở đây để chạy được pipeline/tests/test_release.py.
+boto3==1.44.5
+moto[s3]==5.2.5

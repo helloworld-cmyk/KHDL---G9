@@ -23,7 +23,13 @@ def _run(args: argparse.Namespace) -> int:
     except ValueError as exc:
         print(f"pipeline run: {exc}", flush=True)
         return 2
-    summary = flow.run(args.data_dir, tier=tier)
+    try:
+        summary = flow.run(
+            args.data_dir, tier=tier, from_step=args.from_step, to_step=args.to_step
+        )
+    except ValueError as exc:
+        print(f"pipeline run: {exc}", flush=True)
+        return 2
     return 0 if summary["status"] in (flow.RunStatus.SUCCESS, flow.RunStatus.NO_NEW_DATA) else 1
 
 
@@ -47,6 +53,16 @@ def main(argv: list[str] | None = None) -> int:
         choices=[tier.value for tier in flow.Tier],
         default=None,
         help="nấc đang làm (mặc định theo PIPELINE_TIER, không thì 2a)",
+    )
+    run_parser.add_argument(
+        "--from-step",
+        default=None,
+        help="chạy từ bước này (gỡ lỗi); các bước trước ghi not_run",
+    )
+    run_parser.add_argument(
+        "--to-step",
+        default=None,
+        help="dừng sau bước này (gỡ lỗi); các bước sau ghi not_run",
     )
     run_parser.set_defaults(handler=_run)
 

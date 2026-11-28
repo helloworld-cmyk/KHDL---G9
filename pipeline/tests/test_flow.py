@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -66,6 +67,21 @@ class StepTableTests(unittest.TestCase):
         command = spatial.command(ctx)
         self.assertEqual(command[command.index("--cities") + 1:command.index("--cities") + 3], ["London", "Madrid"])
         self.assertEqual(command[command.index("--year") + 1], "2025")
+
+    def test_graph_command_default_and_env_source(self):
+        ctx = flow.RunContext(Path("/tmp/D"), "ID", Path("/tmp/D/workspace/ID"), "u")
+        graph = next(s for s in flow.build_steps() if s.name == "graph")
+        self.assertNotIn("--graph-source", graph.command(ctx))
+        with mock.patch.dict(os.environ, {"PIPELINE_GRAPH_SOURCE": "data/network/features"}):
+            command = graph.command(ctx)
+        self.assertEqual(command[command.index("--graph-source") + 1], "data/network/features")
+
+    def test_eda_uses_notebook_when_env_set(self):
+        with mock.patch.dict(os.environ, {"PIPELINE_NOTEBOOK_EDA": "assets/eda.ipynb"}):
+            eda = next(s for s in flow.build_steps() if s.name == "eda")
+        self.assertEqual(eda.notebook, "assets/eda.ipynb")
+        self.assertEqual(eda.notebook_output, "outputs/eda")
+        self.assertIsNone(eda.module)
 
 
 class TierSelectionTests(unittest.TestCase):
@@ -320,6 +336,38 @@ class ArtifactTests(unittest.TestCase):
             self.assertTrue((workspace / "assets" / "cities_metadata.csv").is_file())
             self.assertEqual(summary["status"], flow.RunStatus.SUCCESS)
 
+    def test_from_step_seeds_harmonized_data_for_debug_run(self):
+        steps = [fake_step("graph", 0, "done")]
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            release = data_dir / "releases" / "R1" / "harmonized_traffic_data"
+            release.mkdir(parents=True)
+            (release / "traffic_clean.parquet").write_bytes(b"parquet")
+            (data_dir / "pipeline_history.jsonl").write_text(
+                json.dumps({"status": "success", "release_id": "R1"}) + "\n",
+                encoding="utf-8",
+            )
+            with mock.patch.object(flow, "build_steps", return_value=steps):
+                flow.run(data_dir, run_id="R0", tier=flow.Tier.B2, from_step="graph")
+            seeded = (
+                data_dir / "workspace" / "R0" / "harmonized_traffic_data" / "traffic_clean.parquet"
+            )
+            self.assertEqual(seeded.read_bytes(), b"parquet")
+
+    def test_default_run_does_not_seed_harmonized_data(self):
+        steps = [fake_step("build", 0, "done")]
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            release = data_dir / "releases" / "R1" / "harmonized_traffic_data"
+            release.mkdir(parents=True)
+            (release / "traffic_clean.parquet").write_bytes(b"parquet")
+            (data_dir / "pipeline_history.jsonl").write_text(
+                json.dumps({"status": "success", "release_id": "R1"}) + "\n",
+                encoding="utf-8",
+            )
+            run_with_steps(steps, data_dir, "R0")
+            self.assertFalse((data_dir / "workspace" / "R0" / "harmonized_traffic_data").exists())
+
 
 class PublishedSummaryTests(unittest.TestCase):
     "Sau publish, workspace đã chuyển sang releases/<release_id>: đọc tạo tác ở đó (3B.4)."
@@ -442,13 +490,156 @@ class DetectReleaseIdTests(unittest.TestCase):
             )
 
 
-class CliTests(unittest.TestCase):
-    def test_run_subcommand(self):
+class ReloadDockerTests(unittest.TestCase):
+    "Nấc 2B: bước reload gọi ``docker compose restart backend`` (3B.3)."
+
+    def test_2b_calls_docker_restart(self):
+        ctx = flow.RunContext(
+            Path("/tmp/D"), "ID", Path("/tmp/D/workspace/ID"), "u", tier=flow.Tier.B2
+        )
+        completed = subprocess.CompletedProcess(
+            args=["docker"], returncode=0, stdout="backend restarted\n", stderr=""
+        )
+        with mock.patch("pipeline.core.steps.subprocess.run", return_value=completed) as run:
+            code, stdout, _stderr, seconds = flow.run_reload_step(ctx)
+        self.assertEqual(code, 0)
+        self.assertIn("backend restarted", stdout)
+        self.assertEqual(run.call_args.args[0], ["docker", "compose", "restart", "backend"])
+        self.assertGreaterEqual(seconds, 0.0)
+
+    def test_2a_still_prints_command(self):
+        ctx = flow.RunContext(Path("/tmp/D"), "ID", Path("/tmp/D/workspace/ID"), "u")
+        code, stdout, _stderr, _seconds = flow.run_reload_step(ctx)
+        self.assertEqual(code, flow.EXIT_SKIP)
+        self.assertIn("restart backend", stdout)
+
+    def test_2b_without_docker_is_skipped_not_failed(self):
+        ctx = flow.RunContext(
+            Path("/tmp/D"), "ID", Path("/tmp/D/workspace/ID"), "u", tier=flow.Tier.B2
+        )
+        with mock.patch("pipeline.core.steps.subprocess.run", side_effect=FileNotFoundError):
+            code, stdout, _stderr, _seconds = flow.run_reload_step(ctx)
+        self.assertEqual(code, flow.EXIT_SKIP)
+        self.assertIn("docker", stdout)
+
+    def test_2b_docker_error_is_skipped_not_failed(self):
+        # Docker có trên máy nhưng daemon/socket không tới được hoặc stack chưa chạy:
+        # release đã bất biến nên bước cuối phải bỏ qua, không đánh ``failed`` cả lần chạy.
+        ctx = flow.RunContext(
+            Path("/tmp/D"), "ID", Path("/tmp/D/workspace/ID"), "u", tier=flow.Tier.B2
+        )
+        completed = subprocess.CompletedProcess(
+            args=["docker"], returncode=1, stdout="",
+            stderr="Cannot connect to the Docker daemon at unix:///var/run/docker.sock.",
+        )
+        with mock.patch("pipeline.core.steps.subprocess.run", return_value=completed):
+            code, stdout, _stderr, _seconds = flow.run_reload_step(ctx)
+        self.assertEqual(code, flow.EXIT_SKIP)
+        self.assertIn("bỏ qua reload", stdout)
+
+    def test_2b_docker_timeout_is_skipped_not_failed(self):
+        ctx = flow.RunContext(
+            Path("/tmp/D"), "ID", Path("/tmp/D/workspace/ID"), "u", tier=flow.Tier.B2
+        )
+        with mock.patch(
+            "pipeline.core.steps.subprocess.run",
+            side_effect=subprocess.TimeoutExpired(cmd=["docker"], timeout=5),
+        ):
+            code, stdout, _stderr, _seconds = flow.run_reload_step(ctx)
+        self.assertEqual(code, flow.EXIT_SKIP)
+        self.assertIn("quá hạn", stdout)
+
+
+class StepWindowTests(unittest.TestCase):
+    "--from-step/--to-step giới hạn khoảng bước chạy để gỡ lỗi (6.2 bước A)."
+
+    def _run(self, data_dir, **kwargs):
+        steps = [fake_step(name, 0, name) for name in ("eda", "temporal", "graph", "spatial")]
+        with mock.patch.object(flow, "build_steps", return_value=steps):
+            return flow.run(data_dir, run_id="R0", tier=flow.Tier.B2, **kwargs)
+
+    def test_from_step_marks_earlier_steps_not_run(self):
         with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch.object(flow, "build_steps", return_value=[fake_step("build", 0, "done")]):
-                code = pipeline_main.main(["run", "--data-dir", tmp])
-            self.assertEqual(code, 0)
-            self.assertTrue((Path(tmp) / "pipeline_run.json").is_file())
+            summary = self._run(Path(tmp), from_step="graph")
+        statuses = {r["name"]: r["status"] for r in summary["steps"]}
+        self.assertEqual(statuses["eda"], flow.StepStatus.NOT_RUN)
+        self.assertEqual(statuses["temporal"], flow.StepStatus.NOT_RUN)
+        self.assertEqual(statuses["graph"], flow.StepStatus.SUCCESS)
+        self.assertEqual(statuses["spatial"], flow.StepStatus.SUCCESS)
+
+    def test_to_step_marks_later_steps_not_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = self._run(Path(tmp), to_step="temporal")
+        statuses = {r["name"]: r["status"] for r in summary["steps"]}
+        self.assertEqual(statuses["temporal"], flow.StepStatus.SUCCESS)
+        self.assertEqual(statuses["graph"], flow.StepStatus.NOT_RUN)
+        self.assertEqual(statuses["spatial"], flow.StepStatus.NOT_RUN)
+
+    def test_unknown_step_name_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                self._run(Path(tmp), from_step="nope")
+
+    def test_cli_rejects_unknown_from_step(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            steps = [fake_step("eda", 0, "eda")]
+            with mock.patch.object(flow, "build_steps", return_value=steps):
+                code = pipeline_main.main(["run", "--data-dir", tmp, "--from-step", "nope"])
+        self.assertEqual(code, 2)
+
+
+def _write_notebook(path: Path) -> None:
+    import nbformat
+
+    nb = nbformat.v4.new_notebook()
+    nb.cells = [
+        nbformat.v4.new_code_cell(
+            "import os, pathlib\n"
+            "src = pathlib.Path(os.environ['PIPELINE_INPUT'])\n"
+            "out = pathlib.Path(os.environ['PIPELINE_OUTPUT'])\n"
+            "out.mkdir(parents=True, exist_ok=True)\n"
+            "(out / 'ran.txt').write_text(str(src))\n"
+            "print('notebook done')\n"
+        )
+    ]
+    nbformat.write(nb, path)
+
+
+class NotebookStepTests(unittest.TestCase):
+    "Bước phân tích chạy bằng nbclient với PIPELINE_INPUT/PIPELINE_OUTPUT (A.6)."
+
+    def test_notebook_step_runs_and_writes_output(self):
+        try:
+            from jupyter_client.kernelspec import KernelSpecManager
+            if not KernelSpecManager().find_kernel_specs():
+                self.skipTest("không có kernel Jupyter")
+        except Exception:  # noqa: BLE001
+            self.skipTest("thiếu jupyter_client/ipykernel")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            notebook = data_dir / "eda.ipynb"
+            _write_notebook(notebook)
+            step = flow.Step(
+                name="eda", module=None, notebook=str(notebook),
+                notebook_output="outputs/eda",
+            )
+            with mock.patch.object(flow, "build_steps", return_value=[step]):
+                summary = flow.run(data_dir, run_id="R0", tier=flow.Tier.B2)
+            self.assertEqual(summary["steps"][0]["status"], flow.StepStatus.SUCCESS)
+            written = data_dir / "workspace" / "R0" / "outputs" / "eda" / "ran.txt"
+            self.assertTrue(written.is_file())
+            self.assertEqual(
+                written.read_text(encoding="utf-8"),
+                str(data_dir / "workspace" / "R0" / "harmonized_traffic_data" / "traffic_clean.parquet"),
+            )
+
+    def test_missing_notebook_is_skipped(self):
+        step = flow.Step(name="eda", module=None, notebook="nope/missing.ipynb")
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(flow, "build_steps", return_value=[step]):
+                summary = flow.run(Path(tmp), run_id="R0", tier=flow.Tier.B2)
+        self.assertEqual(summary["steps"][0]["status"], flow.StepStatus.SKIPPED)
 
 
 if __name__ == "__main__":

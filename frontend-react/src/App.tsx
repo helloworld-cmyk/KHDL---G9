@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { CityMeta, FilterState, HealthResponse, TrafficRow, EdaItem, TemporalItem } from './types';
 import { apiClient, getUseMock, setUseMock, ApiError } from './services/apiClient';
 import { DATA_KIND_WARNINGS, QUALITY_FLAG_WARNINGS, CITY_WARNINGS, EXPECTED_UNIT, ERR_HINT } from './config';
@@ -16,6 +16,20 @@ import { PredictionForm } from './components/PredictionTab/PredictionForm';
 import { PipelineStatus } from './components/PipelineTab/PipelineStatus';
 import { HealthTab } from './components/HealthTab/HealthTab';
 import { Activity, BarChart3, Map, Sparkles, Workflow, AlertTriangle, RotateCcw } from 'lucide-react';
+
+// Hàm thuần: chọn thành phố ưu tiên, nếu không có thì lấy thành phố có nhiều điểm đo nhất
+const pickCity = (list: CityMeta[], preferred?: string | null): CityMeta | undefined =>
+  list.find((c) => c.city === preferred && (c.n_locations ?? 0) > 0) ??
+  [...list]
+    .filter((c) => (c.n_locations ?? 0) > 0)
+    .sort((a, b) => (b.n_locations ?? 0) - (a.n_locations ?? 0))[0] ??
+  list[0];
+
+const cityToFilters = (c: CityMeta) => ({
+  city: c.city,
+  year: c.year_max,
+  metric: c.metric_types[0] || 'AADT',
+});
 
 export const App: React.FC = () => {
   const [useMock, setUseMockState] = useState<boolean>(getUseMock());
@@ -60,7 +74,8 @@ export const App: React.FC = () => {
   };
 
   // 1. Initial Load: health & cities
-  const loadMetadata = useCallback(async (keepFilters = false): Promise<boolean> => {
+  // Trả về danh sách thành phố MỚI (hoặc null nếu lỗi) để caller dùng ngay, không phụ thuộc state cũ
+  const loadMetadata = useCallback(async (keepFilters = false): Promise<CityMeta[] | null> => {
     setIsLoadingMeta(true);
     setInitError(null);
     try {
@@ -69,20 +84,15 @@ export const App: React.FC = () => {
       const c = await apiClient.cities();
       setCities(c);
 
-      if (c.length > 0 && !keepFilters) {
-        const defaultCity = c[0];
-        setFilters((prev) => ({
-          ...prev,
-          city: defaultCity.city,
-          year: defaultCity.year_max,
-          metric: defaultCity.metric_types[0] || 'AADT'
-        }));
+      if (!keepFilters) {
+        const sel = pickCity(c);
+        if (sel) setFilters((prev) => ({ ...prev, ...cityToFilters(sel) }));
       }
-      return true;
+      return c;
     } catch (err: any) {
       const apiErr = err instanceof ApiError ? err : new ApiError('connection', err.message || 'Lỗi kết nối');
       setInitError(apiErr);
-      return false;
+      return null;
     } finally {
       setIsLoadingMeta(false);
     }
@@ -93,8 +103,11 @@ export const App: React.FC = () => {
   }, [loadMetadata, useMock]);
 
   // 2. Load traffic, eda, temporal data when filters change
+  const loadSeq = useRef(0);
   const loadData = useCallback(async () => {
     if (cities.length === 0) return;
+    const seq = ++loadSeq.current;
+    const isStale = () => seq !== loadSeq.current; // bỏ qua response của request cũ
     setIsLoadingData(true);
     setDataError(null);
 
@@ -108,6 +121,7 @@ export const App: React.FC = () => {
 
     try {
       const { rows, meta } = await apiClient.traffic(fPayload, filters.limit);
+      if (isStale()) return;
       setTrafficRows(rows);
       setTrafficUnit(meta.unit || EXPECTED_UNIT);
 
@@ -116,8 +130,10 @@ export const App: React.FC = () => {
       // Load EDA
       try {
         const eda = await apiClient.eda(fPayload);
+        if (isStale()) return;
         setEdaData(eda);
       } catch (e: any) {
+        if (isStale()) return;
         setEdaData(null);
         newNotes.eda = [e.code || 'error', e.message || '503 artifact_unavailable'];
       }
@@ -125,19 +141,23 @@ export const App: React.FC = () => {
       // Load Temporal
       try {
         const temp = await apiClient.temporal(fPayload);
+        if (isStale()) return;
         setTemporalData(temp);
       } catch (e: any) {
+        if (isStale()) return;
         setTemporalData(null);
         newNotes.temporal = [e.code || 'error', e.message || '503 artifact_unavailable'];
       }
 
+      if (isStale()) return;
       setNotes(newNotes);
     } catch (err: any) {
+      if (isStale()) return;
       const apiErr = err instanceof ApiError ? err : new ApiError('internal_error', err.message || 'Lỗi tải dữ liệu');
       setDataError(apiErr);
       setTrafficRows([]);
     } finally {
-      setIsLoadingData(false);
+      if (!isStale()) setIsLoadingData(false);
     }
   }, [cities.length, filters]);
 
@@ -147,14 +167,13 @@ export const App: React.FC = () => {
     }
   }, [loadData]);
 
-  const handleResetFilters = () => {
-    if (cities.length === 0) return;
-    const defaultCity = cities[0];
+  const handleResetFilters = useCallback((city: string | null = null) => {
+    const preferred = typeof city === 'string' ? city : filters.city; // chống trường hợp bị truyền event
+    const sel = pickCity(cities, preferred);
+    if (!sel) return;
 
     setFilters({
-      city: defaultCity.city,
-      year: defaultCity.year_max,
-      metric: defaultCity.metric_types[0] || 'AADT',
+      ...cityToFilters(sel),
       flow: null,
       ml_only: false,
       show_points: true,
@@ -163,15 +182,22 @@ export const App: React.FC = () => {
       show_graph: false,
       limit: 5000
     });
-  };
+  }, [cities, filters.city]);
 
-  const handleHardRefresh = useCallback(async () => {
-    apiClient.clearCache();                 // bỏ cache
-    const ok = await loadMetadata(true);    // health + fingerprint mới, giữ bộ lọc
-    if (ok) await loadData();               // gọi lại API dữ liệu
-    handleResetFilters()
-    setRefreshKey((key) => key + 1);        // tab Sức khỏe trạm tải lại hai năm
-  }, [loadMetadata, loadData]);
+  const handleHardRefresh = useCallback(async (city?: string | null) => {
+    const preferred = typeof city === 'string' ? city : filters.city;
+
+    apiClient.clearCache();                    // bỏ cache
+    const fresh = await loadMetadata(true);    // health + fingerprint + danh sách thành phố MỚI
+    if (!fresh) return;
+
+    // Dùng danh sách mới (không dùng `cities` cũ trong closure).
+    // Chỉ cập nhật city/year/metric, giữ các bộ lọc khác. setFilters luôn tạo object mới
+    // nên effect của loadData sẽ tự gọi lại API với cache đã xóa.
+    const sel = pickCity(fresh, preferred);
+    setFilters((prev) => (sel ? { ...prev, ...cityToFilters(sel) } : { ...prev }));
+    setRefreshKey((key) => key + 1);           // tab Sức khỏe trạm tải lại hai năm
+  }, [loadMetadata, filters.city]);
 
   const currentCityMeta = cities.find((c) => c.city === filters.city) || cities[0];
 
@@ -347,7 +373,7 @@ export const App: React.FC = () => {
                   Không có dữ liệu với bộ lọc này ({filters.city} | {filters.year} | {filters.metric}).
                 </p>
                 <button
-                  onClick={handleResetFilters}
+                  onClick={(e) => handleResetFilters(null)}
                   className="inline-flex items-center space-x-1.5 bg-blue-600 text-white text-xs px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
