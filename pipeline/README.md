@@ -57,16 +57,16 @@ sau; thiếu file notebook thì bước ghi `skipped`.
 
 ## Bước `graph` và nguồn đặc trưng offline
 
-Bước `graph` chỉ nối đặc trưng cạnh đã tính offline với `traffic_clean.parquet` mới
-(`assets/graph_features.py`), mặc định đọc `outputs/graph/cache/gd2/`. Đổi nguồn
-bằng biến môi trường (ví dụ khi đã sinh đặc trưng trên vùng N0):
+Bước `graph` ghép đặc trưng cạnh GD2 của Team 4 với `traffic_clean.parquet` trong
+workspace qua `assets.graph_features`. Đặt `edges_hamburg.parquet`,
+`edges_oslo.parquet` và `edges_zurich.parquet` vào `<D>/network/graph/`, với `<D>`
+là thư mục `--data-dir`. Pipeline truyền `--graph-source <D>/network/graph`.
+[Tải bộ GD2 trên Drive](https://drive.google.com/drive/folders/1lBji8SDbq2TpX7qsglH2ee8rTdi47pYW)
 
-```bash
-PIPELINE_GRAPH_SOURCE=data/network/features python -m pipeline run --data-dir data --tier 2b
-```
-
-Nguồn phải chứa `edges_<slug>.parquet` mỗi thành phố. Thành phố không có đồ thị thì
-không có dòng trong `graph_features.parquet` và pipeline vẫn chạy tiếp.
+Khi cần trỏ tới bộ GD2 ở thư mục khác, đặt `PIPELINE_GRAPH_SOURCE`. Pipeline
+xuất `outputs/graph/graph_features.parquet` trong workspace cho các thành phố có
+bảng cạnh. Khi thiếu nguồn cho tất cả thành phố, bước trả mã 10 kèm lý do và
+pipeline chạy tiếp.
 
 ## Bước `reload`
 

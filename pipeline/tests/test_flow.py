@@ -71,7 +71,9 @@ class StepTableTests(unittest.TestCase):
     def test_graph_command_default_and_env_source(self):
         ctx = flow.RunContext(Path("/tmp/D"), "ID", Path("/tmp/D/workspace/ID"), "u")
         graph = next(s for s in flow.build_steps() if s.name == "graph")
-        self.assertNotIn("--graph-source", graph.command(ctx))
+        with mock.patch.dict(os.environ, {"PIPELINE_GRAPH_SOURCE": ""}):
+            command = graph.command(ctx)
+        self.assertEqual(command[command.index("--graph-source") + 1], str(ctx.data_dir / "network" / "graph"))
         with mock.patch.dict(os.environ, {"PIPELINE_GRAPH_SOURCE": "data/network/features"}):
             command = graph.command(ctx)
         self.assertEqual(command[command.index("--graph-source") + 1], "data/network/features")

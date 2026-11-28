@@ -148,18 +148,16 @@ def run_reload_step(ctx: RunContext) -> StepOutcome:
 
 
 def _graph_command(py: str) -> CommandFactory:
-    """Lệnh bước ``graph``; ``PIPELINE_GRAPH_SOURCE`` trỏ nguồn đặc trưng cạnh offline."""
+    """Đọc bảng GD2 đã tính sẵn từ thư mục dữ liệu của lần chạy."""
 
     def command(c: RunContext) -> list[str]:
-        args = [
+        source = os.environ.get("PIPELINE_GRAPH_SOURCE") or str(c.data_dir / "network" / "graph")
+        return [
             py, "-m", "assets.graph_features",
             "--input", str(c.parquet),
             "--output", str(c.workspace / "outputs" / "graph"),
+            "--graph-source", source,
         ]
-        source = os.environ.get("PIPELINE_GRAPH_SOURCE")
-        if source:
-            args += ["--graph-source", source]
-        return args
 
     return command
 
