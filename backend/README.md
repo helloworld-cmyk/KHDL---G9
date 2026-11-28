@@ -8,7 +8,7 @@ API FastAPI **chỉ đọc**, phục vụ dữ liệu giao thông đã hài hòa
 
 ## Trạng thái hiện tại
 
-Contract **1.5.0**, ngày 2026-11-20. Dữ liệu đọc từ bucket `serve` trên MinIO (kế hoạch 3B.1) khi đặt `S3_*`, hoặc từ thư mục trên đĩa (xem mục "Nguồn dữ liệu"). Release trên bucket do `python -m pipeline.release` xuất bản (`pipeline/release.py`).
+Contract **1.6.0**, ngày 2026-11-28. Dữ liệu đọc từ bucket `serve` trên MinIO (kế hoạch 3B.1) khi đặt `S3_*`, hoặc từ thư mục trên đĩa (xem mục "Nguồn dữ liệu"). Release trên bucket do `python -m pipeline.release` xuất bản (`pipeline/release.py`).
 
 | Endpoint | Trạng thái | Nguồn |
 |---|---|---|
@@ -25,17 +25,17 @@ Contract **1.5.0**, ngày 2026-11-20. Dữ liệu đọc từ bucket `serve` tr�
 
 Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần khởi động lại server: endpoint tương ứng tự chuyển từ 503 sang 200 nếu file hợp lệ. Điều này giờ đúng cho cả Team 6.
 
-**Endpoint giai đoạn 3** (kế hoạch 7.9): khuôn đã có, đều trả 503 `not_integrated` cho tới khi chức năng được tích hợp (mục "Tích hợp artifact mới", bước 5). Định dạng lấy theo kế hoạch, chưa đối chiếu file thật.
+**Endpoint giai đoạn 3** (kế hoạch 7.9). Đã tích hợp (`INTEGRATED_EXTENSIONS`): F5, F1, "Bối cảnh thành phố", F8 M1–M2b. Release thiếu artifact thì endpoint trả 503 nêu tên file và lý do. Các endpoint còn lại trả 503 `not_integrated`. Định dạng đã đối chiếu với code sinh file trên `master` ngày 28/11 (F5 chạy trên dữ liệu đã chốt); chưa kiểm trên release thật.
 
-| Endpoint | Chức năng | Artifact |
-|---|---|---|
-| `GET /api/v1/quality/stations`, `/quality/cities` | F5 (Huy) | `outputs/quality/station_review.parquet`, `city_review.csv` |
-| `GET /api/v1/layers/network-aadt` | F1 (Mai) | `outputs/network_aadt/<city>.parquet` |
-| `GET /api/v1/context/cities` | Bối cảnh thành phố (Long, Khanh) | `outputs/context/city_year_context.csv` |
-| `GET /api/v1/bottleneck/stations`, `/bottleneck/cuts` | F8 (Duy) | `outputs/bottleneck/vc_stations.parquet`, `cuts.parquet` |
-| `GET /api/v1/bottleneck/nodes` | F8 M3 (Duy, Thái) | `outputs/bottleneck/nodes.parquet` |
-| `GET /api/v1/placement/allocation` | F2 phần 1 (Thái) | `outputs/placement/allocation.csv` |
-| `GET /api/v1/placement/candidates` | F2 phần 2 (Thái) | `outputs/placement/candidates.parquet` |
+| Endpoint | Chức năng | Artifact | Trạng thái |
+|---|---|---|---|
+| `GET /api/v1/quality/stations`, `/quality/cities` | F5 (Huy) | `outputs/quality/station_review.parquet`, `city_review.csv` | Đã tích hợp |
+| `GET /api/v1/layers/network-aadt` | F1 (Mai) | `outputs/network_aadt/<city>.parquet` | Đã tích hợp |
+| `GET /api/v1/context/cities` | Bối cảnh thành phố (Long, Khanh) | `outputs/context/city_year_context.csv` | Đã tích hợp |
+| `GET /api/v1/bottleneck/stations`, `/bottleneck/cuts` | F8 (Duy) | `outputs/bottleneck/vc_stations.parquet`, `cuts.parquet` | Đã tích hợp |
+| `GET /api/v1/bottleneck/nodes` | F8 M3 (Duy, Thái) | `outputs/bottleneck/nodes.parquet` | `not_integrated` |
+| `GET /api/v1/placement/allocation` | F2 phần 1 (Thái) | `outputs/placement/allocation.csv` | `not_integrated` |
+| `GET /api/v1/placement/candidates` | F2 phần 2 (Thái) | `outputs/placement/candidates.parquet` | `not_integrated` |
 
 ## Cài đặt
 
@@ -146,7 +146,7 @@ Mọi đường dẫn **chỉ được khai báo trong `backend/config.py`** và
 | 4 | `outputs/graph/graph_features.parquet` | Không | Có |
 | 5 | `outputs/2025/spatial_layers.geojson` | Không | Có |
 | 6 | `outputs/ml/model_pipeline.joblib`, `outputs/ml/model_schema.json` | Không | Không |
-| Giai đoạn 3 | 9 artifact ở bảng "Endpoint giai đoạn 3" | Không; chỉ nạp khi chức năng đã tích hợp | Không |
+| Giai đoạn 3 | 9 artifact ở bảng "Endpoint giai đoạn 3" | Không; chỉ nạp khi chức năng đã tích hợp (hiện 6 artifact của F5, F1, bối cảnh, F8 M1–M2b) | Không |
 
 Backend không ghi vào `harmonized_traffic_data/`, `assets/` hay `outputs/`, và không ghi gì lên bucket. Thứ duy nhất nó ghi là cache release vào `TEAM7_CACHE_DIR` khi đọc từ MinIO. Test ghi file giả vào thư mục tạm của pytest. Bytecode cache và cache của pytest đã được tắt.
 

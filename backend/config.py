@@ -15,7 +15,7 @@ from assets.config import YEAR_END, YEAR_START
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # Contract and envelope metadata
-CONTRACT_VERSION = "1.5.0"
+CONTRACT_VERSION = "1.6.0"
 API_PREFIX = "/api/v1"
 API_VERSION = "v1"
 DATA_VERSION = "v2"  # version of the harmonized data layers (traffic_paper_v2 / traffic_clean)
@@ -110,10 +110,16 @@ EXTENSION_ARTIFACTS = (
 EXTENSION_CAPABILITIES = ("quality", "network_aadt", "context", "bottleneck", "bottleneck_nodes", "placement",
                           "placement_candidates")
 
-# Capabilities integrated in this API release (plan 7.9: one per PR, once the feature passed G2 and
-# pipeline-2b exists). Only these are loaded and reported in /health; the endpoints of the others
-# answer 503 not_integrated, so /health keeps status ok until a feature is actually integrated.
-INTEGRATED_EXTENSIONS: tuple[str, ...] = ()
+# Capabilities integrated in this API release (plan 7.9, after pipeline-2b; stage 3-4 plan of 28/11:
+# F5, F1, city context and F8 served on the release of KH-3.9). Only these are loaded and reported
+# in /health; the endpoints of the others answer 503 not_integrated. Removing a feature that fails
+# G2 is removing its name here.
+INTEGRATED_EXTENSIONS: tuple[str, ...] = ("quality", "network_aadt", "context", "bottleneck")
+
+# F1 road types whose 80% interval is flagged khoang_kem_tin_cay on /layers/network-aadt: spatial
+# coverage under 75% (PREREG_F1, amendment of 2026-11-28: service 60.50%, trunk_link 68.25%,
+# primary_link 70.99%).
+NETWORK_AADT_WEAK_INTERVAL_OSM_TYPES = ("service", "trunk_link", "primary_link")
 
 OPTIONAL_ARTIFACTS = BASE_OPTIONAL_ARTIFACTS + tuple(
     a for a in EXTENSION_ARTIFACTS if a.capability in INTEGRATED_EXTENSIONS)

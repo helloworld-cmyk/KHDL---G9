@@ -59,7 +59,7 @@ def city_review(version: str) -> pd.DataFrame:
 
 def network_aadt(version: str) -> pd.DataFrame:
     return pd.DataFrame({
-        "edge_id": [3, 1, 2], "osm_type": ["residential", "primary", "secondary"],
+        "edge_id": [3, 1, 2], "osm_type": ["residential", "primary", "primary_link"],
         "trong_pham_vi": [False, True, True], "predicted_aadt": [NAN, 12000.0, 5000.0],
         "q10": [NAN, 8000.0, 3000.0], "q90": [NAN, 20000.0, 9000.0], "model_version": "hgb-FAKE",
         "data_version": version,

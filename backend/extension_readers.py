@@ -8,8 +8,9 @@ unique. Column checks then raise ValueError (reason invalid_schema), naming the 
 
 Readers return per-city frames in serving order. Values keep their pandas types (NaN for a missing
 number, None for a missing text); services/tables.py turns them into JSON with null, never 0.
-Formats come from the plan (7.1, 7.2, 7.3, 7.8, 3B.9) because no file is delivered yet: they are
-PROVISIONAL until each owner hands over a real file.
+Formats come from the plan (7.1, 7.2, 7.3, 7.8, 3B.9) and were checked on 28/11 against the code on
+master that writes them (assets.station_review on the real traffic_clean, assets.f1_cqr,
+assets.f1_network, assets.bottleneck, context_crawl build).
 """
 from __future__ import annotations
 
@@ -23,8 +24,8 @@ import pandas as pd
 import shapely
 from shapely.errors import GEOSException
 
-from .config import FLOW_SCOPES, YEAR_MAX, YEAR_MIN
-from .loaders import DataVersionMismatch, ReaderContext
+from .config import FLOW_SCOPES, NETWORK_AADT_WEAK_INTERVAL_OSM_TYPES, YEAR_MAX, YEAR_MIN
+from .loaders import ArtifactNotFound, DataVersionMismatch, ReaderContext
 
 GEOMETRY = "_geom"  # shapely geometry of a row (None when unknown); never served as a property
 
@@ -64,11 +65,12 @@ def check_table(frame: pd.DataFrame, context: ReaderContext, columns: Iterable[s
     if frame.empty:
         raise ValueError("no rows")
     check_data_version(frame, context)
-    keyed = frame.loc[:, list(key)].astype(object)
-    keyed = keyed.where(keyed.notna(), None)
-    duplicated = keyed.duplicated(keep="first")
-    if duplicated.any():
-        raise ValueError(f"duplicated {key} {tuple(keyed.loc[duplicated].iloc[0])}")
+    if key:  # empty: rows may share every key column (vc_stations keeps layer 2 duplicate_key rows)
+        keyed = frame.loc[:, list(key)].astype(object)
+        keyed = keyed.where(keyed.notna(), None)
+        duplicated = keyed.duplicated(keep="first")
+        if duplicated.any():
+            raise ValueError(f"duplicated {key} {tuple(keyed.loc[duplicated].iloc[0])}")
     return frame.reset_index(drop=True)
 
 
@@ -94,13 +96,24 @@ def text(frame: pd.DataFrame, column: str, nullable: bool = False) -> pd.Series:
 
 
 def identifier(frame: pd.DataFrame, column: str, nullable: bool = False) -> pd.Series:
-    """Ids written as text or as integers (OSM edge and node ids) -> text."""
+    """Ids written as text or as integers (OSM edge and node ids) -> text. A whole float is taken as
+    an integer: pandas stores integer ids mixed with None as float64 (node_id of cuts.parquet)."""
+    def integral_float(v: Any) -> bool:
+        return isinstance(v, numbers.Real) and not isinstance(v, (bool, numbers.Integral)) \
+            and math.isfinite(v) and float(v).is_integer() and abs(v) <= 2 ** 53
+
     def ok(v: Any) -> bool:
         if _missing(v):
             return nullable
-        return (isinstance(v, str) and bool(v.strip())) or (isinstance(v, numbers.Integral) and not isinstance(v, bool))
+        return ((isinstance(v, str) and bool(v.strip())) or integral_float(v)
+                or (isinstance(v, numbers.Integral) and not isinstance(v, bool)))
+
+    def convert(v: Any) -> str | None:
+        if _missing(v):
+            return None
+        return str(int(v)) if integral_float(v) else str(v)
     _first_bad(frame, column, (not ok(v) for v in frame[column].astype(object)), "an id (text or integer)")
-    return frame[column].astype(object).map(lambda v: None if _missing(v) else str(v))
+    return frame[column].astype(object).map(convert)
 
 
 def number(frame: pd.DataFrame, column: str, minimum: float | None = None, maximum: float | None = None,
@@ -276,10 +289,16 @@ NETWORK_AADT_COLUMNS = ("edge_id", "osm_type", "trong_pham_vi", "predicted_aadt"
 
 def read_network_aadt(folder: Path, context: ReaderContext) -> dict[str, pd.DataFrame]:
     """outputs/network_aadt/<city>.parquet, one row per edge of the road network N0. Keyed by the
-    file name in lower case, so <city> may be written Vienna or vienna. The plan lists no geometry
-    column; an optional `geometry` (WKB, EPSG:4326, as in N0) is served when present."""
+    file name in lower case, so <city> may be written Vienna or vienna. Other parquet files of the
+    folder are skipped: assets.f1_cqr writes cqr_fixed_test_predictions.parquet next to the city
+    files. The plan lists no geometry column; an optional `geometry` (WKB, EPSG:4326, as in N0) is
+    served when present. khoang_kem_tin_cay marks in-scope edges of a road type whose interval
+    covers clearly less than 80% (config.NETWORK_AADT_WEAK_INTERVAL_OSM_TYPES)."""
     out: dict[str, pd.DataFrame] = {}
-    for path in sorted(folder.glob("*.parquet")):
+    paths = sorted(folder.glob("*.parquet"))
+    for path in paths:
+        if context.cities is not None and path.stem.casefold() not in context.cities:
+            continue
         try:
             frame = read_table(path, context, NETWORK_AADT_COLUMNS, ("edge_id",))
             table = pd.DataFrame({
@@ -288,6 +307,8 @@ def read_network_aadt(folder: Path, context: ReaderContext) -> dict[str, pd.Data
                 "predicted_aadt": number(frame, "predicted_aadt", 0), "q10": number(frame, "q10", 0),
                 "q90": number(frame, "q90", 0), "model_version": text(frame, "model_version", nullable=True),
             })
+            table["khoang_kem_tin_cay"] = (table["trong_pham_vi"].astype(bool)
+                                           & table["osm_type"].isin(NETWORK_AADT_WEAK_INTERVAL_OSM_TYPES))
             table[GEOMETRY] = (wkb_geometry(frame) if "geometry" in frame.columns
                                else np.full(len(frame), None, dtype=object))
         except ValueError as exc:  # DataVersionMismatch included: keep its class, name the file
@@ -296,7 +317,8 @@ def read_network_aadt(folder: Path, context: ReaderContext) -> dict[str, pd.Data
             raise ValueError(f"two files for city {path.stem!r}")
         out[path.stem.casefold()] = table.sort_values("edge_id", kind="mergesort").reset_index(drop=True)
     if not out:
-        raise ValueError("no <city>.parquet")
+        raise ArtifactNotFound(f"no <city>.parquet named after a city of traffic_clean "
+                               f"(found {[p.name for p in paths]})")
     return out
 
 
@@ -349,12 +371,14 @@ def read_city_year_context(path: Path, context: ReaderContext) -> dict[str, dict
 VC_STATION_COLUMNS = ("city", "location_id", "year", "metric_type", "direction", "flow_scope", "lon", "lat",
                       "osm_type", "edge_id", "lanes_used", "lanes_imputed", "capacity_vph", "k", "peak_vph",
                       "vc_doan", "co_den", "vc_co_den", "vc_rank_city", "data_version")
-VC_KEY = ("city", "location_id", "year", "metric_type", "direction")
 
 
 def read_bottleneck_stations(path: Path, context: ReaderContext) -> dict[str, pd.DataFrame]:
-    """outputs/bottleneck/vc_stations.parquet: V/C at counting stations (F8 M1)."""
-    frame = read_table(path, context, VC_STATION_COLUMNS, VC_KEY)
+    """outputs/bottleneck/vc_stations.parquet: V/C at counting stations (F8 M1), one row per row of
+    traffic_clean. Rows may share (city, location_id, year, metric_type, direction): assets.bottleneck
+    keeps the layer 2 rows flagged duplicate_key (3 266 AADT and AAWT rows of Madrid in the frozen
+    data), and /traffic serves them too."""
+    frame = read_table(path, context, VC_STATION_COLUMNS, ())
     lon, lat = lon_lat(frame)
     table = pd.DataFrame({
         "city": text(frame, "city"), "location_id": identifier(frame, "location_id"), "year": year(frame),

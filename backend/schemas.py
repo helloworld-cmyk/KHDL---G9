@@ -575,6 +575,10 @@ class NetworkAadtProperties(ApiModel):
     osm_type: str | None
     trong_pham_vi: bool = Field(description="false: road type with too few counters, no prediction "
                                             "(shown grey as outside the model scope)")
+    khoang_kem_tin_cay: bool = Field(description="true: in-scope edge of a road type whose 80% interval covers "
+                                                 "under 75% in the spatial check (service, trunk_link, primary_link; "
+                                                 "PREREG_F1 amendment 2026-11-28), shown as a less reliable interval. "
+                                                 "Always false outside the model scope")
     predicted_aadt: NullableFloat = Field(description="vehicles/day; null outside the model scope")
     q10: NullableFloat = Field(description="Lower bound of the 80% interval (CQR)")
     q90: NullableFloat = Field(description="Upper bound of the 80% interval (CQR)")
