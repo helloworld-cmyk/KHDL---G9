@@ -30,7 +30,7 @@ class Tier(StrEnum):
 # Nấc sau gồm cả bước của nấc trước (chỉ thêm vào, không làm lại).
 _A2_STEPS = (
     "fetch", "parse", "quality_gate", "build", "city_context", "station_review",
-    "train", "bottleneck", "publish", "reload",
+    "train", "bottleneck", "network_aadt", "publish", "reload",
 )
 _B2_STEPS = _A2_STEPS + ("eda", "temporal", "graph", "spatial")
 _C2_STEPS = _B2_STEPS + ("lake_push",)
