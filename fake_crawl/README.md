@@ -68,6 +68,17 @@ Số bản ghi 2025 cộng dồn của bốn đợt là 0, 1.081, 8.181 và 19.9
 Service `mock-web` dùng cổng 8765 và gắn thư mục `datasets` ở chế độ chỉ đọc.
 Khi đổi đợt, dùng `up -d --wait` để Compose áp dụng biến mới.
 
+Trên máy chỉ có Docker và Git, có thể thử tải và dựng lại dữ liệu Vienna
+ngay trong container sau khi chuyển sang `release_1.json`.
+
+```powershell
+docker compose -f fake_crawl/compose.local.yaml exec -T mock-web python -m fake_crawl crawl --base-url http://127.0.0.1:8765 --city Vienna --output /tmp/crawl-test/raw/run-1 --state-dir /tmp/crawl-test/state --treated-output /tmp/crawl-test/workspace/datasets --delay 0
+docker compose -f fake_crawl/compose.local.yaml exec -T mock-web python -m fake_crawl crawl --base-url http://127.0.0.1:8765 --city Vienna --output /tmp/crawl-test/raw/run-2 --state-dir /tmp/crawl-test/state --delay 0
+```
+
+Lần đầu tải 70 bản ghi. Lần sau trả `no_new_data: true` và `fetched: 0`.
+Đổi `/tmp/crawl-test` ở cả hai lệnh khi muốn thử lại từ đầu trong cùng container.
+
 ## Crawl và xử lý ngay trong một lệnh
 
 Khi mock web đang chạy ở đợt 1, mở PowerShell ở gốc repo và dùng Python trong
@@ -181,15 +192,16 @@ Thử cả hai chế độ cài lỗi và xác nhận quality gate chặn lần 
 
 ## Nghiệm thu đợt 2, đợt 3 và cài lỗi trên Compose (MI-2.1)
 
-Compose ở gốc repo đã có `mock-web` và `pipeline`. Dùng tiếp `STAGE_DIR`
-và MinIO của lượt chạy hợp lệ đến đợt 1. Dịch vụ `pipeline` đọc
+Compose ở gốc repo đã có `mock-web` và `pipeline`. Dùng tiếp thư mục `./data`
+và MinIO của lượt chạy hợp lệ đến đợt 1. Container `pipeline` thấy thư mục
+này ở `/app/data` và đọc mock web qua
 `http://mock-web:8765` trong mạng Compose. Đổi đợt bằng `RELEASE_NAME`, kiểm
 nhãn trên trang chủ rồi chạy pipeline. Thực hiện lần lượt đợt 2 và đợt 3.
 
 ```powershell
 $env:RELEASE_NAME = 'release_2.json'
 docker compose up -d --wait --force-recreate mock-web
-docker compose --profile pipeline run --rm pipeline run --data-dir /data --tier 2b
+docker compose --profile pipeline run --rm pipeline run --data-dir /app/data --tier 2b
 ```
 
 Lặp lại với `release_3.json`. Kiểm lớp LISA 2025 của London, Madrid sau đợt 2.
@@ -211,7 +223,7 @@ giá trị, tạo lại `mock-web` và chạy pipeline với cùng hai file Comp
 ```powershell
 $env:MI21_FAULT = 'negative-aadt'
 docker compose -f docker-compose.yml -f tmp/mi21-fault.compose.yaml up -d --wait --force-recreate mock-web
-docker compose -f docker-compose.yml -f tmp/mi21-fault.compose.yaml --profile pipeline run --rm pipeline run --data-dir /data --tier 2b
+docker compose -f docker-compose.yml -f tmp/mi21-fault.compose.yaml --profile pipeline run --rm pipeline run --data-dir /app/data --tier 2b
 ```
 
 Mỗi ca lỗi phải trả mã khác 0, ghi `failed_step` là `quality_gate` và để
