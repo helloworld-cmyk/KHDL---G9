@@ -133,3 +133,11 @@ M2b **bắt buộc** kèm bảng độ nhạy.
   - Một giờ cao điểm của nút là **giờ tắc** khi **ít nhất một hướng vào** có `k > 30%` (ngưỡng nhãn chính). Tỷ lệ giờ tắc của nút = số giờ tắc / số giờ cao điểm có `k`.
   - Phép so: trong các nút có đèn, nhóm `Y > 1 − L/C` so với nhóm còn lại. Bootstrap 10.000 lần lấy mẫu lại nút trong từng nhóm, seed 42; khoảng theo phân vị 2,5–97,5%.
   - Độ nhạy theo `g` từ 0,35 tới 0,55, với ngưỡng `1 − L/C = 2g` (hai pha).
+- 2026-11-30 (Khanh quyết, trước khi chạy M3 theo F1; chưa thấy kết quả M3 của 4 thành phố): mục 6 và 7.3 chưa ghi cách đổi dự báo F1 thành lưu lượng theo hướng vào nút, nên chốt như sau:
+  - Hướng vào của nút là cạnh N0 có `v` = nút (N0 là đồ thị có hướng); khả năng bão hòa theo hướng như M1 (`s` mỗi làn × số làn theo hướng).
+  - Lưu lượng giờ cao điểm của hướng vào `q = AADT × K × D`. `AADT` là `predicted_aadt` (dự báo trung tâm) hoặc `q10` của F1; `K` lấy từ `k_factor.csv` theo thành phố và nhóm loại đường (`metric_type = AADT`), thiếu thì dùng K gộp; `D = 0,5` khi cạnh hai chiều (`oneway = False`, AADT của F1 là tổng hai chiều), `D = 1` khi cạnh một chiều.
+  - Chỉ xét nút `traffic_signals`. Nút có hướng vào nằm ngoài phạm vi F1 (không có dự báo) thì `Y` để trống.
+  - `y`, `Y`, gom pha, `vc_doan` như mục 6, với một giờ cao điểm đại diện.
+  - `nut_co_chai_an = chac` khi `Y` tính bằng `q10` vượt `2g` và mọi hướng vào có `vc_doan < 1` (theo dự báo trung tâm); `co_the` khi chỉ `Y` theo dự báo trung tâm vượt `2g` và mọi hướng vào có `vc_doan < 1`. Paris (lưu lượng đo thật) ghi `chac` cho nút cổ chai ẩn của mục 6.
+  - Không có nhãn tắc nên không có kết luận G2: `danh_gia_m3.csv` ghi số nút `chac`, `co_the` ở `g` chốt và bảng độ nhạy `g` 0,35–0,55, `K ± 2` điểm phần trăm, `ket_luan = chi_bao_danh_sach`.
+- 2026-11-30 (Khanh quyết, đã thấy kết quả M3 Paris: nút cổ chai ẩn duy nhất `206094656` là nút không có đèn): mục 6 định nghĩa nút cổ chai ẩn qua `Y` của các pha đèn, và 7.3 giới hạn M3 ở nút có đèn, nên chỉ gắn nhãn cổ chai ẩn cho nút `traffic_signals` (cột `co_den`). Theo luật này Paris có 0 nút cổ chai ẩn. Phép so của mục 6 vốn chỉ dùng nút có đèn nên kết luận `chua_kiem_chung_duoc` không đổi. Nút không có đèn vẫn giữ `Y` trong `nodes.parquet` để tra.
