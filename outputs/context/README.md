@@ -143,6 +143,10 @@ station_context.parquet              bbe7e0bfb6fb5605107b25067133a2beddfa2a1900c
 Gửi Khanh link PR và link Drive để duyệt việc dùng SliceOSM cho D1 tại G1.
 Gửi cùng link cho Mai và Thái để dùng bảng trạm cho bước đánh giá.
 
+| Quyết định tích hợp | Mã trong `danh_gia.csv` | Lý do |
+|---|---|---|
+| `tich_hop_station_package` | `hoan_tich_hop` | Gói quanh trạm đạt G2 với HistGradientBoosting. Hoãn tích hợp trước 30/11/2026 vì pipeline chưa dựng `edge_context` từ GHSL và SliceOSM cho mọi cạnh N0 khi chạy F1. |
+
 ## Khảo sát London (MI-1.1)
 
 Khảo sát ngày 23/11/2026 trên `traffic_clean.parquet`, phiên bản

@@ -228,6 +228,16 @@ def build_steps() -> list[Step]:
                 "--run-id", c.run_id,
             ],
         ),
+        Step(
+            "city_context",
+            "context_crawl",
+            command=lambda c: [
+                py, "-m", "context_crawl", "build",
+                "--external", str(c.data_dir / "external"),
+                "--input", str(c.parquet),
+                "--output", str(c.workspace / "outputs" / "context" / "city_year_context.csv"),
+            ],
+        ),
         _analysis_step("station_review", "assets.station_review", "--input", "outputs/quality"),
         _analysis_step("eda", "assets.eda", "--input", "outputs/eda"),
         _analysis_step("temporal", "assets.temporal", "--input", "outputs/temporal"),

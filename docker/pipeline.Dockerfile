@@ -3,8 +3,9 @@
 #   docker build -f docker/pipeline.Dockerfile -t khdl-g9/pipeline .
 #   docker run --rm -v "$PWD/data:/app/data" --env-file .env khdl-g9/pipeline run
 #
-# The pipeline shells out to `traffic_crawl` and `python -m assets.*`, so the union of
-# their dependencies is installed from docker/requirements/pipeline.txt (pandas<3).
+# The pipeline shells out to `traffic_crawl` and `python -m assets.*`, and the image
+# also ships `context_crawl` for the city-context data, so the union of their
+# dependencies is installed from docker/requirements/pipeline.txt (pandas<3).
 FROM python:3.11-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -21,6 +22,7 @@ RUN python -m pip install --no-cache-dir -r /tmp/pipeline-requirements.txt \
 
 COPY assets /app/assets
 COPY traffic_crawl /app/traffic_crawl
+COPY context_crawl /app/context_crawl
 COPY pipeline /app/pipeline
 
 # The pipeline working tree (plan 3B.1); Compose mounts the host `./data` here.
