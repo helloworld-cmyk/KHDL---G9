@@ -32,13 +32,28 @@ import {
   RotateCcw
 } from 'lucide-react';
 
-// Hàm thuần: chọn thành phố ưu tiên, nếu không có thì lấy thành phố có nhiều điểm đo nhất
-const pickCity = (list: CityMeta[], preferred?: string | null): CityMeta | undefined =>
-  list.find((c) => c.city === preferred && (c.n_locations ?? 0) > 0) ??
-  [...list]
-    .filter((c) => (c.n_locations ?? 0) > 0)
-    .sort((a, b) => (b.n_locations ?? 0) - (a.n_locations ?? 0))[0] ??
-  list[0];
+// Hàm thuần: giữ thành phố đang chọn nếu còn dữ liệu (n_locations > 0).
+// Chỉ khi không có mới chọn mặc định: ưu tiên thành phố có "observed" trong data_kinds
+// (data_kinds là danh sách loại dữ liệu xếp theo chữ cái, KHÔNG theo năm), nhiều điểm đo nhất.
+const byLocationsDesc = (a: CityMeta, b: CityMeta) => (b.n_locations ?? 0) - (a.n_locations ?? 0);
+
+const pickCity = (list: CityMeta[], preferred?: string | null): CityMeta | undefined => {
+  const hasData = list.filter((c) => (c.n_locations ?? 0) > 0);
+
+  // 1. Giữ thành phố đang chọn
+  const kept = hasData.find((c) => c.city === preferred);
+  if (kept) return kept;
+
+  // 2. Mặc định: có "observed", nhiều điểm đo nhất
+  const observed = hasData
+    .filter((c) => Array.isArray(c.data_kinds) && c.data_kinds.includes('observed'))
+    .sort(byLocationsDesc)[0];
+  if (observed) return observed;
+
+  // 3. Không có observed: thành phố nhiều điểm đo nhất
+  // 4. Cuối cùng: phần tử đầu danh sách
+  return [...hasData].sort(byLocationsDesc)[0] ?? list[0];
+};
 
 const cityToFilters = (c: CityMeta) => ({
   city: c.city,
@@ -67,19 +82,17 @@ const NavButton: React.FC<{
     <button
       onClick={() => onSelect(def.id)}
       aria-current={active ? 'page' : undefined}
-      className={`flex flex-shrink-0 items-center space-x-2 border-b-2 px-3 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${
-        active
-          ? 'border-blue-600 text-blue-600'
-          : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
-      }`}
+      className={`flex flex-shrink-0 items-center space-x-2 border-b-2 px-3 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${active
+        ? 'border-blue-600 text-blue-600'
+        : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
+        }`}
     >
       <Icon className="h-4 w-4" />
       <span>{def.label}</span>
       {def.code && (
         <span
-          className={`rounded px-1 font-mono text-[10px] ${
-            active ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'
-          }`}
+          className={`rounded px-1 font-mono text-[10px] ${active ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'
+            }`}
         >
           {def.code}
         </span>
