@@ -1,0 +1,4 @@
+{'city': 'Vienna', 'n_edges': 51161, 'n_in_scope': 50280, 'n_out_of_scope': 881, 'model_version': 'hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1', 'data_version': '6c4f0875dc6d'}
+{'city': 'Zurich', 'n_edges': 24558, 'n_in_scope': 24384, 'n_out_of_scope': 174, 'model_version': 'hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1', 'data_version': '6c4f0875dc6d'}
+{'city': 'Hamburg', 'n_edges': 76572, 'n_in_scope': 76187, 'n_out_of_scope': 385, 'model_version': 'hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1', 'data_version': '6c4f0875dc6d'}
+{'city': 'Oslo', 'n_edges': 104389, 'n_in_scope': 104333, 'n_out_of_scope': 56, 'model_version': 'hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1', 'data_version': '6c4f0875dc6d'}

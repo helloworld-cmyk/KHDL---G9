@@ -1,0 +1,48 @@
+{
+  "model_version": "hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1",
+  "base_model_version": "hgb-20261121T072608Z",
+  "data_version": "6c4f0875dc6d",
+  "alpha": 0.2,
+  "q_hat_log10": 0.020421785472217735,
+  "calibration_rule": "int(SHA256(\"<city>::<location_id>::cqr-cal-v1\"), 16) % 5 == 0",
+  "n_fit_locations": 13095,
+  "n_calibration_locations": 3152,
+  "n_test_locations": 4062,
+  "n_fit_rows": 40055,
+  "n_calibration_rows": 9578,
+  "n_test_rows": 12249,
+  "quantile_model": "HistGradientBoostingRegressor",
+  "quantile_parameters": {
+    "loss": "quantile",
+    "quantiles": [
+      0.1,
+      0.9
+    ],
+    "max_iter": 80,
+    "max_leaf_nodes": 15,
+    "l2_regularization": 1.0,
+    "seed": 42
+  }
+}
+evaluation    scope       osm_type  n_rows  n_locations  n_train_locations  trong_pham_vi  mae_log10  coverage_pct  nominal_coverage_pct  mean_width_log10  q_hat_log10                            model_version data_version
+fixed_test  overall            all   12249         4062              16247           True   0.241919     79.386072                  80.0          0.772880     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type        Unknown     172           45                194          False   0.528725     69.186047                  80.0          1.570039     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type         busway       5            3                  5          False   0.632317     60.000000                  80.0          0.853459     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type       cycleway       1            1                  8          False   0.256683    100.000000                  80.0          0.996282     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type        footway       2            2                  8          False   0.400986     50.000000                  80.0          1.038865     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type  living_street      51           33                179           True   0.437352     70.588235                  80.0          1.443070     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type       motorway     481          105                376           True   0.171190     87.318087                  80.0          0.766622     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type  motorway_link     254           79                330           True   0.274192     74.803150                  80.0          0.824091     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type           path       1            1                  1          False   0.015415    100.000000                  80.0          1.085459     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type     pedestrian      13            9                 33           True   0.420216     76.923077                  80.0          1.473744     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type        primary    2328          784               3311           True   0.184682     83.161512                  80.0          0.618681     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type   primary_link      36           19                 58           True   0.259272     80.555556                  80.0          0.791582     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type    residential    2395          932               3747           True   0.309732     81.837161                  80.0          1.033672     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type      secondary    2376          765               2963           True   0.203865     77.272727                  80.0          0.616766     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type secondary_link      16            7                 20          False   0.340316     62.500000                  80.0          0.709040     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type        service     134           49                157           True   0.469790     70.149254                  80.0          1.284593     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type       tertiary    2663          824               3376           True   0.231590     77.506572                  80.0          0.704018     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type  tertiary_link       6            2                  5          False   0.702585      0.000000                  80.0          0.805768     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type          trunk     986          245                881           True   0.209598     78.904665                  80.0          0.651122     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type     trunk_link     119           29                114           True   0.452565     42.857143                  80.0          0.955020     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
+fixed_test osm_type   unclassified     210          132                496           True   0.347668     88.095238                  80.0          1.376585     0.020422 hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1 6c4f0875dc6d
