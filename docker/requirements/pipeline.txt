@@ -17,6 +17,8 @@ networkx==3.1
 matplotlib==3.10.3
 folium==0.20.0
 requests==2.32.3
+# `context_crawl` reads the ONS GDP workbooks (.xlsx); same pin as uv.lock/pyproject.
+openpyxl==3.1.5
 boto3==1.44.5
 # MLflow tracking client for the `train` step (2C); the server is the `mlflow` service.
 mlflow-skinny==3.18.0

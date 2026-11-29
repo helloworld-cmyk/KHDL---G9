@@ -16,11 +16,17 @@ python -m pipeline run --data-dir data
 python -m pipeline run --data-dir data --tier 2b
 ```
 
-`pipeline run` chạy theo thứ tự ở 3B.3. Từ nấc 2A, `station_review` chạy sau
-`build` và ghi bảng F5 vào `<W>/outputs/quality/`. Bước chưa có code hoặc ngoài
-nấc đang làm thì ghi `skipped` và chạy tiếp. Bước lỗi thì dừng, không có release
+`pipeline run` chạy theo thứ tự ở 3B.3. Từ nấc 2A, sau `build` sẽ chạy
+`city_context` rồi `station_review`. Bảng bối cảnh nằm ở
+`<W>/outputs/context/city_year_context.csv`, còn bảng F5 ở `<W>/outputs/quality/`.
+Bước chưa có code hoặc ngoài nấc đang làm thì ghi `skipped` và chạy tiếp.
+Bước lỗi thì dừng, không có release
 mới. Cuối mỗi lần chạy (kể cả lỗi) ghi `data/pipeline_run.json`, nối một dòng vào
 `data/pipeline_history.jsonl`, rồi `push-status` lên bucket `serve`.
+
+`city_context` đọc snapshot có sẵn trong `<D>/external/`. Tải nguồn bằng
+`context_crawl fetch` trước lần chạy, hoặc dùng bộ snapshot do nhóm bàn giao.
+Khi chưa có snapshot bối cảnh, bước ghi `skipped` kèm lý do.
 
 ## Chạy từ một bước bất kỳ để gỡ lỗi (6.2 bước A)
 
