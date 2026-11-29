@@ -28,6 +28,13 @@ mới. Cuối mỗi lần chạy (kể cả lỗi) ghi `data/pipeline_run.json`,
 `context_crawl fetch` trước lần chạy, hoặc dùng bộ snapshot do nhóm bàn giao.
 Khi chưa có snapshot bối cảnh, bước ghi `skipped` kèm lý do.
 
+Sau `train`, bước `bottleneck` ghi `vc_stations.parquet`, `cuts.parquet` và
+`k_factor.csv` vào `<W>/outputs/bottleneck/`. Bước đọc N0 từ `<D>/network/`
+và dùng dữ liệu theo giờ Oslo, Zurich trong `<W>/datasets/`. Khi workspace
+chưa có bản theo giờ, pipeline chép các file nguồn có sẵn vào workspace.
+Compose gắn các file nguồn, bảng dung lượng và bản chụp sông ở chế độ chỉ đọc.
+Nếu thiếu N0 đợt 1 hoặc nguồn cần thiết, bước ghi `skipped` kèm file còn thiếu.
+
 ## Chạy từ một bước bất kỳ để gỡ lỗi (6.2 bước A)
 
 `--from-step` chạy từ bước đó trở đi, các bước trước ghi `not_run`; `--to-step`

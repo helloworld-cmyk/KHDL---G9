@@ -11,6 +11,7 @@ bằng ``nbclient`` với ``PIPELINE_INPUT``/``PIPELINE_OUTPUT`` (6.2 bước A.
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -25,6 +26,7 @@ from .protocols import StepOutcome
 
 # Hàm dựng danh sách tham số dòng lệnh từ ngữ cảnh lần chạy.
 CommandFactory = Callable[[RunContext], list[str]]
+StepPreparation = Callable[[RunContext], str | None]
 # Hàm chạy ngay trong tiến trình (không qua lệnh ngoài).
 BuiltinStep = Callable[[RunContext], StepOutcome]
 
@@ -47,6 +49,13 @@ NOTEBOOK_OUTPUT = {
     "temporal": "outputs/temporal",
 }
 
+FIRST_WAVE_CITIES = ("Vienna", "Zurich", "Hamburg", "Oslo")
+BOTTLENECK_HOURLY = {
+    "--hourly-oslo": "Norway/Oslo/raw/hourly_sample.csv",
+    "--oslo-stations": "Norway/Oslo/raw/annual_traffic_latest.csv",
+    "--hourly-zurich": "Switzerland/Zurich/raw/traffic_all_years.parquet",
+}
+
 
 @dataclass
 class Step:
@@ -63,6 +72,7 @@ class Step:
     builtin: BuiltinStep | None = None
     notebook: str | None = None
     notebook_output: str | None = None
+    prepare: StepPreparation | None = None
 
 
 def _decode(value) -> str:
@@ -175,6 +185,59 @@ def _analysis_step(name: str, module: str, input_arg: str, output_rel: str) -> S
     )
 
 
+def _missing_network(ctx: RunContext, kinds: tuple[str, ...]) -> str | None:
+    network = ctx.data_dir / "network"
+    if not network.is_dir():
+        return f"missing N0 directory {network}"
+    required = [f"{city.lower()}_{kind}.parquet" for city in FIRST_WAVE_CITIES for kind in kinds]
+    missing = [name for name in required if not (network / name).is_file()]
+    if missing:
+        return f"missing N0 files under {network}: {', '.join(missing)}"
+    return None
+
+
+def _prepare_bottleneck(ctx: RunContext) -> str | None:
+    if reason := _missing_network(ctx, ("edges", "nodes")):
+        return reason
+
+    # The initial crawl only stages treated records. Seed the hourly files from
+    # the local snapshots when they have not been carried forward from a release.
+    staging = [
+        (REPO_ROOT / REL_DATASETS / name, ctx.workspace / REL_DATASETS / name)
+        for name in BOTTLENECK_HOURLY.values()
+        if not (ctx.workspace / REL_DATASETS / name).is_file()
+    ]
+    reference = REPO_ROOT / "outputs" / "bottleneck"
+    required = [source for source, _ in staging] + [
+        reference / "capacity_table.csv", reference / "sources" / "osm_rivers.geojson",
+    ]
+    missing = [str(path) for path in required if not path.is_file()]
+    if missing:
+        return f"missing bottleneck inputs: {', '.join(missing)}"
+    for source, target in staging:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        partial = target.with_name(f"{target.name}.part")
+        shutil.copyfile(source, partial)
+        partial.replace(target)
+    return None
+
+
+def _bottleneck_command(ctx: RunContext) -> list[str]:
+    reference = REPO_ROOT / "outputs" / "bottleneck"
+    command = [
+        sys.executable, "-m", "assets.bottleneck",
+        "--input", str(ctx.parquet),
+        "--network", str(ctx.data_dir / "network"),
+        "--output", str(ctx.workspace / "outputs" / "bottleneck"),
+        "--capacity-table", str(reference / "capacity_table.csv"),
+        "--rivers", str(reference / "sources" / "osm_rivers.geojson"),
+        "--metadata", str(ctx.workspace / "assets" / "cities_metadata.csv"),
+    ]
+    for flag, name in BOTTLENECK_HOURLY.items():
+        command.extend([flag, str(ctx.workspace / REL_DATASETS / name)])
+    return command
+
+
 def build_steps() -> list[Step]:
     """Các bước theo thứ tự ở 3B.3 (bước 0 ``init`` là lệnh riêng)."""
     py = sys.executable
@@ -262,6 +325,9 @@ def build_steps() -> list[Step]:
                 "--output-dir", str(c.workspace / REL_ML_OUTPUT),
                 "--run-id", c.run_id,
             ],
+        ),
+        Step(
+            "bottleneck", "assets.bottleneck", command=_bottleneck_command, prepare=_prepare_bottleneck,
         ),
         Step(
             PUBLISH_STEP,

@@ -181,6 +181,11 @@ services:
     # reads bucket `serve`, the dashboard reads the API (plan 3B.1).
     volumes:
       - ./data:/app/data
+      - ./datasets/Norway/Oslo/raw/hourly_sample.csv:/app/datasets/Norway/Oslo/raw/hourly_sample.csv:ro
+      - ./datasets/Norway/Oslo/raw/annual_traffic_latest.csv:/app/datasets/Norway/Oslo/raw/annual_traffic_latest.csv:ro
+      - ./datasets/Switzerland/Zurich/raw/traffic_all_years.parquet:/app/datasets/Switzerland/Zurich/raw/traffic_all_years.parquet:ro
+      - ./outputs/bottleneck/capacity_table.csv:/app/outputs/bottleneck/capacity_table.csv:ro
+      - ./outputs/bottleneck/sources/osm_rivers.geojson:/app/outputs/bottleneck/sources/osm_rivers.geojson:ro
     restart: "no"
 
 volumes:
