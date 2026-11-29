@@ -20,7 +20,7 @@ from typing import Callable
 
 from ..config.settings import EXIT_SKIP, REL_DATASETS, REL_ML_OUTPUT, REPO_ROOT
 from ..config.tiers import Tier
-from ..utils import child_env, last_line, step_timeout
+from ..utils import child_env, file_fingerprint, last_line, read_json, step_timeout
 from .context import RunContext
 from .protocols import StepOutcome
 
@@ -73,6 +73,7 @@ class Step:
     notebook: str | None = None
     notebook_output: str | None = None
     prepare: StepPreparation | None = None
+    followup: CommandFactory | None = None
 
 
 def _decode(value) -> str:
@@ -238,6 +239,49 @@ def _bottleneck_command(ctx: RunContext) -> list[str]:
     return command
 
 
+def _prepare_network_aadt(ctx: RunContext) -> str | None:
+    if reason := _missing_network(ctx, ("edges",)):
+        return reason
+
+    ml_dir = ctx.workspace / REL_ML_OUTPUT
+    required = ("model_pipeline.joblib", "model_schema.json", "train_summary.json", "test_locations.csv")
+    missing = [name for name in required if not (ml_dir / name).is_file()]
+    if missing:
+        return f"missing trained model inputs under {ml_dir}: {', '.join(missing)}"
+
+    schema = read_json(ml_dir / "model_schema.json")
+    summary = read_json(ml_dir / "train_summary.json")
+    if isinstance(schema, dict) and isinstance(summary, dict) and summary.get("promoted") is False:
+        model_data_version = schema.get("data_version")
+        input_version = file_fingerprint(ctx.parquet)
+        if (model_data_version and model_data_version != input_version
+                and schema.get("model_version") == summary.get("model_version")
+                and summary.get("data_version") == input_version):
+            return f"train kept a model from data_version {model_data_version}; F1 needs {input_version}"
+    return None
+
+
+def _f1_cqr_command(ctx: RunContext) -> list[str]:
+    ml_dir = ctx.workspace / REL_ML_OUTPUT
+    return [
+        sys.executable, "-m", "assets.f1_cqr",
+        "--data", str(ctx.parquet),
+        "--ml-dir", str(ml_dir),
+        "--output-dir", str(ml_dir / "network_aadt"),
+        "--seed", "42",
+    ]
+
+
+def _f1_network_command(ctx: RunContext) -> list[str]:
+    return [
+        sys.executable, "-m", "assets.f1_network",
+        "--cities", *FIRST_WAVE_CITIES,
+        "--network-dir", str(ctx.data_dir / "network"),
+        "--output-dir", str(ctx.workspace / "outputs" / "network_aadt"),
+        "--bundle", str(ctx.workspace / REL_ML_OUTPUT / "network_aadt" / "cqr_model.joblib"),
+    ]
+
+
 def build_steps() -> list[Step]:
     """Các bước theo thứ tự ở 3B.3 (bước 0 ``init`` là lệnh riêng)."""
     py = sys.executable
@@ -328,6 +372,10 @@ def build_steps() -> list[Step]:
         ),
         Step(
             "bottleneck", "assets.bottleneck", command=_bottleneck_command, prepare=_prepare_bottleneck,
+        ),
+        Step(
+            "network_aadt", "assets.f1_cqr", command=_f1_cqr_command,
+            prepare=_prepare_network_aadt, followup=_f1_network_command,
         ),
         Step(
             PUBLISH_STEP,

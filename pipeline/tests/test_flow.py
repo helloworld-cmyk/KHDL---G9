@@ -45,7 +45,7 @@ class StepTableTests(unittest.TestCase):
         names = [step.name for step in flow.build_steps()]
         self.assertEqual(names, [
             "fetch", "lake_push", "parse", "quality_gate", "build", "city_context", "station_review",
-            "eda", "temporal", "graph", "spatial", "train", "bottleneck", "publish", "reload",
+            "eda", "temporal", "graph", "spatial", "train", "bottleneck", "network_aadt", "publish", "reload",
         ])
         # Bước cuối là builtin reload (không phải module).
         self.assertIsNone(flow.build_steps()[-1].module)
@@ -115,7 +115,7 @@ class TierSelectionTests(unittest.TestCase):
         self.assertEqual(
             set(flow.enabled_steps(flow.Tier.A2)),
             {"fetch", "parse", "quality_gate", "build", "city_context", "station_review",
-             "train", "bottleneck", "publish", "reload"},
+             "train", "bottleneck", "network_aadt", "publish", "reload"},
         )
 
     def test_analysis_steps_start_at_2b(self):
@@ -320,6 +320,69 @@ class ExitCodeTests(unittest.TestCase):
                 snapshot = ctx.workspace / "datasets" / name
                 self.assertEqual(command[command.index(flag) + 1], str(snapshot))
                 self.assertEqual(snapshot.read_text(encoding="utf-8"), "workspace" if snapshot == target else "source")
+
+    def test_network_aadt_requires_all_edge_files_before_cqr(self):
+        step = next(s for s in flow.build_steps() if s.name == "network_aadt")
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            (data_dir / "network").mkdir()
+            summary = run_with_steps([step, fake_step("publish", 0, "published")], data_dir, "R0")
+            self.assertEqual(summary["steps"][0]["status"], flow.StepStatus.SKIPPED)
+            self.assertIn("oslo_edges.parquet", summary["steps"][0]["message"])
+            self.assertEqual(summary["steps"][1]["status"], flow.StepStatus.SUCCESS)
+
+    def test_network_aadt_uses_current_model_and_runs_cqr_before_prediction(self):
+        step = next(s for s in flow.build_steps() if s.name == "network_aadt")
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            ctx = flow.RunContext(data_dir, "R0", data_dir / "workspace" / "R0", "u")
+            network = data_dir / "network"
+            network.mkdir()
+            for city in step_table.FIRST_WAVE_CITIES:
+                (network / f"{city.lower()}_edges.parquet").touch()
+            run = mock.Mock()
+            missing = flow.execute_step(step, ctx, run)
+            self.assertEqual(missing.code, flow.EXIT_SKIP)
+            self.assertIn("test_locations.csv", missing.stdout)
+            run.assert_not_called()
+
+            ctx.parquet.parent.mkdir(parents=True)
+            ctx.parquet.write_bytes(b"current data")
+            version = flow.file_fingerprint(ctx.parquet)
+            ml_dir = ctx.workspace / "outputs" / "ml"
+            ml_dir.mkdir(parents=True)
+            (ml_dir / "model_pipeline.joblib").touch()
+            (ml_dir / "test_locations.csv").touch()
+            summary = {"model_version": "hgb-test", "data_version": version, "promoted": False}
+            (ml_dir / "train_summary.json").write_text(json.dumps(summary), encoding="utf-8")
+            schema = {"model_version": "hgb-test", "data_version": "old-data"}
+            schema_path = ml_dir / "model_schema.json"
+            schema_path.write_text(json.dumps(schema), encoding="utf-8")
+            retained = flow.execute_step(step, ctx, run)
+            self.assertEqual(retained.code, flow.EXIT_SKIP)
+            self.assertIn(f"F1 needs {version}", retained.stdout)
+            run.assert_not_called()
+
+            schema["data_version"] = version
+            schema_path.write_text(json.dumps(schema), encoding="utf-8")
+            run.side_effect = [flow.StepOutcome(0, "cqr", "", 1), flow.StepOutcome(0, "predict", "", 2)]
+            outcome = flow.execute_step(step, ctx, run)
+            self.assertEqual((outcome.code, outcome.seconds), (0, 3))
+            cqr, predict = [call.args[0] for call in run.call_args_list]
+            self.assertEqual(cqr, [
+                sys.executable, "-m", "assets.f1_cqr", "--data", str(ctx.parquet),
+                "--ml-dir", str(ml_dir), "--output-dir", str(ml_dir / "network_aadt"), "--seed", "42",
+            ])
+            self.assertEqual(predict, [
+                sys.executable, "-m", "assets.f1_network", "--cities", "Vienna", "Zurich", "Hamburg", "Oslo",
+                "--network-dir", str(network), "--output-dir", str(ctx.workspace / "outputs" / "network_aadt"),
+                "--bundle", str(ml_dir / "network_aadt" / "cqr_model.joblib"),
+            ])
+
+            run.reset_mock(side_effect=True)
+            run.return_value = flow.StepOutcome(2, "", "invalid training metadata", 1)
+            self.assertEqual(flow.execute_step(step, ctx, run), run.return_value)
+            run.assert_called_once_with(cqr)
 
     def test_empty_station_review_is_skipped_and_train_runs(self):
         import pandas as pd

@@ -35,6 +35,14 @@ chưa có bản theo giờ, pipeline chép các file nguồn có sẵn vào work
 Compose gắn các file nguồn, bảng dung lượng và bản chụp sông ở chế độ chỉ đọc.
 Nếu thiếu N0 đợt 1 hoặc nguồn cần thiết, bước ghi `skipped` kèm file còn thiếu.
 
+`network_aadt` chạy `assets.f1_cqr` rồi `assets.f1_network` sau `bottleneck`.
+CQR dùng model, schema, báo cáo train và danh sách trạm test của workspace,
+ghi bundle vào `<W>/outputs/ml/network_aadt/`. Dự báo theo cạnh cho Vienna,
+Zurich, Hamburg và Oslo nằm ở `<W>/outputs/network_aadt/<city>.parquet`.
+Nếu thiếu N0 hoặc file model cần thiết, bước ghi `skipped` kèm lý do. Nếu
+`train` giữ model có `data_version` cũ, bước cũng được bỏ qua vì CQR yêu cầu
+model và bảng sạch có cùng phiên bản dữ liệu.
+
 ## Chạy từ một bước bất kỳ để gỡ lỗi (6.2 bước A)
 
 `--from-step` chạy từ bước đó trở đi, các bước trước ghi `not_run`; `--to-step`

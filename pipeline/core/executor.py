@@ -93,4 +93,11 @@ def execute_step(
             return StepOutcome(EXIT_SKIP, reason, "", round(time.monotonic() - start, 1))
     if step.builtin is not None:
         return step.builtin(ctx)
-    return run(step.command(ctx))
+    outcome = run(step.command(ctx))
+    if outcome.code != 0 or step.followup is None:
+        return outcome
+    result = run(step.followup(ctx))
+    return StepOutcome(
+        result.code, f"{outcome.stdout}\n{result.stdout}",
+        f"{outcome.stderr}\n{result.stderr}", round(outcome.seconds + result.seconds, 1),
+    )
