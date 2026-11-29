@@ -16,6 +16,7 @@ import { PredictionForm } from './components/PredictionTab/PredictionForm';
 import { PipelineStatus } from './components/PipelineTab/PipelineStatus';
 import { QualityScreen } from './components/HealthTab/QualityScreen';
 import { BottleneckScreen } from './components/BottleneckTab/BottleneckScreen';
+import { PlacementScreen } from './components/PlacementTab/PlacementScreen';
 import { PlannedScreen } from './components/Screen/PlannedScreen';
 import { RouteId, ROUTES, RouteIcon, RouteDef } from './utils/routing';
 import { useHashRoute } from './utils/useHashRoute';
@@ -420,22 +421,7 @@ export const App: React.FC = () => {
               />
             )}
 
-            {/* Màn hình F2: khung; phần bản đồ làm ở bước sau (7.2, 7.9) */}
-            {route === 'placement' && (
-              <PlannedScreen
-                code="F2"
-                title="Gợi ý đặt máy đếm"
-                description="Năm tới nên đặt thêm hoặc dời máy đếm ở đâu? Danh sách điểm đề xuất theo mức bất định của F1 và chi phí di chuyển."
-                health={health}
-                capability={{ name: 'placement', label: 'Dữ liệu F2' }}
-                blocks={[
-                  { title: 'Bản đồ điểm đặt máy đề xuất', body: 'Lớp bản đồ dùng lại MapView; tô điểm ưu tiên theo lợi ích kỳ vọng.' },
-                  { title: 'Bảng phân bổ theo thành phố/năm', body: 'Bảng phân bổ và danh sách điểm đề xuất trong release.' },
-                  { title: 'So sánh với mạng máy hiện có', body: 'Điểm đề xuất đặt cạnh trạm đang đếm và vùng trống của lớp AADT toàn mạng.' },
-                  { title: 'Bất định của dự báo', body: 'Khoảng dự báo của lớp AADT toàn mạng là đầu vào, không chỉ điểm trung tâm.' }
-                ]}
-              />
-            )}
+            {route === 'placement' && <PlacementScreen />}
 
             {/* Data Error Banner */}
             {dataError && isTrafficScreen && (
