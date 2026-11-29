@@ -10,7 +10,7 @@ from __future__ import annotations
 import subprocess
 import time
 
-from ..config.settings import REPO_ROOT
+from ..config.settings import EXIT_SKIP, REPO_ROOT
 from ..utils import child_env, module_available, step_timeout
 from .context import RunContext
 from .notebook import notebook_path, run_notebook
@@ -83,6 +83,14 @@ def execute_step(
         return run_notebook(step.notebook, ctx.parquet, out_dir)
     if step.module is not None and not module_available(step.module):
         return None
+    if step.prepare is not None:
+        start = time.monotonic()
+        try:
+            reason = step.prepare(ctx)
+        except OSError as exc:
+            return StepOutcome(1, "", str(exc), round(time.monotonic() - start, 1))
+        if reason:
+            return StepOutcome(EXIT_SKIP, reason, "", round(time.monotonic() - start, 1))
     if step.builtin is not None:
         return step.builtin(ctx)
     return run(step.command(ctx))

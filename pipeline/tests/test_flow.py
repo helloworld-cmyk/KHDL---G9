@@ -20,6 +20,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from pipeline import __main__ as pipeline_main  # noqa: E402
 from pipeline import flow  # noqa: E402
+from pipeline.core import steps as step_table  # noqa: E402
 
 
 def fake_step(name: str, code: int, message: str) -> flow.Step:
@@ -44,7 +45,7 @@ class StepTableTests(unittest.TestCase):
         names = [step.name for step in flow.build_steps()]
         self.assertEqual(names, [
             "fetch", "lake_push", "parse", "quality_gate", "build", "city_context", "station_review",
-            "eda", "temporal", "graph", "spatial", "train", "publish", "reload",
+            "eda", "temporal", "graph", "spatial", "train", "bottleneck", "publish", "reload",
         ])
         # Bước cuối là builtin reload (không phải module).
         self.assertIsNone(flow.build_steps()[-1].module)
@@ -114,7 +115,7 @@ class TierSelectionTests(unittest.TestCase):
         self.assertEqual(
             set(flow.enabled_steps(flow.Tier.A2)),
             {"fetch", "parse", "quality_gate", "build", "city_context", "station_review",
-             "train", "publish", "reload"},
+             "train", "bottleneck", "publish", "reload"},
         )
 
     def test_analysis_steps_start_at_2b(self):
@@ -268,6 +269,57 @@ class ExitCodeTests(unittest.TestCase):
                 self.assertIn(message, summary["steps"][0]["message"])
                 self.assertEqual(summary["steps"][1]["status"], flow.StepStatus.SUCCESS)
                 self.assertFalse((data_dir / "workspace" / "R0" / "outputs" / "context").exists())
+
+    def test_bottleneck_without_n0_is_skipped_and_publish_runs(self):
+        step = next(s for s in flow.build_steps() if s.name == "bottleneck")
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            summary = run_with_steps([step, fake_step("publish", 0, "published")], data_dir, "R0")
+            self.assertEqual(summary["steps"][0]["status"], flow.StepStatus.SKIPPED)
+            self.assertIn("missing N0 directory", summary["steps"][0]["message"])
+            self.assertEqual(summary["steps"][1]["status"], flow.StepStatus.SUCCESS)
+
+            (data_dir / "network").mkdir()
+            summary = run_with_steps([step], data_dir, "R1")
+            self.assertIn("oslo_nodes.parquet", summary["steps"][0]["message"])
+
+    def test_bottleneck_stages_hourly_snapshots_and_calls_module(self):
+        step = next(s for s in flow.build_steps() if s.name == "bottleneck")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir = root / "data"
+            ctx = flow.RunContext(data_dir, "R0", data_dir / "workspace" / "R0", "u")
+            network = data_dir / "network"
+            network.mkdir(parents=True)
+            for city in step_table.FIRST_WAVE_CITIES:
+                for kind in ("edges", "nodes"):
+                    (network / f"{city.lower()}_{kind}.parquet").touch()
+            reference = root / "outputs" / "bottleneck"
+            (reference / "sources").mkdir(parents=True)
+            (reference / "capacity_table.csv").touch()
+            (reference / "sources" / "osm_rivers.geojson").touch()
+            with mock.patch.object(step_table, "REPO_ROOT", root):
+                result = flow.execute_step(step, ctx, mock.Mock(side_effect=AssertionError))
+                self.assertEqual(result.code, flow.EXIT_SKIP)
+                self.assertIn("hourly_sample.csv", result.stdout)
+                for name in step_table.BOTTLENECK_HOURLY.values():
+                    source = root / "datasets" / name
+                    source.parent.mkdir(parents=True, exist_ok=True)
+                    source.write_text("source", encoding="utf-8")
+                target = ctx.workspace / "datasets" / step_table.BOTTLENECK_HOURLY["--hourly-oslo"]
+                target.parent.mkdir(parents=True)
+                target.write_text("workspace", encoding="utf-8")
+                run = mock.Mock(return_value=flow.StepOutcome(0, "done", "", 0.0))
+                self.assertEqual(flow.execute_step(step, ctx, run).code, 0)
+
+            command = run.call_args.args[0]
+            self.assertEqual(command[:3], [sys.executable, "-m", "assets.bottleneck"])
+            self.assertEqual(command[command.index("--output") + 1], str(ctx.workspace / "outputs/bottleneck"))
+            self.assertEqual(command[command.index("--network") + 1], str(network))
+            for flag, name in step_table.BOTTLENECK_HOURLY.items():
+                snapshot = ctx.workspace / "datasets" / name
+                self.assertEqual(command[command.index(flag) + 1], str(snapshot))
+                self.assertEqual(snapshot.read_text(encoding="utf-8"), "workspace" if snapshot == target else "source")
 
     def test_empty_station_review_is_skipped_and_train_runs(self):
         import pandas as pd
