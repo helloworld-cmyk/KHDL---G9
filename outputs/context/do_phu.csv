@@ -1,7 +1,7 @@
 nguon,cot,tap_thanh_pho,so_thanh_pho_xet,so_thanh_pho_co_so_lieu,so_thanh_pho_du_nam,nam_cuoi,nguong,ket_luan_g1,ly_do,data_version
-D3,fuel_petrol_real,chuoi_nhieu_nam,25,35,25,2025,">= 20 thành phố, >= 5 năm",dat,25 thành phố có ít nhất 5 năm trong 2015-2024,fd8fb19bce64
-D4,cars_per_1000,chuoi_nhieu_nam,25,35,25,2025,">= 20 thành phố, >= 5 năm",dat,25 thành phố có ít nhất 5 năm trong 2015-2024,fd8fb19bce64
-D1b,population,chuoi_nhieu_nam,25,35,25,2025,">= 20 thành phố, >= 5 năm",dat,25 thành phố có ít nhất 5 năm trong 2015-2024,fd8fb19bce64
-D5,gdp_per_capita_real,chuoi_nhieu_nam,25,35,25,2024,">= 20 thành phố, >= 5 năm",dat,25 thành phố có ít nhất 5 năm trong 2015-2024,fd8fb19bce64
-D6,no2_mean_ugm3,tat_ca,35,34,34,2025,">= 20 thành phố, >= 5 năm",dat,34 thành phố có ít nhất 5 năm trong 2015-2024,fd8fb19bce64
-D7,temp_mean_c,tat_ca,35,35,35,2025,,khong_xet,không thuộc cổng G1,fd8fb19bce64
+D3,fuel_petrol_real,chuoi_nhieu_nam,25,35,25,2025,">= 20 thành phố, >= 5 năm",dat,25 thành phố có ít nhất 5 năm trong 2015-2024,6c4f0875dc6d
+D4,cars_per_1000,chuoi_nhieu_nam,25,35,25,2025,">= 20 thành phố, >= 5 năm",dat,25 thành phố có ít nhất 5 năm trong 2015-2024,6c4f0875dc6d
+D1b,population,chuoi_nhieu_nam,25,35,25,2025,">= 20 thành phố, >= 5 năm",dat,25 thành phố có ít nhất 5 năm trong 2015-2024,6c4f0875dc6d
+D5,gdp_per_capita_real,chuoi_nhieu_nam,25,35,25,2024,">= 20 thành phố, >= 5 năm",dat,25 thành phố có ít nhất 5 năm trong 2015-2024,6c4f0875dc6d
+D6,no2_mean_ugm3,tat_ca,35,34,34,2025,">= 20 thành phố, >= 5 năm",dat,34 thành phố có ít nhất 5 năm trong 2015-2024,6c4f0875dc6d
+D7,temp_mean_c,tat_ca,35,35,35,2025,,khong_xet,không thuộc cổng G1,6c4f0875dc6d
