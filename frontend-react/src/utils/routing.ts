@@ -31,7 +31,7 @@ export const ROUTES: RouteDef[] = [
   { id: 'pipeline', label: 'Tình trạng pipeline', group: 'base', icon: 'workflow' },
   { id: 'context', label: 'Bối cảnh thành phố', group: 'planning', icon: 'city' },
   { id: 'bottleneck', label: 'Điểm nghẽn tiềm năng', group: 'planning', icon: 'gauge', code: 'F8' },
-  { id: 'placement', label: 'Phân bổ máy đếm', group: 'planning', icon: 'pin', code: 'F2' }
+  { id: 'placement', label: 'Gợi ý đặt máy đếm', group: 'planning', icon: 'pin', code: 'F2' }
 ];
 
 // Chấp nhận cả đường dẫn cũ/lối tắt để link cũ không chết.

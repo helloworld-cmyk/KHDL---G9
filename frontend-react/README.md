@@ -46,8 +46,7 @@ Giao diện giám sát, phân tích lưu lượng giao thông Web GIS và dự b
    - **Rà soát chất lượng trạm (F5)**: khung chung cho màn hình F5, giữ nguyên phần so sánh hai năm.
    - **Bối cảnh thành phố**: route và khung chung; các khối chỉ số lưu lượng, giá nhiên liệu, số xe/1000 dân, dân số, GDP, NO2 chờ nối API.
    - **Điểm nghẽn tiềm năng (F8)**: bản đồ trạm tô theo V/C, cạnh/nút của lát cắt nhỏ nhất tô đậm, nút cổ chai ẩn (M3) đánh dấu tím khi release có `/bottleneck/nodes`, thanh trượt K và g, bảng 20 điểm nghẽn đầu kèm lý do.
-   - **Phân bổ máy đếm (F2)**: bảng số máy hiện có và số máy đề xuất thêm theo sáu tầng đường cho Vienna, Zurich, Hamburg và Oslo. Bảng dùng bản chốt AADT 2025 với ngân sách 25 máy mỗi thành phố, theo phạm vi MI-4.1. Màn hình ghi lý do giới hạn từ phép thử cùng số máy.
-   - Khi cập nhật bộ kết quả F2 đã chốt, sao chép nguyên tệp `../outputs/placement/allocation.csv` vào `src/components/PlacementTab/allocation.csv`. Test dashboard đối chiếu hai bản.
+   - **Gợi ý đặt máy đếm (F2)**: route và khung chung; phần bản đồ dùng lại `MapView`.
    - Điều hướng bằng hash (`#/quality`, `#/context`, `#/bottleneck`, `#/placement`) để link chia sẻ được và nút Back hoạt động.
 
 6. **Chế độ Mock Data độc lập**:
