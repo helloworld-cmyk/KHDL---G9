@@ -4,6 +4,8 @@
 
 ## MI-5.2 · Bộ kết quả F2 bàn giao cho báo cáo và slide
 
+[Phương pháp, kết quả và quyết định tích hợp F2 và D1](BAO_CAO_F2_D1.md) là phần bàn giao cho người tổng hợp báo cáo.
+
 Bộ kết quả dùng AADT năm 2025, `data_version=6c4f0875dc6d`. Bảng phân bổ và vị trí đề xuất áp dụng cho Vienna, Zurich, Hamburg và Oslo. Phép thử hiệu quả chọn vị trí dùng Madrid, London và Rennes.
 
 | Thành phần | Tệp bàn giao | Cách dùng |
