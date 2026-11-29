@@ -14,10 +14,13 @@ import {
   NetworkAadtResult,
   BottleneckStationFeature,
   BottleneckCutFeature,
-  BottleneckNodeFeature
+  BottleneckNodeFeature,
+  CityContext,
+  CityContextResponse,
+  CityContextResult
 } from '../types';
 import { API_URL, HARD_LIMIT, DEFAULT_POINT_LIMIT } from '../config';
-import { MockApi, MockHttpError } from './mockData';
+import { MockApi, MockHttpError, getMockCityContext } from './mockData';
 import { dataFingerprint } from '../utils/formatters';
 
 export class ApiError extends Error {
@@ -411,5 +414,41 @@ export const apiClient = {
       total: payload.total ?? 0,
       truncated: Boolean(payload.truncated)
     };
+  },
+
+  /**
+   * TI-3.2: GET /api/v1/context/cities?city=<city>
+   *
+   * Fallback tự động:
+   *   - Mock mode → trả mock ngay, usedFallback = true, fallbackReason = 'mock_mode'
+   *   - HTTP 503  → backend chưa nối city_context, trả mock + usedFallback = true
+   *   - Lỗi mạng / timeout → trả mock + usedFallback = true
+   *   - Thành phố không có mock → data = null
+   *
+   * Không bao giờ throw: màn hình không bao giờ crash vì thiếu dữ liệu.
+   */
+  async cityContext(city: string): Promise<CityContextResult> {
+    // --- Mock mode ---
+    if (isMockMode) {
+      const mock = getMockCityContext(city);
+      return { data: mock, usedFallback: true, fallbackReason: 'mock_mode' };
+    }
+
+    // --- Live mode với fallback ---
+    try {
+      const payload = await sendRequest<CityContextResponse>('GET', '/context/cities', { city });
+      const found = payload.data?.find((c) => c.city === city) ?? payload.data?.[0] ?? null;
+      return { data: found, usedFallback: false };
+    } catch (err: any) {
+      // err.status = 503 → backend chưa sẵn sàng (artifact_unavailable)
+      // err.code = 'connection' → không kết nối được
+      const reason: CityContextResult['fallbackReason'] =
+        err?.status === 503 ? 'api_503'
+          : err?.code === 'connection' ? 'network_error'
+            : err?.name === 'AbortError' ? 'timeout'
+              : `http_${err?.status ?? 'unknown'}`;
+      const mock = getMockCityContext(city);
+      return { data: mock, usedFallback: true, fallbackReason: reason };
+    }
   }
 };

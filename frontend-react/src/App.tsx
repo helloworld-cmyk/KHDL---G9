@@ -17,6 +17,7 @@ import { PipelineStatus } from './components/PipelineTab/PipelineStatus';
 import { QualityScreen } from './components/HealthTab/QualityScreen';
 import { BottleneckScreen } from './components/BottleneckTab/BottleneckScreen';
 import { PlannedScreen } from './components/Screen/PlannedScreen';
+import { CityContextScreen } from './components/CityContextTab/CityContextScreen';
 import { RouteId, ROUTES, RouteIcon, RouteDef } from './utils/routing';
 import { useHashRoute } from './utils/useHashRoute';
 import {
@@ -415,21 +416,11 @@ export const App: React.FC = () => {
               />
             )}
 
-            {/* Màn hình "Bối cảnh thành phố" (7.6): khung + vị trí các khối */}
+            {/* Màn hình TI-3.2: Bối cảnh thành phố — thay thế PlannedScreen */}
             {route === 'context' && (
-              <PlannedScreen
-                title="Bối cảnh thành phố"
-                description="Chỉ số lưu lượng theo năm của một thành phố, đặt cạnh giá nhiên liệu, số xe trên 1000 dân, dân số, GDP và NO2 trung bình năm."
+              <CityContextScreen
                 health={health}
-                capability={{ name: 'context', label: 'Dữ liệu bối cảnh' }}
-                blocks={[
-                  { title: 'Chỉ số lưu lượng theo năm', body: 'Chuỗi năm của thành phố trong release hiện tại.' },
-                  { title: 'Giá nhiên liệu', body: 'Xăng/diesel, giá danh nghĩa và giá thực theo HICP.' },
-                  { title: 'Số xe trên 1000 dân', body: 'Kèm vehicles_scope để biết cấp hành chính của số liệu.' },
-                  { title: 'Dân số', body: 'Số dân theo năm, kèm pop_scope.' },
-                  { title: 'GDP', body: 'GDP theo năm, triệu EUR và GDP/người theo giá thực.' },
-                  { title: 'NO2 trung bình năm', body: 'Trung bình năm của các trạm đo khí trong thành phố.' }
-                ]}
+                filters={filters}
               />
             )}
 
