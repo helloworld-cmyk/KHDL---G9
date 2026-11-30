@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -331,7 +332,7 @@ class ExitCodeTests(unittest.TestCase):
             self.assertIn("oslo_edges.parquet", summary["steps"][0]["message"])
             self.assertEqual(summary["steps"][1]["status"], flow.StepStatus.SUCCESS)
 
-    def test_network_aadt_uses_current_model_and_runs_cqr_before_prediction(self):
+    def test_network_aadt_uses_current_model_and_runs_cqr_prediction_then_f8_m3(self):
         step = next(s for s in flow.build_steps() if s.name == "network_aadt")
         with tempfile.TemporaryDirectory() as tmp:
             data_dir = Path(tmp)
@@ -365,10 +366,14 @@ class ExitCodeTests(unittest.TestCase):
 
             schema["data_version"] = version
             schema_path.write_text(json.dumps(schema), encoding="utf-8")
-            run.side_effect = [flow.StepOutcome(0, "cqr", "", 1), flow.StepOutcome(0, "predict", "", 2)]
+            run.side_effect = [
+                flow.StepOutcome(0, "cqr", "", 1),
+                flow.StepOutcome(0, "predict", "", 2),
+                flow.StepOutcome(0, "f8_m3 ok", "", 3),
+            ]
             outcome = flow.execute_step(step, ctx, run)
-            self.assertEqual((outcome.code, outcome.seconds), (0, 3))
-            cqr, predict = [call.args[0] for call in run.call_args_list]
+            self.assertEqual((outcome.code, outcome.seconds), (0, 6))
+            cqr, predict, m3 = [call.args[0] for call in run.call_args_list]
             self.assertEqual(cqr, [
                 sys.executable, "-m", "assets.f1_cqr", "--data", str(ctx.parquet),
                 "--ml-dir", str(ml_dir), "--output-dir", str(ml_dir / "network_aadt"), "--seed", "42",
@@ -378,11 +383,51 @@ class ExitCodeTests(unittest.TestCase):
                 "--network-dir", str(network), "--output-dir", str(ctx.workspace / "outputs" / "network_aadt"),
                 "--bundle", str(ml_dir / "network_aadt" / "cqr_model.joblib"),
             ])
+            bottleneck = ctx.workspace / "outputs" / "bottleneck"
+            self.assertEqual(m3, [
+                sys.executable, "-m", "assets.f8_m3",
+                "--flows", str(data_dir / "bottleneck" / "paris_node_flows.parquet"),
+                "--f1-dir", str(ctx.workspace / "outputs" / "network_aadt"),
+                "--k-factor", str(bottleneck / "k_factor.csv"),
+                "--network", str(network),
+                "--capacity", str(REPO_ROOT / "outputs" / "bottleneck" / "capacity_table.csv"),
+                "--input", str(ctx.parquet), "--output", str(bottleneck),
+            ])
 
             run.reset_mock(side_effect=True)
             run.return_value = flow.StepOutcome(2, "", "invalid training metadata", 1)
             self.assertEqual(flow.execute_step(step, ctx, run), run.return_value)
             run.assert_called_once_with(cqr)
+
+    def test_network_aadt_preserves_f1_status_when_only_m3_is_skipped(self):
+        step = replace(next(s for s in flow.build_steps() if s.name == "network_aadt"), prepare=None)
+        success = flow.StepOutcome(0, "ok", "", 1)
+        f1_skip = flow.StepOutcome(flow.EXIT_SKIP, "no F1 prediction", "", 2)
+        m3_skip = flow.StepOutcome(flow.EXIT_SKIP, "skipped: no Paris flows and no F1 city", "", 3)
+        m3_error = flow.StepOutcome(1, "", "f8_m3 error: invalid flows", 3)
+        cases = (
+            ([success, f1_skip, success], flow.StepStatus.SKIPPED, "no F1 prediction", False),
+            ([success, success, m3_skip, success], flow.StepStatus.SUCCESS, m3_skip.stdout, True),
+            ([success, success, m3_error], flow.StepStatus.FAILED, m3_error.stderr, True),
+        )
+        publish = fake_step("publish", 0, "published")
+        for results, status, message, runs_m3 in cases:
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as tmp:
+                run = mock.Mock(side_effect=results)
+                summary = flow.PipelineRunner(
+                    tmp, run_id="R0", step_factory=lambda: [step, publish],
+                    tier=flow.Tier.A2, command_runner=run,
+                ).run()
+                f1, published = summary["steps"]
+                self.assertEqual((f1["status"], f1["message"]), (status, message))
+                self.assertEqual(
+                    published["status"],
+                    flow.StepStatus.NOT_RUN if status == flow.StepStatus.FAILED else flow.StepStatus.SUCCESS,
+                )
+                self.assertEqual(run.call_count, len(results))
+                self.assertEqual(
+                    any(call.args[0][2] == "assets.f8_m3" for call in run.call_args_list), runs_m3,
+                )
 
     def test_empty_station_review_is_skipped_and_train_runs(self):
         import pandas as pd
