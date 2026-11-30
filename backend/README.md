@@ -8,7 +8,7 @@ API FastAPI **chỉ đọc**, phục vụ dữ liệu giao thông đã hài hòa
 
 ## Trạng thái hiện tại
 
-Contract **1.6.0**, ngày 2026-11-28. Dữ liệu đọc từ bucket `serve` trên MinIO (kế hoạch 3B.1) khi đặt `S3_*`, hoặc từ thư mục trên đĩa (xem mục "Nguồn dữ liệu"). Release trên bucket do `python -m pipeline.release` xuất bản (`pipeline/release.py`).
+Contract **1.7.0**, ngày 2026-11-30. Dữ liệu đọc từ bucket `serve` trên MinIO (kế hoạch 3B.1) khi đặt `S3_*`, hoặc từ thư mục trên đĩa (xem mục "Nguồn dữ liệu"). Release trên bucket do `python -m pipeline.release` xuất bản (`pipeline/release.py`).
 
 | Endpoint | Trạng thái | Nguồn |
 |---|---|---|
@@ -25,7 +25,7 @@ Contract **1.6.0**, ngày 2026-11-28. Dữ liệu đọc từ bucket `serve` tr�
 
 Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần khởi động lại server: endpoint tương ứng tự chuyển từ 503 sang 200 nếu file hợp lệ. Điều này giờ đúng cho cả Team 6.
 
-**Endpoint giai đoạn 3** (kế hoạch 7.9). Đã tích hợp (`INTEGRATED_EXTENSIONS`): F5, F1, "Bối cảnh thành phố", F8 M1–M2b. Release thiếu artifact thì endpoint trả 503 nêu tên file và lý do. Các endpoint còn lại trả 503 `not_integrated`. Định dạng đã đối chiếu với code sinh file trên `master` ngày 28/11 (F5 chạy trên dữ liệu đã chốt); chưa kiểm trên release thật.
+**Endpoint giai đoạn 3** (kế hoạch 7.9). Đã tích hợp (`INTEGRATED_EXTENSIONS`): F5, F1, "Bối cảnh thành phố", F8 M1–M2b, F8 M3. Release thiếu artifact thì endpoint trả 503 nêu tên file và lý do. Các endpoint còn lại trả 503 `not_integrated`. Định dạng đã đối chiếu với code sinh file trên `master` ngày 28/11 (F5 chạy trên dữ liệu đã chốt; F8 M3 với `assets/f8_m3.py` ngày 30/11); chưa kiểm trên release thật.
 
 | Endpoint | Chức năng | Artifact | Trạng thái |
 |---|---|---|---|
@@ -33,7 +33,7 @@ Khi một team bàn giao file vào đúng đường dẫn trên, chỉ cần kh�
 | `GET /api/v1/layers/network-aadt` | F1 (Mai) | `outputs/network_aadt/<city>.parquet` | Đã tích hợp |
 | `GET /api/v1/context/cities` | Bối cảnh thành phố (Long, Khanh) | `outputs/context/city_year_context.csv` | Đã tích hợp |
 | `GET /api/v1/bottleneck/stations`, `/bottleneck/cuts` | F8 (Duy) | `outputs/bottleneck/vc_stations.parquet`, `cuts.parquet` | Đã tích hợp |
-| `GET /api/v1/bottleneck/nodes` | F8 M3 (Duy, Thái) | `outputs/bottleneck/nodes.parquet` | `not_integrated` |
+| `GET /api/v1/bottleneck/nodes` | F8 M3 (Khanh, Thái) | `outputs/bottleneck/nodes.parquet` | Đã tích hợp |
 | `GET /api/v1/placement/allocation` | F2 phần 1 (Thái) | `outputs/placement/allocation.csv` | `not_integrated` |
 | `GET /api/v1/placement/candidates` | F2 phần 2 (Thái) | `outputs/placement/candidates.parquet` | `not_integrated` |
 

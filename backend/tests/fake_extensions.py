@@ -129,6 +129,24 @@ def nodes(version: str) -> pd.DataFrame:
     ]).astype({"n_pha": "Int64"})
 
 
+def nodes_as_f8_m3(version: str) -> pd.DataFrame:
+    """nodes.parquet as assets/f8_m3.py writes it (master 30/11): integer node_id, the 12 columns of plan
+    7.3 then the Paris measured-flow detail columns (empty on F1 rows), q10 empty on measured rows."""
+    detail = {"co_den": None, "n_huong_vao": NAN, "n_gio_y": NAN, "Y": NAN, "nguong_Y": NAN, "qua_tai": None,
+              "vc_doan_max": NAN, "co_chai_an": None, "n_gio_k": NAN, "ty_le_gio_tac": NAN}
+    base = {"node_type": "traffic_signals", **detail, "data_version": version}
+    return pd.DataFrame([
+        {**base, "city": A, "node_id": 48, "lon": 10.0, "lat": 50.0, "n_pha": 2, "y_critical": 1.1,
+         "y_critical_q10": NAN, "max_vc_doan_vao": 0.6, "nguon_luu_luong": "do_that", "nut_co_chai_an": "chac",
+         "co_den": True, "n_huong_vao": 2.0, "n_gio_y": 4.0, "Y": 1.1, "nguong_Y": 0.9, "qua_tai": True,
+         "vc_doan_max": 0.6, "co_chai_an": True, "n_gio_k": 4.0, "ty_le_gio_tac": 0.0},
+        {**base, "city": B, "node_id": 8, "lon": 20.01, "lat": 55.01, "n_pha": 2, "y_critical": NAN,
+         "y_critical_q10": NAN, "max_vc_doan_vao": NAN, "nguon_luu_luong": "f1", "nut_co_chai_an": None},
+        {**base, "city": B, "node_id": 7, "lon": 20.0, "lat": 55.0, "n_pha": 2, "y_critical": 0.95,
+         "y_critical_q10": 0.7, "max_vc_doan_vao": 0.5, "nguon_luu_luong": "f1", "nut_co_chai_an": "co_the"},
+    ])
+
+
 def allocation(version: str) -> pd.DataFrame:
     base = {"city": A, "nguon_sd": "thanh_pho", "phuong_sai_giam": NAN, "data_version": version}
     return pd.DataFrame([
