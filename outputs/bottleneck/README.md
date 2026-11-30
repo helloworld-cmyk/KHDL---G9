@@ -298,3 +298,56 @@ Kết quả:
 - Không nút có đèn nào có `Y > 1 − L/C`, kể cả khi hạ ngưỡng xuống 0,7 (`g = 0,35`). Vì vậy luật mục 6 không so được: **chưa kiểm chứng được**.
 - Nút cổ chai ẩn: 1 nút (`206094656`). Nút này không có đèn, hai pha xung đột, `Y = 1,18`, mọi đoạn dẫn vào có `vc_doan` < 0,64, tỷ lệ giờ tắc 42%. Với `g = 0,35` có 4 nút cổ chai ẩn. Danh sách vẫn giữ.
 - Giới hạn: phần lớn nút chỉ có 2 hướng vào đo được, và hai hướng ngược nhau nên `Y` chỉ là `y` lớn nhất. Khả năng bão hòa lấy theo loại đường và số làn, không có chu kỳ đèn thật.
+
+## M4: đánh giá với nhãn tắc ở Paris, Madrid (TA-3.3, Thái, 30/11)
+
+Luật ở PREREG_F8 mục 7. Các điểm mục 7 chưa ghi được chốt ở dòng Sửa đổi 30/11 **trước khi chạy**: Madrid lấy năm 2023, lọc F5, betweenness như gd1 Team 4.
+
+```bash
+# M1 cho Paris, Madrid (vc_stations.parquet không commit)
+python -m assets.bottleneck --input harmonized_traffic_data/traffic_clean.parquet \
+    --network data/network --output <W> --cities Paris Madrid \
+    --k-factor outputs/bottleneck/k_factor.csv --no-cuts
+python -m assets.station_review --input harmonized_traffic_data/traffic_clean.parquet --output <W>
+python -m assets.bottleneck_m4 --vc <W>/vc_stations.parquet \
+    --labels outputs/bottleneck/nhan_tac.parquet --review <W>/station_review.parquet \
+    --network data/network --output outputs/bottleneck
+```
+
+Mất khoảng 4 phút, phần lớn là betweenness và 10.000 lần bootstrap. `data_version` là `6c4f0875dc6d`.
+
+| File | Nội dung |
+|---|---|
+| `danh_gia.csv` | precision@k của 5 cách xếp hạng; dòng `vc_tru_aadt` là hiệu số kèm khoảng bootstrap 95%, `ket_luan` ghi ở dòng chính; Madrid 2022, 2024, 2025 là `do_nhay_nam`; nhãn phụ Madrid là `nhan = phu_carga60` |
+| `do_nhay.csv` | Spearman 20 trạm đầu theo V/C khi đổi K, s, g |
+| `m4_mau.csv` | số trạm qua từng bước lọc |
+
+**Mẫu:**
+
+| Thành phố | M1 (AADT) | có nhãn chính | ghép nhãn | có V/C | qua F5 (mẫu) |
+|---|---:|---:|---:|---:|---:|
+| Paris 2023 | 1.887 | 1.819 | 1.459 | 1.456 | 1.207 |
+| Madrid 2023 | 4.778 | 4.679 | 4.752 | 4.733 | 4.354 |
+
+**Kết quả (nhãn chính, precision@k):**
+
+| | k | Trạm hay tắc | V/C | AADT | AADT/làn | betweenness/khả năng | ngẫu nhiên |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Paris, 10% | 121 | 209 / 1.207 (17,3%) | 0,545 | 0,686 | 0,702 | 0,149 | 0,198 |
+| Paris, 20% | 241 | | 0,456 | 0,494 | 0,477 | 0,145 | 0,178 |
+| Madrid, 10% | 435 | 344 / 4.354 (7,9%) | 0,115 | 0,097 | 0,110 | 0,076 | 0,085 |
+| Madrid, 20% | 871 | | 0,099 | 0,084 | 0,104 | 0,077 | 0,084 |
+
+Hiệu V/C − AADT (KTC bootstrap 95%): Paris 10% −0,140 (−0,215; −0,050), Paris 20% −0,037 (−0,095; 0,004), Madrid 10% +0,018 (−0,014; 0,051), Madrid 20% +0,015 (−0,001; 0,031).
+
+**Kết luận theo luật: `khong_dat`.** V/C kém AADT rõ ở Paris với k = 10%. Ở Madrid V/C nhỉnh hơn AADT nhưng cả hai khoảng tin cậy đều chứa 0.
+
+- V/C vẫn hơn ngẫu nhiên ở cả hai thành phố. Nó thua AADT chứ không phải vô dụng.
+- Ở cả hai thành phố, AADT/làn ngang hoặc hơn V/C. Phần bảng khả năng mỗi làn và giả định đèn (`g`) không thêm thông tin so với "AADT chia số làn" (M4 không tách riêng được phần nào làm kém).
+- Betweenness/khả năng không hơn ngẫu nhiên ở cả hai thành phố (ngẫu nhiên chỉ là một hoán vị, seed 42).
+- Ở Paris, `q` và `k` đo bằng cùng vòng cảm biến, nên AADT gắn chặt với nhãn tắc. Mốc AADT ở đây mạnh hơn bình thường.
+- Madrid các năm khác: hiệu ở k = 20% là +0,020 (2022) và +0,021 (2025), khoảng tin cậy không chứa 0; k = 10% thì mọi năm đều chứa 0. Chỉ là độ nhạy, không đổi kết luận.
+- Nhãn phụ Madrid (`carga ≥ 60`): AADT/làn cao nhất ở mọi năm và cả hai k; V/C và AADT xấp xỉ nhau (chênh tối đa 0,030).
+- Độ ổn định top 20: K ± 0,02 và s ± 15% gần như không đổi (ρ ≥ 0,99). `g` là tham số làm danh sách đổi nhiều nhất: ρ 0,84–0,95, giữ lại 16–19/20 trạm.
+
+**Ghi chú dữ liệu:** `traffic_clean` có dòng Madrid trùng `(location_id, year, AADT)`: 814, 157, 102, 560 dòng cho 2022–2025. Các dòng trùng khác nhau ở `ml_label_ok`, `flow_scope` và thuộc tính OSM, nên `vc_stations.parquet` của M1 cũng trùng theo. Năm 2023, toàn bộ trạm trùng bị F5 xếp `khong_nen_dung`. `bottleneck_m4` kiểm không còn trạm trùng trong mẫu, và nếu còn thì dừng.
