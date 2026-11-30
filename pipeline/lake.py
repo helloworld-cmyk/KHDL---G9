@@ -21,6 +21,7 @@ import os
 import shutil
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -30,6 +31,7 @@ from pipeline.release import (EXIT_ERROR, EXIT_OK, EXIT_SKIPPED, Bucket, Release
 logger = logging.getLogger("pipeline.lake")
 
 MANIFEST = "_manifest.json"
+WORKERS = 8  # parallel uploads and downloads; a run holds tens of thousands of small files
 S3_SETTINGS = ("S3_BUCKET", "S3_ENDPOINT", "S3_ACCESS_KEY", "S3_SECRET_KEY")
 
 
@@ -103,18 +105,21 @@ def push(data_dir: Path, run_id: str, *, client: Any = None) -> str:
             raise ReleaseError(f"run {run_id} is already on s3://{config.bucket} with other files; raw objects "
                                f"are never changed (plan 6.3)")
         return f"run {run_id} already on s3://{config.bucket} ({len(wanted)} objects)"
-    uploaded = 0
+    # Objects left by an interrupted push are kept when they hold the same bytes, never replaced.
+    existing = dict(bucket.keys(f"{run_id}/"))
     for key, (size, sha) in wanted.items():
-        path = raw / key[len(run_id) + 1:]
-        if bucket.size(key) is not None:
-            if bucket.sha256(key) != sha:
-                raise ReleaseError(f"s3://{bucket.name}/{key} exists with other content; raw objects are never "
-                                   f"changed (plan 6.3)")
-            continue
-        bucket.put_file(key, path)
-        if bucket.sha256(key) != sha:
-            raise ReleaseError(f"s3://{bucket.name}/{key}: SHA-256 differs after upload")
-        uploaded += 1
+        if key in existing and (existing[key] != size or bucket.sha256(key) != sha):
+            raise ReleaseError(f"s3://{bucket.name}/{key} exists with other content; raw objects are never "
+                               f"changed (plan 6.3)")
+    missing = [key for key in wanted if key not in existing]
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        list(pool.map(lambda key: bucket.put_file(key, raw / key[len(run_id) + 1:]), missing))
+    on_bucket = dict(bucket.keys(f"{run_id}/"))
+    wrong = [key for key, (size, _) in wanted.items() if on_bucket.get(key) != size]
+    if wrong:
+        raise ReleaseError(f"{len(wrong)} objects missing or of the wrong size on s3://{bucket.name}, "
+                           f"e.g. {wrong[0]}; {MANIFEST} not written")
+    uploaded = len(missing)
     bucket.put_bytes(f"{run_id}/{MANIFEST}", encode(manifest))
     logger.info("pushed %d of %d objects and %s to s3://%s/%s/", uploaded, len(wanted), MANIFEST, bucket.name,
                 run_id)
@@ -145,15 +150,23 @@ def pull(data_dir: Path, run_id: str, output: Path | None = None, *, client: Any
             raise ReleaseError(f"{output} is not empty")
         output.mkdir(parents=True, exist_ok=True)
         folder = output
+    def fetch(item: tuple[str, tuple[int, str]]) -> None:
+        key, (size, sha) = item
+        path = target_path(folder, run_id, key)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        partial = path.with_name(path.name + ".part")
+        bucket._call("download", key, lambda: bucket.client.download_file(bucket.name, key, str(partial)))
+        if partial.stat().st_size != size or sha256_file(partial) != sha:
+            partial.unlink()
+            raise ReleaseError(f"s3://{bucket.name}/{key}: size or SHA-256 differs from {MANIFEST}")
+        os.replace(partial, path)
+
     try:
-        for key, (size, sha) in object_map(manifest).items():
-            path = target_path(folder, run_id, key)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            partial = path.with_name(path.name + ".part")
-            bucket._call("download", key, lambda: bucket.client.download_file(bucket.name, key, str(partial)))
-            if partial.stat().st_size != size or sha256_file(partial) != sha:
-                raise ReleaseError(f"s3://{bucket.name}/{key}: size or SHA-256 differs from {MANIFEST}")
-            os.replace(partial, path)
+        objects = object_map(manifest)
+        for key in objects:
+            target_path(folder, run_id, key)  # refuse a bad key before downloading anything
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+            list(pool.map(fetch, objects.items()))
     except BaseException:
         if output is None:
             shutil.rmtree(folder, ignore_errors=True)
