@@ -64,3 +64,21 @@
   - **Đầu ra mạng (24/11 & cập nhật 26/11):** N0 và dự báo đã tạo trên tập $N_0$ chung cho Vienna (51.161 cạnh; 50.280 trong phạm vi), Zurich (24.558 cạnh; 24.384 trong phạm vi), Hamburg (**76.572** cạnh; 76.187 trong phạm vi), Oslo (**104.389** cạnh; 104.333 trong phạm vi), tổng **256.680** cạnh (255.184 cạnh trong phạm vi, 1.496 cạnh ngoài phạm vi được để null). Đã đối chiếu output với N0 chung nhận từ Drive: `edge_id` khớp 100% theo báo cáo đối chiếu. Quy tắc ghép F8 M3 và bản đồ sử dụng khóa duy nhất `(city, edge_id)`. Các parquet N0 và prediction là artifact sinh ra, không commit.
   - **Ghi chú thời điểm commit:** Các file preregistration (`PREREG_F1`, `PREREG_D1`) được commit lên repository cùng thời điểm với commit kết quả (`d71969d`), sau khi các quy tắc đánh giá đã được chốt và thực thi.
   - **2026-12-01 — MA-5.2 / Q44 (bổ sung sau lượt chạy):** mở rộng xuất dự báo F1 sang Paris, Madrid, Rennes và London bằng bundle CQR hiện có `outputs/network_aadt/cqr_model.joblib`; không train lại hoặc hiệu chỉnh lại model/CQR. Giữ nguyên quy tắc phạm vi 30 trạm độc lập, schema và phương pháp đánh giá đã khóa. Lệnh chạy hoàn tất trước khi mục bổ sung này được ghi; đây là sai lệch trình tự preregistration và được ghi nhận công khai, không tuyên bố đây là đăng ký trước lượt chạy. Dự báo mạng không có nhãn thật để tính MAE/coverage; các số dưới đây là thống kê xuất mạng, không phải chỉ số chất lượng dự báo: Paris 65.456 cạnh (65.056 trong phạm vi, 400 ngoài phạm vi); Madrid 94.092 (93.672, 420); Rennes 76.768 (76.634, 134); London 384.551 (384.067, 484). Tổng 620.867 cạnh (619.429 trong phạm vi, 1.438 ngoài phạm vi). Cả bốn thành phố dùng `model_version=hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1`, `data_version=6c4f0875dc6d`.
+
+### MA-5.2 — kết luận theo thành phố (bổ sung 1/12)
+
+Áp dụng luật G2 đã chốt ở Q43/TA-3.2: G2 của **F1 chung** đạt khi coverage spatial tổng thể nằm trong 75–85%; kết quả là 78,45%, nên F1 đạt G2. LOCO là thông tin tham khảo, không dùng làm cổng G2 riêng cho từng thành phố. Cả Paris, Madrid, Rennes và London đều có trạm trong dữ liệu train, nên cả bốn đủ điều kiện áp dụng F1 và được ghi **đạt theo G2 chung**. Coverage LOCO theo thành phố vẫn được báo riêng, không đổi kết luận G2. Kết luận này cập nhật trạng thái “chưa có căn cứ kết luận G2” ghi ngày 24/11, vì luật Q43 được chốt sau đó.
+
+`khoảng_kém_tin_cậy` được đếm trên cạnh `trong_pham_vi=True` có `osm_type` thuộc `service`, `trunk_link`, `primary_link` (các loại có coverage spatial dưới 75%). Cạnh ngoài phạm vi không tính là cạnh kém tin cậy; chúng được ghi riêng.
+
+| Thành phố | Tổng cạnh | Cạnh trong phạm vi | Ngoài phạm vi | Cạnh khoảng kém tin cậy | LOCO coverage tham khảo | Kết luận G2 |
+|---|---:|---:|---:|---:|---:|---|
+| Paris | 65.456 | 65.056 | 400 | 854 | 67,68% | Đạt theo G2 chung |
+| Madrid | 94.092 | 93.672 | 420 | 490 | 78,84% | Đạt theo G2 chung |
+| Rennes | 76.768 | 76.634 | 134 | 626 | 65,05% | Đạt theo G2 chung |
+| London | 384.551 | 384.067 | 484 | 1.895 | 66,13% | Đạt theo G2 chung |
+| **Tổng** | **620.867** | **619.429** | **1.438** | **3.865** | — | **F1 đạt G2 chung** |
+
+Các số LOCO theo thành phố không phải coverage đo trên các cạnh N0; các cạnh N0 không có nhãn thật. Kết quả LOCO lấy từ `danh_gia.csv` của kiểm định đã có.
+
+Trong bốn dòng `evaluation=network_export` của `danh_gia.csv`, `n_rows` là số cạnh trong phạm vi (`trong_pham_vi=True`); `group` ghi tổng cạnh, cạnh ngoài phạm vi, cạnh kém tin cậy, trạng thái G2 và coverage LOCO tham khảo. Các cột MAE/coverage thực để trống vì không có nhãn thật trên mạng N0.

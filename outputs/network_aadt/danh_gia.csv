@@ -992,7 +992,7 @@ loco_cv,city_osm_type,secondary,459,47,2916,True,0.15827122631520313,89.97821350
 loco_cv,city_osm_type,service,21,2,153,True,0.11429538947172402,100.0,80.0,1.3947915762566996,0.022950611734080084,hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1,6c4f0875dc6d,pooled,Zurich::service,False,Zurich
 loco_cv,city_osm_type,tertiary,545,64,3309,True,0.20117108943835235,81.65137614678899,80.0,0.7130676377076112,0.022950611734080084,hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1,6c4f0875dc6d,pooled,Zurich::tertiary,True,Zurich
 loco_cv,city_osm_type,trunk,22,2,877,True,0.1106110534826743,100.0,80.0,0.43010498471828584,0.022950611734080084,hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1,6c4f0875dc6d,pooled,Zurich::trunk,False,Zurich
-network_export,city,all,65456,,,,,,,,,hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1,6c4f0875dc6d,network_export,all,,Paris
-network_export,city,all,94092,,,,,,,,,hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1,6c4f0875dc6d,network_export,all,,Madrid
-network_export,city,all,76768,,,,,,,,,hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1,6c4f0875dc6d,network_export,all,,Rennes
-network_export,city,all,384551,,,,,,,,,hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1,6c4f0875dc6d,network_export,all,,London
+network_export,city,all,65056,,,True,,,,,,hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1,6c4f0875dc6d,city_summary,total_edges=65456;out_scope_edges=400;low_confidence_edges=854;G2=dat;LOCO_reference_coverage_pct=67.68,,Paris
+network_export,city,all,93672,,,True,,,,,,hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1,6c4f0875dc6d,city_summary,total_edges=94092;out_scope_edges=420;low_confidence_edges=490;G2=dat;LOCO_reference_coverage_pct=78.84,,Madrid
+network_export,city,all,76634,,,True,,,,,,hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1,6c4f0875dc6d,city_summary,total_edges=76768;out_scope_edges=134;low_confidence_edges=626;G2=dat;LOCO_reference_coverage_pct=65.05,,Rennes
+network_export,city,all,384067,,,True,,,,,,hgb-cqr-20261121T072608Z-6c4f0875dc6d-v1,6c4f0875dc6d,city_summary,total_edges=384551;out_scope_edges=484;low_confidence_edges=1895;G2=dat;LOCO_reference_coverage_pct=66.13,,London
