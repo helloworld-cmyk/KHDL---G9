@@ -339,3 +339,108 @@ export interface BottleneckNodeProperties {
 }
 
 export type BottleneckNodeFeature = GeoFeature<BottleneckNodeProperties>;
+
+// ─── TI-3.2: Bối cảnh thành phố (plan 3B.9) ────────────────────────────────
+// Schemas tương ứng: CityContext, ContextYear, TrafficIndexSeries, TrafficIndexPoint
+// trong backend/openapi.json.
+
+/**
+ * Một điểm trong chuỗi chỉ số giao thông theo năm.
+ * base_year_index: chỉ số lấy 2019 = 100; null khi không có temporal artifact.
+ * median: lưu lượng trung vị thành phố (vehicles/day); null khi không có.
+ */
+export interface TrafficIndexPoint {
+  year: number;
+  base_year_index: number | null;
+  median: number | null;
+  n_locations: number | null;
+}
+
+/** Một chuỗi chỉ số giao thông theo metric_type + flow_scope. */
+export interface TrafficIndexSeries {
+  metric_type: string;
+  flow_scope: 'whole_road' | 'one_direction' | 'both_on_oneway_way' | 'unknown';
+  points: TrafficIndexPoint[];
+}
+
+/**
+ * Một hàng của city_year_context.csv (plan 3B.9).
+ * Mọi trường ngoài `year` đều có thể là null — ô trống trong CSV không được nội suy.
+ * Dân số (population) được thu thập ở cấp NUTS3.
+ */
+export interface ContextYear {
+  year: number;
+  /** Giá xăng bán lẻ danh nghĩa (EUR/lít, D3). */
+  fuel_petrol_eur_l: number | null;
+  fuel_diesel_eur_l: number | null;
+  /** Giá xăng thực tế giảm phát theo HICP (giá 2015, D3). */
+  fuel_petrol_real: number | null;
+  fuel_diesel_real: number | null;
+  /** Xe đang lưu hành tuyệt đối (D4). */
+  cars_stock: number | null;
+  /** Xe / 1000 dân. */
+  cars_per_1000: number | null;
+  /** Cấp hành chính của D4: "city" | "nuts3" | "nuts2" | "uk_lad" | "country". */
+  vehicles_scope: string | null;
+  /**
+   * Dân số (D1b) — được thu thập ở cấp NUTS3.
+   * Hiển thị luôn kèm ghi chú cấp NUTS3 trên UI.
+   */
+  population: number | null;
+  pop_scope: string | null;
+  /** GDP tổng vùng (triệu EUR, D5). */
+  gdp_meur: number | null;
+  /** GDP/người theo giá thực. */
+  gdp_per_capita_real: number | null;
+  gdp_scope: string | null;
+  /** NO₂ trung bình năm theo trạm đo khí (D6, µg/m³). */
+  no2_mean_ugm3: number | null;
+  no2_n_stations: number | null;
+  /** Ngày mưa ≥ 1 mm (D7). */
+  rain_days_1mm: number | null;
+  snow_days: number | null;
+  temp_mean_c: number | null;
+  /** Chỉ số phong tỏa COVID (D2 backup); null khi chưa tính. */
+  stringency_mean: number | null;
+  stringency_mean_workday: number | null;
+  days_ge_70: number | null;
+  /** Ngày lễ rơi vào ngày làm việc (D2 backup); null khi chưa tính. */
+  holidays_workday: number | null;
+  snapshot_date: string | null;
+}
+
+/**
+ * Bối cảnh một thành phố: thông tin NUTS, chuỗi năm kinh tế-xã hội-môi trường,
+ * và chỉ số giao thông tương ứng.
+ * traffic_index = null → temporal capability chưa sẵn sàng.
+ * traffic_index = []   → thành phố chưa có chuỗi.
+ */
+export interface CityContext {
+  city: string;
+  country: string;
+  nuts2: string | null;
+  nuts3: string | null;
+  uk_lad: string | null;
+  uk_itl3: string | null;
+  years: ContextYear[];
+  traffic_index: TrafficIndexSeries[] | null;
+}
+
+/** Wrapper response của GET /api/v1/context/cities. */
+export interface CityContextResponse {
+  api_version?: string;
+  data_version?: string;
+  generated_at: string;
+  unit?: string;
+  data: CityContext[];
+}
+
+/**
+ * Kết quả trả về từ apiClient.cityContext().
+ * usedFallback = true → đang dùng mock (503 / network / mock mode).
+ */
+export interface CityContextResult {
+  data: CityContext | null;
+  usedFallback: boolean;
+  fallbackReason?: 'mock_mode' | 'api_503' | 'timeout' | 'network_error' | string;
+}

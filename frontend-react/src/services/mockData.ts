@@ -12,7 +12,10 @@ import {
   NetworkAadtFeature,
   BottleneckStationFeature,
   BottleneckCutFeature,
-  BottleneckNodeFeature
+  BottleneckNodeFeature,
+  CityContext,
+  ContextYear,
+  TrafficIndexSeries
 } from '../types';
 import { FLOW_SCOPES } from '../config';
 
@@ -1086,3 +1089,136 @@ export const MockApi = {
     };
   }
 };
+
+// ─── TI-3.2: Mock data cho Bối cảnh thành phố ───────────────────────────────
+// Đặt sau MockApi để tái sử dụng helper CITIES đã có ở trên.
+
+/** Tạo một ContextYear với giá trị mặc định null, override theo từng thành phố. */
+function mkCtxYear(year: number, overrides: Partial<ContextYear> = {}): ContextYear {
+  return {
+    year,
+    fuel_petrol_eur_l: null,
+    fuel_diesel_eur_l: null,
+    fuel_petrol_real: null,
+    fuel_diesel_real: null,
+    cars_stock: null,
+    cars_per_1000: null,
+    vehicles_scope: null,
+    population: null,
+    pop_scope: 'nuts3',
+    gdp_meur: null,
+    gdp_per_capita_real: null,
+    gdp_scope: null,
+    no2_mean_ugm3: null,
+    no2_n_stations: null,
+    rain_days_1mm: null,
+    snow_days: null,
+    temp_mean_c: null,
+    stringency_mean: null,
+    stringency_mean_workday: null,
+    days_ge_70: null,
+    holidays_workday: null,
+    snapshot_date: '2026-11-01',
+    ...overrides
+  };
+}
+
+/** Tạo chuỗi TrafficIndex từ danh sách base_year_index (null = điểm bị bỏ qua trên biểu đồ). */
+function mkTrafficIndex(yearFrom: number, indexes: (number | null)[]): TrafficIndexSeries[] {
+  return [{
+    metric_type: 'AADT',
+    flow_scope: 'whole_road',
+    points: indexes.map((idx, i) => ({
+      year: yearFrom + i,
+      base_year_index: idx,
+      median: idx != null ? Math.round((idx / 100) * 25_000) : null,
+      n_locations: idx != null ? 350 : null
+    }))
+  }];
+}
+
+// Dữ liệu tĩnh cho 5 thành phố — một số trường để null để kiểm tra "Chưa có"
+const MOCK_CITY_CONTEXT_DATA: Record<string, CityContext> = {
+  London: {
+    city: 'London', country: 'United Kingdom',
+    nuts2: 'UKI', nuts3: 'UKI3', uk_lad: 'E09000001', uk_itl3: 'TLI31',
+    traffic_index: mkTrafficIndex(2015, [98, 101, 104, 108, 100, 68, 82, 92, 95, 97]),
+    years: [
+      mkCtxYear(2015, { fuel_petrol_eur_l: 1.47, fuel_diesel_eur_l: 1.52, fuel_petrol_real: 1.56, fuel_diesel_real: 1.61, cars_per_1000: 272, vehicles_scope: 'nuts3', population: 9_028_000, gdp_meur: 480_200, gdp_per_capita_real: 54_200, gdp_scope: 'nuts2', no2_mean_ugm3: 48.2, no2_n_stations: 14, rain_days_1mm: 109, temp_mean_c: 11.3, cars_stock: 2_457_000 }),
+      mkCtxYear(2016, { fuel_petrol_eur_l: 1.39, fuel_diesel_eur_l: 1.44, fuel_petrol_real: 1.46, fuel_diesel_real: 1.51, cars_per_1000: 268, vehicles_scope: 'nuts3', population: 9_095_000, gdp_meur: 495_000, gdp_per_capita_real: 55_100, gdp_scope: 'nuts2', no2_mean_ugm3: 46.1, no2_n_stations: 14, rain_days_1mm: 115, temp_mean_c: 11.5, cars_stock: 2_438_000 }),
+      mkCtxYear(2017, { fuel_petrol_eur_l: 1.52, fuel_diesel_eur_l: 1.57, fuel_petrol_real: 1.56, fuel_diesel_real: 1.61, cars_per_1000: 265, vehicles_scope: 'nuts3', population: 9_136_000, gdp_meur: 511_000, gdp_per_capita_real: 55_900, gdp_scope: 'nuts2', no2_mean_ugm3: 44.5, no2_n_stations: 14, rain_days_1mm: 101, temp_mean_c: 11.4, cars_stock: 2_421_000 }),
+      mkCtxYear(2018, { fuel_petrol_eur_l: 1.60, fuel_diesel_eur_l: 1.65, fuel_petrol_real: 1.61, fuel_diesel_real: 1.66, cars_per_1000: 262, vehicles_scope: 'nuts3', population: 9_179_000, gdp_meur: 528_000, gdp_per_capita_real: 57_100, gdp_scope: 'nuts2', no2_mean_ugm3: 41.9, no2_n_stations: 15, rain_days_1mm: 98, temp_mean_c: 11.7, cars_stock: 2_404_000 }),
+      mkCtxYear(2019, { fuel_petrol_eur_l: 1.57, fuel_diesel_eur_l: 1.62, fuel_petrol_real: 1.55, fuel_diesel_real: 1.60, cars_per_1000: 259, vehicles_scope: 'nuts3', population: 9_207_000, gdp_meur: 543_000, gdp_per_capita_real: 58_200, gdp_scope: 'nuts2', no2_mean_ugm3: 39.3, no2_n_stations: 15, rain_days_1mm: 103, temp_mean_c: 11.5, cars_stock: 2_382_000 }),
+      mkCtxYear(2020, { fuel_petrol_eur_l: 1.28, fuel_diesel_eur_l: 1.33, fuel_petrol_real: 1.25, fuel_diesel_real: 1.30, cars_per_1000: 254, vehicles_scope: 'nuts3', population: 9_002_000, gdp_meur: 480_000, gdp_per_capita_real: 52_800, gdp_scope: 'nuts2', no2_mean_ugm3: 29.4, no2_n_stations: 15, rain_days_1mm: 118, temp_mean_c: 11.4, cars_stock: 2_310_000, stringency_mean: 55.3, stringency_mean_workday: 52.1 }),
+      mkCtxYear(2021, { fuel_petrol_eur_l: 1.44, fuel_diesel_eur_l: 1.48, fuel_petrol_real: 1.38, fuel_diesel_real: 1.42, cars_per_1000: 252, vehicles_scope: 'nuts3', population: 9_050_000, gdp_meur: 497_000, gdp_per_capita_real: 54_100, gdp_scope: 'nuts2', no2_mean_ugm3: 32.1, no2_n_stations: 15, rain_days_1mm: 110, temp_mean_c: 11.6, cars_stock: 2_296_000, stringency_mean: 38.6, stringency_mean_workday: 35.2 }),
+      mkCtxYear(2022, { fuel_petrol_eur_l: 1.86, fuel_diesel_eur_l: 1.98, fuel_petrol_real: 1.72, fuel_diesel_real: 1.83, cars_per_1000: 255, vehicles_scope: 'nuts3', population: 9_112_000, gdp_meur: 536_000, gdp_per_capita_real: 55_300, gdp_scope: 'nuts2', no2_mean_ugm3: 36.8, no2_n_stations: 15, rain_days_1mm: 97, temp_mean_c: 11.9, cars_stock: 2_321_000 }),
+      mkCtxYear(2023, { fuel_petrol_eur_l: 1.72, fuel_diesel_eur_l: 1.81, fuel_petrol_real: 1.56, fuel_diesel_real: 1.64, cars_per_1000: 257, vehicles_scope: 'nuts3', population: 9_153_000, gdp_meur: 548_000, gdp_per_capita_real: 55_900, gdp_scope: 'nuts2', no2_mean_ugm3: 35.2, no2_n_stations: 16, rain_days_1mm: 104, temp_mean_c: 12.1, cars_stock: 2_348_000 }),
+      // 2024: NO2 chưa có (cố ý null để kiểm tra "Chưa có")
+      mkCtxYear(2024, { fuel_petrol_eur_l: 1.64, fuel_diesel_eur_l: 1.72, fuel_petrol_real: 1.46, fuel_diesel_real: 1.53, cars_per_1000: 254, vehicles_scope: 'nuts3', population: 9_190_000, gdp_meur: 561_000, gdp_per_capita_real: 56_500, gdp_scope: 'nuts2', no2_mean_ugm3: null, no2_n_stations: null, rain_days_1mm: 107, temp_mean_c: 12.2, cars_stock: 2_337_000 }),
+    ]
+  },
+  Vienna: {
+    city: 'Vienna', country: 'Austria',
+    nuts2: 'AT13', nuts3: 'AT130', uk_lad: null, uk_itl3: null,
+    traffic_index: mkTrafficIndex(2015, [96, 100, 103, 106, 100, 71, 85, 95, 97, 99]),
+    years: [
+      mkCtxYear(2015, { fuel_petrol_eur_l: 1.26, fuel_diesel_eur_l: 1.17, fuel_petrol_real: 1.26, fuel_diesel_real: 1.17, cars_per_1000: 390, vehicles_scope: 'nuts3', population: 1_841_000, gdp_meur: 91_200, gdp_per_capita_real: 49_500, gdp_scope: 'nuts3', no2_mean_ugm3: 36.1, no2_n_stations: 8, rain_days_1mm: 92, temp_mean_c: 11.1, cars_stock: 718_000 }),
+      mkCtxYear(2016, { fuel_petrol_eur_l: 1.14, fuel_diesel_eur_l: 1.07, fuel_petrol_real: 1.14, fuel_diesel_real: 1.07, cars_per_1000: 388, vehicles_scope: 'nuts3', population: 1_868_000, gdp_meur: 93_500, gdp_per_capita_real: 50_100, gdp_scope: 'nuts3', no2_mean_ugm3: 35.4, no2_n_stations: 8, rain_days_1mm: 95, temp_mean_c: 11.3, cars_stock: 724_000 }),
+      mkCtxYear(2017, { fuel_petrol_eur_l: 1.21, fuel_diesel_eur_l: 1.13, fuel_petrol_real: 1.19, fuel_diesel_real: 1.11, cars_per_1000: 391, vehicles_scope: 'nuts3', population: 1_889_000, gdp_meur: 96_800, gdp_per_capita_real: 51_200, gdp_scope: 'nuts3', no2_mean_ugm3: 34.8, no2_n_stations: 8, rain_days_1mm: 88, temp_mean_c: 11.5, cars_stock: 739_000 }),
+      mkCtxYear(2018, { fuel_petrol_eur_l: 1.33, fuel_diesel_eur_l: 1.26, fuel_petrol_real: 1.28, fuel_diesel_real: 1.21, cars_per_1000: 393, vehicles_scope: 'nuts3', population: 1_902_000, gdp_meur: 100_100, gdp_per_capita_real: 52_600, gdp_scope: 'nuts3', no2_mean_ugm3: 33.5, no2_n_stations: 9, rain_days_1mm: 90, temp_mean_c: 12.0, cars_stock: 747_000 }),
+      mkCtxYear(2019, { fuel_petrol_eur_l: 1.33, fuel_diesel_eur_l: 1.25, fuel_petrol_real: 1.27, fuel_diesel_real: 1.19, cars_per_1000: 394, vehicles_scope: 'nuts3', population: 1_919_000, gdp_meur: 103_400, gdp_per_capita_real: 53_900, gdp_scope: 'nuts3', no2_mean_ugm3: 32.4, no2_n_stations: 9, rain_days_1mm: 86, temp_mean_c: 11.8, cars_stock: 756_000 }),
+      mkCtxYear(2020, { fuel_petrol_eur_l: 1.09, fuel_diesel_eur_l: 1.03, fuel_petrol_real: 1.05, fuel_diesel_real: 0.99, cars_per_1000: 390, vehicles_scope: 'nuts3', population: 1_911_000, gdp_meur: 94_000, gdp_per_capita_real: 49_100, gdp_scope: 'nuts3', no2_mean_ugm3: 23.8, no2_n_stations: 9, rain_days_1mm: 101, temp_mean_c: 11.4, cars_stock: 745_000, stringency_mean: 48.6, stringency_mean_workday: 45.2 }),
+      mkCtxYear(2021, { fuel_petrol_eur_l: 1.24, fuel_diesel_eur_l: 1.18, fuel_petrol_real: 1.17, fuel_diesel_real: 1.11, cars_per_1000: 388, vehicles_scope: 'nuts3', population: 1_921_000, gdp_meur: 97_800, gdp_per_capita_real: 50_900, gdp_scope: 'nuts3', no2_mean_ugm3: 26.9, no2_n_stations: 9, rain_days_1mm: 93, temp_mean_c: 11.6, cars_stock: 745_000, stringency_mean: 32.1, stringency_mean_workday: 29.4 }),
+      mkCtxYear(2022, { fuel_petrol_eur_l: 1.78, fuel_diesel_eur_l: 1.74, fuel_petrol_real: 1.57, fuel_diesel_real: 1.53, cars_per_1000: 390, vehicles_scope: 'nuts3', population: 1_942_000, gdp_meur: 105_200, gdp_per_capita_real: 51_200, gdp_scope: 'nuts3', no2_mean_ugm3: 29.5, no2_n_stations: 9, rain_days_1mm: 87, temp_mean_c: 12.2, cars_stock: 757_000 }),
+      mkCtxYear(2023, { fuel_petrol_eur_l: 1.65, fuel_diesel_eur_l: 1.60, fuel_petrol_real: 1.46, fuel_diesel_real: 1.41, cars_per_1000: 388, vehicles_scope: 'nuts3', population: 1_966_000, gdp_meur: 108_600, gdp_per_capita_real: 51_900, gdp_scope: 'nuts3', no2_mean_ugm3: 28.1, no2_n_stations: 9, rain_days_1mm: 94, temp_mean_c: 12.3, cars_stock: 762_000 }),
+      // 2024: GDP + giá thực chưa có
+      mkCtxYear(2024, { fuel_petrol_eur_l: 1.57, fuel_diesel_eur_l: 1.52, fuel_petrol_real: null, fuel_diesel_real: null, cars_per_1000: 385, vehicles_scope: 'nuts3', population: 1_982_000, gdp_meur: null, gdp_per_capita_real: null, no2_mean_ugm3: null, no2_n_stations: null, rain_days_1mm: 90, temp_mean_c: 12.4, cars_stock: 762_000 }),
+    ]
+  },
+  Madrid: {
+    city: 'Madrid', country: 'Spain',
+    nuts2: 'ES30', nuts3: 'ES300', uk_lad: null, uk_itl3: null,
+    traffic_index: mkTrafficIndex(2018, [105, 100, 62, 81, 97, 100, null]),
+    years: [
+      mkCtxYear(2018, { fuel_petrol_eur_l: 1.28, fuel_diesel_eur_l: 1.21, fuel_petrol_real: 1.25, fuel_diesel_real: 1.18, cars_per_1000: 480, vehicles_scope: 'nuts3', population: 3_265_000, gdp_meur: 139_000, gdp_per_capita_real: 42_600, gdp_scope: 'nuts2', no2_mean_ugm3: 42.5, no2_n_stations: 11, rain_days_1mm: 56, temp_mean_c: 15.4, cars_stock: 1_567_000 }),
+      mkCtxYear(2019, { fuel_petrol_eur_l: 1.31, fuel_diesel_eur_l: 1.23, fuel_petrol_real: 1.27, fuel_diesel_real: 1.19, cars_per_1000: 483, vehicles_scope: 'nuts3', population: 3_301_000, gdp_meur: 144_000, gdp_per_capita_real: 43_600, gdp_scope: 'nuts2', no2_mean_ugm3: 40.1, no2_n_stations: 11, rain_days_1mm: 61, temp_mean_c: 15.7, cars_stock: 1_595_000 }),
+      mkCtxYear(2020, { fuel_petrol_eur_l: 1.07, fuel_diesel_eur_l: 1.01, fuel_petrol_real: 1.05, fuel_diesel_real: 0.99, cars_per_1000: 475, vehicles_scope: 'nuts3', population: 3_319_000, gdp_meur: 128_000, gdp_per_capita_real: 38_400, gdp_scope: 'nuts2', no2_mean_ugm3: 28.3, no2_n_stations: 11, rain_days_1mm: 72, temp_mean_c: 15.2, cars_stock: 1_577_000, stringency_mean: 51.8, stringency_mean_workday: 48.9 }),
+      mkCtxYear(2021, { fuel_petrol_eur_l: 1.35, fuel_diesel_eur_l: 1.26, fuel_petrol_real: 1.28, fuel_diesel_real: 1.19, cars_per_1000: 479, vehicles_scope: 'nuts3', population: 3_332_000, gdp_meur: 136_000, gdp_per_capita_real: 40_800, gdp_scope: 'nuts2', no2_mean_ugm3: 32.6, no2_n_stations: 11, rain_days_1mm: 65, temp_mean_c: 15.5, cars_stock: 1_595_000, stringency_mean: 29.4, stringency_mean_workday: 26.7 }),
+      mkCtxYear(2022, { fuel_petrol_eur_l: 1.76, fuel_diesel_eur_l: 1.69, fuel_petrol_real: 1.57, fuel_diesel_real: 1.51, cars_per_1000: 486, vehicles_scope: 'nuts3', population: 3_355_000, gdp_meur: 148_000, gdp_per_capita_real: 43_900, gdp_scope: 'nuts2', no2_mean_ugm3: 36.4, no2_n_stations: 12, rain_days_1mm: 54, temp_mean_c: 16.1, cars_stock: 1_631_000 }),
+      mkCtxYear(2023, { fuel_petrol_eur_l: 1.63, fuel_diesel_eur_l: 1.57, fuel_petrol_real: 1.44, fuel_diesel_real: 1.38, cars_per_1000: 489, vehicles_scope: 'nuts3', population: 3_372_000, gdp_meur: 154_000, gdp_per_capita_real: 45_600, gdp_scope: 'nuts2', no2_mean_ugm3: null, no2_n_stations: null, rain_days_1mm: 59, temp_mean_c: 16.3, cars_stock: 1_649_000 }),
+      // 2024: toàn bộ chưa có (TI cũng null)
+      mkCtxYear(2024, {}),
+    ]
+  },
+  Amsterdam: {
+    city: 'Amsterdam', country: 'Netherlands',
+    nuts2: 'NL32', nuts3: 'NL326', uk_lad: null, uk_itl3: null,
+    traffic_index: mkTrafficIndex(2020, [null, 74, 88, 95, 97]),
+    years: [
+      mkCtxYear(2020, { fuel_petrol_eur_l: 1.52, fuel_diesel_eur_l: 1.26, fuel_petrol_real: 1.49, fuel_diesel_real: 1.23, cars_per_1000: 266, vehicles_scope: 'nuts3', population: 872_000, gdp_meur: 85_300, gdp_per_capita_real: 97_800, gdp_scope: 'nuts3', no2_mean_ugm3: 22.1, no2_n_stations: 6, rain_days_1mm: 128, temp_mean_c: 10.5, cars_stock: 231_000, stringency_mean: 42.1, stringency_mean_workday: 39.8 }),
+      mkCtxYear(2021, { fuel_petrol_eur_l: 1.70, fuel_diesel_eur_l: 1.42, fuel_petrol_real: 1.61, fuel_diesel_real: 1.34, cars_per_1000: 262, vehicles_scope: 'nuts3', population: 879_000, gdp_meur: 88_700, gdp_per_capita_real: 100_900, gdp_scope: 'nuts3', no2_mean_ugm3: 25.7, no2_n_stations: 6, rain_days_1mm: 119, temp_mean_c: 10.7, cars_stock: 230_000, stringency_mean: 28.3, stringency_mean_workday: 25.4 }),
+      mkCtxYear(2022, { fuel_petrol_eur_l: 2.28, fuel_diesel_eur_l: 2.07, fuel_petrol_real: 2.01, fuel_diesel_real: 1.83, cars_per_1000: 258, vehicles_scope: 'nuts3', population: 906_000, gdp_meur: 94_100, gdp_per_capita_real: 103_900, gdp_scope: 'nuts3', no2_mean_ugm3: 28.4, no2_n_stations: 6, rain_days_1mm: 109, temp_mean_c: 11.1, cars_stock: 233_000 }),
+      mkCtxYear(2023, { fuel_petrol_eur_l: 2.01, fuel_diesel_eur_l: 1.78, fuel_petrol_real: 1.74, fuel_diesel_real: 1.54, cars_per_1000: 254, vehicles_scope: 'nuts3', population: 921_000, gdp_meur: 97_200, gdp_per_capita_real: 105_600, gdp_scope: 'nuts3', no2_mean_ugm3: 26.9, no2_n_stations: 6, rain_days_1mm: 121, temp_mean_c: 11.3, cars_stock: 233_000 }),
+      mkCtxYear(2024, { fuel_petrol_eur_l: 1.95, fuel_diesel_eur_l: 1.74, population: 936_000, cars_per_1000: 249, vehicles_scope: 'nuts3', cars_stock: 233_000 }),
+    ]
+  },
+  Helsinki: {
+    city: 'Helsinki', country: 'Finland',
+    nuts2: 'FI1B', nuts3: 'FI1B1', uk_lad: null, uk_itl3: null,
+    traffic_index: mkTrafficIndex(2019, [100, 76, 85, 93, 95, null]),
+    years: [
+      mkCtxYear(2019, { fuel_petrol_eur_l: 1.60, fuel_diesel_eur_l: 1.42, cars_per_1000: 426, vehicles_scope: 'nuts3', population: 1_150_000, gdp_meur: 60_200, gdp_per_capita_real: 52_300, gdp_scope: 'nuts3', no2_mean_ugm3: 17.3, no2_n_stations: 4, rain_days_1mm: 115, snow_days: 68, temp_mean_c: 5.8, cars_stock: 489_000 }),
+      mkCtxYear(2020, { fuel_petrol_eur_l: 1.35, fuel_diesel_eur_l: 1.21, cars_per_1000: 421, vehicles_scope: 'nuts3', population: 1_163_000, gdp_meur: 57_100, gdp_per_capita_real: 49_100, gdp_scope: 'nuts3', no2_mean_ugm3: 13.5, no2_n_stations: 4, rain_days_1mm: 123, snow_days: 72, temp_mean_c: 6.0, cars_stock: 489_000, stringency_mean: 38.4, stringency_mean_workday: 35.9 }),
+      mkCtxYear(2021, { fuel_petrol_eur_l: 1.57, fuel_diesel_eur_l: 1.39, cars_per_1000: 419, vehicles_scope: 'nuts3', population: 1_176_000, gdp_meur: 59_800, gdp_per_capita_real: 50_800, gdp_scope: 'nuts3', no2_mean_ugm3: 14.9, no2_n_stations: 4, rain_days_1mm: 118, snow_days: 65, temp_mean_c: 5.9, cars_stock: 492_000, stringency_mean: 24.3, stringency_mean_workday: 22.1 }),
+      mkCtxYear(2022, { fuel_petrol_eur_l: 2.11, fuel_diesel_eur_l: 1.98, cars_per_1000: 423, vehicles_scope: 'nuts3', population: 1_189_000, gdp_meur: 63_400, gdp_per_capita_real: 53_300, gdp_scope: 'nuts3', no2_mean_ugm3: null, no2_n_stations: null, rain_days_1mm: 110, snow_days: 61, temp_mean_c: 6.3, cars_stock: 503_000 }),
+      mkCtxYear(2023, { fuel_petrol_eur_l: 1.86, fuel_diesel_eur_l: 1.74, cars_per_1000: 419, vehicles_scope: 'nuts3', population: 1_198_000, gdp_meur: 65_200, gdp_per_capita_real: 54_400, gdp_scope: 'nuts3', rain_days_1mm: 118, snow_days: 59, temp_mean_c: 6.5, cars_stock: 502_000 }),
+      // 2024: TI null, nhiều trường chưa có
+      mkCtxYear(2024, {}),
+    ]
+  }
+};
+
+/** Trả mock CityContext cho một thành phố. Nếu không có trả null. */
+export function getMockCityContext(city: string): CityContext | null {
+  return MOCK_CITY_CONTEXT_DATA[city] ?? null;
+}
