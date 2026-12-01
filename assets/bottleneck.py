@@ -58,6 +58,7 @@ import argparse
 import hashlib
 import json
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -105,22 +106,32 @@ OSLO_MIN_HOURLY_COVERAGE = 90.0
 G_GREEN = 0.45
 MAX_DISTANCE_M = 20.0
 
-# M2/M2b (DU-2.4, 7.3): cặp vùng và lát cắt nhỏ nhất.
-CUT_CITIES = ["Vienna", "Zurich", "Hamburg", "Oslo"]
+# M2/M2b (DU-2.4, 7.3; mở rộng DU-5.2): cặp vùng và lát cắt nhỏ nhất.
+CUT_CITIES = ["Vienna", "Zurich", "Hamburg", "Oslo", "Paris", "Madrid", "London", "Rennes"]
 RING_INNER_M = 2000.0
 RING_OUTER_M = (8000.0, 10000.0)
 INF_CAP = 1e12
 OVERPASS_URLS = [
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 ]
+# Tên đúng trên OSM (DU-5.2 dò ngày 2026-11-30): Seine = ``La Seine``,
+# Manzanares = ``Río Manzanares``, Thames = ``River Thames``, Vilaine = ``La Vilaine``.
 RIVER_ALIASES = {
     "Vienna": ["Donau", "Danube"],
     "Hamburg": ["Elbe"],
     "Zurich": ["Limmat"],
+    "Paris": ["La Seine"],
+    "Madrid": ["Río Manzanares"],
+    "London": ["River Thames"],
+    "Rennes": ["La Vilaine"],
 }
-RIVER_BBOX_DEG = {"Vienna": 0.25, "Hamburg": 0.30, "Zurich": 0.15}
+RIVER_BBOX_DEG = {
+    "Vienna": 0.25, "Hamburg": 0.30, "Zurich": 0.15,
+    "Paris": 0.25, "Madrid": 0.25, "London": 0.30, "Rennes": 0.18,
+}
 DEFAULT_METADATA = REPO_ROOT / "assets/cities_metadata.csv"
 
 K_COLUMNS = ["city", "osm_type_group", "metric_type", "k", "n_stations", "nguon"]
@@ -649,13 +660,13 @@ def load_city_centers(path: Path) -> dict:
             for row in table.itertuples(index=False)}
 
 
-def overpass_ways(query: str, timeout: int = 200) -> list:
+def overpass_ways(query: str, timeout: int = 200, connect: int = 8) -> list:
     """Một truy vấn Overpass; thử lần lượt các endpoint. Không dùng trong pipeline."""
     last = None
     for url in OVERPASS_URLS:
         try:
             response = requests.post(
-                url, data={"data": query}, timeout=timeout,
+                url, data={"data": query}, timeout=(connect, timeout),
                 headers={"User-Agent": "KHDL-N9-F8/1.0"},
             )
             response.raise_for_status()
@@ -666,9 +677,11 @@ def overpass_ways(query: str, timeout: int = 200) -> list:
 
 
 def fetch_rivers(centers: dict, output: Path) -> Path:
-    """Tải đường sông (Danube, Elbe, Limmat) một lần, lưu cache Geojson + metadata.
+    """Tải đường sông một lần, lưu cache Geojson + metadata.
 
-    Chạy tách riêng bằng ``--fetch-rivers``; lúc chạy F8 chỉ đọc cache, không gọi mạng.
+    Gồm Danube, Elbe, Limmat của 4 thành phố đợt 1 và Seine, Manzanares, Thames,
+    Vilaine của 4 thành phố mở rộng (DU-5.2). Chạy tách riêng bằng ``--fetch-rivers``;
+    lúc chạy F8 chỉ đọc cache, không gọi mạng.
     """
     features = []
     meta = {
@@ -689,7 +702,17 @@ def fetch_rivers(centers: dict, output: Path) -> Path:
                  f'way["waterway"="river"]["name"~"^({name_re})$"]'
                  f'({bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]});'
                  f'out geom;')
-        elements = overpass_ways(query)
+        elements = None
+        last = None
+        for attempt in range(4):
+            try:
+                elements = overpass_ways(query)
+                break
+            except RuntimeError as exc:
+                last = exc
+                time.sleep(3)
+        if elements is None:
+            raise RuntimeError(f"Overpass failed for {city}: {last}")
         lines = []
         way_ids = []
         for way in elements:
@@ -915,8 +938,13 @@ def load_nodes(network_dir: Path, city: str) -> pd.DataFrame | None:
 
 def build_cuts(network_dir: Path, centers: dict, rivers: dict, cities: list,
                s_map: dict, lanes_map: dict, counter: dict, data_version: str,
-               green: float):
-    """M2/M2b cho các thành phố đợt 1: cặp ``ring`` (mọi TP) và ``river`` (có sông)."""
+               green: float, vc_cities: set | None = None):
+    """M2/M2b cho các thành phố đợt 1: cặp ``ring`` (mọi TP) và ``river`` (có sông).
+
+    ``vc_cities`` là phạm vi M1/V-C. Thành phố ngoài phạm vi đó không có
+    ``vc_stations`` để ghép máy, nên ba cột số máy trong ``cuts_summary.csv`` để
+    trống thay vì 0 (0 trong phạm vi là "không có máy trên lát cắt", khác hẳn).
+    """
     cut_rows = []
     summary_rows = []
     for city in cities:
@@ -925,6 +953,7 @@ def build_cuts(network_dir: Path, centers: dict, rivers: dict, cities: list,
         if edges is None or nodes is None:
             print(f"{city}: no N0 network/nodes, cuts skipped")
             continue
+        no_counter = vc_cities is not None and city not in vc_cities
         medians = city_lane_medians(edges)
         dcap = directional_capacity(edges, s_map, lanes_map, medians)
         arcs = merged_arcs(dcap)
@@ -983,8 +1012,10 @@ def build_cuts(network_dir: Path, centers: dict, rivers: dict, cities: list,
                 summary_rows.append({
                     "city": city, "cut_id": cut_id, "bien_the": bien_the,
                     "max_flow_vph": value, "n_phan_tu": len(members),
-                    "n_co_may": n_counter, "observed_peak_vph": observed_sum,
-                    "ty_le_da_dem": (observed_sum / value) if value > 0 else np.nan,
+                    "n_co_may": np.nan if no_counter else n_counter,
+                    "observed_peak_vph": np.nan if no_counter else observed_sum,
+                    "ty_le_da_dem": (np.nan if (no_counter or value <= 0)
+                                     else observed_sum / value),
                 })
                 print(f"{city} {zone_pair} {bien_the}: max_flow {value:,.0f} vph, "
                       f"{len(members)} members, {n_counter} with counter")
@@ -994,6 +1025,9 @@ def build_cuts(network_dir: Path, centers: dict, rivers: dict, cities: list,
             pd.DataFrame(columns=SUMMARY_COLUMNS)
     cuts = gpd.GeoDataFrame(cut_rows, columns=CUT_COLUMNS, geometry="geometry", crs=4326)
     summary = pd.DataFrame(summary_rows, columns=SUMMARY_COLUMNS)
+    # Giữ ``n_co_may`` là số nguyên (0, 6, …) và để trống (NA) cho thành phố ngoài
+    # phạm vi M1, thay vì ép thành float và in ``0.000000``.
+    summary["n_co_may"] = summary["n_co_may"].astype("Int64")
     return cuts, summary
 
 
@@ -1091,7 +1125,8 @@ def run(input_path: Path, network_dir: Path, output: Path,
             print(f"river pairs skipped: {rivers_path} missing (run --fetch-rivers)")
         counter = counter_lookup(out_path)
         cuts, summary = build_cuts(network_dir, centers, rivers, cut_cities,
-                                   s_map, lanes_map, counter, data_version, green)
+                                   s_map, lanes_map, counter, data_version, green,
+                                   set(cities))
         if cuts.empty:
             print("no cut produced")
         else:
