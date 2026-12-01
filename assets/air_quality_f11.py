@@ -711,7 +711,7 @@ def estimate_common_year_effects(
 
 
 def decide_prereg_conclusion(res: dict[str, Any]) -> str:
-    """Apply PREREG_F11.md Section 6 decision rule strictly."""
+    """Apply PREREG_F11.md Section 6 & 2026-12-01 amendment (effective pairs) strictly."""
     n_pairs = int(res.get("n_pairs_eff", 0))
     beta = float(res.get("beta", np.nan))
     ci_low = float(res.get("ci95_low", np.nan))
@@ -720,6 +720,15 @@ def decide_prereg_conclusion(res: dict[str, Any]) -> str:
     if beta > 0.0 and ci_low > 0.0:
         return "co_quan_he"
     return "khong_du_chac"
+
+
+def decide_non_main_label(res: dict[str, Any], role: str) -> str:
+    """Return non-main conclusion labels so sensitivity/auxiliary rows never emit 'co_quan_he'."""
+    prefix = role if role in ("do_nhay", "bo_sung", "phu") else "do_nhay"
+    base = decide_prereg_conclusion(res)
+    if base == "co_quan_he":
+        return f"{prefix}_cung_chieu"
+    return f"{prefix}_{base}"
 
 
 def _round_opt(val: float, digits: int = 6) -> float:
@@ -996,10 +1005,10 @@ def run_f11(
             "data_version": data_version,
         }
 
-    # For PREREG threshold < 30 pairs, leave main descriptive note explicit
+    # For PREREG threshold < 30 effective pairs (Sửa đổi 2026-12-01), leave main descriptive note explicit
     main_note = (
         f"Bán kính <= {int(MAX_DISTANCE_M)} m (EPSG:3035); sai số chuẩn CR1 gom theo pair_id; "
-        f"F5 lọc khong_nen_dung; ngưỡng PREREG >= {MIN_PAIRS_FOR_INFERENCE} cặp."
+        f"F5 lọc khong_nen_dung; ngưỡng PREREG >= {MIN_PAIRS_FOR_INFERENCE} cặp hiệu lực (Sửa đổi 2026-12-01)."
     )
     if main_res["n_pairs_eff"] < MIN_PAIRS_FOR_INFERENCE:
         main_note += f" Chỉ có {main_res['n_pairs_eff']} cặp hiệu lực (< {MIN_PAIRS_FOR_INFERENCE}), chỉ mô tả."
@@ -1011,23 +1020,23 @@ def run_f11(
         ),
         _row(
             "do_nhay_giu_2020_2021", "do_nhay", "log_no2", "traffic", False, "pair_id + city_year",
-            sens_covid, decide_prereg_conclusion(sens_covid),
+            sens_covid, decide_non_main_label(sens_covid, "do_nhay"),
             "Kiểm tra độ nhạy giữ nguyên 2020–2021 (không thay kết luận chính).",
         ),
         _row(
             "hieu_ung_nam_chung_bo_2020_2021", "bo_sung", "log_no2", "traffic", True, "pair_id + year",
-            year_summary, decide_prereg_conclusion(year_summary),
-            "Ước lượng xu hướng NO2 theo năm chung (xem hieu_ung_nam_f11.csv) khi giữ nguyên AADT.",
+            year_summary, decide_non_main_label(year_summary, "bo_sung"),
+            "Mô hình bổ sung (pair_id + year) ước lượng xu hướng NO2 theo năm chung khi giữ nguyên AADT.",
             annual_pct=float(year_summary.get("xu_huong_nam_pct", np.nan)),
         ),
         _row(
             "do_nhay_them_nen_do_thi", "do_nhay", "log_no2", "traffic+urban_background", True, "pair_id + city_year",
-            sens_bg, decide_prereg_conclusion(sens_bg),
+            sens_bg, decide_non_main_label(sens_bg, "do_nhay"),
             "Kiểm tra độ nhạy mở rộng thêm trạm urban_background gần máy đếm <= 200 m.",
         ),
         _row(
             "phu_pm25_bo_2020_2021", "phu", "log_pm25", "traffic", True, "pair_id + city_year",
-            pm_res, decide_prereg_conclusion(pm_res),
+            pm_res, decide_non_main_label(pm_res, "phu"),
             "Phân tích phụ PM2.5 trên các cặp trạm traffic có số đo PM2.5.",
         ),
     ]

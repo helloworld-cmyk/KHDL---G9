@@ -72,4 +72,8 @@ Ghi trong `outputs/air_quality/`:
 
 ## Sửa đổi
 
+- **2026-12-01** *(Long thực hiện theo góp ý duyệt `TA-3.4` của Thái ngày 30/11; ghi nhận **sau khi đã thấy kết quả** trên `data_version = 6c4f0875dc6d`)*:
+  1. **Làm rõ cách đếm ngưỡng `30` cặp trạm ở Mục 4:** Theo chữ gốc ("mỗi cặp có ít nhất 2 năm quan sát hợp lệ ngoài 2020–2021"), có **33 cặp**. Tuy nhiên trong mô hình chính có hiệu ứng cố định thành phố × năm ($\lambda_{c(p), t}$), 5 thành phố chỉ có 1 cặp trạm đơn lẻ (`Barcelona`, `Birmingham`, `Helsinki`, `Oslo`, `Rennes`) và 1 ô năm đơn lẻ tại `Malmo` bị hấp thụ hoàn toàn (phần dư = 0, không đóng góp vào ước lượng $\beta$), nên chỉ còn **27 cặp hiệu lực** sau khi khử singleton. Nhóm giữ theo cách đếm chặt hơn của code (**đếm theo cặp hiệu lực sau khử singleton = 27 < 30**) và **giữ nguyên kết luận chính `chi_mo_ta`** (kèm ghi chú mức tham khảo $\hat{\beta} = +0,1398$ có $\text{CI}_{95,\text{low}} = 0,00046$, $p = 0,0493$, rất sát ngưỡng 0).
+  2. **Nhãn `ket_luan` cho dòng độ nhạy / bổ sung trong `ket_qua_f11.csv` và `danh_gia.csv`:** Luật `co_quan_he` ở Mục 6 chỉ áp dụng cho ước lượng chính (`chinh_bo_2020_2021`). Các dòng độ nhạy và bổ sung dùng nhãn riêng (`do_nhay_cung_chieu`, `bo_sung_cung_chieu`, `do_nhay_khong_du_chac`, `phu_chi_mo_ta`) để tránh đọc nhầm thành "F11 có quan hệ".
+
 <!-- - YYYY-MM-DD: đổi ... vì ... ; đã/chưa thấy kết quả -->
