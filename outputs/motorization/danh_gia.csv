@@ -1,0 +1,8 @@
+﻿nhom_danh_gia,ten_chi_so,tham_so,n_cities,gia_tri,don_vi,nguong_prereg,dat_nguong,ghi_chu,data_version
+mo_ta_them_f6,spearman_rho_motorway,chi_mo_ta,4,-0.2,spearman_rho,n_cities >= 10,thong_tin,"n_cities=4 < 10, chỉ báo cáo mô tả theo PREREG.",6c4f0875dc6d
+mo_ta_them_f6,spearman_rho_trunk,chi_mo_ta,7,-0.3214,spearman_rho,n_cities >= 10,thong_tin,"n_cities=7 < 10, chỉ báo cáo mô tả theo PREREG.",6c4f0875dc6d
+kiem_dinh_chinh_f6,spearman_rho_primary,"p_perm=0.131387, p_adj_bh=0.175183",20,-0.3464,spearman_rho,"rho > 0, |rho| >= 0.35, p_BH < 0.05",khong_dat,"CI95=[-0.6075, 0.057]; tổng trạm=2311.",6c4f0875dc6d
+kiem_dinh_chinh_f6,spearman_rho_secondary,"p_perm=0.027297, p_adj_bh=0.054594",19,-0.5185,spearman_rho,"rho > 0, |rho| >= 0.35, p_BH < 0.05",khong_dat,"CI95=[-0.7966, -0.0701]; tổng trạm=1988.",6c4f0875dc6d
+kiem_dinh_chinh_f6,spearman_rho_tertiary,"p_perm=0.0033, p_adj_bh=0.0132",19,-0.6415,spearman_rho,"rho > 0, |rho| >= 0.35, p_BH < 0.05",khong_dat,"CI95=[-0.8092, -0.2407]; tổng trạm=2244.",6c4f0875dc6d
+kiem_dinh_chinh_f6,spearman_rho_residential,"p_perm=0.955104, p_adj_bh=0.955104",15,-0.0161,spearman_rho,"rho > 0, |rho| >= 0.35, p_BH < 0.05",khong_dat,"CI95=[-0.5571, 0.5119]; tổng trạm=2315.",6c4f0875dc6d
+tong_hop_g2,ket_luan_cong_g2,PREREG_F6.md,20,0.0,so_loai_duong_dat,>= 1 loai duong chinh dat ca 3 dieu kien,khong_dat_g2,"0/4 loại đường chính đạt đồng thời rho>0, |rho|>=0.35 và p_adj_bh<0.05; giữ trung thực kết quả âm cho báo cáo (Q29), không tích hợp.",6c4f0875dc6d
