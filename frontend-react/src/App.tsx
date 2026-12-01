@@ -83,17 +83,19 @@ const NavButton: React.FC<{
     <button
       onClick={() => onSelect(def.id)}
       aria-current={active ? 'page' : undefined}
-      className={`flex flex-shrink-0 items-center space-x-2 border-b-2 px-3 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${active
-        ? 'border-blue-600 text-blue-600'
-        : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
-        }`}
+      className={`flex flex-shrink-0 items-center space-x-2 border-b-2 px-3 py-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${
+        active
+          ? 'border-blue-600 text-blue-600'
+          : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
+      }`}
     >
       <Icon className="h-4 w-4" />
       <span>{def.label}</span>
       {def.code && (
         <span
-          className={`rounded px-1 font-mono text-[10px] ${active ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'
-            }`}
+          className={`rounded px-1 font-mono text-[10px] ${
+            active ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'
+          }`}
         >
           {def.code}
         </span>
