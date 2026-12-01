@@ -220,6 +220,9 @@ class TestAirQualityF11(unittest.TestCase):
         # Verify 2024 F5 khong_nen_dung was dropped so L0 stops at 2023
         self.assertEqual(int(cap.loc[cap["location_id"] == "L0", "year_max"].iloc[0]), 2023)
         self.assertEqual(kq.loc[kq["mo_hinh"] == "chinh_bo_2020_2021", "ket_luan"].iloc[0], "chi_mo_ta")
+        non_main = kq.loc[kq["vai_tro"] != "chinh", "ket_luan"].tolist()
+        self.assertNotIn("co_quan_he", non_main)
+        self.assertNotIn("co_quan_he", dg.loc[dg["phuong_phap"] != "chinh_bo_2020_2021", "ket_luan"].tolist())
         self.assertTrue((out_dir / "fig" / "01_cap_tram_khoang_cach_va_thanh_pho.png").is_file())
         self.assertTrue((out_dir / "fig" / "02_tuong_quan_no2_aadt_trong_cap.png").is_file())
 
