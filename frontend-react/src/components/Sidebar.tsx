@@ -21,8 +21,8 @@ interface SidebarProps {
   health: HealthResponse | null;
   filters: FilterState;
   onChangeFilters: (f: FilterState) => void;
-  onResetFilters: () => void;
-  onRefreshData: () => void;
+  onResetFilters: (city: string | null) => void;
+  onRefreshData: (city: string | null) => void;
   isLoading: boolean;
 }
 
@@ -44,6 +44,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const spatialOk = capabilityOk(caps, 'spatial');
   const graphOk = capabilityOk(caps, 'graph');
+  const networkOk = capabilityOk(caps, 'network_aadt', false);
 
   // Available years for current city
   const years: number[] = [];
@@ -193,6 +194,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </label>
 
           <label
+            className={`flex items-center space-x-2 ${networkOk ? 'text-slate-700 cursor-pointer' : 'text-slate-400 cursor-not-allowed'
+              }`}
+            title={networkOk ? 'F1: dự báo AADT cho mọi cạnh của mạng drive' : 'capability network_aadt: unavailable'}
+          >
+            <input
+              type="checkbox"
+              checked={filters.show_network && networkOk}
+              disabled={!networkOk}
+              onChange={(e) => onChangeFilters({ ...filters, show_network: e.target.checked })}
+              className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 h-3.5 w-3.5"
+            />
+            <span className="font-medium">
+              AADT toàn mạng <span className="font-mono text-[10px] text-slate-400">F1</span>
+            </span>
+          </label>
+
+          <label
             className={`flex items-center space-x-2 ${spatialOk ? 'text-slate-700 cursor-pointer' : 'text-slate-400 cursor-not-allowed'
               }`}
             title={spatialOk ? undefined : 'capability spatial: unavailable'}
@@ -261,7 +279,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Reset Filter Button */}
         <button
-          onClick={onResetFilters}
+          onClick={(e) => onResetFilters(null)}
           className="mt-4 w-full flex items-center justify-center space-x-1.5 text-xs text-slate-600 bg-slate-100 hover:bg-slate-200 py-1.5 px-3 rounded-md transition font-medium"
         >
           <RotateCcw className="w-3.5 h-3.5" />
@@ -342,7 +360,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
 
         <button
-          onClick={onRefreshData}
+          onClick={(e) => onRefreshData(filters.city)}
           disabled={isLoading}
           className="mt-2 w-full flex items-center justify-center space-x-1.5 text-xs text-blue-700 bg-blue-50 hover:bg-blue-100 py-1 px-2 rounded transition font-medium border border-blue-200"
         >

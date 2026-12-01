@@ -22,6 +22,7 @@ STEP_TIMEOUT_SECONDS = 3600
 
 REL_DATASETS = "datasets"
 REL_ML_OUTPUT = "outputs/ml"
+REL_HARMONIZED = "harmonized_traffic_data"
 TRAIN_SUMMARY_FILE = "train_summary.json"
 
 # Bắt năm 4 chữ số trong tên file nguồn (để suy ra ``new_data``).

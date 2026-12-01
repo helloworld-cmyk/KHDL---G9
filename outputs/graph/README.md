@@ -13,6 +13,22 @@ Mã nguồn notebook/script nằm trong `outputs/graph/notebooks/`. Cache trung 
 
 File này ghi tham số, thời gian chạy và cách tái lập cho `outputs/graph/`. Nội dung được notebook `outputs/graph/notebooks/gd1.ipynb` cập nhật tự động.
 
+## Bước pipeline `graph` (MI-3.4, 6.2 bước B)
+
+Bước `graph` ghép bảy chỉ số GD2 đã tính offline của Team 4 với trạm theo
+`osmids` và ghi `data_version` của `traffic_clean.parquet` trong workspace.
+Tải `edges_hamburg.parquet`, `edges_oslo.parquet`, `edges_zurich.parquet`
+vào `data/network/graph/` khi dùng `--data-dir data`.
+[Bộ GD2 trên Drive](https://drive.google.com/drive/folders/1lBji8SDbq2TpX7qsglH2ee8rTdi47pYW)
+
+```bash
+python -m assets.graph_features --input <traffic_clean.parquet> --output <W>/outputs/graph --graph-source <D>/network/graph
+```
+
+Bảng `graph_features.parquet` trong workspace chỉ có dòng cho thành phố có bảng
+cạnh GD2. Nếu thiếu nguồn cho tất cả thành phố, lệnh trả mã 10 kèm lý do.
+Các thư mục `gd1` và `gd2` trong cache là đầu ra của notebook Team 4.
+
 <!-- GD1:START -->
 ## GĐ 1 — Khởi động trên Zurich, Oslo, Hamburg
 

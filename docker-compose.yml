@@ -1,6 +1,13 @@
 services:
+  # Built from the pinned upstream source tag, not pulled: upstream moved to
+  # "source-only distribution" in 2025-10, so `minio/minio:*` and `minio/mc:*` no
+  # longer exist on Docker Hub. See docker/minio.Dockerfile for the tag it pins
+  # and the AGPL-3.0 note (internal use only, no licence to buy).
   minio:
-    image: noname12346767/my-minio:latest
+    build:
+      context: .
+      dockerfile: docker/minio.Dockerfile
+    image: khdl-g9/minio:local
     container_name: minio
     ports:
       - "127.0.0.1:9000:9000"
@@ -12,27 +19,65 @@ services:
     volumes:
       - minio_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000'"]
+      # The old check needed bash and /dev/tcp; the runtime image is Alpine, so
+      # ask MinIO's own readiness endpoint with curl instead.
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/live"]
       interval: 5s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+      timeout: 3s
+      retries: 20
+      start_period: 15s
     restart: unless-stopped
 
+  # Creates the two buckets (3B.1) with boto3, the client the backend and the
+  # pipeline already use. Replaces the `mc mb` call that needed a `minio/mc`
+  # image; runs on every `docker compose up` and leaves existing buckets alone.
   minio-init:
-    image: noname12346767/mc-allos:latest
+    build:
+      context: .
+      dockerfile: docker/minio-init.Dockerfile
+    image: khdl-g9/minio-init:local
     depends_on:
       minio:
         condition: service_healthy
     environment:
+      S3_ENDPOINT: http://minio:9000
       S3_ACCESS_KEY: ${S3_ACCESS_KEY}
       S3_SECRET_KEY: ${S3_SECRET_KEY}
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set myminio http://minio:9000 \"$$S3_ACCESS_KEY\" \"$$S3_SECRET_KEY\" &&
-      mc mb --ignore-existing myminio/raw &&
-      mc mb --ignore-existing myminio/serve
-      "
+
+  # MLflow tracking server (2C). The backend store must be SQLite on its own volume:
+  # the installed MLflow refuses the plain ./mlruns directory store, and the train step
+  # then only prints "MLflow logging skipped" (LA-2.4). Artifacts stay on the same
+  # volume. Only the dashboard is published through the tunnel; this port is loopback.
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0
+    container_name: khdl-mlflow
+    command:
+      - mlflow
+      - server
+      - --backend-store-uri
+      - sqlite:////mlflow/mlflow.db
+      - --artifacts-destination
+      - /mlflow/artifacts
+      - --host
+      - 0.0.0.0
+      - --port
+      - "5000"
+      # MLflow 3 rejects a Host it does not know (DNS rebinding guard). The `train` step
+      # reaches this server as http://mlflow:5000, so the service name must be allowed,
+      # together with the loopback names used to open the UI and the health check.
+      - --allowed-hosts
+      - "localhost:*,127.0.0.1:*,[::1]:*,0.0.0.0:*,mlflow:*"
+    volumes:
+      - mlflow_data:/mlflow
+    ports:
+      - "127.0.0.1:${MLFLOW_PORT:-5000}:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
 
   # Mock web (MI-2.1): the fake_crawl package replays `datasets/<Country>/<City>/treated` on
   # 8765 so the pipeline's `fetch` step has a source to crawl. Same image as
@@ -69,6 +114,8 @@ services:
     image: khdl-g9/backend:local
     container_name: khdl-backend
     depends_on:
+      minio:
+        condition: service_healthy
       minio-init:
         condition: service_completed_successfully
     environment:
@@ -76,6 +123,7 @@ services:
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
       S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
       S3_BUCKET_SERVE: ${S3_BUCKET_SERVE:-serve}
+      TEAM7_CACHE_DIR: /app/cache
       TEAM7_CORS_ORIGINS: ${TEAM7_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
@@ -103,26 +151,43 @@ services:
       dockerfile: docker/pipeline.Dockerfile
     image: khdl-g9/pipeline:local
     profiles: ["pipeline"]
+    # MLflow is deliberately NOT a dependency: it is optional for a run (section 10 cuts
+    # it first; with MLFLOW_TRACKING_URI unset or the server down, `train` logs nothing and
+    # continues). Start it with the stack so the 2C acceptance has a run to show.
     depends_on:
       minio-init:
         condition: service_completed_successfully
       mock-web:
         condition: service_healthy
     environment:
-      DATA_DIR: /data
-      MOCK_WEB_URL: ${MOCK_WEB_URL:-http://mock-web:8765}
+      DATA_DIR: /app/data
+      # Nấc của lần chạy (Q42). `2b` includes the four analysis steps; `2c` adds lake_push.
+      PIPELINE_TIER: ${PIPELINE_TIER:-2b}
+      # Fixed to the service name (plan 3B.1): `.env` holds the on-host 2A value
+      # http://127.0.0.1:8765 (Q41). To crawl a fake_crawl on the host instead, pass
+      # -e MOCK_WEB_URL=http://host.docker.internal:8765 to `docker compose run`.
+      MOCK_WEB_URL: http://mock-web:8765
       S3_ENDPOINT: http://minio:9000
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
       S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
       S3_BUCKET_SERVE: ${S3_BUCKET_SERVE:-serve}
       S3_BUCKET: ${S3_BUCKET:-raw}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
     # Only needed when MOCK_WEB_URL is overridden to a fake_crawl running on the host;
     # the default points at the `mock-web` service above.
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    # `./data` is the pipeline's own working tree and is mounted only here: the backend
+    # reads bucket `serve`, the dashboard reads the API (plan 3B.1).
     volumes:
-      - ${STAGE_DIR:-./stage}:/data
+      - ./data:/app/data
+      - ./datasets/Norway/Oslo/raw/hourly_sample.csv:/app/datasets/Norway/Oslo/raw/hourly_sample.csv:ro
+      - ./datasets/Norway/Oslo/raw/annual_traffic_latest.csv:/app/datasets/Norway/Oslo/raw/annual_traffic_latest.csv:ro
+      - ./datasets/Switzerland/Zurich/raw/traffic_all_years.parquet:/app/datasets/Switzerland/Zurich/raw/traffic_all_years.parquet:ro
+      - ./outputs/bottleneck/capacity_table.csv:/app/outputs/bottleneck/capacity_table.csv:ro
+      - ./outputs/bottleneck/sources/osm_rivers.geojson:/app/outputs/bottleneck/sources/osm_rivers.geojson:ro
     restart: "no"
 
 volumes:
   minio_data:
+  mlflow_data:

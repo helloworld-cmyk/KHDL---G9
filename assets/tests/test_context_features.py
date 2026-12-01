@@ -4,11 +4,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import geopandas as gpd
 import numpy as np
 import pandas as pd
 import rasterio
 from rasterio.transform import from_origin
-from shapely.geometry import box
+from shapely.geometry import LineString, box
 
 from assets import context_features as d1
 
@@ -74,6 +75,58 @@ class StationContextTests(unittest.TestCase):
 
     def test_missing_sources_returns_skip_without_output(self):
         self.assertEqual(self.cli(), 10)
+        self.assertFalse(self.output.exists())
+
+    def test_edge_build_uses_half_length_and_preserves_unknown_values(self):
+        network = self.root / 'network'
+        network.mkdir()
+        x, y = self.x, self.y
+        n0 = gpd.GeoDataFrame(
+            {'edge_id': ['a_b_0', 'c_d_0'], 'network_date': ['2026-11-23'] * 2},
+            geometry=[LineString([(x - 500, y - 100), (x, y - 100), (x, y + 600)]),
+                      LineString([(x + 2350, y), (x + 2450, y)])], crs=3035,
+        )
+        n0.to_crs(4326).to_parquet(network / 'vienna_edges.parquet', index=False)
+
+        external = self.external / 'edge_context'
+        external.mkdir()
+        raster = external / 'vienna.tif'
+        with rasterio.open(raster, 'w', driver='GTiff', crs='EPSG:3035', nodata=-200,
+                           height=40, width=40, count=1, dtype='float32',
+                           transform=from_origin(x - 2000, y + 2000, 100, 100)) as target:
+            target.write(np.ones((40, 40), dtype='float32'), 1)
+        lon, lat = d1.TO_WGS84.transform(x, y)
+        poi = external / 'vienna.parquet'
+        pd.DataFrame({'osm_type': ['node'], 'osm_id': [1], 'lon': [lon], 'lat': [lat]}).to_parquet(poi, index=False)
+        region = box(x - 1500, y - 1500, x + 1500, y + 1500)
+        sources = [d1.make_source(external, path, layer, 'Vienna', region)
+                   for layer, path in [('ghsl', raster), ('osm_poi', poi)]]
+        d1.write_json(external / d1.MANIFEST, {'sources': sources})
+        args = ['build-edges', '--input', str(self.traffic), '--network', str(network),
+                '--external', str(self.external), '--output', str(self.output), '--cities', 'Vienna']
+        with patch('requests.sessions.Session.request', side_effect=AssertionError('offline build called HTTP')):
+            self.assertEqual(d1.main(args), 0)
+        root = self.output / 'edge_context'
+        results = pd.read_parquet(root / 'vienna.parquet')
+        self.assertEqual(list(results), d1.EDGE_COLUMNS)
+        self.assertEqual(results.data_version.unique().tolist(), [d1.sha256(self.traffic)[:12]])
+        results = results.set_index('edge_id')
+        mid_x, mid_y = d1.TO_METRES.transform(results.at['a_b_0', 'lon'], results.at['a_b_0', 'lat'])
+        self.assertAlmostEqual(mid_x, x, places=2)
+        self.assertAlmostEqual(mid_y, y, places=2)
+        self.assertEqual(results.at['a_b_0', 'poi_500m'], 1)
+        self.assertGreater(results.at['a_b_0', 'pop_1km'], results.at['a_b_0', 'pop_500m'])
+        self.assertAlmostEqual(results.at['a_b_0', 'pop_density_1km'], results.at['a_b_0', 'pop_1km'] / np.pi)
+        self.assertTrue(pd.isna(results.at['c_d_0', 'poi_500m']))
+        self.assertTrue(pd.isna(results.at['c_d_0', 'pop_1km']))
+        report = json.loads((root / 'sources.json').read_text(encoding='utf-8'))
+        self.assertEqual(report['totals']['edges_missing_any'], 1)
+        self.assertEqual(report['by_city'][0]['network_sha256'], d1.sha256(network / 'vienna_edges.parquet'))
+        self.assertFalse((self.output / 'sources.json').exists())
+
+    def test_edge_build_missing_inputs_does_not_write_output(self):
+        self.assertEqual(d1.main(['build-edges', '--input', str(self.traffic), '--network', str(self.root),
+                                  '--external', str(self.external), '--output', str(self.output)]), 10)
         self.assertFalse(self.output.exists())
 
     def test_download_defaults_to_slice_and_replaces_other_providers(self):

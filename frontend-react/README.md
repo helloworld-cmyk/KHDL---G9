@@ -24,8 +24,9 @@ Giao diện giám sát, phân tích lưu lượng giao thông Web GIS và dự b
      - **Cluster (Team 5)**: Bảng màu phân cụm không gian.
      - **LISA (Team 5)**: Phân loại không gian Moran địa phương (HH: đỏ, LL: xanh, HL: cam, LH: xanh nhạt, Not Significant: xám).
      - **Graph (Team 4)**: Dải màu theo chỉ số đồ thị mạng lưới (`betweenness`, `degree`, `closeness`, `density`).
+   - **Lớp AADT toàn mạng (F1)**: dự báo AADT cho mọi cạnh của mạng `drive` kèm khoảng 80% (CQR); chú giải ghi độ phủ thực 78,5% (spatial CV, ngưỡng G2 75–85%); cạnh ngoài phạm vi model tô xám, ghi rõ "ngoài phạm vi model"; loại đường có độ phủ spatial dưới 75% (`service`, `trunk_link`, `primary_link`) có viền tím đứt nét và nhãn "khoảng kém tin cậy".
    - Tooltip hover hiển thị nhanh `location_id` và giá trị AADT.
-   - Click chọn điểm để mở Drawer chi tiết hiển thị đầy đủ 25 thuộc tính.
+   - Click chọn điểm/cạnh để mở chi tiết; cạnh F1 hiện thêm q10–q90 và độ rộng khoảng.
    - Nút "Reset view" tự động căn chỉnh lại góc nhìn về trung tâm thành phố.
 
 3. **Dự báo AADT (Machine Learning)**:
@@ -41,7 +42,14 @@ Giao diện giám sát, phân tích lưu lượng giao thông Web GIS và dự b
    - Thống kê cổng chất lượng (Quality Gate) với danh sách các file bị từ chối và lý do.
    - Biểu đồ xu hướng: Số dòng mới theo thành phố/năm, MAE qua các lần train (phân biệt model được thay thế vs giữ model cũ), và tổng số dòng `traffic_clean`.
 
-5. **Chế độ Mock Data độc lập**:
+5. **Màn hình quy hoạch (giai đoạn 3)**:
+   - **Rà soát chất lượng trạm (F5)**: khung chung cho màn hình F5, giữ nguyên phần so sánh hai năm.
+   - **Bối cảnh thành phố**: route và khung chung; các khối chỉ số lưu lượng, giá nhiên liệu, số xe/1000 dân, dân số, GDP, NO2 chờ nối API.
+   - **Điểm nghẽn tiềm năng (F8)**: bản đồ trạm tô theo V/C, cạnh/nút của lát cắt nhỏ nhất tô đậm, nút cổ chai ẩn (M3) đánh dấu tím khi release có `/bottleneck/nodes`, thanh trượt K và g, bảng 20 điểm nghẽn đầu kèm lý do.
+   - **Gợi ý đặt máy đếm (F2)**: route và khung chung; phần bản đồ dùng lại `MapView`.
+   - Điều hướng bằng hash (`#/quality`, `#/context`, `#/bottleneck`, `#/placement`) để link chia sẻ được và nút Back hoạt động.
+
+6. **Chế độ Mock Data độc lập**:
    - Tích hợp sẵn bộ sinh dữ liệu Mock theo đúng hợp đồng API Team 7, có thể bật/tắt bằng nút bấm trên thanh công cụ.
    - Giúp chạy demo hoặc phát triển giao diện ngay lập tức mà không phụ thuộc vào backend Python.
 
@@ -101,7 +109,11 @@ frontend-react/
     ├── config.ts           # Các hằng số, cảnh báo, mã lỗi
     ├── utils/
     │   ├── formatters.ts   # Hàm định dạng số, phần trăm, cờ null/missing
-    │   └── timeutil.ts     # Xử lý múi giờ Việt Nam (UTC+7), thời lượng
+    │   ├── timeutil.ts     # Xử lý múi giờ Việt Nam (UTC+7), thời lượng
+    │   ├── routing.ts      # Bảng route hash + parse route
+    │   ├── useHashRoute.ts # Hook route/điều hướng
+    │   ├── geo.ts          # GeoJSON → Leaflet, thang màu F1
+    │   └── bottleneck.ts   # V/C, xếp hạng, lý do điểm nghẽn F8
     ├── services/
     │   ├── apiClient.ts    # Client gọi API Backend hoặc chuyển tiếp Mock
     │   └── mockData.ts     # Engine mô phỏng Mock Data (Geo, Layers, Stats, Pipeline)
@@ -115,10 +127,13 @@ frontend-react/
     │   │   ├── TemporalTrends.tsx
     │   │   ├── RawDataTable.tsx
     │   │   └── DataDiagnostics.tsx
-    │   ├── MapTab/         # Các component cho Tab Bản đồ Web GIS
-    │   │   ├── MapView.tsx
-    │   │   ├── MapLegend.tsx
+    │   ├── MapTab/         # Các component cho Tab Bản đồ Web GIS (dùng lại cho F8)
+    │   │   ├── MapView.tsx     # điểm trạm, lớp F1, lớp phủ cạnh/điểm
+    │   │   ├── MapLegend.tsx   # chú giải AADT, F1 và V/C
     │   │   └── PointDetailModal.tsx
+    │   ├── Screen/         # Khung chung ScreenFrame + trạng thái capability (LA-3.1)
+    │   ├── HealthTab/      # Trang "Sức khỏe trạm" + khung F5
+    │   ├── BottleneckTab/  # Màn hình F8 (V/C, lát cắt, thanh trượt K/g)
     │   ├── PredictionTab/  # Component Tab Dự báo AADT
     │   │   └── PredictionForm.tsx
     │   └── PipelineTab/    # Các component cho Tab Tình trạng Pipeline

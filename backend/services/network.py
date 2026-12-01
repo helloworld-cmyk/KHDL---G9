@@ -12,7 +12,8 @@ from .tables import bbox_mask, features, page
 if TYPE_CHECKING:
     from ..loaders import DataStore
 
-EDGE_PROPERTIES = ("edge_id", "osm_type", "trong_pham_vi", "predicted_aadt", "q10", "q90", "model_version")
+EDGE_PROPERTIES = ("edge_id", "osm_type", "trong_pham_vi", "khoang_kem_tin_cay", "predicted_aadt", "q10", "q90",
+                   "model_version")
 
 
 def get_network_aadt(store: DataStore, city: str, bbox: str | None, limit: int) -> NetworkAadtResponse:

@@ -2,6 +2,27 @@
 
 Mọi thay đổi trường, mã lỗi hay hành vi của API đều ghi ở đây kèm phiên bản. Không đổi response mà không ghi changelog. Phiên bản contract nằm ở `CONTRACT_VERSION` trong `backend/config.py` và ở `info.version` của `backend/openapi.json`.
 
+## 1.7.0 (2026-11-30): tích hợp F8 M3 (`/bottleneck/nodes`)
+
+Theo HG-4.1 (kế hoạch chi tiết, việc tới 1/12): `/bottleneck/nodes` phục vụ `outputs/bottleneck/nodes.parquet` của release tối 1/12 (bước `network_aadt` chạy `assets.f8_m3`, MI-5.3). Response không đổi trường.
+
+- **`INTEGRATED_EXTENSIONS` thêm `bottleneck_nodes`.** Release thiếu `nodes.parquet` hoặc file lệch `data_version` thì capability `bottleneck_nodes` tắt, artifact có trong `missing_artifacts` của `/health` (`/health` thành `degraded`), endpoint trả 503 nêu tên artifact thay cho `not_integrated`.
+- **Định dạng** đối chiếu với `assets/f8_m3.py` trên `master` (PR 39): đủ 12 cột của kế hoạch 7.3; các cột chi tiết thêm của Paris (`co_den`, `Y`, `qua_tai`, `ty_le_gio_tac`…) bị bỏ qua; `node_id` số nguyên trả dạng chữ; Paris có `nguon_luu_luong = do_that` và `y_critical_q10 = null`, 4 thành phố đợt 1 có `nguon_luu_luong = f1`.
+- `placement`, `placement_candidates` vẫn trả 503 `not_integrated`.
+- Phiên bản contract: 1.7.0.
+
+## 1.6.0 (2026-11-28): tích hợp F5, F1, "Bối cảnh thành phố", F8
+
+Theo kế hoạch chặng 3–4 cập nhật 28/11 (HG-3.1, HG-3.2, HG-3.3, HG-4.2): API của bốn chức năng phục vụ release do KH-3.9 tạo. Response cũ không đổi, chỉ thêm một trường.
+
+- **`INTEGRATED_EXTENSIONS` = `quality`, `network_aadt`, `context`, `bottleneck`.** Artifact của bốn capability này được nạp lúc khởi động. Release thiếu artifact thì capability tắt, artifact có mặt trong `missing_artifacts` của `/health` (`not_found`, `data_version_mismatch`, `invalid_schema`) và endpoint trả 503 nêu tên artifact, như mọi artifact tùy chọn. `bottleneck_nodes`, `placement`, `placement_candidates` vẫn trả 503 `not_integrated`. Chức năng không qua G2 thì bỏ tên khỏi `INTEGRATED_EXTENSIONS`.
+- **`/layers/network-aadt`:** mỗi cạnh thêm `khoang_kem_tin_cay` (boolean). `true` khi cạnh trong phạm vi model (`trong_pham_vi = true`) và `osm_type` là `service`, `trunk_link` hoặc `primary_link`: ba loại đường có độ phủ spatial của khoảng 80% dưới 75% (Sửa đổi 28/11 của `PREREG_F1.md`). Ngoài phạm vi luôn `false`. Danh sách nằm ở `config.NETWORK_AADT_WEAK_INTERVAL_OSM_TYPES`.
+- **Đọc đúng file thật** (đối chiếu với code đang ở `master` ngày 28/11):
+  - `outputs/network_aadt/`: chỉ đọc file `<city>.parquet` mang tên một thành phố của `traffic_clean`; file parquet khác bị bỏ qua (`assets.f1_cqr` ghi `cqr_fixed_test_predictions.parquet` vào cùng thư mục). Thư mục không có file nào mang tên thành phố: `not_found`.
+  - `vc_stations.parquet`: không còn đòi khóa (`city`, `location_id`, `year`, `metric_type`, `direction`) là duy nhất. `assets.bottleneck` ghi một dòng cho mỗi dòng `traffic_clean`, mà lớp 2 giữ các dòng `duplicate_key` (3 266 dòng AADT, AAWT của Madrid trong dữ liệu đã chốt). Hai dòng như vậy được trả cả hai, như `/traffic`.
+  - `cuts.parquet`: `node_id`, `edge_id` dạng số thực nguyên (pandas đổi `node_id` số nguyên lẫn `None` sang `float64`) được đọc như số nguyên: `1234567890123.0` trả `"1234567890123"`. Số có phần lẻ vẫn là `invalid_schema`.
+- Phiên bản contract: 1.6.0.
+
 ## 1.5.0 (2026-11-20): khuôn API cho các chức năng giai đoạn 3 (kế hoạch 7.9)
 
 Thêm 9 endpoint và 7 capability cho F5, F1, "Bối cảnh thành phố", F8, F2. Mọi thay đổi đều là thêm, không đổi response cũ. Định dạng artifact lấy từ kế hoạch (7.1, 7.2, 7.3, 7.8, 3B.9) vì chưa có file thật: các endpoint ghi **PROVISIONAL** cho tới khi người làm chính giao file.

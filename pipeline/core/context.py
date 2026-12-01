@@ -2,18 +2,25 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+
+from ..config.tiers import Tier, current_tier
 
 
 @dataclass
 class RunContext:
-    """Đầu vào cố định theo một lần chạy: thư mục data, mã chạy, workspace, mock web."""
+    """Đầu vào cố định theo một lần chạy: thư mục data, mã chạy, workspace, mock web.
+
+    ``tier`` để các bước dựng sẵn (``builtin``) biết nấc đang làm, ví dụ bước
+    ``reload`` chỉ gọi Docker từ nấc 2B (3B.3).
+    """
 
     data_dir: Path
     run_id: str
     workspace: Path
     mock_web_url: str
+    tier: Tier = field(default_factory=current_tier)
 
     @property
     def raw_dir(self) -> Path:

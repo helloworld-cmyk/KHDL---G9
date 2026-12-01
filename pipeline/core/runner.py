@@ -30,7 +30,7 @@ from ..storage import (
 )
 from ..utils import format_run_id, format_time, last_line, utc_now
 from .context import RunContext
-from .executor import execute_step, run_command
+from .executor import execute_step, run_command, step_skip_reason
 from .protocols import CommandRunner
 from .steps import FETCH_STEP, PUBLISH_STEP, Step, build_steps
 from .workspace import prepare_workspace
@@ -74,12 +74,16 @@ class PipelineRunner:
         step_factory: StepFactory = build_steps,
         command_runner: CommandRunner = run_command,
         tier: Tier | str | None = None,
+        from_step: str | None = None,
+        to_step: str | None = None,
     ) -> None:
         self._data_dir = Path(data_dir)
         self._run_id = run_id
         self._step_factory = step_factory
         self._command_runner = command_runner
         self._tier = self._resolve_tier(tier)
+        self._from_step = from_step
+        self._to_step = to_step
 
     @staticmethod
     def _resolve_tier(tier: Tier | str | None) -> Tier:
@@ -98,12 +102,16 @@ class PipelineRunner:
             run_id=run_id,
             workspace=workspace,
             mock_web_url=os.environ.get("MOCK_WEB_URL", DEFAULT_MOCK_WEB_URL),
+            tier=self._tier,
         )
 
-        self._prepare_dirs(data_dir)
-        prepare_workspace(ctx)
+        steps = self._step_factory()
+        self._validate_window(steps)
 
-        step_run = self._run_steps(self._step_factory(), ctx)
+        self._prepare_dirs(data_dir)
+        prepare_workspace(ctx, include_harmonized=self._from_step is not None)
+
+        step_run = self._run_steps(steps, ctx)
         if step_run.no_new_data:
             step_run.status = RunStatus.NO_NEW_DATA
 
@@ -124,10 +132,30 @@ class PipelineRunner:
         (data_dir / "workspace").mkdir(parents=True, exist_ok=True)
         (data_dir / "raw").mkdir(parents=True, exist_ok=True)
 
+    def _validate_window(self, steps: list[Step]) -> None:
+        """``--from-step``/``--to-step`` phải là tên bước có trong bảng bước."""
+        names = [step.name for step in steps]
+        for label, value in (("--from-step", self._from_step), ("--to-step", self._to_step)):
+            if value is not None and value not in names:
+                raise ValueError(
+                    f"{label} {value!r} không có trong bảng bước (chọn: {', '.join(names)})"
+                )
+        if (
+            self._from_step in names
+            and self._to_step in names
+            and names.index(self._from_step) > names.index(self._to_step)
+        ):
+            raise ValueError(
+                f"--from-step {self._from_step!r} đứng sau --to-step {self._to_step!r}"
+            )
+
     def _run_steps(self, steps: list[Step], ctx: RunContext) -> _StepRun:
         step_run = _StepRun()
+        names = [step.name for step in steps]
+        start_index = names.index(self._from_step) if self._from_step else 0
+        end_index = names.index(self._to_step) if self._to_step else len(steps) - 1
         stopped = False
-        for step in steps:
+        for index, step in enumerate(steps):
             record = {
                 "name": step.name,
                 "status": StepStatus.NOT_RUN,
@@ -135,6 +163,12 @@ class PipelineRunner:
                 "message": None,
             }
             step_run.records.append(record)
+            if index < start_index:
+                record["message"] = f"bắt đầu từ bước {self._from_step} (gỡ lỗi)"
+                continue
+            if index > end_index:
+                record["message"] = f"dừng sau bước {self._to_step} (gỡ lỗi)"
+                continue
             if stopped:
                 continue
             stopped = self._run_one_step(step, ctx, record, step_run)
@@ -152,9 +186,10 @@ class PipelineRunner:
 
         outcome = execute_step(step, ctx, self._command_runner)
         if outcome is None:
+            reason = step_skip_reason(step) or "chưa có code"
             record["status"] = StepStatus.SKIPPED
-            record["message"] = f"chưa có module {step.module}"
-            _print(f"{step.name}: skipped (chưa có module {step.module})")
+            record["message"] = reason
+            _print(f"{step.name}: skipped ({reason})")
             return False
 
         code, stdout, stderr, seconds = outcome
@@ -162,6 +197,8 @@ class PipelineRunner:
         stop = False
         if code == 0:
             record["status"] = StepStatus.SUCCESS
+            if step.optional_followup is not None:
+                record["message"] = last_line(stdout)
         elif code == EXIT_SKIP:
             record["status"] = StepStatus.SKIPPED
             record["message"] = last_line(stdout)

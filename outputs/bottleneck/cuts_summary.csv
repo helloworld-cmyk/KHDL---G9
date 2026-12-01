@@ -1,0 +1,15 @@
+city,cut_id,bien_the,max_flow_vph,n_phan_tu,n_co_may,observed_peak_vph,ty_le_da_dem
+Vienna,Vienna:ring:chi_doan,chi_doan,132900.000000,72,0,0.000000,0.000000
+Vienna,Vienna:ring:co_nut,co_nut,127605.000000,69,0,0.000000,0.000000
+Vienna,Vienna:river:chi_doan,chi_doan,32800.000000,5,0,0.000000,0.000000
+Vienna,Vienna:river:co_nut,co_nut,32800.000000,5,0,0.000000,0.000000
+Zurich,Zurich:ring:chi_doan,chi_doan,84700.000000,50,6,8144.292338,0.096155
+Zurich,Zurich:ring:co_nut,co_nut,84700.000000,50,6,8144.292338,0.096155
+Zurich,Zurich:river:chi_doan,chi_doan,93400.000000,43,7,8088.559985,0.086601
+Zurich,Zurich:river:co_nut,co_nut,93400.000000,43,7,8088.559985,0.086601
+Hamburg,Hamburg:ring:chi_doan,chi_doan,120100.000000,51,2,4960.697600,0.041305
+Hamburg,Hamburg:ring:co_nut,co_nut,118830.000000,53,2,4960.697600,0.041746
+Hamburg,Hamburg:river:chi_doan,chi_doan,170900.000000,73,4,18912.790700,0.110666
+Hamburg,Hamburg:river:co_nut,co_nut,170900.000000,73,4,18912.790700,0.110666
+Oslo,Oslo:ring:chi_doan,chi_doan,67200.000000,26,3,5691.703752,0.084698
+Oslo,Oslo:ring:co_nut,co_nut,65760.000000,25,3,5691.703752,0.086553

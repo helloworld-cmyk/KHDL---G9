@@ -112,6 +112,27 @@ def test_three_sample_runs_are_served_newest_first_as_written(fake_store, data_r
                       "pipeline_run_id": runs[2]["run_id"], "new_data": runs[0]["new_data"]}
 
 
+def test_history_written_by_pipeline_run_is_served_as_written(fake_store, data_root):
+    """HG-2.2: the three runs of plan 6.2 as the real `pipeline run` writes them (step bodies are fake)."""
+    flow = pytest.importorskip("pipeline.flow", reason="pipeline/ is not in the backend image")
+    from backend.tests.fake_pipeline import pipeline_run_history
+
+    step_names = [step.name for step in flow.build_steps()]
+    runs = pipeline_run_history(data_root)
+    with _client(data_root, fake_store) as client:
+        body = client.get(f"{API}/pipeline/runs").json()
+        fields = _health_fields(client)
+    assert [(run["status"], run["failed_step"]) for run in runs] == [
+        ("success", None), ("no_new_data", None), ("failed", "quality_gate")]
+    assert body["data"] == list(reversed(runs))
+    assert (body["total"], body["returned"], body["truncated"]) == (3, 3, False)
+    assert all([step["name"] for step in run["steps"]] == step_names for run in body["data"])
+    success = runs[0]
+    assert success["release_id"] == success["run_id"] and success["data"]["fingerprint"]
+    assert fields == {"last_updated": success["finished_at"], "pipeline_status": "failed",
+                      "pipeline_run_id": runs[2]["run_id"], "new_data": success["new_data"]}
+
+
 def test_release_folder_on_disk_shows_its_own_run(fake_store, tmp_path):
     """Plan Q21 fallback: TEAM7_DATA_ROOT=data/releases/<id> holds the copy of pipeline_run.json
     of the run that published it, and no pipeline_history.jsonl."""

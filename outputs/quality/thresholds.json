@@ -1,0 +1,32 @@
+{
+  "data_version": "6c4f0875dc6d",
+  "z_threshold": 3.5,
+  "mad_to_sigma": 1.4826,
+  "scale_floor": 0.013,
+  "reference_mode": "DIRECT_REF",
+  "min_group_n": 10,
+  "min_months_covered": 9,
+  "value_range": [
+    2.0,
+    200000.0
+  ],
+  "recent_years_window": 3,
+  "inspection_min_yoy_flags": 2,
+  "inspection_consecutive_years": 2,
+  "signals_delimiter": ";",
+  "signals": [
+    "thieu_do_phu",
+    "khong_do_truc_tiep",
+    "doi_vi_tri",
+    "nhieu_vi_tri",
+    "lech_nam_truoc",
+    "xuat_hien_bien_mat",
+    "gia_tri_bat_thuong"
+  ],
+  "rationale": {
+    "z_threshold": "Ngưỡng chuẩn cho điểm z bền dựa trên MAD (Iglewicz & Hoaglin, 1993), chốt ở F5 M1.",
+    "reference_mode": "Tính trung vị và MAD trên trạm đo trực tiếp (khi n >= 10) để tránh bị kéo lệch bởi dòng suy diễn.",
+    "scale_floor": "Sàn mẫu số 0.013 trên log10 (~0.03 trên ln trong healthStats.ts) để chống sập MAD.",
+    "min_months_covered": "Theo quy tắc độ phủ tối thiểu 9/12 tháng trong DATA_DICTIONARY.md."
+  }
+}

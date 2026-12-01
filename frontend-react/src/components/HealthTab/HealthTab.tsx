@@ -21,6 +21,8 @@ interface HealthTabProps {
   filters: FilterState;
   /** Tăng khi người dùng đổi Mock / bấm Làm mới để buộc tải lại hai năm. */
   refreshKey?: number;
+  /** true khi được bọc trong ScreenFrame (LA-3.1): khung đã có tiêu đề, không lặp lại. */
+  embedded?: boolean;
 }
 
 type Direction = 'all' | 'Tăng' | 'Giảm';
@@ -99,7 +101,12 @@ const ErrorState: React.FC<{ message: string }> = ({ message }) => (
   </div>
 );
 
-export const HealthTab: React.FC<HealthTabProps> = ({ cityMeta, filters, refreshKey = 0 }) => {
+export const HealthTab: React.FC<HealthTabProps> = ({
+  cityMeta,
+  filters,
+  refreshKey = 0,
+  embedded = false
+}) => {
   const { city, year, metric, flow, ml_only, limit } = filters;
 
   // Dữ liệu thật có thể thưa năm (Amsterdam chỉ có 2019 và 2025), nên "năm trước"
@@ -240,7 +247,7 @@ export const HealthTab: React.FC<HealthTabProps> = ({ cityMeta, filters, refresh
   if (previousYear === null) {
     return (
       <div className="space-y-4">
-        <SectionHeader />
+        {!embedded && <SectionHeader />}
         <EmptyState
           title="Không có năm trước để so sánh"
           body={`${cityMeta.city} bắt đầu từ ${cityMeta.year_min}; hãy chọn năm lớn hơn để so sánh mức thay đổi của từng trạm.`}
@@ -251,7 +258,7 @@ export const HealthTab: React.FC<HealthTabProps> = ({ cityMeta, filters, refresh
 
   return (
     <div className="space-y-4">
-      <SectionHeader />
+      {!embedded && <SectionHeader />}
 
       {loading ? (
         <LoadingState label="Đang so sánh hai năm…" />

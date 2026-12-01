@@ -128,10 +128,16 @@ class ReaderContext:
     """What a reader may check an artifact against."""
 
     data_fingerprint: str  # data_version of traffic_clean.parquet (first 12 hex chars of its SHA-256)
+    # casefolded city names of traffic_clean; None when unknown (a reader tested on its own)
+    cities: frozenset[str] | None = None
 
 
 class DataVersionMismatch(ValueError):
     """The artifact was computed from another traffic_clean.parquet than the one loaded."""
+
+
+class ArtifactNotFound(ValueError):
+    """The artifact folder holds files, but none the reader serves (reason not_found)."""
 
 
 EDA_FIELDS = ("city", "metric_type", "flow_scope", "osm_type", "year_window", "n_locations", "n_observations",
@@ -880,6 +886,8 @@ def load_optional(settings: Settings, context: ReaderContext
             loaded[artifact.name] = reader(path, context)
         except DataVersionMismatch as exc:
             missing.append(_missing(artifact, "data_version_mismatch", str(exc)))
+        except ArtifactNotFound as exc:
+            missing.append(_missing(artifact, "not_found", str(exc)))
         except ValueError as exc:
             missing.append(_missing(artifact, "invalid_schema", str(exc)))
         except OSError as exc:
@@ -970,7 +978,8 @@ def load_store(settings: Settings) -> DataStore:
     store = build_store(traffic, quality, metadata, fingerprint)
     store.release = release
     store.artifacts, store.missing_artifacts, store.capabilities = load_optional(
-        local, ReaderContext(data_fingerprint=fingerprint))
+        local, ReaderContext(data_fingerprint=fingerprint,
+                             cities=frozenset(city.casefold() for city in store.traffic_by_city)))
     logger.info("loaded %d rows, %d cities (data %s%s) in %.2fs; capabilities %s; missing %s",
                 store.rows_loaded, len(store.traffic_by_city), fingerprint,
                 f", release {release.release_id}" if release else "", time.perf_counter() - started,

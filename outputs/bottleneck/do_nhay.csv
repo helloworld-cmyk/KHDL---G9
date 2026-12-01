@@ -1,0 +1,13 @@
+chuc_nang,thanh_pho,nam,buoc,tham_so,muc,spearman_top20,so_giu_trong_top20,data_version
+F8,Paris,2023,M4,K,-0.02,0.995489,20,6c4f0875dc6d
+F8,Paris,2023,M4,K,+0.02,1.000000,20,6c4f0875dc6d
+F8,Paris,2023,M4,s,x0.85,1.000000,20,6c4f0875dc6d
+F8,Paris,2023,M4,s,x1.15,1.000000,20,6c4f0875dc6d
+F8,Paris,2023,M4,g,0.35,0.842105,17,6c4f0875dc6d
+F8,Paris,2023,M4,g,0.55,0.903759,16,6c4f0875dc6d
+F8,Madrid,2023,M4,K,-0.02,0.990977,20,6c4f0875dc6d
+F8,Madrid,2023,M4,K,+0.02,0.996992,20,6c4f0875dc6d
+F8,Madrid,2023,M4,s,x0.85,1.000000,20,6c4f0875dc6d
+F8,Madrid,2023,M4,s,x1.15,1.000000,20,6c4f0875dc6d
+F8,Madrid,2023,M4,g,0.35,0.900752,17,6c4f0875dc6d
+F8,Madrid,2023,M4,g,0.55,0.945865,19,6c4f0875dc6d
