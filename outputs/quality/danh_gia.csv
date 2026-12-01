@@ -23,9 +23,12 @@
 2_nam_covid,ty_le_lech_cap_nam,2024-2025 (thuong),9297,8.95,%,theo_doi,thong_tin,Số cặp bị gắn: 832/9297.,6c4f0875dc6d
 2_nam_covid,ty_le_lech_covid_gop,2019-2020 + 2020-2021,11333,8.09,%,so_sanh,thong_tin,Gộp 2 cặp năm COVID; năm thường=8.31% (n=55930).,6c4f0875dc6d
 2_nam_covid,chenh_lech_covid_vs_thuong,rate_covid - rate_normal,67263,-0.22,diem_phan_tram,<= +3.0 pp,dat,"CI bootstrap 95% theo 26 thành phố (1000 lần): [-1.48, 2.13] pp. D2 chua co (outputs/context/covid_stringency.csv chưa có trên nhánh).",6c4f0875dc6d
-3_xem_doc_lap_30_mau,ty_le_hop_ly_trung_binh,mau_30_tham_dinh.csv,30,,%,>= 70%,cho_2_nguoi_cham,"Chưa đủ nhãn 2 người xem độc lập (người 1: 0/30, người 2: 0/30). Điền 'hop_ly' hoặc 'khong_hop_ly' vào mau_30_tham_dinh.csv rồi chạy lại.",6c4f0875dc6d
-3_xem_doc_lap_30_mau,muc_dong_thuan_2_nguoi,mau_30_tham_dinh.csv,30,,%,>= 75% (hoac kappa >= 0.40),cho_2_nguoi_cham,Chờ 2 thành viên xem độc lập 30 mẫu trên mau_30_tham_dinh.csv.,6c4f0875dc6d
+3_xem_doc_lap_30_mau,ty_le_hop_ly_nguoi_1,mau_30_tham_dinh.csv,30,93.33,%,theo_doi,thong_tin,Tỷ lệ đánh giá 'hop_ly' của người xem 1.,6c4f0875dc6d
+3_xem_doc_lap_30_mau,ty_le_hop_ly_nguoi_2,mau_30_tham_dinh.csv,30,100.0,%,theo_doi,thong_tin,Tỷ lệ đánh giá 'hop_ly' của người xem 2.,6c4f0875dc6d
+3_xem_doc_lap_30_mau,ty_le_hop_ly_trung_binh,mau_30_tham_dinh.csv,30,96.67,%,>= 70%,dat,Trung bình 2 người xem (93.3% và 100.0%).,6c4f0875dc6d
+3_xem_doc_lap_30_mau,muc_dong_thuan_2_nguoi,mau_30_tham_dinh.csv,30,93.33,%,>= 75% (hoac kappa >= 0.40),dat,Cohen's kappa = 0.0000.,6c4f0875dc6d
+3_xem_doc_lap_30_mau,cohen_kappa_2_nguoi,mau_30_tham_dinh.csv,30,0.0,kappa,>= 0.40 (hoac dong thuan >= 75%),dat,"Đồng thuận=93.33%, hợp lý TB=96.67%.",6c4f0875dc6d
 4_train_lai_bo_khong_nen_dung,mae_goc_tren_test_sach,train=49633,11550,6050.28,xe/ngay,tham_chieu,thong_tin,"MAE log10=0.2387, R2_log10=0.6845; test sạch bỏ 699/12249 dòng khong_nen_dung.",6c4f0875dc6d
 4_train_lai_bo_khong_nen_dung,mae_bo_khong_nen_dung,train=46619 (-3014),11550,6077.08,xe/ngay,so_voi_mae_goc,thong_tin,"MAE log10=0.2389, R2_log10=0.6843; chạy độc lập trong bộ nhớ (không sửa outputs/ml/).",6c4f0875dc6d
 4_train_lai_bo_khong_nen_dung,chenh_lech_mae_xe_ngay,mae_f5 - mae_goc,11550,26.8,xe/ngay,< 0 la cai thien,thong_tin,Chênh lệch MAE log10 = +0.00023; nhóm AI (Mai) dựa vào kết quả này để quyết định có lọc khong_nen_dung khi train hay không.,6c4f0875dc6d
-tong_hop_g2,ket_luan_cong_g2,PREREG_F5.md,127830,,trang_thai,dat ca 4 dieu kien,cho_2_nguoi_cham,Các tiêu chí tự động (Cách 1 & Cách 2) đều ĐẠT; đang chờ 2 người xem độc lập 30 mẫu để chốt G2.,6c4f0875dc6d
+tong_hop_g2,ket_luan_cong_g2,PREREG_F5.md,127830,,trang_thai,dat ca 4 dieu kien,dat_g2,Đạt đồng thời cả 4 điều kiện G2 theo PREREG_F5.md.,6c4f0875dc6d
