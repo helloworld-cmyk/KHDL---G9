@@ -241,6 +241,15 @@ class CutTests(unittest.TestCase):
             for row in summary.itertuples(index=False):
                 self.assertAlmostEqual(totals[row.cut_id], row.max_flow_vph)
 
+            _, blank = bottleneck.build_cuts(
+                network, {}, {"Rennes": river}, ["Rennes"],
+                {"primary": 1900.0}, {"primary": 2.0}, {}, "testver", 0.45,
+                vc_cities={"Vienna"},
+            )
+            self.assertTrue(blank["n_co_may"].isna().all())
+            self.assertTrue(blank["observed_peak_vph"].isna().all())
+            self.assertTrue(blank["ty_le_da_dem"].isna().all())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -938,8 +938,13 @@ def load_nodes(network_dir: Path, city: str) -> pd.DataFrame | None:
 
 def build_cuts(network_dir: Path, centers: dict, rivers: dict, cities: list,
                s_map: dict, lanes_map: dict, counter: dict, data_version: str,
-               green: float):
-    """M2/M2b cho các thành phố đợt 1: cặp ``ring`` (mọi TP) và ``river`` (có sông)."""
+               green: float, vc_cities: set | None = None):
+    """M2/M2b cho các thành phố đợt 1: cặp ``ring`` (mọi TP) và ``river`` (có sông).
+
+    ``vc_cities`` là phạm vi M1/V-C. Thành phố ngoài phạm vi đó không có
+    ``vc_stations`` để ghép máy, nên ba cột số máy trong ``cuts_summary.csv`` để
+    trống thay vì 0 (0 trong phạm vi là "không có máy trên lát cắt", khác hẳn).
+    """
     cut_rows = []
     summary_rows = []
     for city in cities:
@@ -948,6 +953,7 @@ def build_cuts(network_dir: Path, centers: dict, rivers: dict, cities: list,
         if edges is None or nodes is None:
             print(f"{city}: no N0 network/nodes, cuts skipped")
             continue
+        no_counter = vc_cities is not None and city not in vc_cities
         medians = city_lane_medians(edges)
         dcap = directional_capacity(edges, s_map, lanes_map, medians)
         arcs = merged_arcs(dcap)
@@ -1006,8 +1012,10 @@ def build_cuts(network_dir: Path, centers: dict, rivers: dict, cities: list,
                 summary_rows.append({
                     "city": city, "cut_id": cut_id, "bien_the": bien_the,
                     "max_flow_vph": value, "n_phan_tu": len(members),
-                    "n_co_may": n_counter, "observed_peak_vph": observed_sum,
-                    "ty_le_da_dem": (observed_sum / value) if value > 0 else np.nan,
+                    "n_co_may": np.nan if no_counter else n_counter,
+                    "observed_peak_vph": np.nan if no_counter else observed_sum,
+                    "ty_le_da_dem": (np.nan if (no_counter or value <= 0)
+                                     else observed_sum / value),
                 })
                 print(f"{city} {zone_pair} {bien_the}: max_flow {value:,.0f} vph, "
                       f"{len(members)} members, {n_counter} with counter")
@@ -1017,6 +1025,9 @@ def build_cuts(network_dir: Path, centers: dict, rivers: dict, cities: list,
             pd.DataFrame(columns=SUMMARY_COLUMNS)
     cuts = gpd.GeoDataFrame(cut_rows, columns=CUT_COLUMNS, geometry="geometry", crs=4326)
     summary = pd.DataFrame(summary_rows, columns=SUMMARY_COLUMNS)
+    # Giữ ``n_co_may`` là số nguyên (0, 6, …) và để trống (NA) cho thành phố ngoài
+    # phạm vi M1, thay vì ép thành float và in ``0.000000``.
+    summary["n_co_may"] = summary["n_co_may"].astype("Int64")
     return cuts, summary
 
 
@@ -1114,7 +1125,8 @@ def run(input_path: Path, network_dir: Path, output: Path,
             print(f"river pairs skipped: {rivers_path} missing (run --fetch-rivers)")
         counter = counter_lookup(out_path)
         cuts, summary = build_cuts(network_dir, centers, rivers, cut_cities,
-                                   s_map, lanes_map, counter, data_version, green)
+                                   s_map, lanes_map, counter, data_version, green,
+                                   set(cities))
         if cuts.empty:
             print("no cut produced")
         else:
