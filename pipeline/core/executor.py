@@ -94,10 +94,15 @@ def execute_step(
     if step.builtin is not None:
         return step.builtin(ctx)
     outcome = run(step.command(ctx))
-    if outcome.code != 0 or step.followup is None:
-        return outcome
-    result = run(step.followup(ctx))
-    return StepOutcome(
-        result.code, f"{outcome.stdout}\n{result.stdout}",
-        f"{outcome.stderr}\n{result.stderr}", round(outcome.seconds + result.seconds, 1),
-    )
+    for followup, allow_skip in ((step.followup, False), (step.optional_followup, True)):
+        if outcome.code != 0:
+            break
+        if followup is None:
+            continue
+        result = run(followup(ctx))
+        code = 0 if allow_skip and result.code == EXIT_SKIP else result.code
+        outcome = StepOutcome(
+            code, f"{outcome.stdout}\n{result.stdout}",
+            f"{outcome.stderr}\n{result.stderr}", round(outcome.seconds + result.seconds, 1),
+        )
+    return outcome

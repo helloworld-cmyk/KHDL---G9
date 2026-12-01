@@ -197,6 +197,8 @@ class PipelineRunner:
         stop = False
         if code == 0:
             record["status"] = StepStatus.SUCCESS
+            if step.optional_followup is not None:
+                record["message"] = last_line(stdout)
         elif code == EXIT_SKIP:
             record["status"] = StepStatus.SKIPPED
             record["message"] = last_line(stdout)

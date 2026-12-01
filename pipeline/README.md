@@ -43,6 +43,12 @@ Nếu thiếu N0 hoặc file model cần thiết, bước ghi `skipped` kèm lý
 `train` giữ model có `data_version` cũ, bước cũng được bỏ qua vì CQR yêu cầu
 model và bảng sạch có cùng phiên bản dữ liệu.
 
+Sau khi `f1_network` thành công, bước chạy `assets.f8_m3` để ghi
+`nodes.parquet` và `danh_gia_m3.csv` vào `<W>/outputs/bottleneck/`. M3 dùng
+bảng F1 vừa tạo, `k_factor.csv`, N0 và bản đo Paris tại
+`<D>/bottleneck/paris_node_flows.parquet` nếu có. Khi M3 trả mã 10, lý do
+được ghi trong thông điệp của `network_aadt` và bước vẫn là `success`.
+
 ## Chạy từ một bước bất kỳ để gỡ lỗi (6.2 bước A)
 
 `--from-step` chạy từ bước đó trở đi, các bước trước ghi `not_run`; `--to-step`
@@ -108,3 +114,29 @@ docker compose restart backend                                   # backend nạp
 `release_id` là tên thư mục trong `data/releases/` và `releases/<release_id>/` trên
 bucket. Sau `rollback`, lần `pipeline run` kế tiếp vẫn chép `datasets/` và
 `outputs/ml/` từ release mới nhất đã xuất bản, không mất dòng.
+
+## Lớp thô
+
+Từ nấc 2C, bước `lake_push` đẩy bản thô của lần chạy (`data/raw/<run_id>/`, do
+`traffic_crawl` ghi) lên bucket `raw` (biến `S3_BUCKET`, mặc định `raw` trong Compose).
+Không đặt `S3_BUCKET` hoặc thiếu thông tin MinIO thì bước ghi `skipped`, pipeline vẫn
+chạy tiếp vì bản thô đã nằm trên đĩa.
+
+```bash
+python -m pipeline.lake push --data-dir data --run-id <run_id>
+python -m pipeline.lake pull --data-dir data --run-id <run_id> [--output <thư mục rỗng>]
+```
+
+- Khóa đối tượng: `<run_id>/<đường dẫn tương đối trong data/raw/<run_id>/>`.
+- `<run_id>/_manifest.json` ghi `run_id`, `created_at` và `objects` (`key`, `size`,
+  `sha256`), đẩy sau cùng. Chạy lại `push` cho cùng lần chạy không tạo bản trùng; đối
+  tượng đã đẩy không bị sửa hay xóa, file thô khác nội dung thì lệnh báo lỗi.
+- `pull` tải lần chạy về một thư mục tạm (hoặc `--output`), đối chiếu kích thước và
+  SHA-256 với `_manifest.json`, rồi in đường dẫn thư mục ở dòng cuối.
+
+Lấy lại một lần chạy từ bucket rồi phân tích lại:
+
+```bash
+python -m pipeline.lake pull --data-dir data --run-id <run_id> --output tmp/raw_<run_id>
+python -m traffic_crawl parse --input tmp/raw_<run_id> --output tmp/treated_<run_id> --no-ack
+```
