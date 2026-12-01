@@ -3,7 +3,7 @@
   "info": {
     "title": "KHDL Team 7 Traffic API",
     "description": "Read-only API over the harmonized traffic data (Team 1) and the outputs of Teams 2-6, served from the release that current.json of MinIO bucket `serve` points to (plan v3.2) or from a folder on disk. Every traffic value is in vehicles_per_day; missing values are null, never 0. Endpoints marked PROVISIONAL follow the Team 7 spec until the owning team delivers its format.",
-    "version": "1.6.0"
+    "version": "1.7.0"
   },
   "paths": {
     "/api/v1/health": {
