@@ -43,6 +43,12 @@ Nếu thiếu N0 hoặc file model cần thiết, bước ghi `skipped` kèm lý
 `train` giữ model có `data_version` cũ, bước cũng được bỏ qua vì CQR yêu cầu
 model và bảng sạch có cùng phiên bản dữ liệu.
 
+Sau khi `f1_network` thành công, bước chạy `assets.f8_m3` để ghi
+`nodes.parquet` và `danh_gia_m3.csv` vào `<W>/outputs/bottleneck/`. M3 dùng
+bảng F1 vừa tạo, `k_factor.csv`, N0 và bản đo Paris tại
+`<D>/bottleneck/paris_node_flows.parquet` nếu có. Khi M3 trả mã 10, lý do
+được ghi trong thông điệp của `network_aadt` và bước vẫn là `success`.
+
 ## Chạy từ một bước bất kỳ để gỡ lỗi (6.2 bước A)
 
 `--from-step` chạy từ bước đó trở đi, các bước trước ghi `not_run`; `--to-step`
