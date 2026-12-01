@@ -206,22 +206,22 @@ K AAWT gần như trùng (chênh dưới 0,002); xem trực tiếp trong file. N
 - **`vc_stations.parquet` (1,9 MB) không commit** (`.gitignore`: `outputs/**/*.parquet`); cần đưa lên Drive nhóm và ghi đường dẫn vào đây.
 - `k_factor.csv` không có cột `data_version` vì cột của file đã cố định ở 7.3.
 
-## `cuts.parquet` và `cuts_summary.csv` (DU-2.4, 25/11)
+## `cuts.parquet` và `cuts_summary.csv` (DU-2.4, 25/11; mở rộng DU-5.2, 1/12)
 
-M2, M2b (7.3) cho 4 thành phố đợt 1. Cùng lệnh với DU-2.3; không gọi mạng lúc chạy:
+M2, M2b (7.3) cho 4 thành phố đợt 1 (DU-2.4), mở rộng thêm **Paris, Madrid, London, Rennes** (DU-5.2, Q44; Sửa đổi `PREREG_F8.md` ngày 1/12). Chỉ mở rộng lát cắt M2/M2b; **M1/V/C giữ nguyên** 6 thành phố. Cùng lệnh với DU-2.3; không gọi mạng lúc chạy:
 
 ```bash
 python -m assets.bottleneck --input harmonized_traffic_data/traffic_clean.parquet \
     --network data/network --output outputs/bottleneck
 ```
 
-- Bỏ bước lát cắt: `--no-cuts`. Đổi thành phố: `--cut-cities ...` (mặc định Vienna, Zurich, Hamburg, Oslo).
+- Bỏ bước lát cắt: `--no-cuts`. Đổi thành phố: `--cut-cities ...` (mặc định 8 thành phố: Vienna, Zurich, Hamburg, Oslo, Paris, Madrid, London, Rennes). Lệnh `bottleneck` của pipeline (10a) không đổi; nó dùng mặc định này, nên các thành phố mới vào `cuts.parquet` mà không sửa lệnh.
 - `--rivers <geojson>`: đường sông; mặc định `<output>/sources/osm_rivers.geojson`. Thiếu file thì chỉ chạy cặp vành đai, cặp sông bị bỏ qua.
 
 ### Cặp vùng (PREREG_F8 §8)
 
 - **`ring`** (mọi TP): trung tâm = nút trong **bán kính 2 km** quanh tâm thành phố (`cities_metadata.csv`); vành ngoài = nút trong **vành 8–10 km**. Khoảng cách tính trong EPSG:3035.
-- **`river`** (Vienna, Hamburg, Zurich): hai bờ sông. Mỗi nút gán bờ theo dấu tích có hướng của vectơ nút so với **đoạn sông gần nhất** (sông chiếu sang EPSG:3035). Đây là xấp xỉ nửa mặt phẳng theo đoạn gần nhất; ngoài hai đầu đoạn sông, nhãn bờ vẫn suy theo đoạn gần nhất.
+- **`river`** (Vienna, Hamburg, Zurich, Paris, Madrid, London, Rennes): hai bờ sông. Mỗi nút gán bờ theo dấu tích có hướng của vectơ nút so với **đoạn sông gần nhất** (sông chiếu sang EPSG:3035). Đây là xấp xỉ nửa mặt phẳng theo đoạn gần nhất; ngoài hai đầu đoạn sông, nhãn bờ vẫn suy theo đoạn gần nhất. Oslo không có sông trong danh sách nên chỉ có cặp `ring`.
 
 ### Nguồn đường sông
 
@@ -231,7 +231,8 @@ python -m assets.bottleneck --input harmonized_traffic_data/traffic_clean.parque
   python -m assets.bottleneck --output outputs/bottleneck --fetch-rivers
   ```
 
-- Ngày tải **2026-11-25**; lọc `waterway=river` theo tên: Vienna `Donau|Danube` (19 đoạn), Hamburg `Elbe` (6), Zurich `Limmat` (3). Lúc chạy F8 **chỉ đọc cache**, không gọi mạng; pipeline không phụ thuộc Overpass.
+- Ngày tải **2026-12-01**; lọc `waterway=river` theo **tên đúng trên OSM**: Vienna `Donau|Danube` (19 đoạn), Hamburg `Elbe` (6), Zurich `Limmat` (3), Paris `La Seine` (93), Madrid `Río Manzanares` (29), London `River Thames` (81), Rennes `La Vilaine` (50). Lúc chạy F8 **chỉ đọc cache**, không gọi mạng; pipeline không phụ thuộc Overpass.
+- **Mirror:** các endpoint cũ (`overpass-api.de`, `overpass.kumi.systems`, `overpass.private.coffee`) bị chặn từ mạng chạy ngày 1/12; lần tải này dùng mirror toàn cầu **`maps.mail.ru/osm/tools/overpass`** (đặt trước trong `OVERPASS_URLS`, vẫn giữ các endpoint cũ làm dự phòng; `timeout=(8, 200)` để endpoint bị chặn fail nhanh).
 - Ngoài pipeline, đúng tinh thần M0/F2 ("lấy một lần qua Overpass, ghi ngày tải").
 
 ### Đồ thị và lát cắt
@@ -248,10 +249,16 @@ python -m assets.bottleneck --input harmonized_traffic_data/traffic_clean.parque
 | Zurich | 84.700 | 84.700 | 93.400 | 93.400 |
 | Hamburg | 120.100 | 118.830 | 170.900 | 170.900 |
 | Oslo | 67.200 | 65.760 | — | — |
+| Paris | 138.100 | 124.785 | 721.650 | 721.650 |
+| Madrid | 140.000 | 132.285 | 130.200 | 130.200 |
+| London | 103.100 | 103.100 | 277.400 | 277.400 |
+| Rennes | 70.850 | 69.160 | 222.750 | 222.750 |
 
-- Ở Vienna và Hamburg, `co_nut` < `chi_doan`: thêm giới hạn nút có đèn làm giảm lưu lượng tối đa → nút giao là nơi giới hạn một phần. Zurich/Oslo (và các cặp sông ở Zurich/Hamburg) hai biến thể bằng nhau: lát cắt vẫn nằm trên đoạn đường.
-- Cắt `river` rơi đúng vào cầu/hầm: Vienna 5 cạnh đều `bridge`; Hamburg 73 cạnh có 20 `bridge` + 4 `tunnel`; Zurich 43 cạnh có 36 `bridge` (khớp "lát cắt thường rơi vào `bridge`, `tunnel`" của 7.3).
-- **Kiểm nhất quán:** tổng `capacity_vph` của các phần tử = `max_flow_vph` cho cả 14 lát cắt (sai khác 0).
+- Ở Vienna, Hamburg, **Paris** và **Madrid**, `co_nut` < `chi_doan`: thêm giới hạn nút có đèn làm giảm lưu lượng tối đa → nút giao là nơi giới hạn một phần. Zurich, Oslo, London và Rennes (`ring`) hai biến thể bằng nhau (Rennes chênh 1.690, không đổi lát cắt): lát cắt vẫn nằm trên đoạn đường.
+- Cắt `river` rơi vào cầu/hầm: Vienna 5 cạnh đều `bridge`; Hamburg 73 cạnh có 20 `bridge` + 4 `tunnel`; Zurich 43 cạnh có 36 `bridge`. Thành phố mở rộng (tỷ lệ phần tử `bridge` trên lát cắt `river`): **Madrid 89,3%** (50/56), **London 72,4%** (92/127), **Rennes 31,5%** (80/254), **Paris 22,8%** (118/518) — phần lớn khớp "lát cắt thường rơi vào `bridge`, `tunnel`" (7.3); Paris thấp hơn vì nhãn bờ nửa mặt phẳng gần hai đầu sông kém chính xác.
+- **Paris `river` > `ring` nhiều** (721.650 so 138.100): sông Seine có rất nhiều cầu nên không phải điểm nghẽn cấu trúc; lát cắt `river` trải trên 259 phần tử. London `river` (277.400) cũng cao hơn `ring` (103.100); London `ring` trùng với con số M0 (103.100) — kiểm chứng lại được.
+- **Kiểm nhất quán:** tổng `capacity_vph` của các phần tử = `max_flow_vph` cho cả **30 lát cắt** (sai khác 0).
+- **Thời gian (DU-5.2):** chạy cả 8 thành phố (kèm K và V/C 6 thành phố) hết **229 giây**; riêng London không quá 30 phút nên **giữ London**. Máy: MacBook (arm64), Python 3.11 trong `venv`.
 
 ### Cột đầu ra
 
@@ -263,7 +270,7 @@ python -m assets.bottleneck --input harmonized_traffic_data/traffic_clean.parque
 
 - `has_counter` / `observed_peak_vph` lấy từ `vc_stations.parquet`: cạnh có trạm ghép được thì `has_counter = True`; `observed_peak_vph` của cạnh = **peak_vph lớn nhất** qua các trạm × năm trên cạnh đó.
 - `observed_peak_vph` của lát cắt = **tổng** giá trị trên các phần tử có máy; `ty_le_da_dem = tổng đo được / max_flow_vph` (phần lưu lượng tối đa được máy đếm quy về).
-- Máy đếm thưa trên cạnh lát cắt nên tỷ lệ đã đếm thấp (0–11%); Vienna không có trạm nào trên cạnh lát cắt.
+- Máy đếm thưa trên cạnh lát cắt nên tỷ lệ đã đếm thấp (0–14%); Vienna và Hamburg `ring` gần 0. **London và Rennes `has_counter = 0` cho mọi lát cắt** vì M1/V/C không mở rộng cho hai thành phố này (7.3, chờ M4 qua G2), nên không có `vc_stations` để ghép máy. Paris (phạm vi M1 cũ) có 12–43 máy mỗi lát cắt, Madrid 8–10.
 
 ### Ghi chú và giới hạn
 
@@ -272,6 +279,7 @@ python -m assets.bottleneck --input harmonized_traffic_data/traffic_clean.parque
 - **Chưa lọc F5:** `station_review.parquet` chưa có nên `has_counter`/`observed_peak_vph` chưa lọc trạm `tin_cay`.
 - **Không commit parquet:** `cuts.parquet` (~90 KB) bị `.gitignore` (`outputs/**/*.parquet`); cần đưa lên Drive nhóm và ghi đường dẫn. `cuts_summary.csv` và cache sông (`sources/`, ~16 KB) commit được.
 - Đường sông lấy theo tên trên OSM tại ngày tải; nếu OSM đổi hình học, tải lại `--fetch-rivers`.
+- **Phạm vi mở rộng (DU-5.2):** chỉ M2/M2b (dùng khả năng thông qua, không dùng V/C). London và Rennes không có M1/V-C. Sông Manzanares của Madrid nằm phía tây thành phố nên bờ phía tây ít nút, nhưng vẫn ra lát cắt `river` (28 phần tử, 89,3% cầu); nếu một bờ rỗng thì code in `empty zone, skipped` và bỏ cặp `river` của thành phố đó.
 
 ## M3 ở Paris (KH-3.3, 29/11)
 

@@ -58,6 +58,7 @@ import argparse
 import hashlib
 import json
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -105,22 +106,32 @@ OSLO_MIN_HOURLY_COVERAGE = 90.0
 G_GREEN = 0.45
 MAX_DISTANCE_M = 20.0
 
-# M2/M2b (DU-2.4, 7.3): cặp vùng và lát cắt nhỏ nhất.
-CUT_CITIES = ["Vienna", "Zurich", "Hamburg", "Oslo"]
+# M2/M2b (DU-2.4, 7.3; mở rộng DU-5.2): cặp vùng và lát cắt nhỏ nhất.
+CUT_CITIES = ["Vienna", "Zurich", "Hamburg", "Oslo", "Paris", "Madrid", "London", "Rennes"]
 RING_INNER_M = 2000.0
 RING_OUTER_M = (8000.0, 10000.0)
 INF_CAP = 1e12
 OVERPASS_URLS = [
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 ]
+# Tên đúng trên OSM (DU-5.2 dò ngày 2026-11-30): Seine = ``La Seine``,
+# Manzanares = ``Río Manzanares``, Thames = ``River Thames``, Vilaine = ``La Vilaine``.
 RIVER_ALIASES = {
     "Vienna": ["Donau", "Danube"],
     "Hamburg": ["Elbe"],
     "Zurich": ["Limmat"],
+    "Paris": ["La Seine"],
+    "Madrid": ["Río Manzanares"],
+    "London": ["River Thames"],
+    "Rennes": ["La Vilaine"],
 }
-RIVER_BBOX_DEG = {"Vienna": 0.25, "Hamburg": 0.30, "Zurich": 0.15}
+RIVER_BBOX_DEG = {
+    "Vienna": 0.25, "Hamburg": 0.30, "Zurich": 0.15,
+    "Paris": 0.25, "Madrid": 0.25, "London": 0.30, "Rennes": 0.18,
+}
 DEFAULT_METADATA = REPO_ROOT / "assets/cities_metadata.csv"
 
 K_COLUMNS = ["city", "osm_type_group", "metric_type", "k", "n_stations", "nguon"]
@@ -649,13 +660,13 @@ def load_city_centers(path: Path) -> dict:
             for row in table.itertuples(index=False)}
 
 
-def overpass_ways(query: str, timeout: int = 200) -> list:
+def overpass_ways(query: str, timeout: int = 200, connect: int = 8) -> list:
     """Một truy vấn Overpass; thử lần lượt các endpoint. Không dùng trong pipeline."""
     last = None
     for url in OVERPASS_URLS:
         try:
             response = requests.post(
-                url, data={"data": query}, timeout=timeout,
+                url, data={"data": query}, timeout=(connect, timeout),
                 headers={"User-Agent": "KHDL-N9-F8/1.0"},
             )
             response.raise_for_status()
@@ -666,9 +677,11 @@ def overpass_ways(query: str, timeout: int = 200) -> list:
 
 
 def fetch_rivers(centers: dict, output: Path) -> Path:
-    """Tải đường sông (Danube, Elbe, Limmat) một lần, lưu cache Geojson + metadata.
+    """Tải đường sông một lần, lưu cache Geojson + metadata.
 
-    Chạy tách riêng bằng ``--fetch-rivers``; lúc chạy F8 chỉ đọc cache, không gọi mạng.
+    Gồm Danube, Elbe, Limmat của 4 thành phố đợt 1 và Seine, Manzanares, Thames,
+    Vilaine của 4 thành phố mở rộng (DU-5.2). Chạy tách riêng bằng ``--fetch-rivers``;
+    lúc chạy F8 chỉ đọc cache, không gọi mạng.
     """
     features = []
     meta = {
@@ -689,7 +702,17 @@ def fetch_rivers(centers: dict, output: Path) -> Path:
                  f'way["waterway"="river"]["name"~"^({name_re})$"]'
                  f'({bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]});'
                  f'out geom;')
-        elements = overpass_ways(query)
+        elements = None
+        last = None
+        for attempt in range(4):
+            try:
+                elements = overpass_ways(query)
+                break
+            except RuntimeError as exc:
+                last = exc
+                time.sleep(3)
+        if elements is None:
+            raise RuntimeError(f"Overpass failed for {city}: {last}")
         lines = []
         way_ids = []
         for way in elements:

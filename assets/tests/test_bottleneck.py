@@ -189,6 +189,58 @@ class CutTests(unittest.TestCase):
         self.assertEqual(bank_a | bank_b, {1, 2, 3})
         self.assertNotEqual((1 in bank_a), (2 in bank_a))
 
+    def test_cut_cities_and_rivers_extended(self):
+        self.assertEqual(
+            bottleneck.CUT_CITIES,
+            ["Vienna", "Zurich", "Hamburg", "Oslo", "Paris", "Madrid", "London", "Rennes"],
+        )
+        self.assertEqual(bottleneck.RIVER_ALIASES["Paris"], ["La Seine"])
+        self.assertEqual(bottleneck.RIVER_ALIASES["Madrid"], ["Río Manzanares"])
+        self.assertEqual(bottleneck.RIVER_ALIASES["London"], ["River Thames"])
+        self.assertEqual(bottleneck.RIVER_ALIASES["Rennes"], ["La Vilaine"])
+        for city in ("Paris", "Madrid", "London", "Rennes"):
+            self.assertIn(city, bottleneck.RIVER_BBOX_DEG)
+
+    def test_build_cuts_new_city_river_consistent(self):
+        with tempfile.TemporaryDirectory() as temp:
+            network = Path(temp) / "network"
+            network.mkdir()
+            edges = gpd.GeoDataFrame({
+                "edge_id": ["e13", "e24", "e12", "e34"],
+                "u": [1, 2, 1, 3], "v": [3, 4, 2, 4],
+                "osm_type": ["primary"] * 4,
+                "lanes": [2.0] * 4,
+                "lanes_forward": [np.nan] * 4,
+                "lanes_backward": [np.nan] * 4,
+                "oneway": [False] * 4,
+                "bridge": [None] * 4,
+                "tunnel": [None] * 4,
+            }, geometry=[
+                LineString([(-1.70, 48.11), (-1.66, 48.11)]),
+                LineString([(-1.70, 48.12), (-1.66, 48.12)]),
+                LineString([(-1.70, 48.11), (-1.70, 48.12)]),
+                LineString([(-1.66, 48.11), (-1.66, 48.12)]),
+            ], crs=4326)
+            edges.to_parquet(network / "rennes_edges.parquet", index=False)
+            pd.DataFrame({
+                "node_id": [1, 2, 3, 4],
+                "lon": [-1.70, -1.70, -1.66, -1.66],
+                "lat": [48.11, 48.12, 48.11, 48.12],
+                "highway": [None, None, None, None],
+            }).to_parquet(network / "rennes_nodes.parquet", index=False)
+            river = LineString([(-1.68, 48.00), (-1.68, 48.30)])
+
+            cuts, summary = bottleneck.build_cuts(
+                network, {}, {"Rennes": river}, ["Rennes"],
+                {"primary": 1900.0}, {"primary": 2.0}, {}, "testver", 0.45,
+            )
+            self.assertEqual(len(cuts), 4)
+            self.assertEqual(set(summary["bien_the"]), {"chi_doan", "co_nut"})
+            self.assertTrue(all(cid.startswith("Rennes:river:") for cid in summary["cut_id"]))
+            totals = cuts.groupby("cut_id")["capacity_vph"].sum()
+            for row in summary.itertuples(index=False):
+                self.assertAlmostEqual(totals[row.cut_id], row.max_flow_vph)
+
 
 if __name__ == "__main__":
     unittest.main()
