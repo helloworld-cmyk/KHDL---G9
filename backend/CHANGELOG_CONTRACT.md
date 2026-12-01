@@ -2,6 +2,15 @@
 
 Mọi thay đổi trường, mã lỗi hay hành vi của API đều ghi ở đây kèm phiên bản. Không đổi response mà không ghi changelog. Phiên bản contract nằm ở `CONTRACT_VERSION` trong `backend/config.py` và ở `info.version` của `backend/openapi.json`.
 
+## 1.7.0 (2026-11-30): tích hợp F8 M3 (`/bottleneck/nodes`)
+
+Theo HG-4.1 (kế hoạch chi tiết, việc tới 1/12): `/bottleneck/nodes` phục vụ `outputs/bottleneck/nodes.parquet` của release tối 1/12 (bước `network_aadt` chạy `assets.f8_m3`, MI-5.3). Response không đổi trường.
+
+- **`INTEGRATED_EXTENSIONS` thêm `bottleneck_nodes`.** Release thiếu `nodes.parquet` hoặc file lệch `data_version` thì capability `bottleneck_nodes` tắt, artifact có trong `missing_artifacts` của `/health` (`/health` thành `degraded`), endpoint trả 503 nêu tên artifact thay cho `not_integrated`.
+- **Định dạng** đối chiếu với `assets/f8_m3.py` trên `master` (PR 39): đủ 12 cột của kế hoạch 7.3; các cột chi tiết thêm của Paris (`co_den`, `Y`, `qua_tai`, `ty_le_gio_tac`…) bị bỏ qua; `node_id` số nguyên trả dạng chữ; Paris có `nguon_luu_luong = do_that` và `y_critical_q10 = null`, 4 thành phố đợt 1 có `nguon_luu_luong = f1`.
+- `placement`, `placement_candidates` vẫn trả 503 `not_integrated`.
+- Phiên bản contract: 1.7.0.
+
 ## 1.6.0 (2026-11-28): tích hợp F5, F1, "Bối cảnh thành phố", F8
 
 Theo kế hoạch chặng 3–4 cập nhật 28/11 (HG-3.1, HG-3.2, HG-3.3, HG-4.2): API của bốn chức năng phục vụ release do KH-3.9 tạo. Response cũ không đổi, chỉ thêm một trường.

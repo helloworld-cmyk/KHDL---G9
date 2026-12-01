@@ -74,6 +74,7 @@ class Step:
     notebook_output: str | None = None
     prepare: StepPreparation | None = None
     followup: CommandFactory | None = None
+    optional_followup: CommandFactory | None = None  # Mã 10 giữ bước ở trạng thái success.
 
 
 def _decode(value) -> str:
@@ -282,6 +283,20 @@ def _f1_network_command(ctx: RunContext) -> list[str]:
     ]
 
 
+def _f8_m3_command(ctx: RunContext) -> list[str]:
+    output = ctx.workspace / "outputs" / "bottleneck"
+    return [
+        sys.executable, "-m", "assets.f8_m3",
+        "--flows", str(ctx.data_dir / "bottleneck" / "paris_node_flows.parquet"),
+        "--f1-dir", str(ctx.workspace / "outputs" / "network_aadt"),
+        "--k-factor", str(output / "k_factor.csv"),
+        "--network", str(ctx.data_dir / "network"),
+        "--capacity", str(REPO_ROOT / "outputs" / "bottleneck" / "capacity_table.csv"),
+        "--input", str(ctx.parquet),
+        "--output", str(output),
+    ]
+
+
 def build_steps() -> list[Step]:
     """Các bước theo thứ tự ở 3B.3 (bước 0 ``init`` là lệnh riêng)."""
     py = sys.executable
@@ -376,6 +391,7 @@ def build_steps() -> list[Step]:
         Step(
             "network_aadt", "assets.f1_cqr", command=_f1_cqr_command,
             prepare=_prepare_network_aadt, followup=_f1_network_command,
+            optional_followup=_f8_m3_command,
         ),
         Step(
             PUBLISH_STEP,

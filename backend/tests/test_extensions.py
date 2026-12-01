@@ -13,9 +13,10 @@ from fastapi.testclient import TestClient
 from backend.config import ALL_OPTIONAL_ARTIFACTS, EXTENSION_CAPABILITIES, INTEGRATED_EXTENSIONS, Settings
 from backend.loaders import file_fingerprint, load_store
 from backend.main import create_app
+from backend.schemas import BottleneckNodeProperties
 from backend.services.placement import allocate
-from backend.tests.fake_extensions import A, B, allocation, cuts, network_aadt, station_review, vc_stations, \
-    write_extensions
+from backend.tests.fake_extensions import A, B, allocation, cuts, network_aadt, nodes_as_f8_m3, station_review, \
+    vc_stations, write_extensions
 
 API = "/api/v1"
 ORIGINS = ("http://localhost:8501",)
@@ -61,8 +62,8 @@ ENDPOINTS = [("/quality/stations", {"city": A}, "quality"), ("/quality/cities", 
 # ---------------------------------------------------------------- integrated or not (config.INTEGRATED_EXTENSIONS)
 
 
-def test_f5_f1_context_f8_are_integrated():
-    assert INTEGRATED_EXTENSIONS == ("quality", "network_aadt", "context", "bottleneck")
+def test_f5_f1_context_f8_and_f8_m3_are_integrated():
+    assert INTEGRATED_EXTENSIONS == ("quality", "network_aadt", "context", "bottleneck", "bottleneck_nodes")
 
 
 @pytest.mark.parametrize("path,params,capability", ENDPOINTS)
@@ -403,6 +404,27 @@ def test_bottleneck_nodes_highest_y_first(ext_client):
     assert props[0]["nut_co_chai_an"] == "chac" and props[2]["y_critical"] is None and props[2]["n_pha"] is None
     error = _error(ext_client.get(f"{API}/bottleneck/nodes", params={"city": B}), 404, "not_found")
     assert error["details"]["available"] == [A]
+
+
+def test_bottleneck_nodes_as_f8_m3_writes_them_are_served(ext_root):
+    """HG-4.1: with the integrated artifacts only, the file of assets/f8_m3.py loads and is served."""
+    nodes_as_f8_m3(_version(ext_root)).to_parquet(ext_root / "outputs" / "bottleneck" / "nodes.parquet",
+                                                  index=False)
+    settings = Settings(root=ext_root, cors_origins=ORIGINS)
+    app = create_app(settings, load_data=False)
+    app.state.store = load_store(settings)
+    with TestClient(app, raise_server_exceptions=False) as client:
+        health = client.get(f"{API}/health").json()
+        measured = client.get(f"{API}/bottleneck/nodes", params={"city": A}).json()["data"]["features"]
+        from_f1 = client.get(f"{API}/bottleneck/nodes", params={"city": B}).json()["data"]["features"]
+    assert health["capabilities"]["bottleneck_nodes"] is True
+    assert "bottleneck_nodes" not in {m["name"] for m in health["missing_artifacts"]}
+    props = measured[0]["properties"]
+    assert set(props) == set(BottleneckNodeProperties.model_fields)  # Paris detail columns are not served
+    assert (props["node_id"], props["nguon_luu_luong"], props["nut_co_chai_an"]) == ("48", "do_that", "chac")
+    assert props["y_critical_q10"] is None and measured[0]["geometry"]["coordinates"] == [10.0, 50.0]
+    assert [f["properties"]["node_id"] for f in from_f1] == ["7", "8"]
+    assert from_f1[0]["properties"]["nut_co_chai_an"] == "co_the" and from_f1[1]["properties"]["y_critical"] is None
 
 
 # ---------------------------------------------------------------- F2
