@@ -38,14 +38,16 @@ Nếu thiếu N0 đợt 1 hoặc nguồn cần thiết, bước ghi `skipped` k�
 `network_aadt` chạy `assets.f1_cqr` rồi `assets.f1_network` sau `bottleneck`.
 CQR dùng model, schema, báo cáo train và danh sách trạm test của workspace,
 ghi bundle vào `<W>/outputs/ml/network_aadt/`. Dự báo theo cạnh cho Vienna,
-Zurich, Hamburg và Oslo nằm ở `<W>/outputs/network_aadt/<city>.parquet`.
+Zurich, Hamburg, Oslo, Paris, Madrid, Rennes và London nằm ở
+`<W>/outputs/network_aadt/<city>.parquet`.
 Nếu thiếu N0 hoặc file model cần thiết, bước ghi `skipped` kèm lý do. Nếu
 `train` giữ model có `data_version` cũ, bước cũng được bỏ qua vì CQR yêu cầu
 model và bảng sạch có cùng phiên bản dữ liệu.
 
 Sau khi `f1_network` thành công, bước chạy `assets.f8_m3` để ghi
 `nodes.parquet` và `danh_gia_m3.csv` vào `<W>/outputs/bottleneck/`. M3 dùng
-bảng F1 vừa tạo, `k_factor.csv`, N0 và bản đo Paris tại
+bảng F1 vừa tạo cho Vienna, Zurich, Hamburg, Oslo, Madrid, London và Rennes,
+cùng `k_factor.csv` và N0. M3 dùng số đo của Paris tại
 `<D>/bottleneck/paris_node_flows.parquet` nếu có. Khi M3 trả mã 10, lý do
 được ghi trong thông điệp của `network_aadt` và bước vẫn là `success`.
 
