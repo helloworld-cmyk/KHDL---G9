@@ -60,6 +60,28 @@ class F1NetworkTests(unittest.TestCase):
             persisted = pd.read_parquet(output / "vienna.parquet")
             self.assertEqual(len(persisted), 2)
 
+    def test_large_city_predictions_keep_edge_order_and_values_across_batches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            network = Path(tmp)
+            self.edges().to_parquet(network / "vienna_edges.parquet", index=False)
+
+            def fake_predict(bundle, features):
+                in_scope = features["osm_type"].eq("residential")
+                point = (features["lon"] * 10).where(in_scope)
+                return pd.DataFrame({
+                    "predicted_aadt": point, "q10": point - 1, "q90": point + 1,
+                    "trong_pham_vi": in_scope, "model_version": "test", "data_version": "v1",
+                })
+
+            with patch.object(f1_network, "predict_intervals", side_effect=fake_predict) as predict:
+                expected = f1_network.predict_city("Vienna", network, network / "full", {})
+                predict.reset_mock()
+                with patch.object(f1_network, "PREDICTION_BATCH_SIZE", 1):
+                    actual = f1_network.predict_city("Vienna", network, network / "batched", {})
+
+            self.assertEqual([len(call.args[1]) for call in predict.call_args_list], [1, 1])
+            pd.testing.assert_frame_equal(actual, expected)
+
     def test_rejects_duplicate_edge_ids(self):
         edges = self.edges()
         edges.loc[1, "edge_id"] = edges.loc[0, "edge_id"]
