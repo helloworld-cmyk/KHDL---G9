@@ -2,6 +2,26 @@
 
 [`allocation.csv`](allocation.csv) có 24 dòng cho Vienna, Zurich, Hamburg và Oslo. Mỗi thành phố có sáu tầng và được cấp thêm 25 máy trong bảng này. Giá trị 25 là ngân sách mặc định dùng khi bàn giao MI-2.3. Có thể thay bằng ngân sách khác qua `--budget`.
 
+## MI-5.2 · Bộ kết quả F2 bàn giao cho báo cáo và slide
+
+[Phương pháp, kết quả và quyết định tích hợp F2 và D1](BAO_CAO_F2_D1.md) là phần bàn giao cho người tổng hợp báo cáo.
+
+Bộ kết quả dùng AADT năm 2025, `data_version=6c4f0875dc6d`. Bảng phân bổ và vị trí đề xuất áp dụng cho Vienna, Zurich, Hamburg và Oslo. Phép thử hiệu quả chọn vị trí dùng Madrid, London và Rennes.
+
+| Thành phần | Tệp bàn giao | Cách dùng |
+|---|---|---|
+| Phương án đánh giá | [`PREREG_F2.md`](PREREG_F2.md) | Đọc thiết kế bản khóa, luật hơn ngẫu nhiên và sửa đổi về phép thử cùng số máy. |
+| Kết quả từng lượt và tổng hợp | [`danh_gia.csv`](danh_gia.csv) | Dùng dòng `tong_hop` với `city = chung` để trích kết luận. `phuong_phap = f2_so_voi_ngau_nhien` là bản khóa. `phuong_phap = cung_so_may` là phân tích bổ sung. |
+| Hình cho báo cáo và slide | [Bản khóa K = 25](fig/mae_f2.png) và [Phân tích cùng số máy](fig/mae_f2_cung_so_may.png) | Hình bản khóa cho biết số lượt chọn đủ 25 máy. Hình bổ sung cho biết số máy thực sự được chọn theo seed. Trên cả hai hình, chênh MAE `ngẫu nhiên − F2` dương nghĩa là F2 có sai số thấp hơn trong lượt đó. |
+| Bảng phân bổ | [`allocation.csv`](allocation.csv) | Dùng `n_may_hien_co` và `n_nen_them` để trình bày số máy hiện có và số máy cấp thêm cho từng tầng. Mỗi thành phố có sáu tầng và tổng 25 máy thêm, tức 100 máy cho cả bốn thành phố. |
+| Bảng ứng viên và rà soát máy hiện có | [`f2_mi31_6c4f0875dc6d_relocation_fix.zip` trên Drive](https://drive.google.com/file/d/1hcj9ALJbvJhkaRxf3Iz9kmF_HXpHbCyc/view) | Gói bản sửa chứa `candidates.parquet`, `candidates_summary.json` và [`relocate.csv`](relocate.csv). Bảng có 2.500 ứng viên. Dùng `sites_selected` và `hang` để lấy đúng 25 vị trí đã chọn của mỗi thành phố. Trong 325 máy cần rà soát, 6 máy có điểm đến gợi ý, xa nhất 1,96 km. |
+
+100 vị trí được chọn đúng hạn mức từng tầng và cách nhau tối thiểu 2 km trong từng thành phố. SHA-256 của gói ZIP trên Drive là `8bc017e3177dcd1df957033801ce1fdc161dad6b49ff328894c145c9bf42a93c`.
+
+**Kết luận dùng trong báo cáo.** Bản khóa K = 25 có **0/10 seed** đủ cặp F2–ngẫu nhiên ở cả ba thành phố, nên kết luận `chua_du_du_lieu`. Phép thử cùng số máy có **10/10 seed** đủ cặp. Mức giảm MAE trung bình là **0,003604** trên thang `log10(AADT)`, dưới ngưỡng một SD (**0,018363**). Khoảng bootstrap 95% là **[−0,006170, +0,015189]**. Kết luận theo luật đã chốt là `khong_dat`.
+
+Phạm vi MI-4.1 là hiển thị bảng phân bổ theo tầng đường. Các đoạn đề xuất và gợi ý dời máy là đầu ra cho khảo sát. Phép đánh giá hiệu quả dùng những vị trí đã có số đo ở ba thành phố, nên khả năng áp dụng cho đoạn đường mới cần được kiểm tra thực địa.
+
 ## Tạo lại bảng
 
 Chạy từ gốc repo với môi trường Python đã cài theo `requirements.txt`.
