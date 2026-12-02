@@ -50,6 +50,8 @@ NOTEBOOK_OUTPUT = {
 }
 
 FIRST_WAVE_CITIES = ("Vienna", "Zurich", "Hamburg", "Oslo")
+F1_CITIES = (*FIRST_WAVE_CITIES, "Paris", "Madrid", "Rennes", "London")
+F8_M3_F1_CITIES = (*FIRST_WAVE_CITIES, "Madrid", "London", "Rennes")
 BOTTLENECK_HOURLY = {
     "--hourly-oslo": "Norway/Oslo/raw/hourly_sample.csv",
     "--oslo-stations": "Norway/Oslo/raw/annual_traffic_latest.csv",
@@ -187,11 +189,11 @@ def _analysis_step(name: str, module: str, input_arg: str, output_rel: str) -> S
     )
 
 
-def _missing_network(ctx: RunContext, kinds: tuple[str, ...]) -> str | None:
+def _missing_network(ctx: RunContext, cities: tuple[str, ...], kinds: tuple[str, ...]) -> str | None:
     network = ctx.data_dir / "network"
     if not network.is_dir():
         return f"missing N0 directory {network}"
-    required = [f"{city.lower()}_{kind}.parquet" for city in FIRST_WAVE_CITIES for kind in kinds]
+    required = [f"{city.lower()}_{kind}.parquet" for city in cities for kind in kinds]
     missing = [name for name in required if not (network / name).is_file()]
     if missing:
         return f"missing N0 files under {network}: {', '.join(missing)}"
@@ -199,7 +201,7 @@ def _missing_network(ctx: RunContext, kinds: tuple[str, ...]) -> str | None:
 
 
 def _prepare_bottleneck(ctx: RunContext) -> str | None:
-    if reason := _missing_network(ctx, ("edges", "nodes")):
+    if reason := _missing_network(ctx, FIRST_WAVE_CITIES, ("edges", "nodes")):
         return reason
 
     # The initial crawl only stages treated records. Seed the hourly files from
@@ -241,7 +243,7 @@ def _bottleneck_command(ctx: RunContext) -> list[str]:
 
 
 def _prepare_network_aadt(ctx: RunContext) -> str | None:
-    if reason := _missing_network(ctx, ("edges",)):
+    if reason := _missing_network(ctx, F1_CITIES, ("edges",)):
         return reason
 
     ml_dir = ctx.workspace / REL_ML_OUTPUT
@@ -276,7 +278,7 @@ def _f1_cqr_command(ctx: RunContext) -> list[str]:
 def _f1_network_command(ctx: RunContext) -> list[str]:
     return [
         sys.executable, "-m", "assets.f1_network",
-        "--cities", *FIRST_WAVE_CITIES,
+        "--cities", *F1_CITIES,
         "--network-dir", str(ctx.data_dir / "network"),
         "--output-dir", str(ctx.workspace / "outputs" / "network_aadt"),
         "--bundle", str(ctx.workspace / REL_ML_OUTPUT / "network_aadt" / "cqr_model.joblib"),
@@ -290,6 +292,7 @@ def _f8_m3_command(ctx: RunContext) -> list[str]:
         "--flows", str(ctx.data_dir / "bottleneck" / "paris_node_flows.parquet"),
         "--f1-dir", str(ctx.workspace / "outputs" / "network_aadt"),
         "--k-factor", str(output / "k_factor.csv"),
+        "--cities", *F8_M3_F1_CITIES,
         "--network", str(ctx.data_dir / "network"),
         "--capacity", str(REPO_ROOT / "outputs" / "bottleneck" / "capacity_table.csv"),
         "--input", str(ctx.parquet),

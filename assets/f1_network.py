@@ -18,6 +18,8 @@ from assets.f1_cqr import DEFAULT_OUTPUT_DIR, predict_intervals
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_NETWORK_DIR = ROOT / "data" / "network"
+# Model preprocessing expands categorical features into a dense array.
+PREDICTION_BATCH_SIZE = 20_000
 OUTPUT_COLUMNS = [
     "edge_id", "osm_type", "trong_pham_vi", "predicted_aadt", "q10", "q90",
     "model_version", "data_version",
@@ -64,7 +66,13 @@ def predict_city(city: str, network_dir: Path, output_dir: Path,
         raise FileNotFoundError(f"N0 edge file is missing: {edge_path}")
     edges = gpd.read_parquet(edge_path)
     features = edge_features(edges, city)
-    predictions = predict_intervals(bundle, features)
+    if len(features) <= PREDICTION_BATCH_SIZE:
+        predictions = predict_intervals(bundle, features)
+    else:
+        predictions = pd.concat([
+            predict_intervals(bundle, features.iloc[start:start + PREDICTION_BATCH_SIZE])
+            for start in range(0, len(features), PREDICTION_BATCH_SIZE)
+        ])
     out = pd.DataFrame({
         "edge_id": edges["edge_id"].astype(str).to_numpy(),
         "osm_type": features["osm_type"].to_numpy(),

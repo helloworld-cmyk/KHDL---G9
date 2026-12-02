@@ -326,10 +326,13 @@ class ExitCodeTests(unittest.TestCase):
         step = next(s for s in flow.build_steps() if s.name == "network_aadt")
         with tempfile.TemporaryDirectory() as tmp:
             data_dir = Path(tmp)
-            (data_dir / "network").mkdir()
+            network = data_dir / "network"
+            network.mkdir()
+            for city in (*step_table.FIRST_WAVE_CITIES, "Paris", "Madrid", "Rennes"):
+                (network / f"{city.lower()}_edges.parquet").touch()
             summary = run_with_steps([step, fake_step("publish", 0, "published")], data_dir, "R0")
             self.assertEqual(summary["steps"][0]["status"], flow.StepStatus.SKIPPED)
-            self.assertIn("oslo_edges.parquet", summary["steps"][0]["message"])
+            self.assertIn("london_edges.parquet", summary["steps"][0]["message"])
             self.assertEqual(summary["steps"][1]["status"], flow.StepStatus.SUCCESS)
 
     def test_network_aadt_uses_current_model_and_runs_cqr_prediction_then_f8_m3(self):
@@ -339,7 +342,7 @@ class ExitCodeTests(unittest.TestCase):
             ctx = flow.RunContext(data_dir, "R0", data_dir / "workspace" / "R0", "u")
             network = data_dir / "network"
             network.mkdir()
-            for city in step_table.FIRST_WAVE_CITIES:
+            for city in step_table.F1_CITIES:
                 (network / f"{city.lower()}_edges.parquet").touch()
             run = mock.Mock()
             missing = flow.execute_step(step, ctx, run)
@@ -379,7 +382,8 @@ class ExitCodeTests(unittest.TestCase):
                 "--ml-dir", str(ml_dir), "--output-dir", str(ml_dir / "network_aadt"), "--seed", "42",
             ])
             self.assertEqual(predict, [
-                sys.executable, "-m", "assets.f1_network", "--cities", "Vienna", "Zurich", "Hamburg", "Oslo",
+                sys.executable, "-m", "assets.f1_network", "--cities",
+                "Vienna", "Zurich", "Hamburg", "Oslo", "Paris", "Madrid", "Rennes", "London",
                 "--network-dir", str(network), "--output-dir", str(ctx.workspace / "outputs" / "network_aadt"),
                 "--bundle", str(ml_dir / "network_aadt" / "cqr_model.joblib"),
             ])
@@ -389,6 +393,7 @@ class ExitCodeTests(unittest.TestCase):
                 "--flows", str(data_dir / "bottleneck" / "paris_node_flows.parquet"),
                 "--f1-dir", str(ctx.workspace / "outputs" / "network_aadt"),
                 "--k-factor", str(bottleneck / "k_factor.csv"),
+                "--cities", "Vienna", "Zurich", "Hamburg", "Oslo", "Madrid", "London", "Rennes",
                 "--network", str(network),
                 "--capacity", str(REPO_ROOT / "outputs" / "bottleneck" / "capacity_table.csv"),
                 "--input", str(ctx.parquet), "--output", str(bottleneck),
