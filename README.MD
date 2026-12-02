@@ -196,6 +196,15 @@ curl -sI http://127.0.0.1:5173 | head -1
 # 3) mở đường hầm dashboard (lệnh ở trên) rồi mở link công khai trên máy ngoài mạng
 ```
 
+**Kết quả thử đường hầm (2C, nghiệm thu mục 14 phần 9 — 2/12/2026, 08:52–09:00):**
+
+- Máy chạy: macOS + Docker Compose; frontend dựng lại từ `master`; release đang phục vụ `20261126T143023Z` (`data_version` `4f99225bd72e`, 344.193 dòng, 35 thành phố).
+- Công cụ: `cloudflared` 2026.11.2, quick tunnel không cần tài khoản Cloudflare; lệnh như trên, log có dòng `Your quick Tunnel has been created`.
+- Link công khai lúc thử: <https://aggregate-collaboration-oriented-thehun.trycloudflare.com> — chỉ sống trong lúc tunnel chạy, đã tắt sau khi kiểm tra.
+- Từ ngoài mạng: `GET /` trả `HTTP/2 200`; ảnh chụp qua dịch vụ ngoài (Microlink, máy chủ `iad.microlink.io`) thấy dashboard render, KPI Madrid 2025 và 5.000 bản ghi; `/api/v1/health`, `/api/v1/cities`, `/api/v1/traffic?city=Marseille&year=2020&limit=1`, `/api/v1/model/schema` gọi qua cùng link đều trả JSON 200 (kiểm bằng Jina Reader). API đi qua proxy `/api` của nginx nên chỉ cần mở cổng 5173.
+- Cổng khác: `docker compose ps` chỉ publish `127.0.0.1` cho 5173/8000/9000/9001/5000/8765. Gọi từ IP LAN của máy (ngoài loopback) tới `:8000`, `:9000`, `:9001`, `:8765`, `:5173` đều bị từ chối; riêng `:5000` trên macOS do AirPlay Receiver trả 403 (`Server: AirTunes`), không phải MLflow — MLflow vẫn chỉ nghe `127.0.0.1:5000`. Vì các cổng chỉ bind loopback, máy ngoài mạng không vào được cổng nào của stack ngoài link tunnel tới 5173.
+- Lưu ý: release trên thiếu `graph_features` và artifact của F5/F8/Bối cảnh/F2 nên header báo `API: degraded`; đây là thiếu artifact trong release, không phải lỗi đường hầm. Sau khi publish release chiều 2/12, chạy `docker compose up -d --build` rồi thử lại.
+
 Dockerfile và requirements theo dịch vụ:
 
 - `docker/minio.Dockerfile` (MinIO build từ tag nguồn ghim `RELEASE.2025-10-15T17-29-55Z`, AGPL-3.0; `docker/minio-init.Dockerfile` + `docker/minio_init.py` tạo hai bucket bằng `boto3==1.44.5`);
