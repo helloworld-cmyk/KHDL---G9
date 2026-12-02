@@ -1,5 +1,11 @@
 # PREREG — F5: Rà soát chất lượng trạm hằng năm
 
+> Viết ở M2 (trước khi chạy đánh giá M3 — `HU-2.3`). Commit lên nhánh cá nhân trước khi chạy bất kỳ phép đánh giá nào.
+> Không sửa nội dung cũ sau khi đã commit; nếu buộc phải đổi, thêm vào mục "Sửa đổi" ở cuối (ngày + lý do + đã thấy kết quả nào chưa).
+
+- Ngày khóa: 2026-11-24
+- Người quyết định: Huy (`HU`, nhóm Dữ liệu; Lead: Khanh)
+- Commit dữ liệu/code lúc khóa: `63200b6` (dữ liệu đã chốt `harmonized_traffic_data/traffic_clean.parquet`, `data_version = 6c4f0875dc6d`)
 
 ## 1. Phạm vi, đơn vị phân tích & các điểm đã chốt từ M1 (`kha_dung_dau_hieu.csv`)
 - **Dữ liệu và đơn vị phân tích:** 35 thành phố châu Âu (2015–2025), 344.193 dòng tổng cộng. Bỏ các chỉ tiêu thành phần (`TR_*`, `2W_*`), chọn đúng **1 chỉ tiêu chính mỗi thành phố** theo thứ tự ưu tiên `AADT` (25 thành phố) > `AAWT_as_AADT` (1: Stockholm) > `AADT_weekday_proxy` (2: Helsinki, Malmo) > `AAWT` (5: Bordeaux, Lille, Lyon, Toulouse, Valencia) > `AADT_modelled` (2: Amsterdam, Marseille) → 158.278 dòng chỉ tiêu chính, gộp các chiều (`direction`) về **127.830 dòng trạm-năm** `(city, location_id, year)`.
