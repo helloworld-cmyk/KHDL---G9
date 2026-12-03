@@ -31,8 +31,9 @@ export const EdaStatsTable: React.FC<EdaStatsTableProps> = ({ eda, note }) => {
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
                 <th className="py-2.5 px-3 font-semibold">osm_type</th>
+                <th className="py-2.5 px-3 font-semibold">flow_scope</th>
                 <th className="py-2.5 px-3 font-semibold text-right">n</th>
-                <th className="py-2.5 px-3 font-semibold text-right">min</th>
+                <th className="py-2.5 px-3 font-semibold text-right">IQR</th>
                 <th className="py-2.5 px-3 font-semibold text-right">median</th>
                 <th className="py-2.5 px-3 font-semibold text-right">mean</th>
                 <th className="py-2.5 px-3 font-semibold text-right">p10</th>
@@ -42,15 +43,16 @@ export const EdaStatsTable: React.FC<EdaStatsTableProps> = ({ eda, note }) => {
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {eda.map((item, idx) => (
-                <tr key={item.osm_type || idx} className="hover:bg-slate-50">
+                <tr key={`${item.flow_scope ?? ''}|${item.osm_type ?? ''}|${idx}`} className="hover:bg-slate-50">
                   <td className="py-2 px-3 font-semibold text-slate-900">{item.osm_type}</td>
-                  <td className="py-2 px-3 text-right">{fmt(item.n)}</td>
-                  <td className="py-2 px-3 text-right">{fmt(item.min)}</td>
+                  <td className="py-2 px-3 text-slate-500">{item.flow_scope ?? '—'}</td>
+                  <td className="py-2 px-3 text-right">{fmt(item.n_locations ?? item.n)}</td>
+                  <td className="py-2 px-3 text-right">{fmt(item.iqr)}</td>
                   <td className="py-2 px-3 text-right font-medium text-blue-600">{fmt(item.median)}</td>
                   <td className="py-2 px-3 text-right">{fmt(item.mean)}</td>
                   <td className="py-2 px-3 text-right">{fmt(item.p10)}</td>
                   <td className="py-2 px-3 text-right">{fmt(item.p90)}</td>
-                  <td className="py-2 px-3 text-right">{pct(item.missing_rate)}</td>
+                  <td className="py-2 px-3 text-right">{pct(item.missing_lanes_rate ?? item.missing_rate)}</td>
                 </tr>
               ))}
             </tbody>

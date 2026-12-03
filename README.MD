@@ -108,10 +108,12 @@ Nấc của lần chạy lấy từ `PIPELINE_TIER` trong `.env` (mặc định 
 
 `mock-web` nằm trong cùng stack: cổng 8765, `datasets/` mount read-only, đổi đợt bằng `RELEASE_NAME` (`release_0` … `release_3`). Pipeline chờ `mock-web` healthy và luôn crawl `http://mock-web:8765`; chỉ khi muốn crawl một `fake_crawl` chạy trực tiếp trên máy host thay cho service thì thêm `-e MOCK_WEB_URL=http://host.docker.internal:8765` vào lệnh `docker compose run` (đừng chạy đồng thời với `fake_crawl/compose.local.yaml` vì cùng cổng 8765).
 
-**Sau mỗi lần xuất bản, tự khởi động lại backend.** Trong container bước `reload` luôn `skipped`, nên backend chỉ nạp release mới ở lần khởi động kế tiếp:
+**Sau mỗi lần xuất bản hay `rollback`, backend tự nạp release mới.** Backend đọc `current.json` mỗi `TEAM7_RELEASE_POLL_SECONDS` giây (mặc định 30; `0` để tắt). Khi `release_id` đổi, backend nạp release mới trong lúc vẫn phục vụ release cũ, rồi mới chuyển sang. Nạp lỗi thì giữ release cũ. Bước `reload` trong container vẫn ghi `skipped` vì không có Docker; không cần `docker compose restart backend`.
+
+Image `pipeline` nằm trong profile `pipeline`, nên `docker compose up -d --build` không build lại nó. Sau khi kéo code mới:
 
 ```bash
-docker compose restart backend
+docker compose --profile pipeline build pipeline
 ```
 
 ### Windows: chạy `pipeline init` trên máy

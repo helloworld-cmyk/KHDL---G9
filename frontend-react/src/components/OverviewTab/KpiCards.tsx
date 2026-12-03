@@ -17,7 +17,12 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ rows, cityMeta, filters }) =
   const uniqueLocations = new Set(rows.map((r) => r.location_id)).size;
 
   // Calculate median & mean AADT
-  const values = rows.map((r) => Number(r.value)).filter((v) => !Number.isNaN(v)).sort((a, b) => a - b);
+  // Number(null) is 0, so missing values are dropped before converting
+  const values = rows
+    .filter((r) => r.value !== null && r.value !== undefined)
+    .map((r) => Number(r.value))
+    .filter((v) => Number.isFinite(v))
+    .sort((a, b) => a - b);
   const sum = values.reduce((acc, v) => acc + v, 0);
   const mean = values.length > 0 ? sum / values.length : 0;
   let median = 0;

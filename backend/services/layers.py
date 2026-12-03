@@ -8,6 +8,7 @@ added to /traffic records or to /predict inputs.
 """
 from __future__ import annotations
 
+import threading
 from typing import TYPE_CHECKING
 
 from ..config import GEOMETRY_MODES, Settings
@@ -28,6 +29,7 @@ GRAPH_PROPERTIES = ("city", "location_id", "betweenness_length", "betweenness_ti
                     "graph_match_status", "direction_mode", "lon", "lat")
 LAYER_RESPONSE = {"clusters": ClusterLayerResponse, "lisa": LisaLayerResponse, "graph": GraphLayerResponse}
 CACHE_SIZE = 256
+_CACHE_LOCK = threading.Lock()  # requests run in a thread pool and share store.layer_cache
 
 
 def _cluster_properties(source: dict) -> dict:
@@ -100,9 +102,10 @@ def get_layer(store: DataStore, settings: Settings, layer_type: str, city: str, 
             cached = graph_collection(store.artifacts["graph_features"], city, box, limit)
         else:
             cached = spatial_collection(store.artifacts["spatial_layers"], layer_type, city, year, box, limit)
-        if len(store.layer_cache) >= CACHE_SIZE:
-            store.layer_cache.pop(next(iter(store.layer_cache)))
-        store.layer_cache[key] = cached
+        with _CACHE_LOCK:
+            if len(store.layer_cache) >= CACHE_SIZE:
+                store.layer_cache.pop(next(iter(store.layer_cache)), None)
+            store.layer_cache[key] = cached
     collection, total, truncated = cached
     return LAYER_RESPONSE[layer_type](**envelope_fields(), data=collection, total=total,
                                       returned=len(collection.features), truncated=truncated)

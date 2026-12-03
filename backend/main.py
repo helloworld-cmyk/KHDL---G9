@@ -1,9 +1,10 @@
 """FastAPI application. Run from the repository root: uvicorn backend.main:app"""
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,6 +16,7 @@ from .loaders import load_store
 from .routers import (bottleneck, cities, context, health, layers, pipeline, placement, predict, quality, stats,
                       traffic)
 from .services.pipeline import PipelineStatusReader
+from .services.release_watch import watch_release
 from .storage import status_source
 
 logger = logging.getLogger("backend")
@@ -40,8 +42,16 @@ def _configure_logging() -> None:
 async def _lifespan(app: FastAPI):
     # Raises RequiredDataError when a Team 1 file is missing or invalid: startup fails and the
     # server never reports ready. Optional artifacts only switch their capability off.
-    app.state.store = load_store(app.state.settings)
+    settings = app.state.settings
+    app.state.store = load_store(settings)
+    watcher = None
+    if settings.s3 is not None and settings.release_poll_seconds > 0:
+        watcher = asyncio.create_task(watch_release(app, settings.release_poll_seconds))
     yield
+    if watcher is not None:
+        watcher.cancel()
+        with suppress(asyncio.CancelledError):
+            await watcher
     app.state.store = None
 
 

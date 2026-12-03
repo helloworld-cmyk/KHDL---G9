@@ -221,6 +221,34 @@ async function sendRequest<T = any>(
   );
 }
 
+/**
+ * /stats/temporal returns one series per metric with `points[]` (TemporalSeries in openapi.json);
+ * the dashboard draws one row per year. Rows that are already flat (mock data) pass through.
+ */
+export function flattenTemporal(items: any[], metric?: string): TemporalItem[] {
+  if (!items.some((s) => s && Array.isArray(s.points))) return items as TemporalItem[];
+  const series = items.filter((s) => s && Array.isArray(s.points) && (!metric || s.metric_type === metric));
+  // the city-level series (no station, no direction), whole_road first when several remain
+  const cityLevel = series.filter((s) => s.location_id == null && s.direction == null);
+  const pool = cityLevel.length ? cityLevel : series;
+  const chosen = pool.find((s) => s.flow_scope === 'whole_road') || pool[0];
+  if (!chosen) return [];
+  return chosen.points
+    .filter((p: any) => p && typeof p.year === 'number')
+    .sort((a: any, b: any) => a.year - b.year)
+    .map((p: any) => ({
+      city: chosen.city,
+      metric_type: chosen.metric_type,
+      year: p.year,
+      n_locations: p.n_locations ?? undefined,
+      median_value: p.value ?? undefined,
+      base_year_index: p.base_year_index ?? undefined,
+      trend: chosen.trend ?? undefined,
+      theil_sen_slope: chosen.theil_sen_slope ?? undefined,
+      quality_flag: chosen.quality_flags ?? null
+    }));
+}
+
 function extractData<T = any>(payload: any): { data: T; meta: Record<string, any> } {
   if (!payload || typeof payload !== 'object' || !('data' in payload)) {
     throw new ApiError('internal_error', "Response thiếu trường 'data' theo hợp đồng API");
@@ -272,7 +300,7 @@ export const apiClient = {
     for (const r of data) {
       if (typeof r.quality_flags === 'string') {
         r.quality_flags = r.quality_flags
-          .split(',')
+          .split(/[;,]/) // DATA_DICTIONARY: flags are joined with ';'
           .map((x) => x.trim())
           .filter(Boolean);
       } else if (!Array.isArray(r.quality_flags)) {
@@ -296,7 +324,8 @@ export const apiClient = {
       city: f.city,
       metric_type: f.metric
     });
-    return extractData<TemporalItem[]>(payload).data;
+    const { data } = extractData<any[]>(payload);
+    return flattenTemporal(Array.isArray(data) ? data : [], f.metric);
   },
 
   async layer(name: 'clusters' | 'lisa' | 'graph', f: Record<string, any>, limit = DEFAULT_POINT_LIMIT): Promise<any[]> {

@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -22,6 +23,7 @@ if str(REPO_ROOT) not in sys.path:
 from pipeline import __main__ as pipeline_main  # noqa: E402
 from pipeline import flow  # noqa: E402
 from pipeline.core import steps as step_table  # noqa: E402
+from pipeline.core import workspace as flow_workspace  # noqa: E402
 
 
 def fake_step(name: str, code: int, message: str) -> flow.Step:
@@ -512,6 +514,40 @@ class NoNewDataTests(unittest.TestCase):
         self.assertEqual(summary["steps"][1]["status"], flow.StepStatus.NOT_RUN)
 
 
+class WorkspacePruneTests(unittest.TestCase):
+    def test_only_the_latest_failed_workspace_is_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            workspaces = data_dir / "workspace"
+            (workspaces / "old-stopped").mkdir(parents=True)  # interrupted long ago
+            old = time.time() - 2 * 24 * 3600
+            os.utime(workspaces / "old-stopped", (old, old))
+            (workspaces / "running").mkdir()  # another run still in progress
+
+            run_with_steps([fake_step("build", 1, "broken")], data_dir, "R0")
+            self.assertEqual(sorted(p.name for p in workspaces.iterdir()), ["R0", "running"])
+
+            # success without publish (debug run) keeps its outputs
+            run_with_steps([fake_step("build", 0, "ok")], data_dir, "R1")
+            self.assertEqual(sorted(p.name for p in workspaces.iterdir()), ["R0", "R1", "running"])
+
+            run_with_steps([fake_step("build", 1, "broken")], data_dir, "R2")
+            self.assertEqual(sorted(p.name for p in workspaces.iterdir()), ["R1", "R2", "running"])
+
+    def test_published_and_no_new_data_workspaces_are_removed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            for run_id in ("P1", "N1"):
+                (data_dir / "workspace" / run_id).mkdir(parents=True)
+            (data_dir / "pipeline_history.jsonl").write_text(
+                json.dumps({"run_id": "P1", "status": "success", "release_id": "P1"}) + "\n"
+                + json.dumps({"run_id": "N1", "status": "no_new_data", "release_id": None}) + "\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(flow_workspace.prune_workspaces(data_dir), ["N1", "P1"])
+            self.assertEqual(list((data_dir / "workspace").iterdir()), [])
+
+
 class ArtifactTests(unittest.TestCase):
     def test_run_json_written_and_history_appended(self):
         steps = [fake_step("build", 0, "done")]
@@ -552,7 +588,8 @@ class ArtifactTests(unittest.TestCase):
                 ]) + "\n",
                 encoding="utf-8",
             )
-            summary = run_with_steps(steps, data_dir, "R0")
+            with mock.patch("pipeline.core.runner.prune_workspaces", return_value=[]):
+                summary = run_with_steps(steps, data_dir, "R0")
 
             workspace = data_dir / "workspace" / "R0"
             self.assertEqual((workspace / "datasets" / "city.txt").read_text(), "new")
@@ -571,7 +608,7 @@ class ArtifactTests(unittest.TestCase):
                 json.dumps({"status": "success", "release_id": "R1"}) + "\n",
                 encoding="utf-8",
             )
-            with mock.patch.object(flow, "build_steps", return_value=steps):
+            with mock.patch.object(flow, "build_steps", return_value=steps),                     mock.patch("pipeline.core.runner.prune_workspaces", return_value=[]):
                 flow.run(data_dir, run_id="R0", tier=flow.Tier.B2, from_step="graph")
             seeded = (
                 data_dir / "workspace" / "R0" / "harmonized_traffic_data" / "traffic_clean.parquet"

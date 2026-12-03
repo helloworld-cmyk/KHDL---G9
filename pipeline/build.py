@@ -11,7 +11,7 @@ import sys
 import time
 from pathlib import Path
 
-from assets.build_dataset import build, quality
+from assets.build_dataset import build, quality, read_merged
 from assets.check_treated import check_merged
 from assets.merge_treated import merge, write_gz
 
@@ -49,8 +49,11 @@ def run_build(workspace: Path) -> int:
     merge_seconds = time.perf_counter() - start
 
     start = time.perf_counter()
-    clean = build(merged)
-    report = quality(merged, clean)
+    # Build from the file just written, not from `merged` in memory: the GeoJSON keeps 7 decimals,
+    # and full-precision midpoints can fall into the next 10 m cell of location_id.
+    layer1 = read_merged(merged_path)
+    clean = build(layer1)
+    report = quality(layer1, clean)
     clean_part = output / (CLEAN_FILE + ".part")
     quality_part = output / (QUALITY_FILE + ".part")
     clean.to_parquet(clean_part)

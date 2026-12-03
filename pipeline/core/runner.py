@@ -33,7 +33,7 @@ from .context import RunContext
 from .executor import execute_step, run_command, step_skip_reason
 from .protocols import CommandRunner
 from .steps import FETCH_STEP, PUBLISH_STEP, Step, build_steps
-from .workspace import prepare_workspace
+from .workspace import prepare_workspace, prune_workspaces
 
 StepFactory = Callable[[], list[Step]]
 
@@ -124,6 +124,9 @@ class PipelineRunner:
         write_artifacts(data_dir, summary)
         push_status(data_dir)
         self._report(summary, workspace, data_dir)
+        removed = prune_workspaces(data_dir)
+        if removed:
+            _print(f"removed workspace: {', '.join(removed)}")
         return summary
 
     @staticmethod

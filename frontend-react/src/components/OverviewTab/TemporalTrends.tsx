@@ -23,8 +23,9 @@ export const TemporalTrends: React.FC<TemporalTrendsProps> = ({ temporal, note, 
   const numericColumns = useMemo(() => {
     if (!temporal || temporal.length === 0) return [];
     const first = temporal[0];
+    // per-year columns only: the slope is one number for the whole series
     return Object.keys(first).filter(
-      (k) => k !== 'year' && typeof first[k] === 'number'
+      (k) => k !== 'year' && k !== 'theil_sen_slope' && typeof first[k] === 'number'
     );
   }, [temporal]);
 

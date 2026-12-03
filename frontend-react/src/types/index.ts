@@ -103,7 +103,13 @@ export interface TrafficMeta {
 
 export interface EdaItem {
   osm_type: string;
-  n: number;
+  flow_scope?: string;
+  n?: number;
+  n_locations?: number;
+  n_observations?: number;
+  iqr?: number;
+  missing_lanes_rate?: number;
+  missing_maxspeed_rate?: number;
   min?: number;
   median?: number;
   mean?: number;

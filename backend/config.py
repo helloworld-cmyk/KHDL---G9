@@ -180,6 +180,7 @@ class Settings:
     cors_origins: tuple[str, ...] = field(default_factory=_cors_origins_from_env)
     s3: S3Settings | None = None
     pipeline_status_ttl: float = 10.0  # seconds a read of the pipeline status files is reused
+    release_poll_seconds: float = 0.0  # S3 only: how often current.json is checked for a new release; 0 = never
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -188,7 +189,13 @@ class Settings:
         data_root = os.environ.get("TEAM7_DATA_ROOT", "").strip()
         if s3 is not None and data_root:
             raise ValueError("set either S3_* (bucket serve) or TEAM7_DATA_ROOT (folder on disk), not both")
-        return cls(root=Path(data_root) if data_root else REPO_ROOT, s3=s3)
+        poll = os.environ.get("TEAM7_RELEASE_POLL_SECONDS", "").strip() or "30"
+        try:
+            release_poll_seconds = max(float(poll), 0.0)
+        except ValueError:
+            raise ValueError(f"TEAM7_RELEASE_POLL_SECONDS must be a number of seconds, got {poll!r}") from None
+        return cls(root=Path(data_root) if data_root else REPO_ROOT, s3=s3,
+                   release_poll_seconds=release_poll_seconds)
 
     def path(self, artifact: Artifact) -> Path:
         return self.root / artifact.path

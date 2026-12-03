@@ -46,9 +46,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const graphOk = capabilityOk(caps, 'graph');
   const networkOk = capabilityOk(caps, 'network_aadt', false);
 
-  // Available years for current city
+  // Years with data for the current city (newest first); the full range only when /cities has no list
   const years: number[] = [];
-  if (currentCityMeta) {
+  if (currentCityMeta?.years?.length) {
+    years.push(...[...currentCityMeta.years].sort((a, b) => b - a));
+  } else if (currentCityMeta) {
     for (let y = currentCityMeta.year_max; y >= currentCityMeta.year_min; y--) {
       years.push(y);
     }

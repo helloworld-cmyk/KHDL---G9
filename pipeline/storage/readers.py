@@ -22,6 +22,7 @@ __all__ = [
     "data_object",
     "model_object",
     "latest_published_release",
+    "run_history",
     "detect_release_id",
 ]
 
@@ -162,6 +163,26 @@ def latest_published_release(data_dir: Path) -> str | None:
             if entry.get("status") == RunStatus.SUCCESS and entry.get("release_id"):
                 latest = entry["release_id"]
     return latest
+
+
+def run_history(data_dir: Path) -> list[dict]:
+    """Các dòng hợp lệ của ``pipeline_history.jsonl``, theo thứ tự ghi."""
+    history = data_dir / HISTORY_FILE
+    if not history.is_file():
+        return []
+    entries = []
+    with open(history, encoding="utf-8") as stream:
+        for line in stream:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(entry, dict) and entry.get("run_id"):
+                entries.append(entry)
+    return entries
 
 
 def detect_release_id(

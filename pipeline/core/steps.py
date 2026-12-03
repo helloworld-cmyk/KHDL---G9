@@ -123,9 +123,11 @@ def _restart_backend_docker() -> StepOutcome:
             timeout=step_timeout(),
         )
     except FileNotFoundError:
-        # Máy không có Docker (2B chạy ngoài Compose): reload không thực hiện được
-        # nên ghi ``skipped`` kèm lý do, không làm hỏng cả lần chạy đã publish xong.
-        reason = f"không có docker, in lệnh khởi động lại backend: {BACKEND_2A_COMMAND}"
+        # Không có Docker (chạy ngoài Compose, hoặc trong container pipeline): backend
+        # đọc bucket serve tự nạp release mới khi current.json đổi
+        # (TEAM7_RELEASE_POLL_SECONDS); backend đọc thư mục thì phải khởi động lại.
+        reason = ("không có docker; backend đọc bucket serve tự nạp release mới, "
+                  f"backend đọc thư mục thì khởi động lại: {BACKEND_2A_COMMAND}")
         return _reload_skip(reason, "", "", round(time.monotonic() - start, 1))
     except subprocess.TimeoutExpired as exc:
         timeout = step_timeout()

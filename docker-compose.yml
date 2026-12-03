@@ -124,6 +124,7 @@ services:
       S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
       S3_BUCKET_SERVE: ${S3_BUCKET_SERVE:-serve}
       TEAM7_CACHE_DIR: /app/cache
+      TEAM7_RELEASE_POLL_SECONDS: ${TEAM7_RELEASE_POLL_SECONDS:-30}
       TEAM7_CORS_ORIGINS: ${TEAM7_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"

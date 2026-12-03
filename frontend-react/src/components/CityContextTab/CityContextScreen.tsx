@@ -170,10 +170,16 @@ interface ChartRow {
   no2?: number;
 }
 
+// One series per (metric_type, flow_scope): the AADT series first, whole_road when there are several.
+function pickTrafficIndex(ctx: CityContext | null) {
+  const all = ctx?.traffic_index ?? [];
+  const aadt = all.filter((s) => s.metric_type === 'AADT');
+  const pool = aadt.length ? aadt : all;
+  return pool.find((s) => s.flow_scope === 'whole_road') ?? pool[0] ?? null;
+}
+
 function buildChartRows(ctx: CityContext): ChartRow[] {
-  const series =
-    ctx.traffic_index?.find((s) => s.flow_scope === 'whole_road') ??
-    ctx.traffic_index?.[0];
+  const series = pickTrafficIndex(ctx);
   const tiMap = new Map<number, TrafficIndexPoint>();
   series?.points.forEach((p) => tiMap.set(p.year, p));
 
@@ -228,9 +234,7 @@ export const CityContextScreen: React.FC<CityContextScreenProps> = ({ health, fi
   const latestYear = sortedYears[0] ?? null;
   const prevYear = sortedYears[1] ?? null;
 
-  const tiSeries =
-    ctx?.traffic_index?.find((s) => s.flow_scope === 'whole_road') ??
-    ctx?.traffic_index?.[0] ?? null;
+  const tiSeries = pickTrafficIndex(ctx);
   const sortedTi = tiSeries
     ? [...tiSeries.points].sort((a, b) => b.year - a.year)
     : [];

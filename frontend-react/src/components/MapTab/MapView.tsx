@@ -64,7 +64,20 @@ const fmtNum = (v: number | null | undefined): string =>
     ? '—'
     : Math.round(Number(v)).toLocaleString('en-US');
 
-const GRAPH_COLS = ['betweenness', 'degree', 'closeness', 'density'] as const;
+// Columns of /layers/graph (GraphProperties); mock data still uses the short names.
+const GRAPH_COLS = ['betweenness_length', 'degree_avg', 'closeness_avg', 'intersection_density_300m'] as const;
+type GraphCol = (typeof GRAPH_COLS)[number];
+const GRAPH_MOCK_NAMES: Record<GraphCol, string> = {
+  betweenness_length: 'betweenness',
+  degree_avg: 'degree',
+  closeness_avg: 'closeness',
+  intersection_density_300m: 'density'
+};
+const graphValue = (r: Record<string, any>, col: GraphCol): number | null => {
+  const raw = r[col] ?? r[GRAPH_MOCK_NAMES[col]];
+  const v = raw === null || raw === undefined ? NaN : Number(raw);
+  return Number.isFinite(v) ? v : null;
+};
 
 export const BASEMAPS: Record<
   string,
@@ -155,7 +168,7 @@ export const MapView: React.FC<MapViewProps> = ({
   }, [filters?.show_cluster, filters?.show_lisa, filters?.show_graph]);
 
   const [colorMode, setColorMode] = useState<string>('Traffic (AADT)');
-  const [graphCol, setGraphCol] = useState<'betweenness' | 'degree' | 'closeness' | 'density'>('betweenness');
+  const [graphCol, setGraphCol] = useState<GraphCol>('betweenness_length');
   const [selectedBasemap, setSelectedBasemap] = useState<string>('osm');
 
   // Auto-switch to active layer mode if activated
@@ -189,7 +202,8 @@ export const MapView: React.FC<MapViewProps> = ({
             limit: filters.limit
           });
           const map = new Map(clusterFeats.map((c) => [c.location_id, c]));
-          merged = merged.map((r) => ({ ...r, ...map.get(r.location_id) }));
+          // the row's own fields win: layer properties (value, metric_type, flags) are AADT-only
+          merged = merged.map((r) => ({ ...map.get(r.location_id), ...r }));
         }
 
         if (filters.show_lisa) {
@@ -199,7 +213,7 @@ export const MapView: React.FC<MapViewProps> = ({
             limit: filters.limit
           });
           const map = new Map(lisaFeats.map((l) => [l.location_id, l]));
-          merged = merged.map((r) => ({ ...r, ...map.get(r.location_id) }));
+          merged = merged.map((r) => ({ ...map.get(r.location_id), ...r }));
         }
 
         if (filters.show_graph) {
@@ -209,7 +223,7 @@ export const MapView: React.FC<MapViewProps> = ({
             limit: filters.limit
           });
           const map = new Map(graphFeats.map((g) => [g.location_id, g]));
-          merged = merged.map((r) => ({ ...r, ...map.get(r.location_id) }));
+          merged = merged.map((r) => ({ ...map.get(r.location_id), ...r }));
         }
 
         if (!cancelled) {
@@ -390,15 +404,29 @@ export const MapView: React.FC<MapViewProps> = ({
     tileLayerRef.current = tileLayer;
   }, [selectedBasemap]);
 
+  // Range of the selected graph column over the points on the map
+  const graphRange = useMemo(() => {
+    let min = Infinity;
+    let max = -Infinity;
+    for (const r of enrichedRows) {
+      const v = graphValue(r, graphCol);
+      if (v === null) continue;
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+    return Number.isFinite(min) ? { min, max } : { min: 0, max: 0 };
+  }, [enrichedRows, graphCol]);
+
   // Compute color & radius for each point
   const getColor = (r: TrafficRow, mode: string) => {
     if (mode === 'Graph') {
-      const v = Number(r[graphCol]);
-      if (Number.isNaN(v) || v === null || v === undefined) {
+      const v = graphValue(r, graphCol);
+      if (v === null) {
         return '#94a3b8'; // gray for missing
       }
-      // Green to red interpolation
-      const norm = Math.max(0, Math.min(1, v));
+      // Green to red, scaled to the range of the points on the map (the columns are not 0-1)
+      const span = graphRange.max - graphRange.min;
+      const norm = span > 0 ? Math.max(0, Math.min(1, (v - graphRange.min) / span)) : 0.5;
       const red = Math.round(255 * norm);
       const green = Math.round(180 * (1 - norm));
       return `rgb(${red}, ${green}, 40)`;
@@ -420,8 +448,11 @@ export const MapView: React.FC<MapViewProps> = ({
       return '#94a3b8';
     }
 
-    // Default Traffic AADT (Log scale blue -> red)
-    const logVal = Math.log10(Math.max(1, r.value));
+    // Default Traffic AADT (Log scale blue -> red); a missing value is gray, not 0
+    if (r.value === null || r.value === undefined || !Number.isFinite(Number(r.value))) {
+      return '#94a3b8';
+    }
+    const logVal = Math.log10(Math.max(1, Number(r.value)));
     const norm = Math.max(0, Math.min(1, (logVal - 2.5) / 3.0));
     const red = Math.round(255 * norm);
     const blue = Math.round(255 * (1 - norm));
@@ -429,7 +460,8 @@ export const MapView: React.FC<MapViewProps> = ({
   };
 
   const getRadius = (r: TrafficRow, mode: string) => {
-    const logVal = Math.log10(Math.max(1, r.value));
+    const value = Number(r.value);
+    const logVal = Math.log10(Math.max(1, Number.isFinite(value) ? value : 1));
     let rad = Math.max(4, Math.min(12, logVal * 2.2));
     if (mode === 'LISA' && r.lisa_quadrant && r.lisa_quadrant !== 'Not Significant') {
       rad *= 1.6;
@@ -465,7 +497,7 @@ export const MapView: React.FC<MapViewProps> = ({
         fillOpacity: 0.8
       });
 
-      marker.bindTooltip(`<strong>${r.location_id}</strong><br/>${r.value.toLocaleString()} veh/day`, {
+      marker.bindTooltip(`<strong>${r.location_id}</strong><br/>${fmtNum(r.value)} veh/day`, {
         direction: 'top',
         offset: [0, -5]
       });
@@ -616,7 +648,7 @@ export const MapView: React.FC<MapViewProps> = ({
             <span className="font-semibold text-slate-600">Chỉ số graph:</span>
             <select
               value={graphCol}
-              onChange={(e) => setGraphCol(e.target.value as any)}
+              onChange={(e) => setGraphCol(e.target.value as GraphCol)}
               className="bg-slate-50 border border-slate-300 rounded px-2.5 py-1 text-xs font-semibold text-slate-800 focus:outline-none"
             >
               {GRAPH_COLS.map((col) => (
