@@ -1,0 +1,12 @@
+# Backend image: same versions as uv.lock (LA-2.1), so the container runs what CI tests and what
+# the pipeline image trains the model with. Used as a constraints file by backend/Dockerfile.
+numpy==1.26.4
+pandas==2.2.3
+pyarrow==23.0.1
+geopandas==1.1.3
+shapely==2.0.1
+pyproj==3.7.2
+scipy==1.15.3
+scikit-learn==1.7.0
+joblib==1.5.1
+threadpoolctl==3.8.0

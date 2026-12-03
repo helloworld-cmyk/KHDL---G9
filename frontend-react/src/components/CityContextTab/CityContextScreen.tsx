@@ -33,10 +33,10 @@ const NA = 'Chưa có';
 function fallbackLabel(reason: CityContextResult['fallbackReason']): string {
   switch (reason) {
     case 'mock_mode': return 'Đang dùng Mock Data';
-    case 'api_503': return 'Đang hiển thị dữ liệu mẫu — backend chưa kết nối city_context (503)';
-    case 'timeout': return 'Đang hiển thị dữ liệu mẫu — backend phản hồi chậm (timeout)';
-    case 'network_error': return 'Đang hiển thị dữ liệu mẫu — không kết nối được backend';
-    default: return reason ? `Đang hiển thị dữ liệu mẫu (${reason})` : 'Đang hiển thị dữ liệu mẫu';
+    case 'api_503': return 'Không tải được dữ liệu bối cảnh — release chưa có city_context (503)';
+    case 'timeout': return 'Không tải được dữ liệu bối cảnh — backend phản hồi chậm (timeout)';
+    case 'network_error': return 'Không tải được dữ liệu bối cảnh — không kết nối được backend';
+    default: return reason ? `Không tải được dữ liệu bối cảnh (${reason})` : 'Không tải được dữ liệu bối cảnh';
   }
 }
 

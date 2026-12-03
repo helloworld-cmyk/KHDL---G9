@@ -74,7 +74,14 @@ class StepTableTests(unittest.TestCase):
             "--external", str(ctx.data_dir / "external"),
             "--input", str(ctx.parquet),
             "--output", str(ctx.workspace / "outputs" / "context" / "city_year_context.csv"),
+            "--series", str(step_table.CITY_INDEX),
         ])
+
+    def test_city_context_without_city_index_runs_without_series(self):
+        ctx = flow.RunContext(Path("/tmp/D"), "ID", Path("/tmp/D/workspace/ID"), "u")
+        step = next(s for s in flow.build_steps() if s.name == "city_context")
+        with mock.patch.object(step_table, "CITY_INDEX", Path("/missing/chi_so_thanh_pho_nam.csv")):
+            self.assertNotIn("--series", step.command(ctx))
 
     def test_station_review_command_uses_workspace_paths(self):
         ctx = flow.RunContext(Path("/tmp/D"), "ID", Path("/tmp/D/workspace/ID"), "u")

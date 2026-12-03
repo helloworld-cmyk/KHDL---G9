@@ -1005,7 +1005,8 @@ def build_cuts(network_dir: Path, centers: dict, rivers: dict, cities: list,
                         "node_id": member["node_id"], "osm_type": member["osm_type"],
                         "bridge": member["bridge"], "tunnel": member["tunnel"],
                         "capacity_vph": float(member["capacity_vph"]),
-                        "has_counter": bool(has_counter),
+                        # Ngoài phạm vi M1 thì không biết cạnh có máy hay không: để trống.
+                        "has_counter": None if no_counter else bool(has_counter),
                         "observed_peak_vph": float(peak) if pd.notna(peak) else np.nan,
                         "data_version": data_version, "geometry": geometry,
                     })
@@ -1028,6 +1029,7 @@ def build_cuts(network_dir: Path, centers: dict, rivers: dict, cities: list,
     # Giữ ``n_co_may`` là số nguyên (0, 6, …) và để trống (NA) cho thành phố ngoài
     # phạm vi M1, thay vì ép thành float và in ``0.000000``.
     summary["n_co_may"] = summary["n_co_may"].astype("Int64")
+    cuts["has_counter"] = cuts["has_counter"].astype("boolean")
     return cuts, summary
 
 

@@ -599,8 +599,15 @@ def publish(data_dir: Path, run_id: str, *, client: Any = None,
         # The release is served. Unacknowledged sources are picked again by the next crawl and
         # published again with the same data (3B.1), so this is a warning, not a failure.
         logger.warning("ack: %s; the next run will select these sources again", problem)
-    apply_retention(data_dir, bucket, folder.name)
-    return f"published release {folder.name} (data {manifest['data_version']})" + ("; ack failed" if problem else "")
+    warnings = ["ack failed"] if problem else []
+    try:
+        apply_retention(data_dir, bucket, folder.name)
+    except Exception as exc:  # noqa: BLE001 - current.json already names this release
+        # Removing old releases is housekeeping. Failing here would record the run as failed while
+        # the release is served, and the next crawl would skip sources this release acknowledged.
+        logger.warning("retention: %s; old releases are removed by the next publish", exc)
+        warnings.append("retention failed")
+    return f"published release {folder.name} (data {manifest['data_version']})" + "".join(f"; {w}" for w in warnings)
 
 
 def push_status(data_dir: Path, *, client: Any = None) -> tuple[int, str]:
@@ -652,7 +659,7 @@ def rollback(release_id: str, *, client: Any = None) -> str:
     previous = bucket.served_release()
     bucket.put_bytes(POINTER, encode(pointer_for(manifest)))
     return (f"current.json -> {release_id} (data {manifest['data_version']}, was {previous}); "
-            f"restart the backend to serve it")
+            f"the backend serves it at its next check of current.json")
 
 
 def push(data_dir: Path, release_id: str, *, client: Any = None) -> str:

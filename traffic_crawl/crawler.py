@@ -1,6 +1,7 @@
 """Fetch raw records over HTTP."""
 import json
 import logging
+import os
 import random
 import shutil
 import sqlite3
@@ -131,6 +132,24 @@ def open_state(path):
     return db
 
 
+def acquire_lock(lock_file):
+    """Hold an OS lock on lock_file for the whole crawl. The OS releases it when the process ends,
+    even after a timeout kill or `docker stop`, so a stopped crawler never blocks the next run."""
+    lock = lock_file.open('a+')
+    try:
+        if os.name == 'nt':
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as exc:
+        lock.close()
+        raise ValueError(f'Another crawler holds {lock_file}') from exc
+    return lock
+
+
 def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, max_records=None, force=False,
                   origin=None):
     # state, cache and receipts are keyed by origin so the same source survives a base URL change
@@ -144,10 +163,7 @@ def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, m
         raise ValueError('Shared state-dir must be outside the per-run raw output')
     state_dir.mkdir(parents=True, exist_ok=True)
     lock_file = state_dir / 'crawler.lock'
-    try:
-        lock = lock_file.open('x')
-    except FileExistsError as exc:
-        raise ValueError(f'Another crawler holds {lock_file}; remove only after confirming it stopped') from exc
+    lock = acquire_lock(lock_file)
     db = run_db = None
     try:
         db = open_state(state_dir / 'checkpoint.sqlite')
@@ -279,5 +295,4 @@ def crawl_records(client, city=None, min_year=2025, state_dir=None, workers=4, m
             db.close()
         if run_db is not None:
             run_db.close()
-        lock.close()
-        lock_file.unlink(missing_ok=True)
+        lock.close()  # closing releases the lock; the file stays so no second inode can be locked

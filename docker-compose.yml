@@ -187,6 +187,7 @@ services:
       - ./datasets/Switzerland/Zurich/raw/traffic_all_years.parquet:/app/datasets/Switzerland/Zurich/raw/traffic_all_years.parquet:ro
       - ./outputs/bottleneck/capacity_table.csv:/app/outputs/bottleneck/capacity_table.csv:ro
       - ./outputs/bottleneck/sources/osm_rivers.geojson:/app/outputs/bottleneck/sources/osm_rivers.geojson:ro
+      - ./outputs/drivers/chi_so_thanh_pho_nam.csv:/app/outputs/drivers/chi_so_thanh_pho_nam.csv:ro
     restart: "no"
 
 volumes:

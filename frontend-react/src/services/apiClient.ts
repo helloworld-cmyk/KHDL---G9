@@ -448,11 +448,9 @@ export const apiClient = {
   /**
    * TI-3.2: GET /api/v1/context/cities?city=<city>
    *
-   * Fallback tự động:
-   *   - Mock mode → trả mock ngay, usedFallback = true, fallbackReason = 'mock_mode'
-   *   - HTTP 503  → backend chưa nối city_context, trả mock + usedFallback = true
-   *   - Lỗi mạng / timeout → trả mock + usedFallback = true
-   *   - Thành phố không có mock → data = null
+   *   - Mock mode → trả mock, usedFallback = true, fallbackReason = 'mock_mode'
+   *   - Backend thật mà lỗi (503, mạng, timeout, …) → data = null kèm lý do; không thay bằng
+   *     số mẫu, để màn hình không hiện số giả như số thật.
    *
    * Không bao giờ throw: màn hình không bao giờ crash vì thiếu dữ liệu.
    */
@@ -476,8 +474,7 @@ export const apiClient = {
           : err?.code === 'connection' ? 'network_error'
             : err?.name === 'AbortError' ? 'timeout'
               : `http_${err?.status ?? 'unknown'}`;
-      const mock = getMockCityContext(city);
-      return { data: mock, usedFallback: true, fallbackReason: reason };
+      return { data: null, usedFallback: true, fallbackReason: reason };
     }
   }
 };

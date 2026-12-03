@@ -302,6 +302,22 @@ def _f8_m3_command(ctx: RunContext) -> list[str]:
     ]
 
 
+# Thành phố có chuỗi lưu lượng nhiều năm, để G1 của D3, D4, D1b, D5 tính trên đúng tập đó.
+CITY_INDEX = REPO_ROOT / "outputs" / "drivers" / "chi_so_thanh_pho_nam.csv"
+
+
+def _city_context_command(ctx: RunContext) -> list[str]:
+    command = [
+        sys.executable, "-m", "context_crawl", "build",
+        "--external", str(ctx.data_dir / "external"),
+        "--input", str(ctx.parquet),
+        "--output", str(ctx.workspace / "outputs" / "context" / "city_year_context.csv"),
+    ]
+    if CITY_INDEX.is_file():
+        command.extend(["--series", str(CITY_INDEX)])
+    return command
+
+
 def build_steps() -> list[Step]:
     """Các bước theo thứ tự ở 3B.3 (bước 0 ``init`` là lệnh riêng)."""
     py = sys.executable
@@ -355,16 +371,7 @@ def build_steps() -> list[Step]:
                 "--run-id", c.run_id,
             ],
         ),
-        Step(
-            "city_context",
-            "context_crawl",
-            command=lambda c: [
-                py, "-m", "context_crawl", "build",
-                "--external", str(c.data_dir / "external"),
-                "--input", str(c.parquet),
-                "--output", str(c.workspace / "outputs" / "context" / "city_year_context.csv"),
-            ],
-        ),
+        Step("city_context", "context_crawl", command=_city_context_command),
         _analysis_step("station_review", "assets.station_review", "--input", "outputs/quality"),
         _analysis_step("eda", "assets.eda", "--input", "outputs/eda"),
         _analysis_step("temporal", "assets.temporal", "--input", "outputs/temporal"),
