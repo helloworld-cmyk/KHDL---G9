@@ -70,12 +70,12 @@ def check_year(year: int | None) -> None:
         raise _invalid(f"year must be between {YEAR_MIN} and {YEAR_MAX}", year=year)
 
 
-def check_limit(limit: int) -> None:
+def check_limit(limit: int, max_limit: int = MAX_LIMIT) -> None:
     if limit < 1:
         raise _invalid("limit must be at least 1", limit=limit)
-    if limit > MAX_LIMIT:
-        raise ApiError(ErrorCode.LIMIT_TOO_LARGE, f"limit must be <= {MAX_LIMIT}",
-                       {"limit": limit, "max_limit": MAX_LIMIT})
+    if limit > max_limit:
+        raise ApiError(ErrorCode.LIMIT_TOO_LARGE, f"limit must be <= {max_limit}",
+                       {"limit": limit, "max_limit": max_limit})
 
 
 def check_choice(name: str, value: str | None, allowed: Iterable[str]) -> None:

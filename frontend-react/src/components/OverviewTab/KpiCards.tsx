@@ -82,7 +82,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ rows, cityMeta, filters }) =
 
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs hover:border-slate-300 transition">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-xs font-semibold">Median AADT</span>
+            <span className="text-xs font-semibold">Median {filters.metric}</span>
             <Activity className="w-4 h-4 text-violet-500" />
           </div>
           <div className="text-2xl font-bold text-slate-900">{fmt(median)}</div>
@@ -91,7 +91,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ rows, cityMeta, filters }) =
 
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs hover:border-slate-300 transition">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-xs font-semibold">Mean AADT</span>
+            <span className="text-xs font-semibold">Mean {filters.metric}</span>
             <Activity className="w-4 h-4 text-indigo-500" />
           </div>
           <div className="text-2xl font-bold text-slate-900">{fmt(mean)}</div>

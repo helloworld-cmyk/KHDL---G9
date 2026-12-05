@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BottleneckStationFeature, BottleneckStationProperties } from '../types';
-import { rankStations, vcColor, vcReason, vcSummary, vcValues } from './bottleneck';
+import { rankStations, stationsForMetric, vcColor, vcReason, vcSummary, vcValues } from './bottleneck';
 
 const props = (
   overrides: Partial<BottleneckStationProperties> = {}
@@ -93,6 +93,31 @@ describe('rankStations', () => {
     expect(top2).toHaveLength(2);
     expect(top2[0].rank).toBe(1);
     expect(top2[1].rank).toBe(2);
+  });
+});
+
+describe('stationsForMetric', () => {
+  const rows = [
+    feature('A', { metric_type: 'AADT' }),
+    feature('A', { metric_type: 'AAWT' }),
+    feature('B', { metric_type: 'AADT' }),
+    feature('B', { metric_type: 'AAWT' })
+  ];
+
+  it('giữ một dòng mỗi trạm theo chỉ số đang chọn', () => {
+    const res = stationsForMetric(rows, 'AAWT');
+    expect(res.metric).toBe('AAWT');
+    expect(res.features.map((f) => f.properties.location_id)).toEqual(['A', 'B']);
+  });
+
+  it('chỉ số không có trong F8 thì dùng AADT', () => {
+    const res = stationsForMetric(rows, 'TR_AADT');
+    expect(res.metric).toBe('AADT');
+    expect(res.features).toHaveLength(2);
+  });
+
+  it('không có trạm thì trả rỗng', () => {
+    expect(stationsForMetric([], 'AADT')).toEqual({ metric: null, features: [] });
   });
 });
 

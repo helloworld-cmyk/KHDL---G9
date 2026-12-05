@@ -69,7 +69,8 @@ export interface TrafficRow {
   unit?: string;
   data_kind: string;
   flow_scope: string;
-  osm_type: string;
+  /** null when the station has no OSM match (osm_match_status no_candidate). */
+  osm_type: string | null;
   osm_lanes?: number | null;
   osm_maxspeed?: number | null;
   osm_oneway_implied?: boolean | null;
@@ -268,6 +269,8 @@ export interface NetworkAadtProperties {
   osm_type: string | null;
   /** false = loại đường dưới ngưỡng số máy đếm: không dự báo, tô xám. */
   trong_pham_vi: boolean;
+  /** true: loại đường mà ở thành phố này >5% dự báo nằm ngoài [q10, q90] trước khi ép (PREREG_F1 5/12). */
+  do_tin_cay_thap?: boolean;
   predicted_aadt: number | null;
   q10: number | null;
   q90: number | null;
@@ -307,6 +310,47 @@ export interface BottleneckStationProperties {
 }
 
 export type BottleneckStationFeature = GeoFeature<BottleneckStationProperties>;
+
+/** F5 mức tin cậy của một trạm-năm (7.1); `chua_du_thong_tin` không có nghĩa là tin cậy. */
+export type MucTinCay = 'tin_cay' | 'dung_duoc_co_ghi_chu' | 'khong_nen_dung' | 'chua_du_thong_tin';
+
+/** F5 /quality/stations: một dòng của station_review.parquet. */
+export interface QualityStationProperties {
+  city: string;
+  location_id: string;
+  year: number;
+  metric_type: string;
+  osm_type: string | null;
+  signals: string[];
+  signals_checked: string[];
+  months_covered: number | null;
+  coverage_ratio: number | null;
+  yoy_log_change: number | null;
+  city_median_log_change: number | null;
+  yoy_robust_z: number | null;
+  muc_tin_cay: MucTinCay;
+  can_kiem_tra: boolean;
+  ly_do: string | null;
+  lon: number | null;
+  lat: number | null;
+}
+
+export type QualityStationFeature = GeoFeature<QualityStationProperties>;
+
+/** F5 /quality/cities: một dòng của city_review.csv (cột ngoài city, year giữ nguyên như file). */
+export interface QualityCityReview {
+  city: string;
+  year: number;
+  metric_type?: string;
+  n_stations?: number;
+  n_tin_cay?: number;
+  n_dung_duoc_co_ghi_chu?: number;
+  n_khong_nen_dung?: number;
+  n_chua_du_thong_tin?: number;
+  n_can_kiem_tra?: number;
+  signals_checked?: string;
+  [key: string]: unknown;
+}
 
 /** F8 /bottleneck/cuts: một phần tử (cạnh hoặc nút) của lát cắt nhỏ nhất (7.3 M2/M2b). */
 export interface BottleneckCutProperties {

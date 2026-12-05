@@ -10,7 +10,8 @@ import pytest
 import shapely
 from fastapi.testclient import TestClient
 
-from backend.config import ALL_OPTIONAL_ARTIFACTS, EXTENSION_CAPABILITIES, INTEGRATED_EXTENSIONS, Settings
+from backend.config import (ALL_OPTIONAL_ARTIFACTS, EXTENSION_CAPABILITIES, INTEGRATED_EXTENSIONS, MAX_LIMIT,
+                            NETWORK_MAX_LIMIT, Settings)
 from backend.loaders import file_fingerprint, load_store
 from backend.main import create_app
 from backend.schemas import BottleneckNodeProperties
@@ -204,9 +205,34 @@ def test_network_aadt_serves_edges_with_geometry_and_scope(ext_client):
     assert outside["trong_pham_vi"] is False and outside["predicted_aadt"] is None and outside["q10"] is None
     # primary_link: interval flagged as less reliable (PREREG_F1, 28/11); never outside the scope
     assert [f["properties"]["khoang_kem_tin_cay"] for f in features] == [False, True, False]
+    # a file written before PREREG_F1 5/12 has no do_tin_cay_thap column: served as false
+    assert [f["properties"]["do_tin_cay_thap"] for f in features] == [False, False, False]
     assert features[0]["geometry"] == {"type": "LineString", "coordinates": [[10.0, 50.0], [10.01, 50.01]]}
     boxed = ext_client.get(f"{API}/layers/network-aadt", params={"city": A, "bbox": "9.9,49.9,10.015,50.015"}).json()
     assert [f["properties"]["edge_id"] for f in boxed["data"]["features"]] == ["1"]
+
+
+def test_network_aadt_limit_keeps_the_highest_predictions(ext_root):
+    version = _version(ext_root)
+    frame = pd.DataFrame({"edge_id": [1, 2, 3, 4], "osm_type": ["primary", "residential", "motorway", "service"],
+                          "trong_pham_vi": [True, True, True, False],
+                          "do_tin_cay_thap": [False, True, False, False],
+                          "predicted_aadt": [9000.0, 800.0, 40000.0, float("nan")], "q10": 1.0, "q90": 2.0,
+                          "model_version": "hgb-FAKE", "data_version": version})
+    frame.to_parquet(ext_root / "outputs" / "network_aadt" / f"{A}.parquet", index=False)
+    app = create_app(Settings(root=ext_root, cors_origins=ORIGINS), load_data=False)
+    app.state.store = _store(ext_root)
+    with TestClient(app) as client:
+        body = client.get(f"{API}/layers/network-aadt", params={"city": A, "limit": 2}).json()
+        assert [f["properties"]["edge_id"] for f in body["data"]["features"]] == ["3", "1"]
+        assert body["total"] == 4 and body["truncated"] is True
+        every = client.get(f"{API}/layers/network-aadt", params={"city": A, "limit": NETWORK_MAX_LIMIT}).json()
+        assert [f["properties"]["edge_id"] for f in every["data"]["features"]] == ["3", "1", "2", "4"]
+        assert [f["properties"]["do_tin_cay_thap"] for f in every["data"]["features"]] == [False, False, True, False]
+        _error(client.get(f"{API}/layers/network-aadt", params={"city": A, "limit": NETWORK_MAX_LIMIT + 1}),
+               413, "limit_too_large")
+        # the cap of the other endpoints is unchanged
+        _error(client.get(f"{API}/traffic", params={"city": A, "limit": MAX_LIMIT + 1}), 413, "limit_too_large")
 
 
 def test_network_aadt_file_name_is_matched_without_case(ext_root):

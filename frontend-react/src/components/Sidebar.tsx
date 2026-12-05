@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CityMeta, FilterState, HealthResponse } from '../types';
 import { FLOW_SCOPES, PIPELINE_STATUS_TEXT } from '../config';
-import { capabilityOk, dataFingerprint } from '../utils/formatters';
+import { capabilityOk, dataFingerprint, defaultMetric } from '../utils/formatters';
 import { fmtVn } from '../utils/timeutil';
 import {
   Filter,
@@ -61,7 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const meta = cities.find((c) => c.city === newCity);
     if (!meta) return;
     const newYear = meta.year_max;
-    const newMetric = meta.metric_types[0] || 'AADT';
+    const newMetric = defaultMetric(meta.metric_types);
     onChangeFilters({
       ...filters,
       city: newCity,

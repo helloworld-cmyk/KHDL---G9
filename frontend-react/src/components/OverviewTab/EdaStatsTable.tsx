@@ -6,9 +6,10 @@ import { Table, AlertCircle } from 'lucide-react';
 interface EdaStatsTableProps {
   eda: EdaItem[] | null;
   note?: [string, string] | null;
+  loading?: boolean;
 }
 
-export const EdaStatsTable: React.FC<EdaStatsTableProps> = ({ eda, note }) => {
+export const EdaStatsTable: React.FC<EdaStatsTableProps> = ({ eda, note, loading }) => {
   return (
     <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
       <div className="flex items-center space-x-2">
@@ -18,7 +19,9 @@ export const EdaStatsTable: React.FC<EdaStatsTableProps> = ({ eda, note }) => {
         </h3>
       </div>
 
-      {note ? (
+      {loading && !eda && !note ? (
+        <div className="text-xs text-slate-400 italic py-4 text-center">Đang tải…</div>
+      ) : note ? (
         <div className="bg-blue-50 border border-blue-200 text-blue-800 p-3 rounded-lg text-xs flex items-center space-x-2">
           <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0" />
           <span>

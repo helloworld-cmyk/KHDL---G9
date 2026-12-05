@@ -137,6 +137,46 @@ class CutTests(unittest.TestCase):
         self.assertEqual(arcs[(1, 2)]["cap"], 150.0)
         self.assertEqual(len(arcs[(1, 2)]["members"]), 2)
 
+    def _twoway_edges(self, **tags):
+        """One two-way OSM way stored by osmnx as two rows (u, v) and (v, u)."""
+        base = {"osm_type": "primary", "lanes": 2.0, "lanes_forward": np.nan,
+                "lanes_backward": np.nan, "oneway": False, "bridge": None, "tunnel": None}
+        base.update(tags)
+        return gpd.GeoDataFrame({
+            "edge_id": ["1_2_0", "2_1_0"], "u": [1, 2], "v": [2, 1],
+            **{key: [value, value] for key, value in base.items()},
+        }, geometry=[LineString([(0, 0), (1, 0)]), LineString([(1, 0), (0, 0)])], crs=3035)
+
+    def test_twoway_way_stored_twice_is_not_counted_twice(self):
+        s_map = {"primary": 1800.0}
+        dcap = bottleneck.directional_capacity(self._twoway_edges(), s_map, {"primary": 2.0}, {})
+        arcs = bottleneck.merged_arcs(dcap)
+        # 2 lanes in total: one lane each way, each direction listed once
+        self.assertEqual(arcs[(1, 2)]["cap"], 1800.0)
+        self.assertEqual(arcs[(2, 1)]["cap"], 1800.0)
+        self.assertEqual([m[0] for m in arcs[(1, 2)]["members"]], ["1_2_0"])
+
+    def test_twoway_pair_with_lane_tags_splits_the_total(self):
+        edges = self._twoway_edges(lanes=3.0, lanes_forward=2.0, lanes_backward=1.0)
+        dcap = bottleneck.directional_capacity(edges, {"primary": 1000.0}, {"primary": 2.0}, {})
+        arcs = bottleneck.merged_arcs(dcap)
+        # which row runs against the OSM way is unknown, so each direction gets half of 3 lanes
+        self.assertEqual(arcs[(1, 2)]["cap"], 1500.0)
+        self.assertEqual(arcs[(2, 1)]["cap"], 1500.0)
+
+    def test_single_row_twoway_edge_still_gets_both_directions(self):
+        edges = self._twoway_edges().iloc[[0]]
+        arcs = bottleneck.merged_arcs(bottleneck.directional_capacity(edges, {"primary": 1800.0}, {}, {}))
+        self.assertEqual(set(arcs), {(1, 2), (2, 1)})
+
+    def test_bus_only_edges_are_dropped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            edges = self._twoway_edges()
+            edges.loc[1, "osm_type"] = "busway"
+            edges.to_parquet(Path(tmp) / "vienna_edges.parquet")
+            loaded = bottleneck.load_edges(Path(tmp), "Vienna")
+        self.assertEqual(loaded["edge_id"].tolist(), ["1_2_0"])
+
     def test_min_cut_chi_doan_picks_bottleneck(self):
         arcs = {
             (1, 2): self._arc(100, "e12", 1, 2),

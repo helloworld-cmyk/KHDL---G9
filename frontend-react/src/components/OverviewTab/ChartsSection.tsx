@@ -62,13 +62,16 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({ rows, filters }) =
   }, [rows]);
 
   // 2. AADT by osm_type (Aggregated median & range)
+  const NO_OSM_MATCH = 'chưa ghép OSM';
   const osmData = useMemo(() => {
     const groups: Record<string, number[]> = {};
     for (const r of rows) {
-      if (!groups[r.osm_type]) groups[r.osm_type] = [];
+      // Stations without an OSM match have osm_type null; group them under one label.
+      const key = r.osm_type ?? NO_OSM_MATCH;
+      if (!groups[key]) groups[key] = [];
       const val = Number(r.value);
       if (!Number.isNaN(val) && val > 0) {
-        groups[r.osm_type].push(val);
+        groups[key].push(val);
       }
     }
 
@@ -134,9 +137,9 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({ rows, filters }) =
         {/* Histogram */}
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
           <h3 className="text-sm font-bold text-slate-800 mb-1">
-            Phân phối AADT (thang log10) · {titlePrefix}
+            Phân phối {filters.metric} (thang log10) · {titlePrefix}
           </h3>
-          <p className="text-[11px] text-slate-400 mb-3">Tự chia bin trên log10(AADT), trục X hiển thị giá trị xe/ngày</p>
+          <p className="text-[11px] text-slate-400 mb-3">Tự chia bin trên log10({filters.metric}), trục X hiển thị giá trị xe/ngày</p>
 
           {histData.length > 0 ? (
             <div className="h-64 w-full">
@@ -171,13 +174,13 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({ rows, filters }) =
             </div>
           ) : (
             <div className="h-64 flex items-center justify-center text-xs text-slate-400 italic">
-              Không có giá trị AADT dương để vẽ phân phối.
+              Không có giá trị {filters.metric} dương để vẽ phân phối.
             </div>
           )}
 
           {droppedCount > 0 && (
             <div className="text-[10px] text-slate-400 mt-2">
-              Bỏ qua {droppedCount} bản ghi có AADT thiếu hoặc ≤ 0 (không vẽ được trên trục log).
+              Bỏ qua {droppedCount} bản ghi có {filters.metric} thiếu hoặc ≤ 0 (không vẽ được trên trục log).
             </div>
           )}
         </div>
@@ -185,9 +188,9 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({ rows, filters }) =
         {/* Osm Type Distribution */}
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
           <h3 className="text-sm font-bold text-slate-800 mb-1">
-            AADT theo osm_type · {titlePrefix}
+            {filters.metric} theo osm_type · {titlePrefix}
           </h3>
-          <p className="text-[11px] text-slate-400 mb-3">Giá trị AADT trung vị (Median) theo từng loại đường</p>
+          <p className="text-[11px] text-slate-400 mb-3">Giá trị {filters.metric} trung vị (Median) theo từng loại đường</p>
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -202,8 +205,8 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({ rows, filters }) =
                       return (
                         <div className="bg-slate-900 text-white text-xs p-2.5 rounded shadow-lg">
                           <div className="font-semibold text-blue-300">{d.osm_type}</div>
-                          <div>Median AADT: {d.median.toLocaleString()} xe/ngày</div>
-                          <div>Mean AADT: {d.mean.toLocaleString()} xe/ngày</div>
+                          <div>Median {filters.metric}: {d.median.toLocaleString()} xe/ngày</div>
+                          <div>Mean {filters.metric}: {d.mean.toLocaleString()} xe/ngày</div>
                           <div>Số bản ghi: {d.count.toLocaleString()}</div>
                         </div>
                       );

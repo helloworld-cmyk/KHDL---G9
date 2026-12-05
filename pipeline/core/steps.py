@@ -33,6 +33,7 @@ BuiltinStep = Callable[[RunContext], StepOutcome]
 # Tên bước mà bộ chạy cần nhận diện: định nghĩa cùng bảng bước để không trôi lệch.
 FETCH_STEP = "fetch"
 PUBLISH_STEP = "publish"
+TRAIN_STEP = "train"
 
 # Lệnh khởi động lại backend nấc 2A (in ra) và lệnh Docker nấc 2B (gọi thật).
 BACKEND_2A_COMMAND = "python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000"

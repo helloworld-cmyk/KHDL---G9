@@ -520,6 +520,41 @@ class NoNewDataTests(unittest.TestCase):
         self.assertEqual(summary["steps"][0]["status"], flow.StepStatus.SUCCESS)
         self.assertEqual(summary["steps"][1]["status"], flow.StepStatus.NOT_RUN)
 
+    def test_no_new_data_does_not_report_the_previous_model(self):
+        # The workspace is seeded with outputs/ml of the last release, train_summary.json included.
+        def fake_fetch(ctx: flow.RunContext):
+            ml = ctx.workspace / "outputs" / "ml"
+            ml.mkdir(parents=True, exist_ok=True)
+            (ml / "train_summary.json").write_text(
+                json.dumps({"promoted": True, "model_version": "hgb-old", "mae_new": 1.0}), encoding="utf-8"
+            )
+            ctx.raw_dir.mkdir(parents=True, exist_ok=True)
+            (ctx.raw_dir / "crawl_report.json").write_text(
+                json.dumps({"release": {"release": 1}, "no_new_data": True}), encoding="utf-8"
+            )
+            return 0, "no new data", "", 0.0
+
+        steps = [flow.Step(name="fetch", module=None, builtin=fake_fetch), fake_step("train", 0, "skip")]
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = run_with_steps(steps, Path(tmp), "R0")
+        self.assertEqual(summary["status"], flow.RunStatus.NO_NEW_DATA)
+        self.assertIsNone(summary["model"])
+
+    def test_model_is_reported_when_train_ran(self):
+        def fake_train(ctx: flow.RunContext):
+            ml = ctx.workspace / "outputs" / "ml"
+            ml.mkdir(parents=True, exist_ok=True)
+            (ml / "train_summary.json").write_text(
+                json.dumps({"promoted": False, "model_version": "hgb-new"}), encoding="utf-8"
+            )
+            return 0, "trained", "", 0.0
+
+        steps = [flow.Step(name="train", module=None, builtin=fake_train)]
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = run_with_steps(steps, Path(tmp), "R0")
+        self.assertEqual(summary["model"]["model_version"], "hgb-new")
+        self.assertTrue(summary["model"]["trained"])
+
 
 class WorkspacePruneTests(unittest.TestCase):
     def test_only_the_latest_failed_workspace_is_kept(self):
@@ -641,15 +676,18 @@ class PublishedSummaryTests(unittest.TestCase):
     "Sau publish, workspace đã chuyển sang releases/<release_id>: đọc tạo tác ở đó (3B.4)."
 
     def test_summary_reads_artifacts_from_release_after_publish(self):
+        def fake_train(ctx: flow.RunContext):
+            (ctx.workspace / "outputs" / "ml").mkdir(parents=True, exist_ok=True)
+            (ctx.workspace / "outputs" / "ml" / "train_summary.json").write_text(
+                json.dumps({"promoted": True, "model_version": "m1", "mae_new": 1.0, "mae_current": 1.2}),
+                encoding="utf-8",
+            )
+            return 0, "trained", "", 0.0
+
         def fake_publish(ctx: flow.RunContext):
             workspace = ctx.workspace
             (workspace / "harmonized_traffic_data").mkdir(parents=True, exist_ok=True)
             (workspace / "harmonized_traffic_data" / "traffic_clean.parquet").write_bytes(b"parquet")
-            (workspace / "outputs" / "ml").mkdir(parents=True, exist_ok=True)
-            (workspace / "outputs" / "ml" / "train_summary.json").write_text(
-                json.dumps({"promoted": True, "model_version": "m1", "mae_new": 1.0, "mae_current": 1.2}),
-                encoding="utf-8",
-            )
             (workspace / "quality_report.json").write_text(
                 json.dumps({"files_checked": 3, "files_rejected": 0, "problems": []}),
                 encoding="utf-8",
@@ -660,10 +698,11 @@ class PublishedSummaryTests(unittest.TestCase):
             os.utime(target)  # bảo đảm mtime không cũ hơn `since` của lần chạy
             return 0, "published\n", "", 0.0
 
-        step = flow.Step(name="publish", module=None, builtin=fake_publish)
+        steps = [flow.Step(name="train", module=None, builtin=fake_train),
+                 flow.Step(name="publish", module=None, builtin=fake_publish)]
         with tempfile.TemporaryDirectory() as tmp:
             data_dir = Path(tmp)
-            summary = run_with_steps([step], data_dir, "R0")
+            summary = run_with_steps(steps, data_dir, "R0")
 
             self.assertEqual(summary["release_id"], "R0")
             self.assertFalse((data_dir / "workspace" / "R0").exists())

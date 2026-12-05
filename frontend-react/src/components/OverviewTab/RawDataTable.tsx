@@ -3,6 +3,17 @@ import { TrafficRow } from '../../types';
 import { fmt } from '../../utils/formatters';
 import { ChevronDown, ChevronUp, Download, Search } from 'lucide-react';
 
+/** Rows whose id, road type, data kind or flow scope contain the term; null fields never match. */
+export function searchRows(rows: TrafficRow[], searchTerm: string): TrafficRow[] {
+  const term = searchTerm.trim().toLowerCase();
+  if (!term) return rows;
+  return rows.filter((r) =>
+    [r.location_id, r.osm_type, r.data_kind, r.flow_scope].some((field) =>
+      String(field ?? '').toLowerCase().includes(term)
+    )
+  );
+}
+
 interface RawDataTableProps {
   rows: TrafficRow[];
 }
@@ -13,17 +24,7 @@ export const RawDataTable: React.FC<RawDataTableProps> = ({ rows }) => {
   const [page, setPage] = useState(1);
   const pageSize = 15;
 
-  const filteredRows = useMemo(() => {
-    if (!searchTerm.trim()) return rows;
-    const term = searchTerm.toLowerCase();
-    return rows.filter(
-      (r) =>
-        r.location_id.toLowerCase().includes(term) ||
-        r.osm_type.toLowerCase().includes(term) ||
-        r.data_kind.toLowerCase().includes(term) ||
-        r.flow_scope.toLowerCase().includes(term)
-    );
-  }, [rows, searchTerm]);
+  const filteredRows = useMemo(() => searchRows(rows, searchTerm), [rows, searchTerm]);
 
   const totalPages = Math.ceil(filteredRows.length / pageSize) || 1;
   const currentRows = filteredRows.slice((page - 1) * pageSize, page * pageSize);

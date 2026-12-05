@@ -9,7 +9,7 @@ from ..ods import read_ods_sheets
 
 ID = 'd4_dft_veh0105'
 PATH = 'uk/dft_veh0105'
-NAME = 'DfT VEH0105 (Licensed cars at Q4 by local authority / London region)'
+NAME = 'DfT VEH0105 (Licensed private cars at Q4 by local authority / London region; company cars excluded)'
 VERSION = 'VEH0105 ODS'
 LICENSE = 'Open Government Licence v3.0'
 SOURCE_URL = 'https://www.gov.uk/government/statistical-data-sets/vehicle-licensing-statistics-data-tables'
@@ -61,9 +61,10 @@ def to_city_year(snapshot, cities):
     for row in raw[hdr_idx + 1:]:
         if len(row) < 7:
             continue
-        # Use only the aggregated Cars / Total Fuel / Total Keepership row so
-        # fuel and keepership sub-rows are never double-counted.
-        if row[1] != 'Cars' or row[2] != 'Total' or row[3] != 'Total':
+        # Cars / Total fuel / Private keepership only. Company cars are counted
+        # where the lease firm is registered, so fleets jump between LADs
+        # (Birmingham company cars 250k in 2019, 24k in 2020).
+        if row[1] != 'Cars' or row[2] != 'Total' or row[3] != 'Private':
             continue
         lad = row[5].strip()
         city = lad_to_city.get(lad)

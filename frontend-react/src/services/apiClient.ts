@@ -15,11 +15,13 @@ import {
   BottleneckStationFeature,
   BottleneckCutFeature,
   BottleneckNodeFeature,
+  QualityStationFeature,
+  QualityCityReview,
   CityContext,
   CityContextResponse,
   CityContextResult
 } from '../types';
-import { API_URL, HARD_LIMIT, DEFAULT_POINT_LIMIT } from '../config';
+import { API_URL, HARD_LIMIT, DEFAULT_POINT_LIMIT, NETWORK_EDGE_LIMIT } from '../config';
 import { MockApi, MockHttpError, getMockCityContext } from './mockData';
 import { dataFingerprint } from '../utils/formatters';
 
@@ -313,19 +315,20 @@ export const apiClient = {
   async eda(f: Record<string, any>): Promise<EdaItem[]> {
     const payload = await sendRequest('GET', '/stats/eda', {
       city: f.city,
-      metric_type: f.metric,
-      flow_scope: f.flow
+      metric_type: f.metric_type ?? f.metric,
+      flow_scope: f.flow_scope ?? f.flow
     });
     return extractData<EdaItem[]>(payload).data;
   },
 
   async temporal(f: Record<string, any>): Promise<TemporalItem[]> {
+    const metric = f.metric_type ?? f.metric;
     const payload = await sendRequest('GET', '/stats/temporal', {
       city: f.city,
-      metric_type: f.metric
+      metric_type: metric
     });
     const { data } = extractData<any[]>(payload);
-    return flattenTemporal(Array.isArray(data) ? data : [], f.metric);
+    return flattenTemporal(Array.isArray(data) ? data : [], metric);
   },
 
   async layer(name: 'clusters' | 'lisa' | 'graph', f: Record<string, any>, limit = DEFAULT_POINT_LIMIT): Promise<any[]> {
@@ -382,10 +385,10 @@ export const apiClient = {
   },
 
   /** F1 (7.8): mọi cạnh của mạng `drive`, kèm dự báo và khoảng 80% (CQR). */
-  async networkAadt(city: string, limit = DEFAULT_POINT_LIMIT): Promise<NetworkAadtResult> {
+  async networkAadt(city: string, limit = NETWORK_EDGE_LIMIT): Promise<NetworkAadtResult> {
     const payload = await sendRequest('GET', '/layers/network-aadt', {
       city,
-      limit: Math.min(limit, HARD_LIMIT)
+      limit: Math.min(limit, NETWORK_EDGE_LIMIT)
     });
     const features = extractFeatures<NetworkAadtFeature['properties']>(payload);
     return {
@@ -393,6 +396,30 @@ export const apiClient = {
       total: typeof payload?.total === 'number' ? payload.total : features.length,
       truncated: Boolean(payload?.truncated)
     };
+  },
+
+  /** F5 (7.1): trạm-năm của một thành phố kèm mức tin cậy và cờ cần kiểm tra. */
+  async qualityStations(params: {
+    city: string;
+    year?: number | null;
+    limit?: number;
+  }): Promise<{ features: QualityStationFeature[]; total: number; truncated: boolean }> {
+    const payload = await sendRequest('GET', '/quality/stations', {
+      city: params.city,
+      year: params.year ?? undefined,
+      limit: Math.min(params.limit ?? DEFAULT_POINT_LIMIT, HARD_LIMIT)
+    });
+    return {
+      features: extractFeatures(payload),
+      total: payload.total ?? 0,
+      truncated: Boolean(payload.truncated)
+    };
+  },
+
+  /** F5 (7.1): tóm tắt theo thành phố và năm (city_review.csv). */
+  async qualityCities(year?: number | null): Promise<QualityCityReview[]> {
+    const payload = await sendRequest('GET', '/quality/cities', { year: year ?? undefined });
+    return Array.isArray(payload?.data) ? payload.data : [];
   },
 
   /** F8 M1 (7.3): V/C ở trạm; `k` do người dùng chọn thì backend tính lại V/C và xếp hạng. */

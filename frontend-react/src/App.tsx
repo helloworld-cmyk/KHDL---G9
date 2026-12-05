@@ -18,9 +18,11 @@ import { QualityScreen } from './components/HealthTab/QualityScreen';
 import { BottleneckScreen } from './components/BottleneckTab/BottleneckScreen';
 import { PlacementScreen } from './components/PlacementTab/PlacementScreen';
 import { PlannedScreen } from './components/Screen/PlannedScreen';
+import { ErrorBoundary } from './components/Screen/ErrorBoundary';
 import { CityContextScreen } from './components/CityContextTab/CityContextScreen';
 import { RouteId, ROUTES, RouteIcon, RouteDef } from './utils/routing';
 import { useHashRoute } from './utils/useHashRoute';
+import { defaultMetric } from './utils/formatters';
 import {
   Activity,
   BarChart3,
@@ -60,7 +62,7 @@ const pickCity = (list: CityMeta[], preferred?: string | null): CityMeta | undef
 const cityToFilters = (c: CityMeta) => ({
   city: c.city,
   year: c.year_max,
-  metric: c.metric_types[0] || 'AADT',
+  metric: defaultMetric(c.metric_types),
 });
 
 const ROUTE_ICONS: Record<RouteIcon, React.ComponentType<{ className?: string }>> = {
@@ -179,12 +181,20 @@ export const App: React.FC = () => {
 
   // 2. Load traffic, eda, temporal data when filters change
   const loadSeq = useRef(0);
+  const loadedCity = useRef<string | null>(null);
   const loadData = useCallback(async () => {
     if (cities.length === 0) return;
     const seq = ++loadSeq.current;
     const isStale = () => seq !== loadSeq.current; // bỏ qua response của request cũ
     setIsLoadingData(true);
     setDataError(null);
+    if (loadedCity.current !== filters.city) {
+      // EDA và chuỗi theo năm đi theo thành phố: bỏ số của thành phố trước trong lúc tải
+      loadedCity.current = filters.city;
+      setEdaData(null);
+      setTemporalData(null);
+      setNotes({});
+    }
 
     const fPayload = {
       city: filters.city,
@@ -393,6 +403,7 @@ export const App: React.FC = () => {
               </nav>
             </div>
 
+            <ErrorBoundary resetKey={`${route}|${filters.city}|${filters.year}`}>
             {/* TAB: Tình trạng pipeline */}
             {route === 'pipeline' && <PipelineStatus health={health} />}
 
@@ -499,10 +510,10 @@ export const App: React.FC = () => {
                 <ChartsSection rows={trafficRows} filters={filters} />
 
                 {/* Team 2 EDA Table */}
-                <EdaStatsTable eda={edaData} note={notes.eda} />
+                <EdaStatsTable eda={edaData} note={notes.eda} loading={isLoadingData} />
 
                 {/* Team 3 Temporal Trends */}
-                <TemporalTrends temporal={temporalData} note={notes.temporal} filters={filters} />
+                <TemporalTrends temporal={temporalData} note={notes.temporal} filters={filters} loading={isLoadingData} />
 
                 {/* Raw Data Table */}
                 <RawDataTable rows={trafficRows} />
@@ -528,6 +539,7 @@ export const App: React.FC = () => {
                 />
               </div>
             )}
+            </ErrorBoundary>
           </main>
         </div>
       )}

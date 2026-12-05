@@ -49,7 +49,7 @@ DESCRIPTIONS = {
     ErrorCode.LOCATION_NOT_FOUND: "The location is not in the loaded data",
     ErrorCode.NOT_FOUND: "Unknown route or layer type",
     ErrorCode.METHOD_NOT_ALLOWED: "HTTP method not allowed on this route",
-    ErrorCode.LIMIT_TOO_LARGE: "limit is above the hard cap of 5000 records",
+    ErrorCode.LIMIT_TOO_LARGE: "limit is above the hard cap (5000 records; 30000 for /layers/network-aadt)",
     ErrorCode.INVALID_PREDICTION_INPUT: "Prediction body does not match the model input schema",
     ErrorCode.ARTIFACT_UNAVAILABLE: "A required output of another team is missing or invalid",
     ErrorCode.MODEL_NOT_LOADED: "The Team 6 model is not loaded",

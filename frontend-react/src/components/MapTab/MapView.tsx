@@ -4,6 +4,7 @@ import { MapLegend, NetworkAadtLegend, LISA_COLORS, CLUSTER_PAL } from './MapLeg
 import { apiClient } from '../../services/apiClient';
 import {
   NETWORK_LOW_CONFIDENCE_COLOR,
+  NETWORK_LOW_POINT_COLOR,
   NETWORK_OUT_OF_SCOPE_COLOR,
   geometryLines,
   isNetworkLowConfidenceType,
@@ -120,10 +121,14 @@ const networkTooltip = (p: NetworkAadtFeature['properties']): string => {
     coverage !== null
       ? `<br/><span style="color:#6d28d9">Khoảng kém tin cậy</span> — độ phủ spatial loại đường ${coverage.toFixed(1).replace('.', ',')}% &lt; 75%`
       : '';
+  const lowPoint = p.do_tin_cay_thap
+    ? '<br/><span style="color:#b45309">Dự báo kém tin cậy</span> — ở thành phố này loại đường hay có dự báo lệch khỏi khoảng 80%'
+    : '';
   return (
     `${head}<br/>Dự báo: <strong>${fmtNum(p.predicted_aadt)}</strong> xe/ngày` +
     `<br/>Khoảng 80%: ${fmtNum(p.q10)} – ${fmtNum(p.q90)}` +
-    lowConfidence
+    lowConfidence +
+    lowPoint
   );
 };
 
@@ -186,56 +191,44 @@ export const MapView: React.FC<MapViewProps> = ({
 
     async function loadLayers() {
       if (!filters || (!filters.show_cluster && !filters.show_lisa && !filters.show_graph)) {
+        // Tắt hết lớp thì bỏ luôn thông báo lỗi của lần tải trước.
         setEnrichedRows(rows);
+        setLayerError(null);
+        setIsLoadingLayers(false);
         return;
       }
 
       setIsLoadingLayers(true);
       setLayerError(null);
       let merged = [...rows];
+      const failed: string[] = [];
+      const wanted: Array<['clusters' | 'lisa' | 'graph', boolean | undefined]> = [
+        ['clusters', filters.show_cluster],
+        ['lisa', filters.show_lisa],
+        ['graph', filters.show_graph]
+      ];
 
-      try {
-        if (filters.show_cluster) {
-          const clusterFeats = await apiClient.layer('clusters', {
+      // Mỗi lớp tải riêng: một lớp lỗi (ví dụ thành phố không có LISA) không làm mất các lớp khác.
+      for (const [name, on] of wanted) {
+        if (!on) continue;
+        try {
+          const feats = await apiClient.layer(name, {
             city: filters.city,
             year: filters.year,
             limit: filters.limit
           });
-          const map = new Map(clusterFeats.map((c) => [c.location_id, c]));
+          const map = new Map(feats.map((f) => [f.location_id, f]));
           // the row's own fields win: layer properties (value, metric_type, flags) are AADT-only
           merged = merged.map((r) => ({ ...map.get(r.location_id), ...r }));
+        } catch (err: any) {
+          failed.push(`${name}: ${err?.message || 'Lỗi mạng'}`);
         }
+      }
 
-        if (filters.show_lisa) {
-          const lisaFeats = await apiClient.layer('lisa', {
-            city: filters.city,
-            year: filters.year,
-            limit: filters.limit
-          });
-          const map = new Map(lisaFeats.map((l) => [l.location_id, l]));
-          merged = merged.map((r) => ({ ...map.get(r.location_id), ...r }));
-        }
-
-        if (filters.show_graph) {
-          const graphFeats = await apiClient.layer('graph', {
-            city: filters.city,
-            year: filters.year,
-            limit: filters.limit
-          });
-          const map = new Map(graphFeats.map((g) => [g.location_id, g]));
-          merged = merged.map((r) => ({ ...map.get(r.location_id), ...r }));
-        }
-
-        if (!cancelled) {
-          setEnrichedRows(merged);
-        }
-      } catch (err: any) {
-        if (!cancelled) {
-          setLayerError(`Không tải được layer: ${err.message || 'Lỗi mạng'}`);
-          setEnrichedRows(rows);
-        }
-      } finally {
-        if (!cancelled) setIsLoadingLayers(false);
+      if (!cancelled) {
+        setEnrichedRows(merged);
+        setLayerError(failed.length ? `Không tải được layer ${failed.join('; ')}` : null);
+        setIsLoadingLayers(false);
       }
     }
 
@@ -270,7 +263,7 @@ export const MapView: React.FC<MapViewProps> = ({
     setSelectedEdge(null);
 
     apiClient
-      .networkAadt(filters.city, filters.limit)
+      .networkAadt(filters.city)
       .then((res) => {
         if (!cancelled) {
           setNetworkEdges(res.features);
@@ -291,13 +284,15 @@ export const MapView: React.FC<MapViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [networkOn, filters?.city, filters?.limit]);
+  }, [networkOn, filters?.city]);
 
   // Map DOM container
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const leafletMapRef = useRef<any>(null);
   const markersLayerRef = useRef<any>(null);
   const networkLayerRef = useRef<any>(null);
+  const networkSelectRef = useRef<any>(null);
+  const networkRendererRef = useRef<any>(null);
   const overlayLayerRef = useRef<any>(null);
   const tileLayerRef = useRef<any>(null);
   const lastCenterKeyRef = useRef<string>('');
@@ -359,6 +354,9 @@ export const MapView: React.FC<MapViewProps> = ({
 
       // Thứ tự chồng lớp: mạng đường F1 (dưới) → điểm trạm → lớp của màn hình (trên).
       networkLayerRef.current = L.layerGroup().addTo(map);
+      networkSelectRef.current = L.layerGroup().addTo(map);
+      // F1 draws up to 30k edges: one canvas instead of one SVG element per edge.
+      networkRendererRef.current = L.canvas({ padding: 0.5 });
       markersLayerRef.current = L.layerGroup().addTo(map);
       overlayLayerRef.current = L.layerGroup().addTo(map);
       leafletMapRef.current = map;
@@ -377,6 +375,8 @@ export const MapView: React.FC<MapViewProps> = ({
         leafletMapRef.current = null;
         markersLayerRef.current = null;
         networkLayerRef.current = null;
+        networkSelectRef.current = null;
+        networkRendererRef.current = null;
         overlayLayerRef.current = null;
         tileLayerRef.current = null;
       }
@@ -520,22 +520,24 @@ export const MapView: React.FC<MapViewProps> = ({
     if (!networkEdges || networkEdges.length === 0) return;
 
     const domain = networkDomain(networkEdges);
+    const renderer = networkRendererRef.current ?? undefined;
 
     for (const feature of networkEdges) {
       const p = feature.properties;
       const lines = geometryLines(feature.geometry);
       const inScope = p.trong_pham_vi && p.predicted_aadt != null;
       const color = inScope ? networkColor(p.predicted_aadt, domain) : NETWORK_OUT_OF_SCOPE_COLOR;
-      const selected = selectedEdge?.properties.edge_id === p.edge_id;
       // Loại đường có độ phủ spatial < 75% vẫn có dự báo nhưng khoảng kém tin cậy:
       // vẽ viền tím đứt nét dưới cạnh để khác cả cạnh thường lẫn cạnh xám ngoài phạm vi.
       const lowConfidence = inScope && isNetworkLowConfidenceType(p.osm_type);
+      const lowPoint = inScope && Boolean(p.do_tin_cay_thap);
 
       for (const positions of lines) {
         if (lowConfidence) {
           const casing = L.polyline(positions, {
+            renderer,
             color: NETWORK_LOW_CONFIDENCE_COLOR,
-            weight: selected ? 9 : 7,
+            weight: 7,
             opacity: 0.85,
             dashArray: '6 4',
             lineCap: 'round'
@@ -545,10 +547,12 @@ export const MapView: React.FC<MapViewProps> = ({
           group.addLayer(casing);
         }
 
+        // Cạnh do_tin_cay_thap giữ màu dự báo nhưng mảnh và mờ hơn, để không che các cạnh khác.
         const line = L.polyline(positions, {
-          color: selected ? '#0f172a' : color,
-          weight: selected ? 6 : inScope ? 3.5 : 2,
-          opacity: inScope ? 0.9 : 0.7,
+          renderer,
+          color,
+          weight: lowPoint ? 2 : inScope ? 3.5 : 2,
+          opacity: lowPoint ? 0.35 : inScope ? 0.9 : 0.7,
           dashArray: inScope ? undefined : '5 5',
           lineCap: 'round'
         });
@@ -557,7 +561,21 @@ export const MapView: React.FC<MapViewProps> = ({
         group.addLayer(line);
       }
     }
-  }, [networkEdges, selectedEdge?.properties.edge_id]);
+  }, [networkEdges]);
+
+  // Cạnh đang chọn vẽ ở lớp riêng phía trên: chọn cạnh không phải vẽ lại cả mạng.
+  useEffect(() => {
+    const L = (window as any).L;
+    const group = networkSelectRef.current;
+    if (!L || !group) return;
+    group.clearLayers();
+    if (!selectedEdge) return;
+    for (const positions of geometryLines(selectedEdge.geometry)) {
+      group.addLayer(
+        L.polyline(positions, { color: '#0f172a', weight: 6, opacity: 0.95, lineCap: 'round', interactive: false })
+      );
+    }
+  }, [selectedEdge]);
 
   // Vẽ lớp do màn hình tự dựng (F8): cạnh lát cắt trước, điểm ở trên.
   useEffect(() => {
