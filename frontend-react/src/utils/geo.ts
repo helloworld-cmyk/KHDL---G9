@@ -50,6 +50,8 @@ export const NETWORK_COVERAGE_PCT = 78.45;
 export const NETWORK_COVERAGE_THRESHOLD_PCT = 75;
 /** Màu viền của loại đường kém tin cậy; khác màu xám của cạnh ngoài phạm vi. */
 export const NETWORK_LOW_CONFIDENCE_COLOR = '#7c3aed';
+/** Viền của cạnh `do_tin_cay_thap` (dự báo điểm của loại đường hay lệch khỏi khoảng 80%). */
+export const NETWORK_LOW_POINT_COLOR = '#64748b';
 
 /**
  * Loại đường có độ phủ spatial dưới 75% (quyết định G2 của F1 ngày 28/11):

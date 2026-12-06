@@ -15,7 +15,7 @@ from assets.config import YEAR_END, YEAR_START
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # Contract and envelope metadata
-CONTRACT_VERSION = "1.7.0"
+CONTRACT_VERSION = "1.8.0"
 API_PREFIX = "/api/v1"
 API_VERSION = "v1"
 DATA_VERSION = "v2"  # version of the harmonized data layers (traffic_paper_v2 / traffic_clean)
@@ -26,6 +26,8 @@ YEAR_MIN = YEAR_START
 YEAR_MAX = YEAR_END
 DEFAULT_LIMIT = 5000
 MAX_LIMIT = 5000  # hard cap, applies to every geometry_mode
+# /layers/network-aadt only: a city has 10k-400k edges, the map draws them on a canvas.
+NETWORK_MAX_LIMIT = 30000
 COVERAGE_MIN_MONTHS = 9  # coverage_ok keeps months_covered is null or >= 9
 REQUEST_TIMEOUT_SECONDS = 10.0
 PIPELINE_RUNS_DEFAULT_LIMIT = 20
@@ -180,6 +182,7 @@ class Settings:
     cors_origins: tuple[str, ...] = field(default_factory=_cors_origins_from_env)
     s3: S3Settings | None = None
     pipeline_status_ttl: float = 10.0  # seconds a read of the pipeline status files is reused
+    release_poll_seconds: float = 0.0  # S3 only: how often current.json is checked for a new release; 0 = never
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -188,7 +191,13 @@ class Settings:
         data_root = os.environ.get("TEAM7_DATA_ROOT", "").strip()
         if s3 is not None and data_root:
             raise ValueError("set either S3_* (bucket serve) or TEAM7_DATA_ROOT (folder on disk), not both")
-        return cls(root=Path(data_root) if data_root else REPO_ROOT, s3=s3)
+        poll = os.environ.get("TEAM7_RELEASE_POLL_SECONDS", "").strip() or "30"
+        try:
+            release_poll_seconds = max(float(poll), 0.0)
+        except ValueError:
+            raise ValueError(f"TEAM7_RELEASE_POLL_SECONDS must be a number of seconds, got {poll!r}") from None
+        return cls(root=Path(data_root) if data_root else REPO_ROOT, s3=s3,
+                   release_poll_seconds=release_poll_seconds)
 
     def path(self, artifact: Artifact) -> Path:
         return self.root / artifact.path

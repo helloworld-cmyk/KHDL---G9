@@ -4,6 +4,8 @@ MinIO is replaced by moto (in-memory S3, no network); every object is FAKE data 
 fake_data.py / fake_model.py / fake_pipeline.py and the cache lives in pytest's tmp_path.
 """
 import json
+import time
+from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,6 +14,7 @@ from backend import storage
 from backend.config import REPO_ROOT, S3Settings, Settings
 from backend.loaders import RequiredDataError, file_sha256, load_store
 from backend.main import create_app
+from backend.services.release_watch import reload_if_changed
 from backend.tests.fake_data import FAKE_CITY, write_fake_root
 from backend.tests.fake_model import fake_bundle, fake_schema, write_fake_model
 from backend.tests.fake_pipeline import history_runs, status_files
@@ -21,7 +24,8 @@ moto = pytest.importorskip("moto")
 
 API = "/api/v1"
 RELEASE = "20261117T031500Z"
-ENV = ("S3_ENDPOINT", "S3_ACCESS_KEY", "S3_SECRET_KEY", "S3_BUCKET_SERVE", "TEAM7_CACHE_DIR", "TEAM7_DATA_ROOT")
+ENV = ("S3_ENDPOINT", "S3_ACCESS_KEY", "S3_SECRET_KEY", "S3_BUCKET_SERVE", "TEAM7_CACHE_DIR", "TEAM7_DATA_ROOT",
+       "TEAM7_RELEASE_POLL_SECONDS")
 
 
 @pytest.fixture
@@ -174,6 +178,53 @@ def test_bucket_lost_after_startup(bucket, s3_settings, release_root):
     assert traffic.status_code == 200
 
 
+def _app_serving(s3_settings):
+    app = create_app(s3_settings, load_data=False)
+    app.state.store = load_store(s3_settings)
+    return app
+
+
+def test_new_pointer_is_served_without_restart(bucket, s3_settings, release_root):
+    publish(bucket, release_root, release_id="20261116T031500Z")
+    app = _app_serving(s3_settings)
+    source = storage.S3Source(s3_settings.s3)
+    assert reload_if_changed(app, source) is False
+    publish(bucket, release_root, release_id=RELEASE)
+    assert reload_if_changed(app, source) is True
+    assert app.state.store.release.release_id == RELEASE
+    assert reload_if_changed(app, source) is False
+
+
+def test_release_that_cannot_load_keeps_the_old_one(bucket, s3_settings, release_root):
+    publish(bucket, release_root, release_id="20261116T031500Z")
+    app = _app_serving(s3_settings)
+    publish(bucket, release_root, release_id=RELEASE, data_version="0" * 12, dataset_version="0" * 64)
+    source = storage.S3Source(s3_settings.s3)
+    assert reload_if_changed(app, source) is False
+    assert app.state.store.release.release_id == "20261116T031500Z"
+    # the broken release is not loaded again on the next poll
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("backend.services.release_watch.load_store",
+                      lambda settings: pytest.fail("broken release loaded again"))
+        assert reload_if_changed(app, source) is False
+    # a new pointer is tried again
+    publish(bucket, release_root, release_id="20261118T031500Z")
+    assert reload_if_changed(app, source) is True
+    assert app.state.store.release.release_id == "20261118T031500Z"
+
+
+def test_running_server_picks_up_a_publish(bucket, s3_settings, release_root):
+    publish(bucket, release_root, release_id="20261116T031500Z")
+    with TestClient(create_app(replace(s3_settings, release_poll_seconds=0.05))) as client:
+        publish(bucket, release_root, release_id=RELEASE)
+        deadline = time.monotonic() + 10
+        while client.app.state.store.release.release_id != RELEASE and time.monotonic() < deadline:
+            time.sleep(0.05)
+        served = client.app.state.store.release.release_id
+        health = client.get(f"{API}/health")
+    assert served == RELEASE and health.status_code == 200
+
+
 def test_client_targets_minio_with_path_style():
     client = storage.make_client(S3Settings(endpoint="http://minio:9000", access_key="a", secret_key="b"))
     assert client.meta.endpoint_url == "http://minio:9000"
@@ -217,5 +268,14 @@ def test_s3_variables_select_bucket_serve(clean_env, tmp_path):
 def test_incomplete_or_conflicting_variables_are_refused(clean_env, variables):
     for name, value in variables.items():
         clean_env.setenv(name, value)
+    with pytest.raises(ValueError):
+        Settings.from_env()
+
+
+def test_release_poll_interval_from_the_environment(clean_env):
+    assert Settings.from_env().release_poll_seconds == 30.0
+    clean_env.setenv("TEAM7_RELEASE_POLL_SECONDS", "0")
+    assert Settings.from_env().release_poll_seconds == 0.0
+    clean_env.setenv("TEAM7_RELEASE_POLL_SECONDS", "soon")
     with pytest.raises(ValueError):
         Settings.from_env()

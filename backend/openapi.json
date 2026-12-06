@@ -3,7 +3,7 @@
   "info": {
     "title": "KHDL Team 7 Traffic API",
     "description": "Read-only API over the harmonized traffic data (Team 1) and the outputs of Teams 2-6, served from the release that current.json of MinIO bucket `serve` points to (plan v3.2) or from a folder on disk. Every traffic value is in vehicles_per_day; missing values are null, never 0. Endpoints marked PROVISIONAL follow the Team 7 spec until the owning team delivers its format.",
-    "version": "1.7.0"
+    "version": "1.8.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -249,7 +249,7 @@
             }
           },
           "413": {
-            "description": "`limit_too_large`: limit is above the hard cap of 5000 records",
+            "description": "`limit_too_large`: limit is above the hard cap (5000 records; 30000 for /layers/network-aadt)",
             "content": {
               "application/json": {
                 "schema": {
@@ -478,7 +478,7 @@
           "layers"
         ],
         "summary": "F1: predicted AADT with 80% interval on every edge of the road network (PROVISIONAL)",
-        "description": "outputs/network_aadt/<city>.parquet (plan 7.8), one feature per edge sorted by edge_id. Edges of road types with too few counters have trong_pham_vi=false and null predictions. bbox keeps the edges whose geometry overlaps it.",
+        "description": "outputs/network_aadt/<city>.parquet (plan 7.8), one feature per edge, highest predicted_aadt first (ties by edge_id), out-of-scope edges last, so a limit keeps the main roads. Edges of road types with too few counters have trong_pham_vi=false and null predictions. bbox keeps the edges whose geometry overlaps it.",
         "operationId": "network_aadt_api_v1_layers_network_aadt_get",
         "parameters": [
           {
@@ -517,11 +517,11 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "description": "1..5000",
+              "description": "1..30000",
               "default": 5000,
               "title": "Limit"
             },
-            "description": "1..5000"
+            "description": "1..30000"
           }
         ],
         "responses": {
@@ -556,7 +556,7 @@
             }
           },
           "413": {
-            "description": "`limit_too_large`: limit is above the hard cap of 5000 records",
+            "description": "`limit_too_large`: limit is above the hard cap (5000 records; 30000 for /layers/network-aadt)",
             "content": {
               "application/json": {
                 "schema": {
@@ -713,7 +713,7 @@
             }
           },
           "413": {
-            "description": "`limit_too_large`: limit is above the hard cap of 5000 records",
+            "description": "`limit_too_large`: limit is above the hard cap (5000 records; 30000 for /layers/network-aadt)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1002,7 +1002,7 @@
             }
           },
           "413": {
-            "description": "`limit_too_large`: limit is above the hard cap of 5000 records",
+            "description": "`limit_too_large`: limit is above the hard cap (5000 records; 30000 for /layers/network-aadt)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1265,7 +1265,7 @@
             }
           },
           "413": {
-            "description": "`limit_too_large`: limit is above the hard cap of 5000 records",
+            "description": "`limit_too_large`: limit is above the hard cap (5000 records; 30000 for /layers/network-aadt)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1373,7 +1373,7 @@
             }
           },
           "413": {
-            "description": "`limit_too_large`: limit is above the hard cap of 5000 records",
+            "description": "`limit_too_large`: limit is above the hard cap (5000 records; 30000 for /layers/network-aadt)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1461,7 +1461,7 @@
             }
           },
           "413": {
-            "description": "`limit_too_large`: limit is above the hard cap of 5000 records",
+            "description": "`limit_too_large`: limit is above the hard cap (5000 records; 30000 for /layers/network-aadt)",
             "content": {
               "application/json": {
                 "schema": {
@@ -4690,6 +4690,12 @@
             "title": "Khoang Kem Tin Cay",
             "description": "true: in-scope edge of a road type whose 80% interval covers under 75% in the spatial check (service, trunk_link, primary_link; PREREG_F1 amendment 2026-11-28), shown as a less reliable interval. Always false outside the model scope"
           },
+          "do_tin_cay_thap": {
+            "type": "boolean",
+            "title": "Do Tin Cay Thap",
+            "description": "true: in-scope edge of a road type where, in this city, more than 5% of the points fell outside [q10, q90] before they were clipped into it (PREREG_F1 amendment 2026-12-05). False when the artifact has no such column",
+            "default": false
+          },
           "predicted_aadt": {
             "anyOf": [
               {
@@ -4700,7 +4706,7 @@
               }
             ],
             "title": "Predicted Aadt",
-            "description": "vehicles/day; null outside the model scope"
+            "description": "vehicles/day, clipped into [q10, q90]; null outside the model scope"
           },
           "q10": {
             "anyOf": [

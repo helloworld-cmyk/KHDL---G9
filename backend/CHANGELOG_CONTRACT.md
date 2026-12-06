@@ -2,6 +2,14 @@
 
 Mọi thay đổi trường, mã lỗi hay hành vi của API đều ghi ở đây kèm phiên bản. Không đổi response mà không ghi changelog. Phiên bản contract nằm ở `CONTRACT_VERSION` trong `backend/config.py` và ở `info.version` của `backend/openapi.json`.
 
+## 1.8.0 (2026-12-05): lớp F1 vẽ được trên bản đồ
+
+- **`/layers/network-aadt` đổi thứ tự:** cạnh có `predicted_aadt` cao trước (bằng nhau thì theo `edge_id`), cạnh ngoài phạm vi model (`predicted_aadt = null`) xếp cuối. Trước đây xếp theo `edge_id`, nên `limit` giữ lại một phần mạng gần như ngẫu nhiên; nay `limit` giữ các đường chính.
+- **Trần `limit` riêng của `/layers/network-aadt` là 30.000** (`config.NETWORK_MAX_LIMIT`); một thành phố có từ khoảng 10 nghìn tới 400 nghìn cạnh. Mọi endpoint khác giữ trần 5.000. Vượt trần vẫn trả 413 `limit_too_large`, `details.max_limit` là trần của endpoint đó.
+- **Hình học:** `assets.f1_network` nay ghi cột `geometry` (WKB, EPSG:4326) của cạnh N0, nên `geometry` của mỗi feature có giá trị thay cho `null`. Reader giải mã WKB theo cả mảng (London 384.551 cạnh: khoảng 3,5 giây thay cho 20 giây).
+- **Trường mới `do_tin_cay_thap` (boolean)** trên mỗi cạnh của `/layers/network-aadt`: `true` khi cạnh trong phạm vi model và thuộc loại đường mà, ở thành phố đó, hơn 5% dự báo điểm nằm ngoài [q10, q90] trước khi bị ép vào khoảng (Sửa đổi 5/12 của `PREREG_F1.md`). File F1 cũ không có cột này: trả `false`. `predicted_aadt` nay luôn nằm trong [q10, q90].
+- Phiên bản contract: 1.8.0.
+
 ## 1.7.0 (2026-11-30): tích hợp F8 M3 (`/bottleneck/nodes`)
 
 Theo HG-4.1 (kế hoạch chi tiết, việc tới 1/12): `/bottleneck/nodes` phục vụ `outputs/bottleneck/nodes.parquet` của release tối 1/12 (bước `network_aadt` chạy `assets.f8_m3`, MI-5.3). Response không đổi trường.

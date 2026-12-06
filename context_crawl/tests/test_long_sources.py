@@ -168,15 +168,19 @@ class LongSourcesTest(unittest.TestCase):
         ods_path = self.dir / uk_dft_veh.FILE
         rows = [
             ['Units', 'BodyType', 'Fuel', 'Keepership', 'ONS Sort', 'ONS Code', 'Region/LA', '2019 Q4', '2020 Q1'],
-            ['Thousands', 'Cars', 'Total', 'Total', '01', 'E12000007', 'London', 2600.5, 2500.0],
-            ['Thousands', 'Cars', 'Petrol', 'Total', '02', 'E12000007', 'London', 1500.0, 1400.0],
-            ['Thousands', 'Cars', 'Total', 'Total', '03', 'E08000003', 'Manchester', 180.2, 175.0],
+            ['Thousands', 'Cars', 'Total', 'Total', '01', 'E12000007', 'London', 2900.0, 2800.0],
+            ['Thousands', 'Cars', 'Total', 'Private', '01', 'E12000007', 'London', 2600.5, 2500.0],
+            ['Thousands', 'Cars', 'Total', 'Company', '01', 'E12000007', 'London', 299.5, 300.0],
+            ['Thousands', 'Cars', 'Petrol', 'Private', '02', 'E12000007', 'London', 1500.0, 1400.0],
+            ['Thousands', 'Cars', 'Total', 'Total', '03', 'E08000003', 'Manchester', 430.2, 175.0],
+            ['Thousands', 'Cars', 'Total', 'Private', '03', 'E08000003', 'Manchester', 180.2, 175.0],
         ]
         _write_ods(ods_path, {'VEH0105': rows})
         out = uk_dft_veh.to_city_year(self.dir, self.cities).set_index(['city', 'year'])
         self.assertEqual(out.loc[('London', 2019), 'cars_stock'], 2600500)
         self.assertEqual(out.loc[('London', 2019), 'vehicles_scope'], 'city')
         self.assertEqual(out.loc[('Manchester', 2019), 'vehicles_scope'], 'uk_lad')
+        self.assertEqual(out.loc[('Manchester', 2019), 'cars_stock'], 180200)  # Private, not Total
         self.assertNotIn(('London', 2020), out.index)  # Q1 ignored, only Q4 kept
 
     def test_eurostat_pop_consistent_scope_and_aliases(self):

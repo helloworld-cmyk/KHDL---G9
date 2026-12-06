@@ -872,8 +872,9 @@ export const MockApi = {
     const trafficRes = this.traffic({ city, year: 2024, metric_type, flow_scope, limit: 5000 });
     const groups: Record<string, TrafficRow[]> = {};
     for (const r of trafficRes.data) {
-      if (!groups[r.osm_type]) groups[r.osm_type] = [];
-      groups[r.osm_type].push(r);
+      const key = r.osm_type ?? 'unknown';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(r);
     }
 
     const items: EdaItem[] = [];

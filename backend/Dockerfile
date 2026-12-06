@@ -11,12 +11,14 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 # Root requirements first, then the backend's own file (it does not repeat pandas, geopandas,
-# scikit-learn, joblib). scikit-learn stays 1.7.0: the backend refuses a model saved with another
-# version, and outputs/ml/model_pipeline.joblib is saved with 1.7.0.
+# scikit-learn, joblib). The constraints pin the numeric stack to uv.lock, as CI tests it and the
+# pipeline image trains the model with it; scikit-learn stays 1.7.0 because the backend refuses a
+# model saved with another version.
 COPY requirements.txt ./requirements.txt
 COPY backend/requirements.txt ./backend/requirements.txt
-RUN python -m pip install -r requirements.txt "scikit-learn==1.7.0" \
- && python -m pip install -r backend/requirements.txt
+COPY docker/requirements/backend-constraints.txt ./backend-constraints.txt
+RUN python -m pip install -r requirements.txt -c backend-constraints.txt \
+ && python -m pip install -r backend/requirements.txt -c backend-constraints.txt
 
 # backend/config.py reads YEAR_START, YEAR_END from assets/config.py; nothing else of assets/ is used.
 COPY assets/__init__.py assets/config.py ./assets/

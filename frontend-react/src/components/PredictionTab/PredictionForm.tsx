@@ -32,7 +32,12 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({ cities, health }
 
         // Prepopulate default form values
         const initialData: Record<string, any> = {};
-        const firstCity = cities[0]?.city || 'London';
+        // The model only accepts the cities of its schema; /cities lists every city.
+        const allowedCities = s.fields?.city?.allowed;
+        const firstCity =
+          (allowedCities ? cities.find((c) => allowedCities.includes(c.city))?.city : cities[0]?.city) ||
+          allowedCities?.[0] ||
+          'London';
         initialData.city = firstCity;
         const cMeta = cities.find((c) => c.city === firstCity);
         const center = cMeta?.center || [-0.1276, 51.5072];
@@ -97,7 +102,7 @@ export const PredictionForm: React.FC<PredictionFormProps> = ({ cities, health }
     if (isNowMissing) {
       setFormData((prev) => ({ ...prev, [key]: null }));
     } else {
-      setFormData((prev) => ({ ...prev, [key]: 0 }));
+      setFormData((prev) => ({ ...prev, [key]: schema?.fields?.[key]?.min ?? 0 }));
     }
   };
 

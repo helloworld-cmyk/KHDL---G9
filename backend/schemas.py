@@ -579,7 +579,12 @@ class NetworkAadtProperties(ApiModel):
                                                  "under 75% in the spatial check (service, trunk_link, primary_link; "
                                                  "PREREG_F1 amendment 2026-11-28), shown as a less reliable interval. "
                                                  "Always false outside the model scope")
-    predicted_aadt: NullableFloat = Field(description="vehicles/day; null outside the model scope")
+    do_tin_cay_thap: bool = Field(False, description="true: in-scope edge of a road type where, in this city, more "
+                                                    "than 5% of the points fell outside [q10, q90] before they were "
+                                                    "clipped into it (PREREG_F1 amendment 2026-12-05). False when the "
+                                                    "artifact has no such column")
+    predicted_aadt: NullableFloat = Field(description="vehicles/day, clipped into [q10, q90]; null outside the "
+                                                      "model scope")
     q10: NullableFloat = Field(description="Lower bound of the 80% interval (CQR)")
     q90: NullableFloat = Field(description="Upper bound of the 80% interval (CQR)")
     model_version: str | None

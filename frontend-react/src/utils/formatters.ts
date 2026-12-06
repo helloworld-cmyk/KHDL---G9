@@ -71,3 +71,9 @@ export function capabilityOk(caps: any, name: string, defaultValue = true): bool
 export function dataFingerprint(health: any): string | null {
   return health?.data_fingerprint || health?.data_version || null;
 }
+
+/** Chỉ số mặc định khi chọn thành phố: AADT nếu có, nếu không thì chỉ số đầu tiên. */
+export function defaultMetric(metricTypes: string[] | undefined): string {
+  if (!metricTypes || metricTypes.length === 0) return 'AADT';
+  return metricTypes.includes('AADT') ? 'AADT' : metricTypes[0];
+}

@@ -80,6 +80,27 @@ export interface RankedStation {
   reason: string;
 }
 
+/**
+ * Một trạm có một dòng cho mỗi chỉ số (AADT, AAWT); giữ đúng một chỉ số để không đếm trùng trạm.
+ * Chỉ số đang chọn không có trong F8 thì dùng AADT, rồi tới chỉ số đầu tiên có mặt.
+ */
+export function stationsForMetric(
+  features: BottleneckStationFeature[],
+  metric: string | null | undefined
+): { metric: string | null; features: BottleneckStationFeature[] } {
+  const available = new Set(features.map((f) => f.properties.metric_type));
+  const chosen =
+    metric && available.has(metric)
+      ? metric
+      : available.has('AADT')
+        ? 'AADT'
+        : (features[0]?.properties.metric_type ?? null);
+  return {
+    metric: chosen,
+    features: features.filter((f) => f.properties.metric_type === chosen)
+  };
+}
+
 /** Xếp hạng theo V/C dùng (g có thể đổi thứ hạng), lấy `limit` dòng đầu. */
 export function rankStations(
   features: BottleneckStationFeature[],

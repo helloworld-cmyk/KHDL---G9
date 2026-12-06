@@ -196,12 +196,19 @@ def load_capacity_table(path: Path):
     return s_map, lanes_map
 
 
+# Đoạn chỉ dành cho xe buýt: xe thường không đi, nên không ghép trạm (M1) và không đưa vào
+# lát cắt (M2, M2b) hay đường dẫn vào nút (M3). Sửa đổi PREREG_F8 ngày 5/12.
+BUS_ONLY_TYPES = frozenset({"busway", "bus_guideway"})
+
+
 def load_edges(network_dir: Path, city: str) -> gpd.GeoDataFrame | None:
-    """Đọc cạnh N0 của một thành phố; trả ``None`` nếu chưa có file."""
+    """Đọc cạnh N0 của một thành phố, bỏ đoạn chỉ cho xe buýt; trả ``None`` nếu chưa có file."""
     path = network_dir / f"{city.lower()}_edges.parquet"
     if not path.exists():
         return None
-    return gpd.read_parquet(path)
+    edges = gpd.read_parquet(path)
+    bus_only = edges["osm_type"].astype("string").str.lower().isin(BUS_ONLY_TYPES).fillna(False)
+    return edges.loc[~bus_only.to_numpy(dtype=bool)].reset_index(drop=True)
 
 
 def signal_node_ids(network_dir: Path, city: str) -> set:
@@ -811,11 +818,29 @@ def river_zone_nodes(nodes: pd.DataFrame, river):
 
 def directional_capacity(edges: gpd.GeoDataFrame, s_map: dict, lanes_map: dict,
                          city_medians: dict) -> pd.DataFrame:
-    """Khả năng theo hướng cho mỗi cạnh: ``cap_f`` (u→v) và ``cap_b`` (v→u)."""
+    """Khả năng theo hướng cho mỗi cạnh: ``cap_f`` (u→v) và ``cap_b`` (v→u).
+
+    osmnx lưu mỗi đường hai chiều thành hai dòng ``(u, v)`` và ``(v, u)``. Dòng có dòng ngược
+    (``has_reverse``) chỉ góp ``cap_f`` theo chiều của chính nó; ``merged_arcs`` bỏ ``cap_b`` của
+    nó, nếu không mỗi chiều bị tính hai lần (sửa đổi PREREG_F8 ngày 5/12). ``lanes:forward`` và
+    ``lanes:backward`` theo hướng vẽ con đường trong OSM, mà N0 không cho biết dòng nào bị đảo,
+    nên với các cặp này mỗi chiều lấy nửa tổng số làn.
+    """
     osm = edges["osm_type"].astype("string").str.lower()
     s_lane = osm.map(lambda value: s_map.get(value, DEFAULT_S_VPH)
-                     if pd.notna(value) else DEFAULT_S_VPH).astype(float)
+                     if pd.notna(value) else DEFAULT_S_VPH).astype(float).to_numpy()
     forward, backward, _, _, _ = directional_lanes(edges, lanes_map, city_medians)
+    forward = np.asarray(forward, dtype=float)
+    backward = np.asarray(backward, dtype=float)
+    u = edges["u"].to_numpy()
+    v = edges["v"].to_numpy()
+    pairs = set(zip(u.tolist(), v.tolist()))
+    has_reverse = np.fromiter(((b, a) in pairs for a, b in zip(u.tolist(), v.tolist())),
+                              dtype=bool, count=len(edges))
+    oneway = pd.Series(edges["oneway"]).astype("boolean").fillna(False).to_numpy(dtype=bool)
+    twin = has_reverse & ~oneway
+    half = (forward + backward) / 2.0
+    forward = np.where(twin, half, forward)
     return pd.DataFrame({
         "edge_id": edges["edge_id"].to_numpy(),
         "u": edges["u"].to_numpy(),
@@ -823,16 +848,24 @@ def directional_capacity(edges: gpd.GeoDataFrame, s_map: dict, lanes_map: dict,
         "osm_type": edges["osm_type"].to_numpy(),
         "bridge": edges["bridge"].to_numpy(),
         "tunnel": edges["tunnel"].to_numpy(),
-        "cap_f": (forward * s_lane).to_numpy(dtype=float),
-        "cap_b": (backward * s_lane).to_numpy(dtype=float),
+        "cap_f": forward * s_lane,
+        "cap_b": backward * s_lane,
+        "has_reverse": has_reverse,
     })
 
 
 def merged_arcs(dcap: pd.DataFrame) -> dict:
-    """Gộp cạnh song song theo ``(u, v)``, cộng khả năng; giữ danh sách cạnh gốc."""
+    """Gộp cạnh song song theo ``(u, v)``, cộng khả năng; giữ danh sách cạnh gốc.
+
+    Chiều ngược ``(v, u)`` chỉ sinh từ ``cap_b`` khi N0 không có sẵn dòng ``(v, u)``.
+    """
     arcs: dict = {}
-    for row in dcap.itertuples(index=False):
-        for a, b, cap in ((row.u, row.v, row.cap_f), (row.v, row.u, row.cap_b)):
+    has_reverse = dcap["has_reverse"] if "has_reverse" in dcap else pd.Series(False, index=dcap.index)
+    for row, reverse_listed in zip(dcap.itertuples(index=False), has_reverse.to_numpy(dtype=bool)):
+        directions = [(row.u, row.v, row.cap_f)]
+        if not reverse_listed:
+            directions.append((row.v, row.u, row.cap_b))
+        for a, b, cap in directions:
             if not (cap > 0):
                 continue
             entry = arcs.setdefault((a, b), {"cap": 0.0, "members": []})
@@ -1005,7 +1038,8 @@ def build_cuts(network_dir: Path, centers: dict, rivers: dict, cities: list,
                         "node_id": member["node_id"], "osm_type": member["osm_type"],
                         "bridge": member["bridge"], "tunnel": member["tunnel"],
                         "capacity_vph": float(member["capacity_vph"]),
-                        "has_counter": bool(has_counter),
+                        # Ngoài phạm vi M1 thì không biết cạnh có máy hay không: để trống.
+                        "has_counter": None if no_counter else bool(has_counter),
                         "observed_peak_vph": float(peak) if pd.notna(peak) else np.nan,
                         "data_version": data_version, "geometry": geometry,
                     })
@@ -1028,6 +1062,7 @@ def build_cuts(network_dir: Path, centers: dict, rivers: dict, cities: list,
     # Giữ ``n_co_may`` là số nguyên (0, 6, …) và để trống (NA) cho thành phố ngoài
     # phạm vi M1, thay vì ép thành float và in ``0.000000``.
     summary["n_co_may"] = summary["n_co_may"].astype("Int64")
+    cuts["has_counter"] = cuts["has_counter"].astype("boolean")
     return cuts, summary
 
 

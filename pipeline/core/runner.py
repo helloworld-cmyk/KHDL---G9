@@ -32,8 +32,8 @@ from ..utils import format_run_id, format_time, last_line, utc_now
 from .context import RunContext
 from .executor import execute_step, run_command, step_skip_reason
 from .protocols import CommandRunner
-from .steps import FETCH_STEP, PUBLISH_STEP, Step, build_steps
-from .workspace import prepare_workspace
+from .steps import FETCH_STEP, PUBLISH_STEP, TRAIN_STEP, Step, build_steps
+from .workspace import prepare_workspace, prune_workspaces
 
 StepFactory = Callable[[], list[Step]]
 
@@ -124,6 +124,9 @@ class PipelineRunner:
         write_artifacts(data_dir, summary)
         push_status(data_dir)
         self._report(summary, workspace, data_dir)
+        removed = prune_workspaces(data_dir)
+        if removed:
+            _print(f"removed workspace: {', '.join(removed)}")
         return summary
 
     @staticmethod
@@ -254,6 +257,12 @@ class PipelineRunner:
         release_id: str | None,
     ) -> dict:
         parquet = artifacts / ctx.parquet.relative_to(ctx.workspace)
+        # The workspace starts with outputs/ml of the last release (3B.3), so train_summary.json
+        # is there even when this run never trained; `model` is null unless train ran here.
+        trained = any(
+            record["name"] == TRAIN_STEP and record["status"] == StepStatus.SUCCESS
+            for record in step_run.records
+        )
         return {
             "run_id": run_id,
             "started_at": format_time(start),
@@ -267,7 +276,7 @@ class PipelineRunner:
             "new_data": new_data_rows(ctx.raw_dir),
             "quality": quality_object(artifacts),
             "data": data_object(parquet),
-            "model": model_object(artifacts),
+            "model": model_object(artifacts) if trained else None,
         }
 
     @staticmethod

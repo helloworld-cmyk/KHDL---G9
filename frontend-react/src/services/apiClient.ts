@@ -15,11 +15,13 @@ import {
   BottleneckStationFeature,
   BottleneckCutFeature,
   BottleneckNodeFeature,
+  QualityStationFeature,
+  QualityCityReview,
   CityContext,
   CityContextResponse,
   CityContextResult
 } from '../types';
-import { API_URL, HARD_LIMIT, DEFAULT_POINT_LIMIT } from '../config';
+import { API_URL, HARD_LIMIT, DEFAULT_POINT_LIMIT, NETWORK_EDGE_LIMIT } from '../config';
 import { MockApi, MockHttpError, getMockCityContext } from './mockData';
 import { dataFingerprint } from '../utils/formatters';
 
@@ -221,6 +223,34 @@ async function sendRequest<T = any>(
   );
 }
 
+/**
+ * /stats/temporal returns one series per metric with `points[]` (TemporalSeries in openapi.json);
+ * the dashboard draws one row per year. Rows that are already flat (mock data) pass through.
+ */
+export function flattenTemporal(items: any[], metric?: string): TemporalItem[] {
+  if (!items.some((s) => s && Array.isArray(s.points))) return items as TemporalItem[];
+  const series = items.filter((s) => s && Array.isArray(s.points) && (!metric || s.metric_type === metric));
+  // the city-level series (no station, no direction), whole_road first when several remain
+  const cityLevel = series.filter((s) => s.location_id == null && s.direction == null);
+  const pool = cityLevel.length ? cityLevel : series;
+  const chosen = pool.find((s) => s.flow_scope === 'whole_road') || pool[0];
+  if (!chosen) return [];
+  return chosen.points
+    .filter((p: any) => p && typeof p.year === 'number')
+    .sort((a: any, b: any) => a.year - b.year)
+    .map((p: any) => ({
+      city: chosen.city,
+      metric_type: chosen.metric_type,
+      year: p.year,
+      n_locations: p.n_locations ?? undefined,
+      median_value: p.value ?? undefined,
+      base_year_index: p.base_year_index ?? undefined,
+      trend: chosen.trend ?? undefined,
+      theil_sen_slope: chosen.theil_sen_slope ?? undefined,
+      quality_flag: chosen.quality_flags ?? null
+    }));
+}
+
 function extractData<T = any>(payload: any): { data: T; meta: Record<string, any> } {
   if (!payload || typeof payload !== 'object' || !('data' in payload)) {
     throw new ApiError('internal_error', "Response thiếu trường 'data' theo hợp đồng API");
@@ -272,7 +302,7 @@ export const apiClient = {
     for (const r of data) {
       if (typeof r.quality_flags === 'string') {
         r.quality_flags = r.quality_flags
-          .split(',')
+          .split(/[;,]/) // DATA_DICTIONARY: flags are joined with ';'
           .map((x) => x.trim())
           .filter(Boolean);
       } else if (!Array.isArray(r.quality_flags)) {
@@ -285,18 +315,20 @@ export const apiClient = {
   async eda(f: Record<string, any>): Promise<EdaItem[]> {
     const payload = await sendRequest('GET', '/stats/eda', {
       city: f.city,
-      metric_type: f.metric,
-      flow_scope: f.flow
+      metric_type: f.metric_type ?? f.metric,
+      flow_scope: f.flow_scope ?? f.flow
     });
     return extractData<EdaItem[]>(payload).data;
   },
 
   async temporal(f: Record<string, any>): Promise<TemporalItem[]> {
+    const metric = f.metric_type ?? f.metric;
     const payload = await sendRequest('GET', '/stats/temporal', {
       city: f.city,
-      metric_type: f.metric
+      metric_type: metric
     });
-    return extractData<TemporalItem[]>(payload).data;
+    const { data } = extractData<any[]>(payload);
+    return flattenTemporal(Array.isArray(data) ? data : [], metric);
   },
 
   async layer(name: 'clusters' | 'lisa' | 'graph', f: Record<string, any>, limit = DEFAULT_POINT_LIMIT): Promise<any[]> {
@@ -353,10 +385,10 @@ export const apiClient = {
   },
 
   /** F1 (7.8): mọi cạnh của mạng `drive`, kèm dự báo và khoảng 80% (CQR). */
-  async networkAadt(city: string, limit = DEFAULT_POINT_LIMIT): Promise<NetworkAadtResult> {
+  async networkAadt(city: string, limit = NETWORK_EDGE_LIMIT): Promise<NetworkAadtResult> {
     const payload = await sendRequest('GET', '/layers/network-aadt', {
       city,
-      limit: Math.min(limit, HARD_LIMIT)
+      limit: Math.min(limit, NETWORK_EDGE_LIMIT)
     });
     const features = extractFeatures<NetworkAadtFeature['properties']>(payload);
     return {
@@ -364,6 +396,30 @@ export const apiClient = {
       total: typeof payload?.total === 'number' ? payload.total : features.length,
       truncated: Boolean(payload?.truncated)
     };
+  },
+
+  /** F5 (7.1): trạm-năm của một thành phố kèm mức tin cậy và cờ cần kiểm tra. */
+  async qualityStations(params: {
+    city: string;
+    year?: number | null;
+    limit?: number;
+  }): Promise<{ features: QualityStationFeature[]; total: number; truncated: boolean }> {
+    const payload = await sendRequest('GET', '/quality/stations', {
+      city: params.city,
+      year: params.year ?? undefined,
+      limit: Math.min(params.limit ?? DEFAULT_POINT_LIMIT, HARD_LIMIT)
+    });
+    return {
+      features: extractFeatures(payload),
+      total: payload.total ?? 0,
+      truncated: Boolean(payload.truncated)
+    };
+  },
+
+  /** F5 (7.1): tóm tắt theo thành phố và năm (city_review.csv). */
+  async qualityCities(year?: number | null): Promise<QualityCityReview[]> {
+    const payload = await sendRequest('GET', '/quality/cities', { year: year ?? undefined });
+    return Array.isArray(payload?.data) ? payload.data : [];
   },
 
   /** F8 M1 (7.3): V/C ở trạm; `k` do người dùng chọn thì backend tính lại V/C và xếp hạng. */
@@ -419,11 +475,9 @@ export const apiClient = {
   /**
    * TI-3.2: GET /api/v1/context/cities?city=<city>
    *
-   * Fallback tự động:
-   *   - Mock mode → trả mock ngay, usedFallback = true, fallbackReason = 'mock_mode'
-   *   - HTTP 503  → backend chưa nối city_context, trả mock + usedFallback = true
-   *   - Lỗi mạng / timeout → trả mock + usedFallback = true
-   *   - Thành phố không có mock → data = null
+   *   - Mock mode → trả mock, usedFallback = true, fallbackReason = 'mock_mode'
+   *   - Backend thật mà lỗi (503, mạng, timeout, …) → data = null kèm lý do; không thay bằng
+   *     số mẫu, để màn hình không hiện số giả như số thật.
    *
    * Không bao giờ throw: màn hình không bao giờ crash vì thiếu dữ liệu.
    */
@@ -447,8 +501,7 @@ export const apiClient = {
           : err?.code === 'connection' ? 'network_error'
             : err?.name === 'AbortError' ? 'timeout'
               : `http_${err?.status ?? 'unknown'}`;
-      const mock = getMockCityContext(city);
-      return { data: mock, usedFallback: true, fallbackReason: reason };
+      return { data: null, usedFallback: true, fallbackReason: reason };
     }
   }
 };

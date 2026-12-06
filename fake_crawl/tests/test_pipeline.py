@@ -13,7 +13,7 @@ from urllib.request import urlopen
 
 from fake_crawl.catalog import Catalog, RELEASES
 from traffic_crawl.common import canonical, fingerprint, safe_path, write_bytes, write_json
-from traffic_crawl.crawler import Client, crawl_records
+from traffic_crawl.crawler import Client, acquire_lock, crawl_records
 from traffic_crawl.parser import parse_raw
 from fake_crawl.server import ReplayServer
 
@@ -253,8 +253,11 @@ class PipelineTests(unittest.TestCase):
         for relative in ('../file','/absolute','C:/file','a/../../file','a\\b','file:ads'):
             with self.assertRaises(ValueError):safe_path(self.root,relative)
         with self.assertRaises(ValueError):self.client('urls').url('https://outside.example/file')
-        state=self.root/'state';state.mkdir();(state/'crawler.lock').write_text('occupied')
-        with self.assertRaises(ValueError):crawl_records(self.client('locked'),state_dir=state)
+        # A crawler that is running holds the OS lock; a second crawl on the same state is refused.
+        state=self.root/'state';state.mkdir();held=acquire_lock(state/'crawler.lock')
+        try:
+            with self.assertRaises(ValueError):crawl_records(self.client('locked'),state_dir=state)
+        finally:held.close()
 
     def test_cli_contract_in_subprocess(self):
         self.release()

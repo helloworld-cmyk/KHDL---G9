@@ -70,7 +70,7 @@ Backend chọn nơi đọc dữ liệu theo biến môi trường:
 
 Thiếu bucket hay `current.json`, không kết nối được MinIO, hoặc con trỏ sai: server không khởi động, và log nêu rõ lý do.
 
-**Đổi release (publish mới hoặc rollback):** pipeline đổi `current.json` rồi khởi động lại backend. Backend không có endpoint để nạp lại dữ liệu.
+**Đổi release (publish mới hoặc rollback):** pipeline đổi `current.json`. Backend đọc lại `current.json` mỗi `TEAM7_RELEASE_POLL_SECONDS` giây (mặc định 30, `0` để tắt); khi `release_id` đổi, release mới được nạp ở luồng nền rồi thay release cũ, nạp lỗi thì giữ release cũ. Đọc từ đĩa thì vẫn phải khởi động lại backend.
 
 **`pipeline_run.json` và `pipeline_history.jsonl`:** nằm ở gốc bucket (hoặc gốc thư mục dữ liệu khi đọc từ đĩa). Hai file này được đọc khi có request, cache 10 giây, nên `/health` và `/pipeline/runs` cập nhật được cả những lần chạy lỗi, vốn không khởi động lại backend.
 

@@ -6,6 +6,7 @@ from unittest.mock import patch
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import shapely
 from shapely.geometry import LineString
 
 from assets import f1_network
@@ -54,11 +55,15 @@ class F1NetworkTests(unittest.TestCase):
             with patch.object(f1_network, "predict_intervals", side_effect=fake_predict):
                 result = f1_network.predict_city("Vienna", network, output, bundle)
 
-            self.assertEqual(result.columns.tolist(), f1_network.OUTPUT_COLUMNS)
+            self.assertEqual(result.columns.tolist(),
+                             [*f1_network.OUTPUT_COLUMNS, f1_network.LOW_CONFIDENCE_COLUMN,
+                              f1_network.GEOMETRY_COLUMN])
             self.assertEqual(result["edge_id"].tolist(), ["1_2_0", "2_3_0"])
             self.assertTrue(result.loc[1, ["predicted_aadt", "q10", "q90"]].isna().all())
             persisted = pd.read_parquet(output / "vienna.parquet")
             self.assertEqual(len(persisted), 2)
+            lines = shapely.from_wkb(persisted["geometry"].to_numpy())
+            self.assertTrue(lines[0].equals(self.edges().geometry.iloc[0]))
 
     def test_large_city_predictions_keep_edge_order_and_values_across_batches(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -81,6 +86,21 @@ class F1NetworkTests(unittest.TestCase):
 
             self.assertEqual([len(call.args[1]) for call in predict.call_args_list], [1, 1])
             pd.testing.assert_frame_equal(actual, expected)
+
+    def test_points_are_clipped_and_noisy_road_types_flagged(self):
+        out = pd.DataFrame({
+            "osm_type": ["residential"] * 4 + ["primary"] * 2 + ["service"],
+            "trong_pham_vi": [True] * 6 + [False],
+            "predicted_aadt": [9000.0, 500.0, 600.0, 700.0, 5000.0, 6000.0, np.nan],
+            "q10": [400.0] * 4 + [4000.0, 4000.0, np.nan],
+            "q90": [1000.0] * 4 + [8000.0, 8000.0, np.nan],
+        })
+        # residential: 1 of 4 points outside its interval (25% > 5%) -> flagged; primary: none
+        self.assertEqual(f1_network.low_confidence_groups(out).tolist(),
+                         [True, True, True, True, False, False, False])
+        clipped = out["predicted_aadt"].clip(lower=out["q10"], upper=out["q90"])
+        self.assertEqual(clipped.iloc[0], 1000.0)
+        self.assertTrue(np.isnan(clipped.iloc[6]))
 
     def test_rejects_duplicate_edge_ids(self):
         edges = self.edges()

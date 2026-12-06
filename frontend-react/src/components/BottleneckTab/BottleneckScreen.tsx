@@ -21,6 +21,7 @@ import {
   K_MIN,
   TOP_BOTTLENECKS,
   rankStations,
+  stationsForMetric,
   vcColor,
   vcSummary,
   vcValues
@@ -237,10 +238,16 @@ export const BottleneckScreen: React.FC<BottleneckScreenProps> = ({
     };
   }, [city, refreshKey, capOk, nodesOk]);
 
-  const summary = useMemo(() => vcSummary(stations ?? [], g), [stations, g]);
+  // Mỗi trạm có một dòng AADT và một dòng AAWT; chỉ giữ chỉ số đang chọn để không đếm trùng.
+  const metricView = useMemo(
+    () => stationsForMetric(stations ?? [], filters.metric),
+    [stations, filters.metric]
+  );
+  const metricStations = metricView.features;
+  const summary = useMemo(() => vcSummary(metricStations, g), [metricStations, g]);
   const ranked = useMemo(
-    () => rankStations(stations ?? [], g, TOP_BOTTLENECKS),
-    [stations, g]
+    () => rankStations(metricStations, g, TOP_BOTTLENECKS),
+    [metricStations, g]
   );
 
   const hiddenNodes = useMemo(
@@ -291,7 +298,7 @@ export const BottleneckScreen: React.FC<BottleneckScreenProps> = ({
     const points: NonNullable<MapOverlay['points']> = [];
     const lines: NonNullable<MapOverlay['lines']> = [];
 
-    for (const f of stations ?? []) {
+    for (const f of metricStations) {
       const p = f.properties;
       if (p.lon === null || p.lat === null) continue;
       const vc = vcValues(p, g);
@@ -363,7 +370,7 @@ export const BottleneckScreen: React.FC<BottleneckScreenProps> = ({
     }
 
     return { points, lines };
-  }, [stations, visibleCuts, hiddenNodes, showHiddenNodes, g, selectedId]);
+  }, [metricStations, visibleCuts, hiddenNodes, showHiddenNodes, g, selectedId]);
 
   const resetSliders = () => {
     setK(K_DEFAULT);
@@ -529,11 +536,11 @@ export const BottleneckScreen: React.FC<BottleneckScreenProps> = ({
                   Bản đồ V/C và lát cắt nhỏ nhất
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Trạm trong năm {year}; cạnh và nút thuộc lát cắt được tô đậm, không phụ thuộc năm.
+                  Trạm trong năm {year}, chỉ số {metricView.metric ?? '—'}; cạnh và nút thuộc lát cắt được tô đậm, không phụ thuộc năm.
                 </p>
               </div>
               <span className="text-[11px] text-slate-500">
-                {stationsLoading ? 'Đang tải V/C…' : `${fmtInt(stations?.length ?? 0)} trạm trên bản đồ`}
+                {stationsLoading ? 'Đang tải V/C…' : `${fmtInt(metricStations.length)} trạm trên bản đồ`}
               </span>
             </div>
 
@@ -673,7 +680,7 @@ export const BottleneckScreen: React.FC<BottleneckScreenProps> = ({
                 </p>
               </div>
               <span className="text-[11px] text-slate-500">
-                Hiện {ranked.length}/{fmtInt(stations?.length ?? 0)} trạm
+                Hiện {ranked.length}/{fmtInt(metricStations.length)} trạm
               </span>
             </div>
 

@@ -209,15 +209,21 @@ def wkb_geometry(frame: pd.DataFrame) -> np.ndarray:
     """`geometry` as WKB (GeoParquet or plain parquet, EPSG:4326) -> shapely geometries."""
     raw = frame["geometry"].astype(object).to_numpy()
     out = np.full(len(raw), None, dtype=object)
-    for index, value in enumerate(raw):
-        if _missing(value):
-            continue
-        if not isinstance(value, (bytes, bytearray, memoryview)):
+    known = np.fromiter((not _missing(value) for value in raw), dtype=bool, count=len(raw))
+    for index in np.flatnonzero(known):
+        if not isinstance(raw[index], (bytes, bytearray, memoryview)):
             raise ValueError(f"row {index}: geometry must be WKB bytes (EPSG:4326)")
-        try:
-            out[index] = shapely.from_wkb(bytes(value))
-        except (GEOSException, TypeError, ValueError) as exc:
-            raise ValueError(f"row {index}: geometry is not valid WKB ({exc})") from None
+    values = np.array([bytes(value) for value in raw[known]], dtype=object)
+    try:
+        # One vectorised call: decoding row by row takes ~20 s for London's 384k F1 edges.
+        out[known] = shapely.from_wkb(values)
+    except (GEOSException, TypeError, ValueError):
+        for index in np.flatnonzero(known):  # find the bad row for the message
+            try:
+                shapely.from_wkb(bytes(raw[index]))
+            except (GEOSException, TypeError, ValueError) as exc:
+                raise ValueError(f"row {index}: geometry is not valid WKB ({exc})") from None
+        raise
     bounds = shapely.bounds(out)
     outside = ~np.isnan(bounds[:, 0]) & ((bounds[:, [0, 2]] < -180).any(axis=1) | (bounds[:, [0, 2]] > 180).any(axis=1)
                                          | (bounds[:, [1, 3]] < -90).any(axis=1) | (bounds[:, [1, 3]] > 90).any(axis=1))
@@ -307,6 +313,9 @@ def read_network_aadt(folder: Path, context: ReaderContext) -> dict[str, pd.Data
                 "predicted_aadt": number(frame, "predicted_aadt", 0), "q10": number(frame, "q10", 0),
                 "q90": number(frame, "q90", 0), "model_version": text(frame, "model_version", nullable=True),
             })
+            # Optional (PREREG_F1, 5/12): files written before it have no column, read as false.
+            table["do_tin_cay_thap"] = (flag(frame, "do_tin_cay_thap", nullable=False)
+                                        if "do_tin_cay_thap" in frame.columns else False)
             table["khoang_kem_tin_cay"] = (table["trong_pham_vi"].astype(bool)
                                            & table["osm_type"].isin(NETWORK_AADT_WEAK_INTERVAL_OSM_TYPES))
             table[GEOMETRY] = (wkb_geometry(frame) if "geometry" in frame.columns
@@ -315,7 +324,11 @@ def read_network_aadt(folder: Path, context: ReaderContext) -> dict[str, pd.Data
             raise type(exc)(f"{path.name}: {exc}") from None
         if path.stem.casefold() in out:
             raise ValueError(f"two files for city {path.stem!r}")
-        out[path.stem.casefold()] = table.sort_values("edge_id", kind="mergesort").reset_index(drop=True)
+        # Highest prediction first so that a limit keeps the main roads; out-of-scope edges (null) last.
+        out[path.stem.casefold()] = (table.sort_values("edge_id", kind="mergesort")
+                                     .sort_values("predicted_aadt", ascending=False, kind="mergesort",
+                                                  na_position="last")
+                                     .reset_index(drop=True))
     if not out:
         raise ArtifactNotFound(f"no <city>.parquet named after a city of traffic_clean "
                                f"(found {[p.name for p in paths]})")

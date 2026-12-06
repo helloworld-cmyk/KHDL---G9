@@ -17,7 +17,12 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ rows, cityMeta, filters }) =
   const uniqueLocations = new Set(rows.map((r) => r.location_id)).size;
 
   // Calculate median & mean AADT
-  const values = rows.map((r) => Number(r.value)).filter((v) => !Number.isNaN(v)).sort((a, b) => a - b);
+  // Number(null) is 0, so missing values are dropped before converting
+  const values = rows
+    .filter((r) => r.value !== null && r.value !== undefined)
+    .map((r) => Number(r.value))
+    .filter((v) => Number.isFinite(v))
+    .sort((a, b) => a - b);
   const sum = values.reduce((acc, v) => acc + v, 0);
   const mean = values.length > 0 ? sum / values.length : 0;
   let median = 0;
@@ -77,7 +82,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ rows, cityMeta, filters }) =
 
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs hover:border-slate-300 transition">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-xs font-semibold">Median AADT</span>
+            <span className="text-xs font-semibold">Median {filters.metric}</span>
             <Activity className="w-4 h-4 text-violet-500" />
           </div>
           <div className="text-2xl font-bold text-slate-900">{fmt(median)}</div>
@@ -86,7 +91,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ rows, cityMeta, filters }) =
 
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs hover:border-slate-300 transition">
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-xs font-semibold">Mean AADT</span>
+            <span className="text-xs font-semibold">Mean {filters.metric}</span>
             <Activity className="w-4 h-4 text-indigo-500" />
           </div>
           <div className="text-2xl font-bold text-slate-900">{fmt(mean)}</div>

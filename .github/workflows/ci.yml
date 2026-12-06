@@ -51,6 +51,9 @@ jobs:
       - name: fake_crawl tests (unittest)
         run: uv run --no-sync python -m unittest discover -s fake_crawl/tests -v
 
+      - name: Pipeline, assets and crawler tests (pytest)
+        run: uv run --no-sync python -m pytest pipeline/tests assets/tests context_crawl/tests traffic_crawl/tests
+
       - name: Set up Node 22
         uses: actions/setup-node@v4
         with:

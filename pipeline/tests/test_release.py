@@ -171,6 +171,18 @@ def test_ack_failure_keeps_the_release_served(client, data_dir, caplog):
     assert "next run will select these sources again" in caplog.text
 
 
+def test_retention_failure_keeps_the_run_published(client, data_dir, monkeypatch, caplog):
+    make_workspace(data_dir, RUN)
+
+    def broken(*args):
+        raise PermissionError("releases/old is in use")
+
+    monkeypatch.setattr(release, "apply_retention", broken)
+    message = publish(data_dir, RUN, ack=lambda d, r: None)
+    assert message.endswith("retention failed") and read(client, "current.json")["release_id"] == RUN
+    assert "old releases are removed by the next publish" in caplog.text
+
+
 def test_without_minio_the_release_stays_on_disk_and_push_sends_it(client, data_dir, monkeypatch):
     make_workspace(data_dir, RUN)
     monkeypatch.delenv("S3_ENDPOINT")

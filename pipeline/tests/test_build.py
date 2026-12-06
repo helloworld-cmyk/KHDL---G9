@@ -64,6 +64,12 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(self.run_build(), 0)
         self.assertEqual(sha256(output / build.CLEAN_FILE), first)
 
+        # Same layer 2 as `python -m assets.build_dataset` on the merged file.
+        from assets.build_dataset import build as build_layer2, read_merged
+
+        offline = build_layer2(read_merged(output / build.MERGED_FILE))
+        self.assertTrue(clean.drop(columns="geometry").equals(offline.drop(columns="geometry")[clean.columns.drop("geometry")]))
+
     def test_missing_workspace_fails(self):
         self.assertNotEqual(build.main(["--data-dir", str(self.data_dir), "--run-id", "none"]), 0)
 

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import joblib
+import numpy as np
 import pandas as pd
 
 from assets.f1_cqr import DEFAULT_OUTPUT_DIR, predict_intervals
@@ -24,6 +25,13 @@ OUTPUT_COLUMNS = [
     "edge_id", "osm_type", "trong_pham_vi", "predicted_aadt", "q10", "q90",
     "model_version", "data_version",
 ]
+# Edge line as WKB in EPSG:4326, so the backend can draw the layer without N0.
+GEOMETRY_COLUMN = "geometry"
+# PREREG_F1, amendment of 5/12: the point model and the quantile models are fitted apart, so the
+# point can fall outside [q10, q90]. A road type of a city where more than this share of in-scope
+# edges does so is flagged do_tin_cay_thap, and every point is clipped into its interval.
+LOW_CONFIDENCE_COLUMN = "do_tin_cay_thap"
+LOW_CONFIDENCE_SHARE = 0.05
 FEATURE_COLUMNS = [
     "city", "year", "direction", "flow_scope", "osm_type", "osm_lanes",
     "osm_maxspeed", "lon", "lat", "osm_oneway_implied",
@@ -58,6 +66,16 @@ def edge_features(edges: gpd.GeoDataFrame, city: str) -> pd.DataFrame:
     }, index=edges.index)[FEATURE_COLUMNS]
 
 
+def low_confidence_groups(out: pd.DataFrame) -> np.ndarray:
+    """True for in-scope edges of a road type whose points fall outside [q10, q90] on more than
+    LOW_CONFIDENCE_SHARE of its in-scope edges (checked before clipping)."""
+    in_scope = out["trong_pham_vi"].fillna(False).astype(bool)
+    outside = (out["predicted_aadt"] < out["q10"]) | (out["predicted_aadt"] > out["q90"])
+    share = outside[in_scope].groupby(out.loc[in_scope, "osm_type"]).mean()
+    flagged = set(share[share > LOW_CONFIDENCE_SHARE].index)
+    return (in_scope & out["osm_type"].isin(flagged)).to_numpy(dtype=bool)
+
+
 def predict_city(city: str, network_dir: Path, output_dir: Path,
                  bundle: dict) -> pd.DataFrame:
     """Create one output row per N0 edge, leaving unsupported classes null."""
@@ -78,6 +96,9 @@ def predict_city(city: str, network_dir: Path, output_dir: Path,
         "osm_type": features["osm_type"].to_numpy(),
         **{col: predictions[col].to_numpy() for col in OUTPUT_COLUMNS[2:]},
     })[OUTPUT_COLUMNS]
+    out[LOW_CONFIDENCE_COLUMN] = low_confidence_groups(out)
+    out["predicted_aadt"] = out["predicted_aadt"].clip(lower=out["q10"], upper=out["q90"])
+    out[GEOMETRY_COLUMN] = edges.geometry.to_crs(4326).to_wkb().to_numpy()
     if len(out) != len(edges) or out["edge_id"].duplicated().any():
         raise AssertionError("F1 output must contain exactly one row per unique N0 edge")
     unsupported = ~out["trong_pham_vi"].fillna(False)

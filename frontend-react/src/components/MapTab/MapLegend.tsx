@@ -4,6 +4,7 @@ import {
   NETWORK_COVERAGE_PCT,
   NETWORK_COVERAGE_THRESHOLD_PCT,
   NETWORK_LOW_CONFIDENCE_COLOR,
+  NETWORK_LOW_POINT_COLOR,
   NETWORK_LOW_CONFIDENCE_COVERAGE,
   NETWORK_LOW_CONFIDENCE_TYPES
 } from '../../utils/geo';
@@ -140,6 +141,17 @@ export const NetworkAadtLegend: React.FC<{
       <span>
         Loại đường <strong>khoảng kém tin cậy</strong> (độ phủ &lt;{' '}
         {NETWORK_COVERAGE_THRESHOLD_PCT}%): {NETWORK_LOW_CONFIDENCE_TYPES.join(', ')}
+      </span>
+    </div>
+
+    <div className="mt-1 flex items-start gap-1.5 text-[10px] text-slate-600">
+      <span
+        className="mt-1 inline-block h-0 w-6 flex-shrink-0 border-t-2 opacity-40"
+        style={{ borderColor: NETWORK_LOW_POINT_COLOR }}
+      />
+      <span>
+        <strong>Dự báo kém tin cậy</strong>: loại đường mà ở thành phố này hơn 5% dự báo lệch khỏi
+        khoảng 80%; vẽ mảnh và mờ, giá trị đã ép vào khoảng
       </span>
     </div>
 

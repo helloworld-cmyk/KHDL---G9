@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query
 
 from . import model_response
-from ..config import DEFAULT_LIMIT, MAX_LIMIT, Settings
+from ..config import DEFAULT_LIMIT, MAX_LIMIT, NETWORK_MAX_LIMIT, Settings
 from ..errors import ErrorCode, error_responses
 from ..loaders import DataStore, get_settings, get_store
 from ..schemas import GeometryMode, LayerResponse, LayerType, NetworkAadtResponse
@@ -19,7 +19,8 @@ router = APIRouter(tags=["layers"])
 @router.get(
     "/layers/network-aadt", response_model=NetworkAadtResponse,
     summary="F1: predicted AADT with 80% interval on every edge of the road network (PROVISIONAL)",
-    description="outputs/network_aadt/<city>.parquet (plan 7.8), one feature per edge sorted by edge_id. "
+    description="outputs/network_aadt/<city>.parquet (plan 7.8), one feature per edge, highest predicted_aadt "
+                "first (ties by edge_id), out-of-scope edges last, so a limit keeps the main roads. "
                 "Edges of road types with too few counters have trong_pham_vi=false and null predictions. "
                 "bbox keeps the edges whose geometry overlaps it.",
     responses=error_responses(ErrorCode.INVALID_FILTER, ErrorCode.CITY_NOT_FOUND, ErrorCode.NOT_FOUND,
@@ -28,7 +29,7 @@ router = APIRouter(tags=["layers"])
 def network_aadt(
     city: Annotated[str, Query(examples=["Vienna"])],
     bbox: Annotated[str | None, Query(description="min_lon,min_lat,max_lon,max_lat (EPSG:4326)")] = None,
-    limit: Annotated[int, Query(description=f"1..{MAX_LIMIT}")] = DEFAULT_LIMIT,
+    limit: Annotated[int, Query(description=f"1..{NETWORK_MAX_LIMIT}")] = DEFAULT_LIMIT,
     store: DataStore = Depends(get_store),
 ):
     return model_response(get_network_aadt(store, city, bbox, limit))

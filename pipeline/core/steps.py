@@ -33,6 +33,7 @@ BuiltinStep = Callable[[RunContext], StepOutcome]
 # Tên bước mà bộ chạy cần nhận diện: định nghĩa cùng bảng bước để không trôi lệch.
 FETCH_STEP = "fetch"
 PUBLISH_STEP = "publish"
+TRAIN_STEP = "train"
 
 # Lệnh khởi động lại backend nấc 2A (in ra) và lệnh Docker nấc 2B (gọi thật).
 BACKEND_2A_COMMAND = "python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000"
@@ -123,9 +124,11 @@ def _restart_backend_docker() -> StepOutcome:
             timeout=step_timeout(),
         )
     except FileNotFoundError:
-        # Máy không có Docker (2B chạy ngoài Compose): reload không thực hiện được
-        # nên ghi ``skipped`` kèm lý do, không làm hỏng cả lần chạy đã publish xong.
-        reason = f"không có docker, in lệnh khởi động lại backend: {BACKEND_2A_COMMAND}"
+        # Không có Docker (chạy ngoài Compose, hoặc trong container pipeline): backend
+        # đọc bucket serve tự nạp release mới khi current.json đổi
+        # (TEAM7_RELEASE_POLL_SECONDS); backend đọc thư mục thì phải khởi động lại.
+        reason = ("không có docker; backend đọc bucket serve tự nạp release mới, "
+                  f"backend đọc thư mục thì khởi động lại: {BACKEND_2A_COMMAND}")
         return _reload_skip(reason, "", "", round(time.monotonic() - start, 1))
     except subprocess.TimeoutExpired as exc:
         timeout = step_timeout()
@@ -300,6 +303,22 @@ def _f8_m3_command(ctx: RunContext) -> list[str]:
     ]
 
 
+# Thành phố có chuỗi lưu lượng nhiều năm, để G1 của D3, D4, D1b, D5 tính trên đúng tập đó.
+CITY_INDEX = REPO_ROOT / "outputs" / "drivers" / "chi_so_thanh_pho_nam.csv"
+
+
+def _city_context_command(ctx: RunContext) -> list[str]:
+    command = [
+        sys.executable, "-m", "context_crawl", "build",
+        "--external", str(ctx.data_dir / "external"),
+        "--input", str(ctx.parquet),
+        "--output", str(ctx.workspace / "outputs" / "context" / "city_year_context.csv"),
+    ]
+    if CITY_INDEX.is_file():
+        command.extend(["--series", str(CITY_INDEX)])
+    return command
+
+
 def build_steps() -> list[Step]:
     """Các bước theo thứ tự ở 3B.3 (bước 0 ``init`` là lệnh riêng)."""
     py = sys.executable
@@ -353,16 +372,7 @@ def build_steps() -> list[Step]:
                 "--run-id", c.run_id,
             ],
         ),
-        Step(
-            "city_context",
-            "context_crawl",
-            command=lambda c: [
-                py, "-m", "context_crawl", "build",
-                "--external", str(c.data_dir / "external"),
-                "--input", str(c.parquet),
-                "--output", str(c.workspace / "outputs" / "context" / "city_year_context.csv"),
-            ],
-        ),
+        Step("city_context", "context_crawl", command=_city_context_command),
         _analysis_step("station_review", "assets.station_review", "--input", "outputs/quality"),
         _analysis_step("eda", "assets.eda", "--input", "outputs/eda"),
         _analysis_step("temporal", "assets.temporal", "--input", "outputs/temporal"),

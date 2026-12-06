@@ -15,7 +15,7 @@ export const DataDiagnostics: React.FC<DataDiagnosticsProps> = ({ rows, filters,
   const stats = useMemo(() => {
     if (rows.length === 0) return null;
 
-    const values = rows.map((r) => Number(r.value));
+    const values = rows.map((r) => (r.value === null || r.value === undefined ? NaN : Number(r.value)));
     const nullOrNan = values.filter((v) => Number.isNaN(v)).length;
     const lteZero = values.filter((v) => !Number.isNaN(v) && v <= 0).length;
     const gtZero = values.filter((v) => !Number.isNaN(v) && v > 0).length;

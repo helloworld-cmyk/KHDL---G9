@@ -16,15 +16,17 @@ interface TemporalTrendsProps {
   temporal: TemporalItem[] | null;
   note?: [string, string] | null;
   filters: FilterState;
+  loading?: boolean;
 }
 
-export const TemporalTrends: React.FC<TemporalTrendsProps> = ({ temporal, note, filters }) => {
+export const TemporalTrends: React.FC<TemporalTrendsProps> = ({ temporal, note, filters, loading }) => {
   // Find all numeric columns in temporal data
   const numericColumns = useMemo(() => {
     if (!temporal || temporal.length === 0) return [];
     const first = temporal[0];
+    // per-year columns only: the slope is one number for the whole series
     return Object.keys(first).filter(
-      (k) => k !== 'year' && typeof first[k] === 'number'
+      (k) => k !== 'year' && k !== 'theil_sen_slope' && typeof first[k] === 'number'
     );
   }, [temporal]);
 
@@ -62,7 +64,9 @@ export const TemporalTrends: React.FC<TemporalTrendsProps> = ({ temporal, note, 
         )}
       </div>
 
-      {note ? (
+      {loading && !temporal && !note ? (
+        <div className="text-xs text-slate-400 italic py-4 text-center">Đang tải…</div>
+      ) : note ? (
         <div className="bg-blue-50 border border-blue-200 text-blue-800 p-3 rounded-lg text-xs flex items-center space-x-2">
           <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0" />
           <span>
@@ -115,7 +119,7 @@ export const TemporalTrends: React.FC<TemporalTrendsProps> = ({ temporal, note, 
                 <tr>
                   <th className="py-2 px-3 font-semibold">Năm</th>
                   <th className="py-2 px-3 font-semibold text-right">Locations</th>
-                  <th className="py-2 px-3 font-semibold text-right">Median AADT</th>
+                  <th className="py-2 px-3 font-semibold text-right">Median {filters.metric}</th>
                   <th className="py-2 px-3 font-semibold text-right">Base Year Index</th>
                   <th className="py-2 px-3 font-semibold text-right">Theil-Sen Slope</th>
                   <th className="py-2 px-3 font-semibold">Quality Flag</th>

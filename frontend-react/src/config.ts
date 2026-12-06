@@ -2,6 +2,8 @@ export const API_URL = import.meta.env.VITE_TEAM7_API_URL || '/api/v1';
 export const EXPECTED_UNIT = 'vehicles_per_day';
 export const HARD_LIMIT = 5000;
 export const DEFAULT_POINT_LIMIT = 5000;
+// F1 /layers/network-aadt has its own cap (contract 1.8.0); the API sends main roads first.
+export const NETWORK_EDGE_LIMIT = 30000;
 export const MISSING_TEXT = 'Chưa rõ (Missing)';
 
 export const FLOW_SCOPES = [
